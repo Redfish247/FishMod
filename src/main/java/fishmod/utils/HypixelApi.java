@@ -1157,6 +1157,7 @@ public class HypixelApi {
             if (!o.has("networth") || o.get("networth").isJsonNull()) return Boolean.FALSE;
             double nw = o.get("networth").getAsDouble();
             String pname = o.has("profile") && !o.get("profile").isJsonNull() ? o.get("profile").getAsString() : null;
+            fishmod.utils.debug.FishDebug.LOGGER.debug("[Networth] remote uuid={} nw={} profile={}", uuid, nw, pname);
             cb.onData(nw, pname);
             return null;
         } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.41", "getNetworthRemote failed", e);
