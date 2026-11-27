@@ -72,7 +72,9 @@ object SlayerExtras {
             }
         } else slayerCocoon = null
 
-        pendingCatch.removeIf { now - it.second > 3000 }
+        pendingCatch.removeIf { p ->
+            (now - p.second > 3000).also { if (it) FishDebug.LOGGER.debug("[Cocoon] no stand found for cocooned catch '{}'", p.first) }
+        }
         if (pendingCatch.isNotEmpty()) {
             val it = pendingCatch.iterator()
             while (it.hasNext()) {
@@ -82,7 +84,11 @@ object SlayerExtras {
                 it.remove()
             }
         }
-        for (c in cocoons) level.getEntity(c.id)?.let { c.pos = it.position() }
+        cocoons.removeIf { c ->
+            val e = level.getEntity(c.id)
+            if (e == null || e.isRemoved) { if (now - c.start > 500) return@removeIf true } else c.pos = e.position()
+            false
+        }
     }
 
     private fun findStand(level: net.minecraft.client.multiplayer.ClientLevel, from: Vec3, name: String, needHealth: Boolean = false): Entity? {
