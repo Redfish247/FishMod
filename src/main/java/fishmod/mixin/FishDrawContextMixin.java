@@ -57,6 +57,7 @@ public class FishDrawContextMixin {
                                           /*ClientTooltipPositioner positioner, Identifier style, boolean unused, CallbackInfo ci,
                                           *///?}
                                           @Share("fishmod$ttShift") LocalBooleanRef shifted) {
+        fishmod.features.hud.ScrollableTooltip.syncScreen();
         float scale = fishmod.features.hud.ScrollableTooltip.effectiveScale();
         float ox = fishmod.features.hud.ScrollableTooltip.offsetX;
         float oy = fishmod.features.hud.ScrollableTooltip.offsetY;
