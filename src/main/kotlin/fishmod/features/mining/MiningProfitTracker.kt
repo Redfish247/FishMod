@@ -211,8 +211,12 @@ object MiningProfitTracker {
             if (item.endsWith("Powder")) continue
             net[item] = (net[item] ?: 0L) + if (m.groupValues[1] == "-") -n else n
         }
+        if (net.values.any { it < 0 }) fishmod.utils.debug.FishDebug.LOGGER.debug("[MiningProfit] sack net with removals: {} (hovers={})", net, hovers.size)
         for ((item, delta) in net) {
-            if (!ProfitTrackerKit.inSacks(idOf(item), *MINING_SACKS)) continue
+            if (!ProfitTrackerKit.inSacks(idOf(item), *MINING_SACKS)) {
+                if (delta < 0) fishmod.utils.debug.FishDebug.LOGGER.debug("[MiningProfit] removal of '{}' skipped: not in mining sacks (id={})", item, idOf(item))
+                continue
+            }
             if (ProfitTrackerKit.isFishingLeak(idOf(item), now, lastBreakMs)) continue
             if (delta < 0) { add(Cat.MINING, item, delta); continue }
             val n = delta
