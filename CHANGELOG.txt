@@ -1,3 +1,33 @@
+FishMod Changelog - 2026-11-27
+==================================
+Fixed:
+- M7 relic slot-9 scroll lock no longer stays on in Kuudra or after you place your relic.
+- Item tooltips no longer jump far away from your cursor after scrolling a tooltip in another menu.
+- Cocoon overlay text no longer lingers after the cocooned mob is gone.
+Reported bugs fixed (from fishmod.dev):
+- #753 m7 Relic (works in Kuudra, doesn't stop after placing)
+- #756 item description/tooltip shows far below the crosshair
+- #744 fix cocoon overlay (stale overlays removed, extra logging)
+Known issues (not fixed yet):
+- #745 mining profit tracker and compacted sack items: no cause found in the code yet; added logging so the next report shows what happened.
+- #746 fishchat networth calc: report has no numbers; added logging of the networth value and profile.
+- #752 Subtoggles / Skysoft inventory issues: the report text is cut off, nothing to act on.
+Test in game:
+1. Do an M7 P5 with Relic Slot 9 Scroll Lock on: after placing your relic you can scroll off slot 9. Then go to Kuudra: scrolling works normally.
+2. Turn on Tooltip Scroll, scroll a tooltip in one menu, close it and open another menu (or a different mod's screen): the tooltip sits next to the cursor.
+3. Fish up a cocooned sea creature or cocoon a slayer boss: the Cocoon timer shows and disappears when the mob is gone.
+4. Mine with compactors and check /fm debug log for [MiningProfit] lines; run .nw in party and check [Networth] lines.
+Run notes:
+- Start commit 2e09d20e1, fix commits bdb862baa 2358fcead ff939aeb8 99e4c40f5 3858f7459. Build :26.1.2 + :26.2 green (one retry after a gradle file lock). Jar FishModDungeons-1.8.118-26.2.jar installed into Prism Skyblock (game closed). Untested.
+- 753: M7Relics.kt, new ownPlaced flag + inDungeon gate in inRelicPhase/checkRelics.
+- 756: ScrollableTooltip.kt syncScreen() called from FishDrawContextMixin tooltip HEAD; offsets reset on screen change and clamped.
+- 744: SlayerExtras.kt, cocoons removed when entity gone; debug log when a cocooned catch finds no stand.
+- 745: MiningProfitTracker.kt onSacks, debug log of net map with removals and of skipped removals. Hardened only, cause unknown.
+- 746: HypixelApi.getNetworthRemote debug log. Hardened only.
+- 752: not fixed, report truncated; needs the full text from the player.
+- Board: 753, 744, 756, 745, 746 moved to testing (745/746 are logging-only, Eli may move back).
+- Skipped: all ingame-feature issues (#362 #364 #365 #367 #369 #370 #372 #375 #376 #338 #363 #374 and similar): too large or need design for an unattended run. PR step skipped: CLAUDE.md (2026-11-25) says never open a PR or push a branch, and this run's authorization did not lift that; commits are on local main.
+- Notes for Obsidian: tooltip scroll offset must be per-screen (added to Code-Notes.md).
 FishMod Changelog - 2026-11-25
 ==================================
 Fixed:
