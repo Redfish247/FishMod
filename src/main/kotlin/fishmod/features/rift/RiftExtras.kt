@@ -60,6 +60,7 @@ object RiftExtras {
             { S.riftVerminScale }, { S.riftVerminScale = it },
             { S.riftVermin && Rift.inArea("West Village", "Infested House") }, { S.riftVermin },
             example = { verminLines() }) { verminLines() }
+        fishmod.features.FishHudEditor.onlyWhen("Vermin Tracker") { Rift.inRift() }
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             val me = mc.player ?: return@register
             if (S.riftTimer && Rift.inRift() && me.experienceLevel > maxTime) maxTime = me.experienceLevel

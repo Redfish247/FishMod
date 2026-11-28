@@ -63,7 +63,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             )
         }
         fun isEnabledInList(): Boolean =
-            (enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false) && isVisible() && (CONTEXT[nameVal]?.invoke() ?: true)
+            (enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false) && (CONTEXT[nameVal]?.invoke() ?: isVisible())
     }
 
     companion object {
