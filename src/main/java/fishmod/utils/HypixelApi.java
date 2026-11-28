@@ -1168,9 +1168,6 @@ public class HypixelApi {
 
     private static void getNetworthLocal(String uuid, NetworthCallback cb) {
             try {
-                fishmod.utils.networth.ItemsDb.ensureLoaded();
-                Map<String, Double> prices = nwPrices();
-
                 HttpRequest req = proxyGet("/skyblock/profiles?uuid=" + uuid, 12);
                 HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
                 JsonObject root = JsonParser.parseString(r.body()).getAsJsonObject();
@@ -1188,64 +1185,19 @@ public class HypixelApi {
                     cb.onData(-1, null); return;
                 }
 
-                double total = 0;
-                if (chosen.has("banking") && chosen.getAsJsonObject("banking").has("balance"))
-                    total += chosen.getAsJsonObject("banking").get("balance").getAsDouble();
-                if (member.has("currencies") && member.getAsJsonObject("currencies").has("coin_purse"))
-                    total += member.getAsJsonObject("currencies").get("coin_purse").getAsDouble();
-                else if (member.has("coin_purse")) total += member.get("coin_purse").getAsDouble();
-                if (member.has("profile") && member.getAsJsonObject("profile").has("bank_account"))
-                    total += member.getAsJsonObject("profile").get("bank_account").getAsDouble();
-
-                double liquid = total;
-                double invVal = 0, storageVal = 0, bagsVal = 0, wardrobeVal = 0, equipLoadoutVal = 0;
-                if (member.has("inventory")) {
-                    JsonObject inv = member.getAsJsonObject("inventory");
-                    for (String k : NW_STORAGES) invVal += sumStorageNw(inv, k, prices);
-                    if (inv.has("backpack_contents") && inv.get("backpack_contents").isJsonObject()) {
-                        JsonObject bp = inv.getAsJsonObject("backpack_contents");
-                        for (String k : bp.keySet()) storageVal += sumStorageNw(bp, k, prices);
-                    }
-                    if (inv.has("bag_contents") && inv.get("bag_contents").isJsonObject()) {
-                        JsonObject bags = inv.getAsJsonObject("bag_contents");
-                        for (String k : bags.keySet()) bagsVal += sumStorageNw(bags, k, prices);
-                    }
+                JsonObject museumMember = null;
+                if (chosen.has("profile_id")) {
+                    try {
+                        HttpResponse<String> mr = HTTP.send(proxyGet("/skyblock/museum?profile=" + chosen.get("profile_id").getAsString(), 12), HttpResponse.BodyHandlers.ofString());
+                        JsonObject mroot = JsonParser.parseString(mr.body()).getAsJsonObject();
+                        if (mroot.has("members") && mroot.getAsJsonObject("members").has(uuid))
+                            museumMember = mroot.getAsJsonObject("members").getAsJsonObject(uuid);
+                    } catch (Exception me) { fishmod.utils.debug.FishDiag.fail("HypixelApi.92", "museumValueNw failed", me); }
                 }
-                if (member.has("loadout") && member.get("loadout").isJsonObject()) {
-                    JsonObject lo = member.getAsJsonObject("loadout");
-                    if (lo.has("armor") && lo.get("armor").isJsonObject()) {
-                        for (Map.Entry<String, JsonElement> e : lo.getAsJsonObject("armor").entrySet()) {
-                            if (!e.getValue().isJsonObject()) continue;
-                            JsonObject layout = e.getValue().getAsJsonObject();
-                            for (String p : new String[]{"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"})
-                                wardrobeVal += sumStorageNw(layout, p, prices);
-                        }
-                    }
-                    if (lo.has("equipment") && lo.get("equipment").isJsonObject()) {
-                        for (Map.Entry<String, JsonElement> e : lo.getAsJsonObject("equipment").entrySet()) {
-                            if (!e.getValue().isJsonObject()) continue;
-                            JsonObject layout = e.getValue().getAsJsonObject();
-                            for (String p : new String[]{"EQUIPMENT_SLOT_1", "EQUIPMENT_SLOT_2",
-                                                         "EQUIPMENT_SLOT_3", "EQUIPMENT_SLOT_4"})
-                                equipLoadoutVal += sumStorageNw(layout, p, prices);
-                        }
-                    }
-                }
-                total = liquid + invVal + storageVal + bagsVal + wardrobeVal + equipLoadoutVal;
-                fishmod.utils.debug.FishDebug.LOGGER.debug(
-                        "[Networth] buckets: liquid={} inv(NW_STORAGES)={} storage/backpacks={} bag_contents={} wardrobe={} equipLoadout={}",
-                        liquid, invVal, storageVal, bagsVal, wardrobeVal, equipLoadoutVal);
-                double liquidAndItems = total;
-                double pets = petsValueNw(member, prices);
-                double sacks = sacksValueNw(member, prices);
-                double essence = essenceValueNw(member, prices);
-                double toolkits = toolkitsValueNw(member, prices);
-                double museum = chosen.has("profile_id")
-                        ? museumValueNw(uuid, chosen.get("profile_id").getAsString(), prices) : 0;
-                total = liquidAndItems + pets + sacks + essence + toolkits + museum;
-                fishmod.utils.debug.FishDebug.LOGGER.debug(
-                        "[Networth] {} total={} (liquid+items={} pets={} sacks={} essence={} toolkits={} museum={})",
-                        pname, total, liquidAndItems, pets, sacks, essence, toolkits, museum);
+                if (!fishmod.pv.price.ItemPricer.isReady()) fishmod.pv.price.ItemPricer.awaitReady(10_000L);
+                if (!fishmod.pv.price.ItemPricer.isReady()) { cb.onData(-1, null); return; }
+                double total = fishmod.pv.networth.NetworthCalculator.calculate(member, chosen, museumMember).total();
+                fishmod.utils.debug.FishDebug.LOGGER.debug("[Networth] {} total={}", pname, total);
 
                 cb.onData(total, pname);
             } catch (Exception ex) { fishmod.utils.debug.FishDiag.fail("HypixelApi.42", "getNetworthLocal failed", ex);
