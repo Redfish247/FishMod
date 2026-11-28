@@ -518,7 +518,7 @@ object CustomScoreboard {
         }
         out
     }
-        return out
+
     private fun mayorLines(): List<Component> {
         val out = ArrayList<Component>()
         val name = MayorApi.mayorName()
