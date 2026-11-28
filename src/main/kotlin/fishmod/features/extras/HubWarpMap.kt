@@ -20,9 +20,20 @@ import fishmod.features.extras.ExtrasSettings as S
 
 object HubWarpMap {
     private class Warp(val name: String, val u: Double, val v: Double, val icon: String? = null) {
-        val label: Component = if (icon == null) Component.literal("§e${name}")
-            else Component.empty().append(Component.`object`(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
+        private val title = NAMES[name] ?: name.replaceFirstChar { it.uppercase() }
+        val label: Component = if (icon == null) Component.literal("§e$title")
+            else Component.empty().append(Component.`object`(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$title"))
     }
+
+    private val NAMES = mapOf(
+        "skull" to "Skull", "smold" to "Smoldering Tomb", "drag" to "Dragon's Nest", "void" to "Void Sepulture",
+        "end" to "The End", "murk" to "Murkwater Loch", "isle" to "Crimson Isle", "nest" to "Spider's Den Top",
+        "arachne" to "Arachne's Sanctuary", "spider" to "Spider's Den", "howl" to "Howling Cave", "park" to "The Park",
+        "crypt" to "Crypts", "wiz" to "Wizard Tower", "da" to "Dark Auction", "gold" to "Gold Mine",
+        "deep" to "Deep Caverns", "glowing" to "Glowing Mushroom Cave", "trapper" to "Trapper's Den",
+        "dungeon" to "Dungeon Hub", "rift" to "The Rift", "basecamp" to "Glacite Basecamp",
+        "mines" to "Dwarven Mines", "ch" to "Crystal Hollows", "forge" to "The Forge",
+    )
 
     private const val PIN_R = 0.055
     private const val HIT_R2 = 0.0225
