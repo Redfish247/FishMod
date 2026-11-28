@@ -39,8 +39,8 @@ object GemstoneLocator {
                 val d = goal.distanceTo(feet)
                 if (d < 4.0) continue
                 val spot = goal.add(0.0, -1.9, 0.0)
-                val bw = (d * 0.018).coerceAtLeast(0.65)
-                FishDraw.gizmoBox(AABB(spot.add(-bw, 0.0, -bw), spot.add(bw, bw * 2.5, bw)), Mining.alpha(gem.rgb, 60), 0, true)
+                val bx = Math.floor(spot.x); val by = Math.floor(spot.y); val bz = Math.floor(spot.z)
+                FishDraw.gizmoBox(AABB(bx, by, bz, bx + 1, by + 1, bz + 1), Mining.alpha(gem.rgb, 60), 0, true)
                 val eye = net.minecraft.client.Minecraft.getInstance().cam.position()
                 val tAt = spot.add(0.0, 1.6, 0.0)
                 val k = (24.0 / tAt.distanceTo(eye)).coerceAtMost(1.0)
