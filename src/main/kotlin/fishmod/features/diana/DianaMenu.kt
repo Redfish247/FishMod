@@ -102,7 +102,7 @@ object DianaMenu {
         tracker.sub.add(ToggleSetting("Magic Find Tracker", "Highest MF you've dropped each rare with", S::class.java, "dianaMfTracker"))
         tracker.sub.add(ToggleSetting("Hide Unobtained", "Hide lines still at 0", S::class.java, "dianaHideUnobtained"))
         tracker.sub.add(SliderIntSetting("AFK Timeout (s)", "Pause playtime after this long idle and take the idle time back", S::class.java, "dianaAfkTimeout", 15, 900, 5))
-        tracker.sub.add(DropdownSetting("Bazaar Price", "", arrayOf("Sell Offer", "Insta Sell"), { S.dianaPriceMode }, { v -> S.dianaPriceMode = v }))
+        tracker.sub.add(DropdownSetting("Bazaar Price", "", arrayOf("Sell Offer", "Insta Sell", "NPC"), { S.dianaPriceMode }, { v -> S.dianaPriceMode = v }))
         tracker.sub.add(ToggleSetting("Stats Message", "\"Took 120 Mobs to get an Inquis!\"", S::class.java, "dianaStatsMessage"))
         tracker.sub.add(ButtonSetting("Past Events", "Also /fm dianaloot", "Open") { DianaTracker.openPastEvents() })
         tracker.sub.add(ButtonSetting("Reset Session", "Also /fm diana resetsession", "Reset") { DianaTracker.resetSession() })

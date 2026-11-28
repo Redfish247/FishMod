@@ -219,6 +219,7 @@ object FarmingProfitTracker {
 
     fun priceOf(name: String): Double {
         val id = idOf(name) ?: return 0.0
+        if (S.gardenProfitPriceMode == "NPC") return ItemsDb.npcSellPriceFor(id)
         CroesusPrices.bazaarPrice(id, S.gardenProfitPriceMode != "Insta Sell")?.let { if (it > 0) return it }
         return CroesusPrices.price(id)
     }

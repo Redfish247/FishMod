@@ -110,7 +110,7 @@ object GardenMenu {
         fp.sub.add(DropdownSetting("Tracker", "", arrayOf("Session", "Total"), { S.gardenProfitMode }, { v -> S.gardenProfitMode = v }))
         fp.sub.add(SliderIntSetting("Visible Lines", "Scroll over the HUD in your inventory for the rest", S::class.java, "gardenProfitLines", 5, 25))
         fp.sub.add(ToggleSetting("Show Sources", "Per-source counts after merged items", S::class.java, "gardenProfitShowSources"))
-        fp.sub.add(DropdownSetting("Bazaar Price", "", arrayOf("Sell Offer", "Insta Sell"), { S.gardenProfitPriceMode }, { v -> S.gardenProfitPriceMode = v }))
+        fp.sub.add(DropdownSetting("Bazaar Price", "", arrayOf("Sell Offer", "Insta Sell", "NPC"), { S.gardenProfitPriceMode }, { v -> S.gardenProfitPriceMode = v }))
         fp.sub.add(SliderIntSetting("AFK Timeout (s)", "", S::class.java, "gardenProfitAfkSec", 10, 900, 5))
         fp.sub.add(ColorPickerSetting("Title Colour", "Nearest chat colour is used", S::class.java, "gardenProfitColor"))
         fp.sub.add(ButtonSetting("Reset Session", "", "Reset") { FarmingProfitTracker.resetSession() })

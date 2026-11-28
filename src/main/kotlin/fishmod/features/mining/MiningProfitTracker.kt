@@ -7,6 +7,8 @@ import fishmod.features.ProfitTrackerKit
 import fishmod.features.ProfitTrackerKit.Row
 import fishmod.features.dungeon.trackers.CroesusPrices
 import fishmod.utils.FishMsg
+import fishmod.utils.TextStrip
+import fishmod.utils.data.ItemTools
 import fishmod.utils.events.FishEvents
 import fishmod.utils.networth.ItemsDb
 import fishmod.utils.debug.FishDiag
@@ -213,7 +215,7 @@ object MiningProfitTracker {
         }
         if (net.values.any { it < 0 }) fishmod.utils.debug.FishDebug.LOGGER.debug("[MiningProfit] sack net with removals: {} (hovers={})", net, hovers.size)
         for ((item, delta) in net) {
-            if (!ProfitTrackerKit.inSacks(idOf(item), *MINING_SACKS)) {
+            if (!ProfitTrackerKit.inSacks(idOf(item), *MINING_SACKS) && !(delta < 0 && data.session.items.containsKey(Cat.MINING.name + "|" + item))) {
                 if (delta < 0) fishmod.utils.debug.FishDebug.LOGGER.debug("[MiningProfit] removal of '{}' skipped: not in mining sacks (id={})", item, idOf(item))
                 continue
             }
@@ -258,6 +260,34 @@ object MiningProfitTracker {
         }
     }
 
+    private var invSnap: HashMap<String, Int>? = null
+
+    private fun readInventory(now: Long) {
+        val mc = Minecraft.getInstance()
+        val p = mc.player
+        if (p == null || mc.curScreen != null) { invSnap = null; return }
+        val cur = HashMap<String, Int>()
+        val names = HashMap<String, String>()
+        for (i in 0 until 36) {
+            val st = p.inventory.getItem(i)
+            if (st.isEmpty) continue
+            val id = ItemTools.getId(st) ?: continue
+            cur[id] = (cur[id] ?: 0) + st.count
+            names.putIfAbsent(id, TextStrip.plain(st.hoverName.string).trim())
+        }
+        val prev = invSnap
+        invSnap = cur
+        if (prev == null || now - lastBreakMs > 3000) return
+        for ((id, n) in cur) {
+            val d = (n - (prev[id] ?: 0)).toLong()
+            if (d <= 0 || ProfitTrackerKit.inSacks(id, *MINING_SACKS)) continue
+            val name = names[id] ?: continue
+            if (!trackable(name)) continue
+            val rest = consumePending(name, d, now)
+            if (rest > 0) add(Cat.MINING, name, rest)
+        }
+    }
+
     private fun changed() { dirty = true; version++ }
 
     private fun tick() {
@@ -268,13 +298,14 @@ object MiningProfitTracker {
         }
         lastTickMs = now
         if (lootCat != null && now > lootEndMs) endLoot()
-        if (S.miningProfit && Mining.inMiningIsland() && tickN++ % 20 == 0) readPowder(now)
+        if (S.miningProfit && Mining.inMiningIsland()) { readInventory(now); if (tickN++ % 20 == 0) readPowder(now) }
         save(false)
     }
 
     fun priceOf(name: String): Double {
         if (name.endsWith("Powder")) return 0.0
         val id = KEY_ID[name] ?: idOf(name) ?: return 0.0
+        if (S.miningProfitPriceMode == "NPC") return ItemsDb.npcSellPriceFor(id)
         CroesusPrices.bazaarPrice(id, S.miningProfitPriceMode != "Insta Sell")?.let { if (it > 0) return it }
         val p = CroesusPrices.price(id)
         return p

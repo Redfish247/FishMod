@@ -460,6 +460,7 @@ object DianaTracker {
         val base = k.removeSuffix("_LS")
         if (base in NO_PRICE) return 0.0
         val id = PRICE_ID[base] ?: base
+        if (DianaSettings.dianaPriceMode == "NPC") return fishmod.utils.networth.ItemsDb.npcSellPriceFor(id)
         CroesusPrices.bazaarPrice(id, DianaSettings.dianaPriceMode != "Insta Sell")?.let { if (it > 0) return it }
         return CroesusPrices.price(id)
     }
