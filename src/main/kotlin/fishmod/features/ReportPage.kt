@@ -82,27 +82,39 @@ class ReportPage(private val font: Font) {
         val top = y0 + 52
         val p = picked.takeIf { rel == null }
         val listBottom = if (p != null) bottom - 108 else bottom
-        val rowH = 34
+        val rowH = 18
         val all = if (rel == null) BoardBrowse.cards else BoardBrowse.releaseItems[rel.id] ?: emptyList()
         val msg = BoardBrowse.status.ifEmpty { if (rel != null && !BoardBrowse.releaseItems.containsKey(rel.id)) "Loading…" else "" }
+        val groups = if (rel == null) listOf("Testing" to all.filter { it.status == "testing" }, "In progress" to all.filter { it.status == "in_progress" },
+                "Planned" to all.filter { !it.bug && it.status != "testing" && it.status != "in_progress" }, "Known bugs" to all.filter { it.bug && it.status != "testing" && it.status != "in_progress" })
+            else listOf("Added" to all.filter { !it.bug }, "Fixed" to all.filter { it.bug })
+        val shown = groups.filter { it.second.isNotEmpty() }
         val head = if (msg.isNotEmpty()) 16 else 0
-        maxScroll = Math.max(0, head + all.size * (rowH + 4) - (listBottom - top))
+        maxScroll = Math.max(0, head + shown.sumOf { 26 + it.second.size * rowH } - (listBottom - top))
         scroll = scroll.coerceIn(0, maxScroll)
         UiRecorder.pushScissor(x.toFloat(), top.toFloat(), w.toFloat(), (listBottom - top).toFloat())
         if (head > 0) UiRecorder.text(msg, x.toFloat(), (top - scroll).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
         var y = top - scroll + head
-        for (c in all) {
-            if (y + rowH >= top && y <= listBottom) {
-                val sel = c === p
-                ScreenTheme.nRoundedRectRing(x, y, w, rowH, 7, 1, ScreenTheme.ink(if (sel) 0x1A else 0x0C), if (sel) ScreenTheme.ACCENT else ScreenTheme.ink(0x22))
-                val vw = 64
-                UiRecorder.text(fit(c.title, w - vw - 20, 10f), (x + 8).toFloat(), (y + 5).toFloat(), 10f, ScreenTheme.TEXT_COLOR)
-                val kind = (if (c.bug) "Bug fix" else c.tag.ifBlank { "Feature" }) + if (rel == null) "  ·  " + statusName(c.status) else ""
-                UiRecorder.text(kind, (x + 8).toFloat(), (y + 19).toFloat(), 8.4f, if (c.bug) ScreenTheme.DANGER else ScreenTheme.SUBTEXT_COLOR)
-                if (rel == null && !c.bug) pill("v${c.id}", (if (c.voted) "Voted " else "Vote ") + c.votes, x + w - vw - 6, y + 5, vw, rowH - 10, c.voted, mx, my)
-                rects["c${c.id}"] = intArrayOf(x, y, w, rowH)
+        for ((name, list) in shown) {
+            UiRecorder.text(name, x.toFloat(), (y + 4).toFloat(), 11f, ScreenTheme.ACCENT)
+            y += 26
+            for (c in list) {
+                if (y + rowH >= top && y <= listBottom) {
+                    val sel = c === p
+                    val hov = rel == null && inside(mx, my, intArrayOf(x, y, w, rowH))
+                    val vw = if (rel == null && !c.bug) 54 else 0
+                    UiRecorder.text("•", (x + 6).toFloat(), (y + 3).toFloat(), 10f, if (c.bug) ScreenTheme.DANGER else ScreenTheme.SUBTEXT_COLOR)
+                    UiRecorder.text(fit(c.title, w - vw - 30, 10f), (x + 18).toFloat(), (y + 3).toFloat(), 10f, if (sel || hov) ScreenTheme.ACCENT else ScreenTheme.TEXT_COLOR)
+                    if (vw > 0) {
+                        val vl = "▲ " + c.votes
+                        val vr = intArrayOf(x + w - vw, y, vw, rowH)
+                        UiRecorder.text(vl, (x + w - 6 - UiRecorder.textWidth(vl, 9.6f)), (y + 3).toFloat(), 9.6f, if (c.voted || inside(mx, my, vr)) ScreenTheme.ACCENT else ScreenTheme.SUBTEXT_COLOR)
+                        rects["v${c.id}"] = vr
+                    }
+                    rects["c${c.id}"] = intArrayOf(x, y, w, rowH)
+                }
+                y += rowH
             }
-            y += rowH + 4
         }
         UiRecorder.popScissor()
         if (p == null) return
