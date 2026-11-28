@@ -115,10 +115,22 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private fun addEntry(e: HudEntry) {
             if (ENTRIES.any { it.name() == e.name() }) FishDiag.fail("FishHudEditor.1", "HUD '${e.name()}' registered twice (entries=${ENTRIES.size})")
             ENTRIES.add(e)
-            val fromDungeon = StackWalker.getInstance().walk { s -> s.anyMatch { it.className.startsWith("fishmod.features.dungeon.") } }
-            if (fromDungeon) CONTEXT.putIfAbsent(e.name()) {
-                fishmod.utils.SkyblockLocation.inDungeon() || fishmod.utils.SkyblockLocation.`in`(fishmod.utils.SkyblockLocation.DUNGEON_HUB)
-            }
+            val pkg = StackWalker.getInstance().walk { s ->
+                s.map { it.className }.filter { c -> ISLANDS.keys.any { c.startsWith(it) } }.findFirst().orElse(null)
+            } ?: return
+            val islands = ISLANDS.entries.first { pkg.startsWith(it.key) }.value
+            CONTEXT.putIfAbsent(e.name()) { islands.any { fishmod.utils.SkyblockLocation.`in`(it) } }
+        }
+
+        private val ISLANDS: Map<String, List<fishmod.utils.SkyblockLocation>> = fishmod.utils.SkyblockLocation.run {
+            mapOf(
+                "fishmod.features.dungeon." to listOf(DUNGEON, DUNGEON_HUB),
+                "fishmod.features.mining." to listOf(DWARVEN_MINES, CRYSTAL_HOLLOWS, MINESHAFT, GOLD_MINE, DEEP_CAVERNS),
+                "fishmod.features.garden." to listOf(GARDEN),
+                "fishmod.features.rift." to listOf(THE_RIFT),
+                "fishmod.features.slayer." to listOf(HUB, SPIDERS_DEN, THE_END, CRIMSON_ISLE, THE_RIFT),
+                "fishmod.features.extras.GiftTracker" to listOf(JERRYS_WORKSHOP),
+            )
         }
 
         @JvmStatic
