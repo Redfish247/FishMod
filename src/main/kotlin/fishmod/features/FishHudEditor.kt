@@ -118,7 +118,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             if (ENTRIES.any { it.name() == e.name() }) FishDiag.fail("FishHudEditor.1", "HUD '${e.name()}' registered twice (entries=${ENTRIES.size})")
             ENTRIES.add(e)
             val pkg = StackWalker.getInstance().walk { s ->
-                s.map { it.className }.filter { c -> ISLANDS.keys.any { c.startsWith(it) } }.findFirst().orElse(null)
+                s.map { it.className }.filter { c -> ISLANDS.keys.any { c.startsWith(it) } }.reduce { _, b -> b }.orElse(null)
             } ?: return
             val islands = ISLANDS.entries.first { pkg.startsWith(it.key) }.value
             CONTEXT.putIfAbsent(e.name()) { islands.any { SkyblockLocation.`in`(it) } }
