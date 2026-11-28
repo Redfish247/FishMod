@@ -11,6 +11,8 @@ import fishmod.features.ProfitTrackerKit.Row
 import fishmod.features.dungeon.trackers.CroesusPrices
 import fishmod.features.mining.MiningHuds
 import fishmod.utils.FishMsg
+import fishmod.utils.TextStrip
+import fishmod.utils.data.ItemTools
 import fishmod.utils.events.FishEvents
 import fishmod.utils.networth.ItemsDb
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
@@ -71,7 +73,7 @@ object FarmingProfitTracker {
         ProfitTrackerKit.registerEdit("farmingtracker", "farming profit", Cat.CROPS, Cat.entries.toTypedArray(), { data.session.items.keys + data.total.items.keys }) { c, n, v -> add(c, n, v) }
         ClientTickEvents.END_CLIENT_TICK.register { tick() }
         ClientLifecycleEvents.CLIENT_STOPPING.register { save(true) }
-        FishEvents.worldChange.register { save(true); pending.clear(); rewardUntil = 0L; false }
+        FishEvents.worldChange.register { save(true); pending.clear(); invSnap = null; rewardUntil = 0L; false }
         FishEvents.chat.register { text ->
             if (S.gardenProfit && Garden.inGarden()) runCatching { onChat(text) }
             false
@@ -145,7 +147,8 @@ object FarmingProfitTracker {
     }
 
     private fun credit(cat: Cat, name: String, n: Long, now: Long) {
-        if (name.isEmpty() || n <= 0 || idOf(name) == null) return
+        if (name.isEmpty() || n <= 0) return
+        if (idOf(name) == null) { fishmod.utils.debug.FishDebug.LOGGER.debug("[FarmingProfit] unpriced {} drop skipped: '{}' x{}", cat, name, n); return }
         add(cat, name, n)
         // Entries for items the Sacks summary never repeats would pile up; drop the stale ones on every credit
         val q = pending.getOrPut(norm(name)) { ArrayList() }
@@ -171,7 +174,17 @@ object FarmingProfitTracker {
         return left
     }
 
-    private fun idOf(name: String): String? = ItemsDb.idFor(name) ?: ItemsDb.idFor(name.trimStart { !it.isLetterOrDigit() })
+    private val BOOK = Regex("""^(?:Enchanted Book \()?(.+?) (\d+|[IVXL]+)\)?(?: Book)?$""")
+    private val ROMAN = mapOf("I" to 1, "II" to 2, "III" to 3, "IV" to 4, "V" to 5, "VI" to 6, "VII" to 7, "VIII" to 8, "IX" to 9, "X" to 10)
+
+    private fun bookId(name: String): String? {
+        val m = BOOK.find(name.trim()) ?: return null
+        val lvl = m.groupValues[2].toIntOrNull() ?: ROMAN[m.groupValues[2]] ?: return null
+        val base = m.groupValues[1].uppercase().replace(' ', '_')
+        return listOf("ENCHANTMENT_${base}_$lvl", "ENCHANTMENT_ULTIMATE_${base}_$lvl").firstOrNull { CroesusPrices.cachedPrice(it) > 0 }
+    }
+
+    private fun idOf(name: String): String? = ItemsDb.idFor(name) ?: ItemsDb.idFor(name.trimStart { !it.isLetterOrDigit() }) ?: bookId(name)
 
     private fun onSacks(text: Component, now: Long) {
         if (ProfitTrackerKit.sackScreenOpen()) return
@@ -185,10 +198,39 @@ object FarmingProfitTracker {
             if (m.groupValues[1] != "+") continue
             val n = num(m.groupValues[2]); if (n <= 0) continue
             val item = m.groupValues[3].trim()
-            if (!ProfitTrackerKit.inSacks(idOf(item), "Agronomy", "Enchanted Agronomy", "Garden", "Flower", "Mutations")) continue
+            if (!ProfitTrackerKit.inSacks(idOf(item), *FARM_SACKS)) continue
             if (ProfitTrackerKit.isFishingLeak(idOf(item), now, 0L)) continue
             val rest = consumePending(item, n, now)
             if (rest > 0) add(Cat.CROPS, item, rest)
+        }
+    }
+
+    private val FARM_SACKS = arrayOf("Agronomy", "Enchanted Agronomy", "Garden", "Flower", "Mutations")
+    private var invSnap: HashMap<String, Int>? = null
+
+    private fun readInventory(now: Long) {
+        val mc = Minecraft.getInstance()
+        val p = mc.player
+        if (p == null || mc.curScreen != null) { invSnap = null; return }
+        val cur = HashMap<String, Int>()
+        val names = HashMap<String, String>()
+        for (i in 0 until 36) {
+            val st = p.inventory.getItem(i)
+            if (st.isEmpty) continue
+            val id = ItemTools.getId(st) ?: continue
+            cur[id] = (cur[id] ?: 0) + st.count
+            names.putIfAbsent(id, TextStrip.plain(st.hoverName.string).trim())
+        }
+        val prev = invSnap
+        invSnap = cur
+        if (prev == null) return
+        for ((id, n) in cur) {
+            val d = (n - (prev[id] ?: 0)).toLong()
+            if (d <= 0 || !ProfitTrackerKit.inSacks(id, *FARM_SACKS)) continue
+            val name = names[id] ?: continue
+            if (ProfitTrackerKit.isFishingLeak(id, now, 0L)) continue
+            val rest = consumePending(name, d, now)
+            if (rest > 0) add(Cat.CROPS, name, rest)
         }
     }
 
@@ -214,6 +256,7 @@ object FarmingProfitTracker {
             data.session.timeMs += d; data.total.timeMs += d; dirty = true
         }
         lastTickMs = now
+        if (shown()) readInventory(now) else invSnap = null
         save(false)
     }
 
