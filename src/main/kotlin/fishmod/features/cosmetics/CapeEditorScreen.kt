@@ -20,8 +20,9 @@ import kotlin.math.sin
 class CapeEditorScreen(
     private val parent: Screen?,
     initial: IntArray,
+    initialScale: Int,
     private val base: Int,
-    private val onSave: (IntArray) -> Unit,
+    private val onSave: (IntArray, Int) -> Unit,
 ) : Screen(Component.literal("Draw Cape")), HasUiOverlay {
 
     private class Texel(val tex: Int, val p: FloatArray, val u: FloatArray, val v: FloatArray, val n: FloatArray)
@@ -41,11 +42,13 @@ class CapeEditorScreen(
         const val BORDER = 0xFF2D2D2D.toInt()
         const val W = CustomCape.W
 
-        val TEXELS: List<Texel> = buildList {
+        val SCALES = intArrayOf(1, 2, 4, 8)
+
+        fun texels(k: Int): List<Texel> = buildList {
             fun face(u0: Int, v0: Int, cols: Int, rows: Int, origin: FloatArray, u: FloatArray, v: FloatArray, n: FloatArray) {
-                for (r in 0 until rows) for (c in 0 until cols) {
-                    val p = FloatArray(3) { origin[it] + u[it] * (c + 0.5f) + v[it] * (r + 0.5f) }
-                    add(Texel((v0 + r) * W + u0 + c, p, u, v, n))
+                for (r in 0 until rows * k) for (c in 0 until cols * k) {
+                    val p = FloatArray(3) { origin[it] + (u[it] * (c + 0.5f) + v[it] * (r + 0.5f)) / k }
+                    add(Texel((v0 * k + r) * W * k + u0 * k + c, p, u, v, n))
                 }
             }
             val ex = floatArrayOf(1f, 0f, 0f); val mx = floatArrayOf(-1f, 0f, 0f)
@@ -58,18 +61,22 @@ class CapeEditorScreen(
             face(1, 0, 10, 1, floatArrayOf(-5f, -8f, 0.5f), ex, mz, my)
             face(11, 0, 10, 1, floatArrayOf(-5f, 8f, -0.5f), ex, ez, ey)
         }
-        val ON_CAPE: Set<Int> = TEXELS.mapTo(HashSet()) { it.tex }
         val BUTTONS = listOf("Clear", "Brush", "Fill", "Pick", "Done")
 
         fun colX(c: Int) = c * P + when { c == 0 -> 0; c <= 10 -> 3; c == 11 -> 6; else -> 9 }
-        fun faceOf(i: Int): Int {
-            val c = i % W
-            return if (i / W == 0) (if (c <= 10) 0 else 1) else when { c == 0 -> 2; c <= 10 -> 3; c == 11 -> 4; else -> 5 }
+        fun faceOf(i: Int, k: Int): Int {
+            val c = i % (W * k) / k
+            return if (i / (W * k) / k == 0) (if (c <= 10) 0 else 1) else when { c == 0 -> 2; c <= 10 -> 3; c == 11 -> 4; else -> 5 }
         }
         fun rowY(r: Int) = r * P + if (r == 0) 0 else 3
     }
 
-    private val px = initial.copyOf()
+    private var k = initialScale
+    private var wk = W * k
+    private var cs = P / k
+    private var px = initial.copyOf()
+    private var texels = texels(k)
+    private var onCape: Set<Int> = texels.mapTo(HashSet()) { it.tex }
     private var color = CrosshairEditorScreen.PALETTE[0]
     private var mode = 0
     private var tool = 1
@@ -106,26 +113,47 @@ class CapeEditorScreen(
     }
 
     private fun undo() {
-        history.removeLastOrNull()?.copyInto(px)
+        history.removeLastOrNull()?.let { if (it.size == px.size) it.copyInto(px) }
     }
+
+    private fun setScale(nk: Int) {
+        val old = px
+        val ow = wk
+        val ok = k
+        k = nk; wk = W * k; cs = P / k
+        px = IntArray(wk * H * k) { i -> old[i / wk * ok / k * ow + i % wk * ok / k] }
+        texels = texels(k)
+        onCape = texels.mapTo(HashSet()) { it.tex }
+        history.clear()
+    }
+
+    private fun texX(tex: Int): Int {
+        val lc = tex % wk
+        val l = lc / k
+        return colX(if (tex / wk / k == 0 && l >= 11) l + 1 else l) + lc % k * cs
+    }
+
+    private fun texY(tex: Int): Int = rowY(tex / wk / k) + tex / wk % k * cs
 
     private fun cellAt(mx: Int, my: Int): Int? {
         if (!ScreenTheme.inside(mx, my, viewX, viewY, NET_W, NET_H)) return null
         val c = (0 until COLS).firstOrNull { mx - viewX in colX(it) until colX(it) + P } ?: return null
         val r = (0 until ROWS).firstOrNull { my - viewY in rowY(it) until rowY(it) + P } ?: return null
         val tc = if (r == 0 && c >= 12) c - 1 else if (r == 0 && c == 11) return null else c
-        return (r * W + tc).takeIf { it in ON_CAPE }
+        val sc = (mx - viewX - colX(c)) / cs
+        val sr = (my - viewY - rowY(r)) / cs
+        return ((r * k + sr) * wk + tc * k + sc).takeIf { it in onCape }
     }
 
     private fun paintAt(mx: Int, my: Int): Boolean {
         val tex = cellAt(mx, my) ?: return false
         val c = if (mode == 1) color or 0xFF000000.toInt() else base
         val r = size - 1
-        val col = tex % W
+        val col = tex % wk
         for (dy in -r..r) for (dx in -r..r) {
-            if (col + dx !in 0 until W) continue
-            val i = tex + dy * W + dx
-            if (i in ON_CAPE) px[i] = c
+            if (col + dx !in 0 until wk) continue
+            val i = tex + dy * wk + dx
+            if (i in onCape) px[i] = c
         }
         return true
     }
@@ -139,11 +167,11 @@ class CapeEditorScreen(
         val stack = ArrayDeque<Int>().apply { add(tex) }
         while (stack.isNotEmpty()) {
             val i = stack.removeLast()
-            if (i !in ON_CAPE || px[i] != old || faceOf(i) != faceOf(tex)) continue
+            if (i !in onCape || px[i] != old || faceOf(i, k) != faceOf(tex, k)) continue
             px[i] = c
-            if (i % W > 0) stack.add(i - 1)
-            if (i % W < W - 1) stack.add(i + 1)
-            stack.add(i - W); stack.add(i + W)
+            if (i % wk > 0) stack.add(i - 1)
+            if (i % wk < wk - 1) stack.add(i + 1)
+            stack.add(i - wk); stack.add(i + wk)
         }
     }
 
@@ -163,6 +191,7 @@ class CapeEditorScreen(
         }
         if (ScreenTheme.inside(mx, my, sideX, palY, SIDE_W, SW)) { undo(); return true }
         if (ScreenTheme.inside(mx, my, sideX, palY + SW + 2, SIDE_W, SW)) { size = size % 3 + 1; return true }
+        if (ScreenTheme.inside(mx, my, sideX + SIDE_W + 4, palY, SIDE_W, SW)) { setScale(SCALES[(SCALES.indexOf(k) + 1) % SCALES.size]); return true }
         for (i in BUTTONS.indices) {
             if (!ScreenTheme.inside(mx, my, btnX(i), btnY, btnW, btnH)) continue
             when (i) {
@@ -224,13 +253,13 @@ class CapeEditorScreen(
         val cy = viewY + NET_H / 2f
         UiRecorder.fillRect(prevX.toFloat(), viewY.toFloat(), PREV_W.toFloat(), NET_H.toFloat(), 0xFF1B1B1B.toInt())
         val shown = ArrayList<Triple<Texel, FloatArray, Float>>()
-        for (t in TEXELS) {
+        for (t in texels) {
             val n = rot(t.n)
             if (n[2] >= -0.01f) continue
             shown.add(Triple(t, rot(t.p), 0.7f + 0.3f * -n[2]))
         }
         shown.sortByDescending { it.second[2] }
-        val h = S * 0.52f
+        val h = S * 0.52f / k
         for ((t, p, light) in shown) {
             val u = rot(t.u); val v = rot(t.v)
             val sx = cx + p[0] * S; val sy = cy + p[1] * S
@@ -247,11 +276,11 @@ class CapeEditorScreen(
         UiRecorder.textBold("Draw Cape", (panelX + pad).toFloat(), (panelY + pad).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
         UiRecorder.text("Left colour · Right erase · Drag the preview to spin", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
         val hover = cellAt(mx, my)
-        for (tex in ON_CAPE) {
-            val x = viewX + colX(if (tex < W && tex >= 11) tex + 1 else tex % W)
-            val y = viewY + rowY(tex / W)
+        for (tex in onCape) {
+            val x = viewX + texX(tex)
+            val y = viewY + texY(tex)
             val c = if (tex == hover) color or 0xFF000000.toInt() else px[tex] or 0xFF000000.toInt()
-            UiRecorder.fillRect(x.toFloat(), y.toFloat(), P.toFloat(), P.toFloat(), c)
+            UiRecorder.fillRect(x.toFloat(), y.toFloat(), cs.toFloat(), cs.toFloat(), c)
         }
         label("Top", 1, 10, viewY - 8)
         label("Bottom", 12, 10, viewY - 8)
@@ -269,6 +298,7 @@ class CapeEditorScreen(
         }
         button("Undo", sideX, palY, SIDE_W, SW, mx, my, false)
         button("Size $size", sideX, palY + SW + 2, SIDE_W, SW, mx, my, false)
+        button("Res ${k}x", sideX + SIDE_W + 4, palY, SIDE_W, SW, mx, my, false)
         for (i in BUTTONS.indices) button(BUTTONS[i], btnX(i), btnY, btnW, btnH, mx, my, i == tool)
     }
 
@@ -293,7 +323,7 @@ class CapeEditorScreen(
     override fun isPauseScreen(): Boolean = false
 
     override fun onClose() {
-        FishDiag.guard("CapeEditorScreen.2", "saving cape failed") { onSave(px) }
+        FishDiag.guard("CapeEditorScreen.2", "saving cape failed") { onSave(px, k) }
         Minecraft.getInstance().showScreen(parent)
     }
 }

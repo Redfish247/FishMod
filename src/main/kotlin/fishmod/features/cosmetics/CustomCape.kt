@@ -202,10 +202,13 @@ object CustomCape {
     @JvmStatic
     fun openEditor() {
         val mc = Minecraft.getInstance()
-        val full = readFull(OWN) ?: IntArray(W * H) { BASE }
-        mc.showScreen(CapeEditorScreen(mc.curScreen, full, BASE) { px ->
+        val img = try { if (Files.exists(OWN)) NativeImage.read(Files.readAllBytes(OWN)) else null } catch (t: Throwable) { null }
+        val k = img?.let { if (it.width == it.height * 2) listOf(8, 4, 2, 1).first { s -> it.width >= W * s } else 1 } ?: 1
+        val full = img?.use { i -> IntArray(W * k * H * k) { n -> i.getPixel(n % (W * k) * i.width / (W * k), n / (W * k) * i.height / (H * k)) } }
+            ?: IntArray(W * H) { BASE }
+        mc.showScreen(CapeEditorScreen(mc.curScreen, full, k, BASE) { px, s ->
             FishSettings.capeImage = DRAWN
-            writeOwn(px)
+            writeOwn(px, W * s, H * s)
         })
     }
 }
