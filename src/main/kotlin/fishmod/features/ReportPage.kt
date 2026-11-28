@@ -81,7 +81,7 @@ class ReportPage(private val font: Font) {
     private fun option(id: String, label: String, sub: String, x: Int, y: Int, w: Int, on: Boolean, mx: Int, my: Int) {
         val hov = inside(mx, my, intArrayOf(x, y, w, 42))
         ScreenTheme.nRoundedRectRing(x, y, w, 42, 8, 1, if (on) ScreenTheme.ink(0x1C) else ScreenTheme.ink(0x0C), if (on || hov) ScreenTheme.ACCENT else ScreenTheme.ink(0x33))
-        UiRecorder.text(label, (x + 10).toFloat(), (y + 8).toFloat(), 10.4f, if (on) ScreenTheme.ACCENT else ScreenTheme.TEXT_COLOR)
+        UiRecorder.text(label, (x + 10).toFloat(), (y + 8).toFloat(), 10.4f, ScreenTheme.TEXT_COLOR)
         UiRecorder.text(fit(sub, w - 20, 9f), (x + 10).toFloat(), (y + 24).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
         rects[id] = intArrayOf(x, y, w, 42)
     }
