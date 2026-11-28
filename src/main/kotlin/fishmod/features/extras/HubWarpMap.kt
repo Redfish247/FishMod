@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.objects.AtlasSprite
 import net.minecraft.resources.Identifier
-import net.minecraft.world.entity.decoration.HangingEntity
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import fishmod.features.extras.ExtrasSettings as S
@@ -32,16 +31,16 @@ object HubWarpMap {
     private val COS = DoubleArray(SEGMENTS + 1) { Math.cos(it * 2 * Math.PI / SEGMENTS) }
     private val SIN = DoubleArray(SEGMENTS + 1) { Math.sin(it * 2 * Math.PI / SEGMENTS) }
 
-    @Volatile private var left = 6.6
-    @Volatile private var width = -12.3
-    @Volatile private var top = 76.0
-    @Volatile private var height = 7.0
-    @Volatile private var surfZ = -5.3
-    @Volatile private var out = -1.0
+    private val left = 6.6
+    private val width = -12.3
+    private val top = 76.0
+    private val height = 7.0
+    private const val SURF_Z = -4.9
+    
 
     private fun wx(w: Warp) = left + width * w.u
     private fun wy(w: Warp) = top - height * w.v
-    private fun z(d: Double) = surfZ + out * d
+    private fun z(d: Double) = SURF_Z - d
 
     private val MAP_WARPS = arrayOf(
         Warp("skull", 0.656, 0.23), Warp("smold", 0.7, 0.27), Warp("drag", 0.182, 0.425),
@@ -66,7 +65,6 @@ object HubWarpMap {
     @Volatile private var active = false
     @Volatile private var hovered: Warp? = null
     private var attackWasDown = false
-    private var tickN = 0
 
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
@@ -79,30 +77,11 @@ object HubWarpMap {
         val p = mc.player
         active = S.hubWarpMap && p != null && SkyblockLocation.`in`(SkyblockLocation.HUB) && ZONE.contains(p.position())
         if (!active || p == null) { hovered = null; attackWasDown = false; return }
-        if (tickN++ % 40 == 0) locate(mc)
         val h = pick(p.eyePosition, p.getViewVector(1f))
         hovered = h
         val down = mc.options.keyAttack.isDown
         if (down && !attackWasDown && h != null && mc.curScreen == null) p.connection.sendCommand("warp ${h.name}")
         attackWasDown = down
-    }
-
-    private fun locate(mc: Minecraft) {
-        val level = mc.level ?: return
-        var box: AABB? = null
-        var dir = 0
-        for (e in level.getEntitiesOfClass(HangingEntity::class.java, ZONE.inflate(3.0))) {
-            val s = e.direction.stepZ
-            if (s == 0) continue
-            box = box?.minmax(e.boundingBox) ?: e.boundingBox
-            dir = s
-        }
-        val b = box ?: return
-        out = dir.toDouble()
-        surfZ = if (dir < 0) b.minZ else b.maxZ
-        top = b.maxY
-        height = b.maxY - b.minY
-        if (dir < 0) { left = b.maxX; width = -(b.maxX - b.minX) } else { left = b.minX; width = b.maxX - b.minX }
     }
 
     private fun pick(eye: Vec3, look: Vec3): Warp? {
