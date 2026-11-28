@@ -486,7 +486,7 @@ object CustomScoreboard {
         }
         val out = ArrayList<Component>()
         val now = System.currentTimeMillis()
-        for ((k, col) in listOf("Mithril" to "§2", "Gemstone" to "§d", "Glacite" to "§b")) {
+        for ((k, col) in listOf("Mithril" to "§a", "Gemstone" to "§d", "Glacite" to "§b")) {
             val v = sidePowder[k] ?: found[k] ?: continue
             val n = v.replace(",", "").toLongOrNull()
             val prev = powderLast[k]
@@ -495,7 +495,7 @@ object CustomScoreboard {
                 powderLast[k] = n
             }
             val gain = powderGain[k]?.takeIf { now - (powderGainAt[k] ?: 0L) < 5000L }
-            out.add(Component.literal(" §7- §f$k: $col$v" + (gain?.let { " §d(+%,d)".format(it) } ?: "")))
+            out.add(Component.literal(" §7- §f$k: $col$v" + (gain?.let { " $col(+%,d)".format(it) } ?: "")))
         }
         if (out.isNotEmpty()) out.add(0, Component.literal("§fPowder"))
         return out
