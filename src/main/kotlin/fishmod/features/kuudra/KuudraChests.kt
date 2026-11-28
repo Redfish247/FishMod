@@ -102,7 +102,7 @@ object KuudraChests {
         val qty = m?.groupValues?.get(2)?.toIntOrNull() ?: 1
         val full = CroesusRewardParser.parseLine(name)
         val r = if (full[0].startsWith("ESSENCE_")) full else CroesusRewardParser.parseLine(base)
-        if (r[0] == "false") return 0.0
+        if (r[0] == "false") { fishmod.utils.debug.FishDebug.LOGGER.debug("[Kuudra] unpriced chest line: '{}'", raw); return 0.0 }
         val q = if (r[0].startsWith("ESSENCE_")) (r[1].toIntOrNull() ?: qty) else qty
         return CroesusPrices.price(r[0]) * q
     }
