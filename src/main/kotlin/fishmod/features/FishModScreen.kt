@@ -631,7 +631,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Accessory Power", "From the Hypixel API, every 10 min", "sbSectionMp"))
             f.sub.add(ToggleSetting("Pet", "Active pet", "sbSectionPet"))
             f.sub.add(ToggleSetting("Party", "Only while in a party", "sbSectionParty"))
-            f.sub.add(DragListSetting("Order", "Drag to reorder; gaps are blank lines", fishmod.features.general.CustomScoreboard.GAP,
+            f.sub.add(SubcategoryHeader("Order"))
+            f.sub.add(DragListSetting("Lines", "Drag to reorder; right-click a gap to remove it", fishmod.features.general.CustomScoreboard.GAP,
                 { fishmod.features.general.CustomScoreboard.layout() }, { v -> FishSettings.sbLayout = v.joinToString(",") }))
             f.sub.add(ToggleSetting("Footer", "", "sbSectionFooter"))
             f.sub.add(InputSetting("Footer Text", "& colours; blank = Hypixel's", "sbFooterText"))
@@ -4817,6 +4818,10 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                     if (to != dragIdx) { d.add(to, d.removeAt(dragIdx)); dragIdx = to }
                 }
             }
+            val bw = stw(tr, "+ Gap") + 16; val bx = rightX - bw - 2; val by = sy + (ITEM_HEIGHT - 16) / 2
+            val bh = mx >= bx && mx <= bx + bw && my >= by && my <= by + 16
+            roundedRectRing(ctx, bx, by, bw, 16, 6, 1, ScreenTheme.ink(if (bh) 0x24 else 0x14), ScreenTheme.ink(if (bh) 0x40 else 0x26))
+            st(ctx, tr, "+ Gap", bx + 8, by + 4, TEXT_COLOR)
             val list = drag ?: getter()
             for ((i, s) in list.withIndex()) {
                 val ry = sy + ITEM_HEIGHT + i * ROW
@@ -4829,10 +4834,16 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             }
         }
         override fun onClick(mx: Int, my: Int, leftX: Int, rightX: Int, sy: Int, btn: Int): Boolean {
-            if (btn != 0) return false
             val list = getter()
-            val i = (my - sy - ITEM_HEIGHT).let { if (it < 0) return false else it / ROW }
+            if (my < sy + ITEM_HEIGHT) {
+                val tr = Minecraft.getInstance().font ?: return false
+                if (btn != 0 || mx < rightX - stw(tr, "+ Gap") - 18) return false
+                setter(list + gap); return true
+            }
+            val i = (my - sy - ITEM_HEIGHT) / ROW
             if (i >= list.size) return false
+            if (btn == 1 && list[i] == gap) { setter(list.filterIndexed { j, _ -> j != i }); return true }
+            if (btn != 0) return false
             drag = list.toMutableList(); dragIdx = i
             return true
         }

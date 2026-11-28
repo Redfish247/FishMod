@@ -522,17 +522,15 @@ object CustomScoreboard {
     val ITEMS = listOf("Header", "Server", "Date", "Time", "Location", "Level", "Purse", "Bank", "Bits", "Gems", "Currencies",
         "Pet", "Arrows", "Accessory Power", "Slayer", "Area", "Powder", "Mayor", "Minister", "Party")
     const val DEFAULT_LAYOUT = "Header,Server,Gap,Date,Time,Location,Gap,Level,Purse,Bank,Bits,Gems,Currencies,Gap,Pet,Arrows,Accessory Power,Gap,Slayer,Gap,Area,Gap,Powder,Gap,Mayor,Minister,Gap,Party"
-    private const val GAPS = 9
 
     fun layout(): List<String> {
         val out = ArrayList<String>()
         for (t in FishSettings.sbLayout.split(",")) {
             val k = t.trim()
-            if (k.equals(GAP, true)) { if (out.count { it == GAP } < GAPS) out.add(GAP) }
+            if (k.equals(GAP, true)) out.add(GAP)
             else ITEMS.firstOrNull { it.equals(k, true) }?.takeIf { it !in out }?.let { out.add(it) }
         }
         out.addAll(ITEMS.filter { it !in out })
-        repeat(GAPS - out.count { it == GAP }) { out.add(GAP) }
         return out
     }
 
