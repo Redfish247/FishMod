@@ -347,7 +347,8 @@ object CustomScoreboard {
         }
 
         if (FishSettings.sbSectionLevel) (if (ex) exLevel() else stickyLevel(mc))?.let { put("Level", it) }
-        take { PURSE.containsMatchIn(it.s) }?.let { if (FishSettings.sbSectionPurse) put("Purse", kv(it.s, "§6")) }
+        val purse = take { PURSE.containsMatchIn(it.s) }?.s?.also { if (!ex) lastPurse = it } ?: if (ex) null else lastPurse
+        if (purse != null && FishSettings.sbSectionPurse) put("Purse", kv(purse, "§6"))
         val bank = take { ScoreboardSection.classify(it.s) == ScoreboardSection.BANK }?.let { bare(it.s) }
             ?: (if (ex) null else tabValue(TAB_BANK))?.let { "Bank: $it" }
         if (bank != null && FishSettings.sbSectionPurse) put("Bank", kv(bank, "§6"))
@@ -472,6 +473,7 @@ object CustomScoreboard {
     }
 
     private val sidePowder = HashMap<String, String>()
+    private var lastPurse: String? = null
     private val powderLast = HashMap<String, Long>()
     private val powderGain = HashMap<String, Long>()
     private val powderGainAt = HashMap<String, Long>()
