@@ -34,7 +34,7 @@ object ExprParser {
     private fun product(r: Reader): Double {
         var v = power(r)
         while (true) v = when {
-            r.eat('*') -> v * power(r)
+            r.eat('*') || r.eat('x') || r.eat('X') -> v * power(r)
             r.eat('/') -> v / power(r)
             else -> return v
         }

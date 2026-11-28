@@ -835,7 +835,7 @@ object FishSettings {
     @ConfigValue @JvmField var slotLockingOutline: Boolean = true
 
     @ConfigValue @JvmField var inventorySearchEnabled: Boolean = false
-    @ConfigValue @JvmField var inventorySearchAlwaysShow: Boolean = false
+    @ConfigValue @JvmField var inventorySearchAlwaysShow: Boolean = true
     @ConfigValue @JvmField var inventorySearchHighlight: Boolean = true
     @ConfigValue @JvmField var inventorySearchX: Int = -1
     @ConfigValue @JvmField var inventorySearchY: Int = -1
