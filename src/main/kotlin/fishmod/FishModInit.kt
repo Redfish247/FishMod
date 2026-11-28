@@ -1531,6 +1531,13 @@ class FishModInit : ClientModInitializer {
             { fishmod.utils.config.values.FishSettings.customScoreboardEnabled }
         )
 
+        listOf(
+            "Dungeon Map", "Dungeon Map Info", "Dungeon Score Title", "Boss Tick Clock", "Crystal Not Placed", "Crystal Respawn",
+            "Device Done", "Est. Total (follows Splits)", "Goldor Splits", "LB Release Timer", "Melody Callout", "Necron Drag Timer",
+            "Necron Drop Lava/Platform", "Necron LB Timer", "P3 Section", "PB Pace", "Pillar Blast Timer", "Players Leaped", "Puzzles",
+            "Py Tick Timer", "Run Splits", "Section Cleared", "Section Count", "Storm Crush Banner", "Storm Kill Time",
+            "Terminal Tracker", "Terminals Open In",
+        ).forEach { FishHudEditor.onlyWhen(it) { fishmod.utils.SkyblockLocation.inDungeon() } }
         fishmod.features.dungeon.map.MapHud.registerPreview()
         fishmod.features.dungeon.map.MapInfoHud.registerPreview()
         FishHudEditor.register(
