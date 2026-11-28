@@ -5159,6 +5159,10 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             fishmod.features.achievements.AchMenu.describe(name)?.let { return it }
             return when (name) {
                 "Chat" -> "Smart Copy, Compact Chat, Infinite History, Search, Filter"
+                "Chat Emotes" -> "Type :shrug:, :tableflip:, <3, o/ and more in chat; they turn into emotes when sent"
+                "Borderless Fullscreen" -> "Fullscreen as a borderless window, so alt-tab is instant"
+                "Custom Cape" -> "Draw or pick your own cape; other FishMod users see it"
+                "Stonks Auction" -> "Price per Stonk next to each Minimum Bid in Richard's Stonks Auction"
                 "Mod Prefix" -> "Tag FishMod's chat output with a prefix"
                 "Inventory Buttons" -> "Clickable command buttons in your inventory"
                 "Smart Copy Chat" -> "Right-click a chat line to copy it"
