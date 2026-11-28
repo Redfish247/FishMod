@@ -22,6 +22,9 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.resources.Identifier
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.level.block.AbstractChestBlock
+import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import java.io.File
 import fishmod.features.mining.MiningSettings as S
 
@@ -65,6 +68,7 @@ object MiningProfitTracker {
     private var lastLootMs = 0L
     private var lastActivityMs = 0L
     private var lastBreakMs = 0L
+    private var lastChestMs = 0L
     private var lastTickMs = 0L
     private var scroll = 0
 
@@ -79,6 +83,13 @@ object MiningProfitTracker {
             false
         }
         Mining.breakListeners += Mining.BreakListener { _, _, _ -> lastActivityMs = System.currentTimeMillis(); lastBreakMs = lastActivityMs }
+
+        UseBlockCallback.EVENT.register(UseBlockCallback { _, level, _, hit ->
+            if (S.miningProfit && Mining.inMiningIsland() && level.getBlockState(hit.blockPos).block is AbstractChestBlock<*>) {
+                lastChestMs = System.currentTimeMillis(); lastActivityMs = lastChestMs
+            }
+            InteractionResult.PASS
+        })
 
         FishHudEditor.register("Mining Profit", { S.miningProfitHudX }, { S.miningProfitHudX = it },
             { S.miningProfitHudY }, { S.miningProfitHudY = it }, 180, 120, { S.miningProfitHudScale }, { S.miningProfitHudScale = it },
@@ -277,14 +288,19 @@ object MiningProfitTracker {
         }
         val prev = invSnap
         invSnap = cur
-        if (prev == null || now - lastBreakMs > 3000) return
+        val chestOpen = now - lastChestMs <= 3000
+        if (prev == null || (now - lastBreakMs > 3000 && !chestOpen)) return
+        val cat = if (chestOpen && lastChestMs >= lastBreakMs) Cat.CHEST else Cat.MINING
         for ((id, n) in cur) {
             val d = (n - (prev[id] ?: 0)).toLong()
-            if (d <= 0 || id.startsWith("ENCHANTED_")) continue
+            if (d <= 0 || (id.startsWith("ENCHANTED_") && cat == Cat.MINING)) continue
             val name = names[id] ?: continue
-            if (!trackable(name)) continue
+            if (!trackable(name)) {
+                fishmod.utils.debug.FishDebug.LOGGER.debug("[MiningProfit] inventory gain '{}' x{} (id={}) not trackable, no price id", name, d, id)
+                continue
+            }
             val rest = consumePending(name, d, now)
-            if (rest > 0) add(Cat.MINING, name, rest)
+            if (rest > 0) add(cat, name, rest)
         }
     }
 

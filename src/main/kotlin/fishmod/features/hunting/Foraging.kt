@@ -131,7 +131,7 @@ object Foraging {
             val n = m.groupValues[2].replace(",", "").toLongOrNull() ?: continue
             val name = m.groupValues[3].trim()
             val id = ItemsDb.idFor(name) ?: ItemsDb.idFor(name.trimStart { !it.isLetterOrDigit() }) ?: continue
-            if (!ProfitTrackerKit.inSacks(id, "Foraging")) continue
+            if (!ProfitTrackerKit.inSacks(id, "Foraging", "Enchanted Foraging", "Jungle")) continue
             names.putIfAbsent(id, name.trimStart { !it.isLetterOrDigit() })
             add(id, n)
         }
@@ -147,7 +147,7 @@ object Foraging {
 
     private fun isLog(id: String) = id == "LOG" || id.startsWith("LOG:") || id.startsWith("LOG_") || id.endsWith("_LOG") || id.contains("_LOG:")
 
-    private fun price(id: String): Double = CroesusPrices.bazaarPrice(id, true) ?: ItemsDb.npcSellPriceFor(id)
+    private fun price(id: String): Double = CroesusPrices.bazaarPrice(id, true)?.takeIf { it > 0 } ?: CroesusPrices.price(id).takeIf { it > 0 } ?: ItemsDb.npcSellPriceFor(id)
 
     private fun rate(v: Double) = ProfitTrackerKit.perHour(v, activeMs)
 

@@ -61,7 +61,8 @@ object ShardTracker {
         FLOOR.find(s)?.let { add(it.groupValues[1], 1); return }
         HIVE.find(s)?.let { add(it.groupValues[1], 1); return }
         CONTRIB.find(s)?.let { add(it.groupValues[1], 1); return }
-        SENT.find(s)?.let { if (now - lastOtherMs > 3000 && now - lastGainMs > 3000) add(it.groupValues[1], 1) }
+        SENT.find(s)?.let { if (now - lastOtherMs > 3000 && now - lastGainMs > 3000) add(it.groupValues[1], 1); return }
+        if (s.contains(" Shard")) fishmod.utils.debug.FishDebug.LOGGER.debug("[ShardTracker] unmatched shard line: {}", s)
     }
 
     private fun add(name: String, n: Int) {
