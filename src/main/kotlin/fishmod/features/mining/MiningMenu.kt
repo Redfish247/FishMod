@@ -100,8 +100,7 @@ object MiningMenu {
         col.features.add(comm)
 
         val chest = Feature("Powder Chest Overlay", S::class.java, "miningChests")
-        chest.sub.add(ToggleSetting("Line", "Line to each chest", S::class.java, "miningChestLine"))
-        chest.sub.add(ColorPickerSetting("Color", "", S::class.java, "miningChestColor"))
+        chest.sub.add(ToggleSetting("Line", "Line to the closest chest", S::class.java, "miningChestLine"))
         chest.sub.add(SliderIntSetting("Opacity %", "", S::class.java, "miningChestOpacity", 5, 100))
         chest.sub.add(SliderIntSetting("Line Width", "", S::class.java, "miningChestLineWidth", 1, 10).gatedBy { S.miningChestLine })
         col.features.add(chest)
@@ -156,7 +155,7 @@ object MiningMenu {
         "Mining Profit Tracker" -> "Corpses, mining, fossils, nucleus and chest profit"
         "Mining Abilities" -> "Ready title, Pickobulus overlay, Maniac Miner, SkyMall"
         "Commissions" -> "Commission HUD, completed title and menu highlight"
-        "Powder Chest Overlay" -> "Boxes and lines to Crystal Hollows treasure chests"
+        "Powder Chest Overlay" -> "Boxes fade green to red as treasure chests despawn, line to the closest"
         "Corpse Announcer" -> "Party chat once per corpse you see in a mineshaft"
         "Mineshaft Timer" -> "HUD with time spent in the current mineshaft"
         "Waypoint Routes" -> "Your own route of points, walked in order (works anywhere)"

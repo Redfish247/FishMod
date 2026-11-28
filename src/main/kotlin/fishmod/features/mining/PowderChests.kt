@@ -40,13 +40,23 @@ object PowderChests {
             val lvl = Minecraft.getInstance().level
             chests.entries.removeIf { now - it.value > TTL_MS || (lvl != null && !lvl.getBlockState(it.key).`is`(Blocks.CHEST)) }
             val start = Mining.lineStart()
-            for (p in chests.keys) {
+            val pp = Minecraft.getInstance().player?.position()
+            val nearest = if (pp == null) null else chests.keys.minByOrNull { Vec3.atCenterOf(it).distanceToSqr(pp) }
+            for ((p, t) in chests) {
+                val col = ageColor((now - t).toFloat() / TTL_MS)
                 val b = AABB(p.x + 0.0625, p.y.toDouble(), p.z + 0.0625, p.x + 0.9375, p.y + 0.875, p.z + 0.9375)
-                FishDraw.fillBox(ps, vc, b, Mining.alpha(S.miningChestColor, S.miningChestOpacity))
-                Mining.outline(ps, vc, b, Mining.alpha(S.miningChestColor, 100), 2f)
-                if (S.miningChestLine) FishDraw.screenLine(ps, vc, start, Vec3.atCenterOf(p), Mining.alpha(S.miningChestColor, 100), S.miningChestLineWidth.toFloat())
+                FishDraw.fillBox(ps, vc, b, Mining.alpha(col, S.miningChestOpacity))
+                Mining.outline(ps, vc, b, Mining.alpha(col, 100), 2f)
+                if (S.miningChestLine && p == nearest) FishDraw.screenLine(ps, vc, start, Vec3.atCenterOf(p), Mining.alpha(col, 100), S.miningChestLineWidth.toFloat())
             }
         }
+    }
+
+    private fun ageColor(f: Float): Int {
+        val k = f.coerceIn(0f, 1f)
+        val r = (255 * minOf(1f, k * 2)).toInt()
+        val g = (255 * minOf(1f, (1 - k) * 2)).toInt()
+        return (0xFF shl 24) or (r shl 16) or (g shl 8)
     }
 
     private fun onBlock(pos: BlockPos, st: BlockState) {
