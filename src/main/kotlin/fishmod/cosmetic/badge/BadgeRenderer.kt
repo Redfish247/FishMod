@@ -69,12 +69,16 @@ object BadgeRenderer {
     @JvmStatic
     fun insertKnown(component: Component?, uuidNoDashes: String?): Component? {
         if (component == null || uuidNoDashes == null) return component
-        val defs = BadgeManager.badgesFor(uuidNoDashes)
-        if (defs.isEmpty()) return component
         val segs = segments(component)
         if (segs.isEmpty()) return component
         val (cleanStr, mapToFull, fullLen) = cleanFor(segs)
         val m = LEVEL_ANYWHERE.find(cleanStr)
+        val defs = BadgeManager.badgesFor(uuidNoDashes).ifEmpty {
+            val name = NAME_AFTER.find(if (m != null) cleanStr.substring(m.range.last + 1) else cleanStr)?.groupValues?.get(1)
+            val u = name?.let { BadgeManager.uuidForName(it) ?: selfUuidForNick(it) }
+            if (u == null) emptyList() else BadgeManager.badgesFor(u)
+        }
+        if (defs.isEmpty()) return component
         val insertAt = if (m != null) mapToFull[m.range.last] + 1 else 0
         return FishDiag.guard("BadgeRenderer.1", "nametag badge splice failed at $insertAt/$fullLen") { spliceAtFullOffset(segs, fullLen, insertAt, badgesComponent(defs, leadingSpace = m != null)) } ?: component
     }
