@@ -56,7 +56,7 @@ object HubWarpMap {
 
     private fun mapWarps() = arrayOf(
         Warp("skull", 0.656, 0.23), Warp("smold", 0.692, 0.288), Warp("drag", 0.182, 0.425),
-        Warp("void", 0.316, 0.41), Warp("end", 0.299, 0.463), Warp("murk", 0.087, 0.498),
+        Warp("void", 0.277, 0.40), Warp("end", 0.299, 0.463), Warp("murk", 0.087, 0.498),
         Warp("galatea", 0.179, 0.539), Warp("jungle", 0.273, 0.544), Warp("isle", 0.42, 0.478),
         Warp("nest", 0.445, 0.509), Warp("arachne", 0.36, 0.55), Warp("spider", 0.406, 0.610),
         Warp("howl", 0.298, 0.593), Warp("park", 0.304, 0.643), Warp("castle", 0.271, 0.646),
