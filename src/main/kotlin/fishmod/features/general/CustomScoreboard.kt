@@ -521,7 +521,7 @@ object CustomScoreboard {
     const val GAP = "Gap"
     val ITEMS = listOf("Header", "Server", "Date", "Time", "Location", "Level", "Purse", "Bank", "Bits", "Gems", "Currencies",
         "Pet", "Arrows", "Accessory Power", "Slayer", "Area", "Powder", "Mayor", "Minister", "Party")
-    const val DEFAULT_LAYOUT = "Header,Server,Gap,Date,Time,Location,Gap,Level,Purse,Bank,Bits,Gems,Currencies,Gap,Pet,Arrows,Accessory Power,Gap,Slayer,Gap,Area,Gap,Powder,Gap,Mayor,Minister,Gap,Party"
+    const val DEFAULT_LAYOUT = "Header,Server,Gap,Date,Time,Location,Area,Gap,Level,Purse,Bank,Bits,Gems,Currencies,Gap,Pet,Arrows,Accessory Power,Gap,Slayer,Gap,Powder,Gap,Mayor,Minister,Gap,Party"
 
     private fun on(k: String): Boolean = with(FishSettings) { when (k) {
         "Header" -> sbSectionHeader; "Server" -> sbSectionServer; "Date" -> sbSectionDate; "Time" -> sbSectionTime
