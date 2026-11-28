@@ -126,7 +126,7 @@ object HubWarpMap {
         val eye = Minecraft.getInstance().cam.position()
         for (w in SIDE_WARPS) if (w !== h) {
             val dx = if (w.icon != null) 0.12 * Math.signum(width) else 0.0
-            text(ctx, ps, w.label, Vec3(wx(w) + dx, wy(w) - PIN_R * 1.5, z(0.03)), eye, false)
+            text(ctx, ps, w.label, Vec3(wx(w) + dx, wy(w) - PIN_R * 0.4, z(0.03)), eye, false)
         }
         if (h != null) text(ctx, ps, Component.literal("§f/warp ").append(h.label), Vec3(wx(h), wy(h) + PIN_R * 6.5, z(0.05)), eye, true)
     }
