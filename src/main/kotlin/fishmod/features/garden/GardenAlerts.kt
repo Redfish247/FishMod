@@ -29,10 +29,10 @@ object GardenAlerts {
 
     val CROP_DROPS = listOf("Cropie", "Squash", "Fermento", "Helianthus", "Burrowing Spores")
 
-    fun cropPicked(text: String) = S.gardenAlertCrops && CROP_DROPS.none { text.contains(it, true) }.let { unknown ->
+    fun cropPicked(text: String) = CROP_DROPS.none { text.contains(it, true) }.let { unknown ->
         unknown || names(S.gardenAlertCropList).any { text.contains(it, true) } }
 
-    fun rewardPicked(text: String) = S.gardenAlertRewards && names(S.gardenAlertRewardList).any { text.contains(it, true) }
+    fun rewardPicked(text: String) = names(S.gardenAlertRewardList).any { text.contains(it, true) }
 
     fun show(title: String, sub: String, sound: Boolean = true) {
         if (!S.gardenAlert) return
@@ -44,8 +44,8 @@ object GardenAlerts {
     private fun alertLines(t: Pair<String, String>) = listOf(t.first, t.second).filter { it.isNotEmpty() }
 
     private fun example(): List<String> = when {
-        S.gardenAlertCrops && S.gardenRareCrop && S.gardenRareCropTitle -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
-        S.gardenAlertRewards && S.gardenRareRewardWarn ->alertLines(Visitors.rareRewardAlert("Overgrown Grass"))
+        S.gardenRareCrop && S.gardenRareCropTitle -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
+        S.gardenRareRewardWarn -> alertLines(Visitors.rareRewardAlert("Overgrown Grass"))
         else -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
     }
 

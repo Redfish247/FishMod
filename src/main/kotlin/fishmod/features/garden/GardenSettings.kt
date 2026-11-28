@@ -58,8 +58,6 @@ object GardenSettings {
     @ConfigValue @JvmField var gardenTitleY: Int = 60
     @ConfigValue @JvmField var gardenTitleScale: Double = 1.6
     @ConfigValue @JvmField var gardenAlertSeconds: Int = 4
-    @ConfigValue @JvmField var gardenAlertCrops: Boolean = true
-    @ConfigValue @JvmField var gardenAlertRewards: Boolean = true
     @ConfigValue @JvmField var gardenAlertCropList: String = "Cropie, Squash, Fermento, Helianthus, Burrowing Spores"
     @ConfigValue @JvmField var gardenAlertRewardList: String = "Flowering Bouquet, Overgrown Grass, Green Bandana, Dedication, Music Rune, Space Helmet, Cultivating, Replenish, Delicate, Copper Dye, Jungle Key, Fruit Bowl, Harbinger Potion, Pet Cake"
     @ConfigValue @JvmField var gardenAlertX: Int = 300
