@@ -1094,7 +1094,7 @@ object FishSettings {
     @ConfigValue @JvmField var sbSectionHeader: Boolean = true
     @ConfigValue @JvmField var sbHeaderIrlTime: Boolean = false
     @ConfigValue @JvmField var sbSectionServer: Boolean = true
-    @ConfigValue @JvmField var customScoreboardAnchor: String = "Custom"
+    @ConfigValue @JvmField var customScoreboardAnchor: String = "Middle Right"
     @ConfigValue @JvmField var customScoreboardRadius: Int = 0
     @ConfigValue @JvmField var customScoreboardImage: String = ""
     @ConfigValue @JvmField var customScoreboardImageAlpha: Int = 255
