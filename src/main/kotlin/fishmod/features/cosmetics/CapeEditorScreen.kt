@@ -50,11 +50,14 @@ class CapeEditorScreen(
             face(1, 0, 10, 1, floatArrayOf(-5f, -8f, 0.5f), ex, mz, my)
             face(11, 0, 10, 1, floatArrayOf(-5f, 8f, -0.5f), ex, ez, ey)
         }
+        val ON_CAPE: Set<Int> = TEXELS.mapTo(HashSet()) { it.tex }
+        val BUTTONS = listOf("Clear", "Brush", "Fill", "Pick", "Done")
     }
 
     private val px = initial.copyOf()
     private var color = CrosshairEditorScreen.PALETTE[0]
     private var mode = 0
+    private var tool = 1
     private var yaw = 0.35f
     private var pitch = -0.25f
     private val pad = 12
@@ -66,8 +69,10 @@ class CapeEditorScreen(
     private val viewY get() = panelY + pad + 30
     private val palY get() = viewY + VIEW + 8
     private val btnY get() = palY + SW * 2 + 10
-    private val btnW = 60
+    private val btnGap = 4
+    private val btnW get() = (panelW - pad * 2 - btnGap * (BUTTONS.size - 1)) / BUTTONS.size
     private val btnH = 18
+    private fun btnX(i: Int) = viewX + i * (btnW + btnGap)
 
     override fun init() {
         val vw = (this.width / UiScale.factor()).toInt()
@@ -119,20 +124,44 @@ class CapeEditorScreen(
         return true
     }
 
+    private fun applyOnce(mx: Int, my: Int) {
+        val t = pick(mx, my) ?: return
+        val c = if (mode == 1) color or 0xFF000000.toInt() else base
+        if (tool == 3) { color = px[t.tex] or 0xFF000000.toInt(); return }
+        val old = px[t.tex]
+        if (old == c) return
+        val stack = ArrayDeque<Int>().apply { add(t.tex) }
+        while (stack.isNotEmpty()) {
+            val i = stack.removeLast()
+            if (i !in ON_CAPE || px[i] != old) continue
+            px[i] = c
+            if (i % W > 0) stack.add(i - 1)
+            if (i % W < W - 1) stack.add(i + 1)
+            stack.add(i - W); stack.add(i + W)
+        }
+    }
+
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
         val mx = UiScale.vx(click.x())
         val my = UiScale.vx(click.y())
         if (ScreenTheme.inside(mx, my, viewX, viewY, VIEW, VIEW)) {
             mode = if (pick(mx, my) == null) 3 else if (click.button() == 1) 2 else 1
-            if (mode != 3) paintAt(mx, my)
+            if (mode != 3) { if (tool == 1) paintAt(mx, my) else { applyOnce(mx, my); mode = 0 } }
             return true
         }
         val pal = CrosshairEditorScreen.PALETTE
         for (k in pal.indices) {
             if (ScreenTheme.inside(mx, my, viewX + (k % 8) * (SW + 4), palY + (k / 8) * (SW + 2), SW, SW)) { color = pal[k]; return true }
         }
-        if (ScreenTheme.inside(mx, my, viewX, btnY, btnW, btnH)) { px.fill(base); return true }
-        if (ScreenTheme.inside(mx, my, panelX + panelW - pad - btnW, btnY, btnW, btnH)) { onClose(); return true }
+        for (i in BUTTONS.indices) {
+            if (!ScreenTheme.inside(mx, my, btnX(i), btnY, btnW, btnH)) continue
+            when (i) {
+                0 -> px.fill(base)
+                BUTTONS.size - 1 -> onClose()
+                else -> tool = i
+            }
+            return true
+        }
         return super.mouseClicked(click, doubled)
     }
 
@@ -174,7 +203,7 @@ class CapeEditorScreen(
         ScreenTheme.nPanel(panelX, panelY, panelX + panelW, panelY + panelH, 10, BG, BORDER)
         UiRecorder.fillRect((panelX + 10).toFloat(), panelY.toFloat(), (panelW - 20).toFloat(), 2f, ScreenTheme.ACCENT)
         UiRecorder.textBold("Draw Cape", (panelX + pad).toFloat(), (panelY + pad).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
-        UiRecorder.text("Drag around the cape to spin · Left paint · Right erase", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
+        UiRecorder.text("Drag around the cape to spin · Left colour · Right erase", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
         UiRecorder.fillRect(viewX.toFloat(), viewY.toFloat(), VIEW.toFloat(), VIEW.toFloat(), 0xFF1B1B1B.toInt())
         val hover = if (ScreenTheme.inside(mx, my, viewX, viewY, VIEW, VIEW)) pick(mx, my) else null
         for (s in visible()) {
@@ -182,7 +211,7 @@ class CapeEditorScreen(
             val x1 = s.sx + s.v[0] * S / 2f; val y1 = s.sy + s.v[1] * S / 2f
             val w = Math.hypot(s.u[0].toDouble(), s.u[1].toDouble()).toFloat() * S + 0.6f
             val c = if (s.t === hover) shade(color, 1f) else shade(px[s.t.tex], s.light)
-            UiRecorder.line(x0, y0, x1, y1, w, c)
+            UiRecorder.line(x0, y0, x1, y1, w, c, square = true)
         }
         val pal = CrosshairEditorScreen.PALETTE
         for (k in pal.indices) {
@@ -191,13 +220,14 @@ class CapeEditorScreen(
             if (pal[k] == color) UiRecorder.fillRect((sx - 1).toFloat(), (sy - 1).toFloat(), (SW + 2).toFloat(), (SW + 2).toFloat(), ScreenTheme.ACCENT)
             UiRecorder.fillRect(sx.toFloat(), sy.toFloat(), SW.toFloat(), SW.toFloat(), pal[k])
         }
-        button("Clear", viewX, mx, my)
-        button("Done", panelX + panelW - pad - btnW, mx, my)
+        for (i in BUTTONS.indices) button(BUTTONS[i], btnX(i), mx, my, i == tool)
     }
 
-    private fun button(label: String, x: Int, mx: Int, my: Int) {
+    private fun button(label: String, x: Int, mx: Int, my: Int, active: Boolean) {
         val hov = ScreenTheme.inside(mx, my, x, btnY, btnW, btnH)
-        ScreenTheme.nRoundedRect(x, btnY, btnW, btnH, btnH / 2, if (hov) ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT)
+        val bg = if (active || hov) ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT
+        if (active) ScreenTheme.nRoundedRect(x - 1, btnY - 1, btnW + 2, btnH + 2, btnH / 2 + 1, ScreenTheme.TEXT_COLOR)
+        ScreenTheme.nRoundedRect(x, btnY, btnW, btnH, btnH / 2, bg)
         val size = 7.5f
         UiRecorder.textBold(label, x + btnW / 2f - UiRecorder.textWidth(label, size) / 2f, btnY + (btnH - size) / 2f, size, ScreenTheme.onAccent())
     }

@@ -149,7 +149,7 @@ object UiRenderer {
         vert(x2, y2, 0f, 0f, 0f, 0f, ZERO, color, color, MODE_SOLID, 0f, 0f, 0f, 0f, 0f)
     }
 
-    fun line(x0: Float, y0: Float, x1: Float, y1: Float, width: Float, color: Int) {
+    fun line(x0: Float, y0: Float, x1: Float, y1: Float, width: Float, color: Int, square: Boolean = false) {
         val dx = x1 - x0; val dy = y1 - y0
         val len = Math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
         if (len.isNaN() || width.isNaN()) FishDiag.fail("UiRenderer.18", "line() given NaN ($x0,$y0)->($x1,$y1) w=$width")
@@ -158,8 +158,9 @@ object UiRenderer {
         val hw = width / 2f
         val pad = hw + 1f
         val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2
-        val hl = len / 2 + hw
-        radTmp[0] = hw; radTmp[1] = hw; radTmp[2] = hw; radTmp[3] = hw
+        val r = if (square) 0f else hw
+        val hl = len / 2 + r
+        radTmp[0] = r; radTmp[1] = r; radTmp[2] = r; radTmp[3] = r
         ensure(6)
         fun v(s: Float, t: Float) {
             val px = cx + ux * s - uy * t
