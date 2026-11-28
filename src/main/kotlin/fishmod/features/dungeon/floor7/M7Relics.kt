@@ -184,8 +184,9 @@ object M7Relics {
     }
 
     private fun renderBox(matrices: PoseStack, vc: VertexConsumer) {
-        if (!Floor7Settings.relicStartHud || !Floor7Settings.relicHighlight || !SkyblockLocation.inDungeon() || !BossPhase.inP5()) return
+        if (!Floor7Settings.relicStartHud || !Floor7Settings.relicHighlight || !SkyblockLocation.inDungeon() || SkyblockLocation.`in`(SkyblockLocation.KUUDRA) || !BossPhase.inP5() || ownPlaced) return
         val relic = heldRelic() ?: return
+        if (relic in placed) return
         val c = relic.cauldron
         val box = AABB(c.x - 0.5, c.y - 0.5, c.z - 0.5, c.x + 0.5, c.y + 0.5, c.z + 0.5)
         FishDraw.renderFilled(matrices, vc, box, FishDraw.toFloats((0x66 shl 24) or (relic.argb and 0xFFFFFF)))
