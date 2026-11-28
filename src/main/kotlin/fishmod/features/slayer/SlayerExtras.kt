@@ -1,7 +1,6 @@
 package fishmod.features.slayer
 
 import fishmod.features.slayer.EndAlertSettings as S
-import fishmod.features.fishing.FishingEvents
 import fishmod.utils.FishUtil
 import fishmod.utils.TextStrip
 import net.minecraft.client.Minecraft
@@ -23,6 +22,7 @@ object SlayerExtras {
 
     // from SkyHanni (SlayerApi: cocoons burst after 5s)
     private const val COCOON_MS = 5_000L
+    private val COCOON_RE = Regex("CAUGHT! You cocooned (?:an? )?(.+?)!")
     // from SkyHanni (SummoningMobManager)
     private val RECALL = Regex("^The Seraph recalled your (\\d+) summoned allies!$")
 
@@ -38,8 +38,8 @@ object SlayerExtras {
             }
             false
         }
-        FishingEvents.seaCreature.register { e ->
-            if (S.cocoonTimer && e.cocoon) pendingCatch.add(e.creature.name to System.currentTimeMillis())
+        FishEvents.chat.register { c ->
+            if (S.cocoonTimer) COCOON_RE.find(c.chatPlain)?.let { pendingCatch.add(it.groupValues[1] to System.currentTimeMillis()) }
             false
         }
         FishEvents.worldChange.register { cocoons.clear(); pendingCatch.clear(); slayerCocoon = null; false }
