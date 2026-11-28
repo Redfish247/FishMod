@@ -38,7 +38,7 @@ object DevReload {
             if (!gate.alive) return@newProxyInstance when {
                 m.returnType == java.lang.Boolean.TYPE || m.returnType == java.lang.Boolean::class.java -> true
                 a.isNotEmpty() && a[0] != null && m.returnType.isInstance(a[0]) -> a[0]
-                else -> null
+                else -> runCatching { m.returnType.getField("PASS").get(null) }.getOrNull()
             }
             try { m.invoke(listener, *a) } catch (e: InvocationTargetException) { throw e.targetException }
         } as T

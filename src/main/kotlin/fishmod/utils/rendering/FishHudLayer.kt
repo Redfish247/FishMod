@@ -40,8 +40,9 @@ object FishHudLayer {
     private val tabBox = Box()
     private var tabSeenMs = 0L
 
-    @JvmStatic fun addLast(id: Identifier, el: HudElement) = HudElementRegistry.addLast(id, wrap(id, el))
-    @JvmStatic fun addFirst(id: Identifier, el: HudElement) = HudElementRegistry.addFirst(id, wrap(id, el))
+    private val added = HashSet<Identifier>()
+    @JvmStatic fun addLast(id: Identifier, el: HudElement) { if (added.add(id)) HudElementRegistry.addLast(id, wrap(id, el)) else HudElementRegistry.replaceElement(id) { wrap(id, el) } }
+    @JvmStatic fun addFirst(id: Identifier, el: HudElement) { if (added.add(id)) HudElementRegistry.addFirst(id, wrap(id, el)) else HudElementRegistry.replaceElement(id) { wrap(id, el) } }
 
     @JvmStatic fun onElement(r: ScreenRectangle?) {
         if (r == null) return

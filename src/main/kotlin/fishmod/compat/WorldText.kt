@@ -45,8 +45,12 @@ object WorldText {
     private val view = Matrix4f()
     private val proj = Matrix4f()
 
+    private var inited = false
+
     @JvmStatic
     fun init() {
+        if (inited) return
+        inited = true
         HudElementRegistry.addFirst(Identifier.fromNamespaceAndPath("fishmod", "world_text")) { g, _ ->
             if (shownN == 0) return@addFirst
             try {
