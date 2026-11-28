@@ -4831,7 +4831,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 val ty = ry + 3
                 if (s == gap) st(ctx, tr, "- - - gap - - -", leftX + 10, ty, SUBTEXT_COLOR)
                 else st(ctx, tr, s, leftX + 10, ty, TEXT_COLOR)
-                st(ctx, tr, "::", rightX - 10 - stw(tr, "::"), ty, SUBTEXT_COLOR)
+                for (dx in intArrayOf(rightX - 14, rightX - 10)) for (dy in intArrayOf(ry + 3, ry + 7)) ctx.fill(dx, dy, dx + 2, dy + 2, SUBTEXT_COLOR)
             }
         }
         override fun onClick(mx: Int, my: Int, leftX: Int, rightX: Int, sy: Int, btn: Int): Boolean {
