@@ -566,7 +566,8 @@ object CustomScoreboard {
         }
         if (FishSettings.sbSectionArrows) {
             val n = if (ex) 1234L else fishmod.features.extras.ArrowHud.count
-            if (n >= 0) out.add(Component.literal("§fArrows: §a%,d".format(n)))
+            val type = if (ex) "Flint Arrow" else fishmod.features.extras.ArrowHud.type
+            if (n >= 0) out.add(Component.literal("§fArrows: §a%,d".format(n) + (if (type != "Unknown") " §7($type)" else "")))
         }
         if (FishSettings.sbSectionMp) (if (ex) "1,234" else apiMp())?.let { out.add(Component.literal("§fAccessory Power: §6$it")) }
         return out
