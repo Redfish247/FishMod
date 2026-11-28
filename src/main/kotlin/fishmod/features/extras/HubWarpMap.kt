@@ -24,8 +24,8 @@ object HubWarpMap {
             else Component.empty().append(Component.`object`(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
     }
 
-    private const val PIN_R = 0.045
-    private const val HIT_R2 = 0.01
+    private const val PIN_R = 0.055
+    private const val HIT_R2 = 0.0225
     private val ZONE = AABB(-8.0, 66.0, -18.0, 10.0, 79.0, -5.5)
     private const val SEGMENTS = 12
     private val COS = DoubleArray(SEGMENTS + 1) { Math.cos(it * 2 * Math.PI / SEGMENTS) }
@@ -110,7 +110,7 @@ object HubWarpMap {
         val eye = Minecraft.getInstance().cam.position()
         for (w in ALL) if (w !== h) {
             val dx = if (w.icon != null) 0.12 * Math.signum(width) else 0.0
-            text(ctx, ps, w.label, Vec3(wx(w) + dx, wy(w) + PIN_R * 3.6, z(0.03)), eye, false)
+            text(ctx, ps, w.label, Vec3(wx(w) + dx, wy(w) - PIN_R * 1.5, z(0.03)), eye, false)
         }
         if (h != null) text(ctx, ps, Component.literal("§f/warp ").append(h.label), Vec3(wx(h), wy(h) + PIN_R * 6.5, z(0.05)), eye, true)
     }
