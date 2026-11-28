@@ -2047,7 +2047,7 @@ public class HypixelApi {
         } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.106", "uploadScale failed", ignored);}
     }
 
-    public static void uploadCape(String uuidNoDashes, String pngBase64) {
+    public static java.util.concurrent.CompletableFuture<Boolean> uploadCape(String uuidNoDashes, String pngBase64) {
         try {
             JsonObject o = new JsonObject();
             o.addProperty("uuid", uuidNoDashes);
@@ -2056,8 +2056,11 @@ public class HypixelApi {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(o.toString()))
                 .build();
-            HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString());
+            return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString())
+                .thenApply(r -> r.statusCode() == 200)
+                .exceptionally(t -> false);
         } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.cape1", "uploadCape failed", ignored);}
+        return java.util.concurrent.CompletableFuture.completedFuture(false);
     }
 
     public static void fetchCape(String hash, java.util.function.Consumer<byte[]> cb) {

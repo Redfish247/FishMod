@@ -140,7 +140,7 @@ object CustomCape {
         if (want == lastSent) return
         lastSent = want
         val b64 = if (want.isEmpty()) "" else try { Base64.getEncoder().encodeToString(Files.readAllBytes(OWN)) } catch (e: Exception) { "" }
-        HypixelApi.uploadCape(selfUuid, b64)
+        HypixelApi.uploadCape(selfUuid, b64).thenAccept { ok -> if (!ok && lastSent == want) lastSent = null }
     }
 
     private fun readFull(path: Path): IntArray? = try {
