@@ -2,7 +2,9 @@ package fishmod.features.fishing
 
 import com.google.gson.Gson
 import com.mojang.blaze3d.platform.InputConstants
+import fishmod.compat.curScreen
 import fishmod.features.FishModScreen.ButtonSetting
+import fishmod.features.FishModScreen.DropdownSetting
 import fishmod.features.FishModScreen.Column
 import fishmod.features.FishModScreen.Feature
 import fishmod.features.FishModScreen.InputIntSetting
@@ -43,7 +45,7 @@ object FishingTrackers {
         )
 
         FishingEvents.seaCreature.register(SeaCreatureHook { e ->
-            if (on()) FishingTrackerStore.onCatch(e.creature, e.count, e.cocoon, e.location, e.atMs)
+            if (on()) { lastCatchMs = System.currentTimeMillis(); FishingTrackerStore.onCatch(e.creature, e.count, e.cocoon, e.location, e.atMs) }
         })
         FishingEvents.rareDrop.register(RareDropHook { d ->
             if (on()) {
@@ -58,7 +60,7 @@ object FishingTrackers {
             }
             false
         }
-        FishEvents.worldChange.register(WorldHook { pendingDrops.clear(); if (S.fishingTrackers && Fishing.enabled()) FishingTrackerStore.onWorldChange(); false })
+        FishEvents.worldChange.register(WorldHook { pendingDrops.clear(); invSnap = null; if (S.fishingTrackers && Fishing.enabled()) FishingTrackerStore.onWorldChange(); false })
 
         ClientTickEvents.END_CLIENT_TICK.register {
             while (pauseKey.consumeClick()) {
@@ -67,6 +69,7 @@ object FishingTrackers {
                 FishingTrackerStore.setPaused(p)
                 FishMsg.send(if (p) "§b[Fishing] §fTrackers paused" else "§b[Fishing] §fTrackers resumed")
             }
+            if (on()) readInventory(System.currentTimeMillis()) else invSnap = null
             if (++castTicks >= CAST_POLL_TICKS) {
                 castTicks = 0
                 if (on() && FishingTrackerStore.hookLanded()) FishingTrackerStore.noteCast(System.currentTimeMillis())
@@ -111,7 +114,50 @@ object FishingTrackers {
                 val it = q.iterator()
                 while (n > 0 && it.hasNext()) { val e = it.next(); val take = minOf(n, e[0]); n -= take; e[0] -= take; if (e[0] <= 0) it.remove() }
             }
-            if (n > 0) FishingTrackerStore.onSackItem(item, n, n * fishmod.pv.price.ItemPricer.price(id!!))
+            if (n > 0) FishingTrackerStore.onSackItem(item, n, n * unitPrice(id!!))
+        }
+    }
+
+    private fun unitPrice(id: String): Double {
+        val p = fishmod.pv.price.ItemPricer.price(id)
+        return if (p > 0) p else fishmod.features.dungeon.trackers.CroesusPrices.price(id)
+    }
+
+    private var lastCatchMs = 0L
+    private var invSnap: HashMap<String, Int>? = null
+    private const val INV_WINDOW_MS = 4_000L
+    private val RARE_IDS: Set<String> by lazy { (RareDrops.ITEMS + RareDrops.BOOKS + RareDrops.DYES).map { it.id }.toSet() }
+
+    private fun readInventory(now: Long) {
+        val mc = net.minecraft.client.Minecraft.getInstance()
+        val p = mc.player
+        if (p == null || mc.curScreen != null) { invSnap = null; return }
+        val cur = HashMap<String, Int>()
+        val names = HashMap<String, String>()
+        for (i in 0 until 36) {
+            val st = p.inventory.getItem(i)
+            if (st.isEmpty) continue
+            val id = fishmod.utils.data.ItemTools.getId(st) ?: continue
+            cur[id] = (cur[id] ?: 0) + st.count
+            names.putIfAbsent(id, fishmod.utils.TextStrip.plain(st.hoverName.string).trim())
+        }
+        val prev = invSnap
+        invSnap = cur
+        if (prev == null || now - lastCatchMs > INV_WINDOW_MS) return
+        for ((id, n) in cur) {
+            val d = (n - (prev[id] ?: 0)).toLong()
+            if (d <= 0 || id in RARE_IDS || fishmod.features.ProfitTrackerKit.inSacks(id, *FISHING_SACKS)) continue
+            val name = names[id] ?: continue
+            if (name.endsWith("Bait", true)) continue
+            var left = d
+            pendingDrops[sackKey(name)]?.let { q ->
+                q.removeAll { now - it[1] > PENDING_MS }
+                val it = q.iterator()
+                while (left > 0 && it.hasNext()) { val e = it.next(); val take = minOf(left, e[0]); left -= take; e[0] -= take; if (e[0] <= 0) it.remove() }
+            }
+            if (left <= 0) continue
+            fishmod.utils.debug.FishDebug.LOGGER.debug("[FishingTracker] inventory drop {} x{} id={}", name, left, id)
+            FishingTrackerStore.onSackItem(name, left, left * unitPrice(id))
         }
     }
 
@@ -158,6 +204,7 @@ object FishingTrackers {
         f.sub.add(SliderIntSetting("Max Rows", "Rows per tracker list", S::class.java, "fishingTrackerLines", 1, 30).gatedBy { S.fishingScHud || S.fishingProfitHud || S.fishingAreaHud })
         f.sub.add(ToggleSetting("Sea Creature Tracker", "Counts per creature with percent, double hooks and cocoons", S::class.java, "fishingScHud"))
         f.sub.add(ToggleSetting("Profit Tracker", "Rare drop value, costs, net and coins per hour", S::class.java, "fishingProfitHud"))
+        f.sub.add(DropdownSetting("Bazaar Price", "Price used for bazaar items; AH items use their lowest BIN", arrayOf("Sell Offer", "Insta Sell", "NPC"), { S.fishingPriceMode }, { v -> S.fishingPriceMode = v; FishingTrackerStore.version++ }).gatedBy { S.fishingProfitHud })
         f.sub.add(InputIntSetting("Cost Per Catch", "Coins spent per sea creature (bait), subtracted from profit", S::class.java, "fishingCostPerCatch").gatedBy { S.fishingProfitHud })
         f.sub.add(ToggleSetting("Efficiency Tracker", "Sea creatures and catches per hour", S::class.java, "fishingEffHud"))
         f.sub.add(ToggleSetting("Barn Fishing Timer", "Time and count since you started filling the barn", S::class.java, "fishingBarnHud"))

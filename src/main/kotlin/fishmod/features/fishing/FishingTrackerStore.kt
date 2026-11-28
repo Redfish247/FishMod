@@ -86,6 +86,19 @@ object FishingTrackerStore {
     @JvmField @Volatile var version = 0
     @JvmField @Volatile var dirty = false
 
+    @JvmStatic
+    fun dropValue(b: FishingBucket, name: String): Double {
+        val stored = b.dropCoins[name] ?: 0.0
+        val n = b.drops[name] ?: return stored
+        val id = fishmod.utils.networth.ItemsDb.idFor(name) ?: return stored
+        if (FishingTrackerSettings.fishingPriceMode == "NPC") return fishmod.utils.networth.ItemsDb.npcSellPriceFor(id) * n
+        val p = fishmod.features.dungeon.trackers.CroesusPrices.bazaarPrice(id, FishingTrackerSettings.fishingPriceMode != "Insta Sell")
+        return if (p != null && p > 0) p * n else stored
+    }
+
+    @JvmStatic
+    fun grossValue(b: FishingBucket): Double = b.drops.keys.filter { !it.endsWith("Bait", true) }.sumOf { dropValue(b, it) }
+
     private fun bump() { version++; dirty = true }
 
     @JvmStatic fun total(id: String): FishingBucket = totals.buckets.getOrPut(id) { FishingBucket() }

@@ -8,6 +8,7 @@ object FishingTrackerSettings {
     @ConfigValue @JvmField var fishingTrackerMode: String = "Session"
     @ConfigValue @JvmField var fishingTrackerLines: Int = 10
     @ConfigValue @JvmField var fishingCostPerCatch: Int = 0
+    @ConfigValue @JvmField var fishingPriceMode: String = "Sell Offer"
     @ConfigValue @JvmField var fishingBarnSeconds: Int = 300
 
     @ConfigValue @JvmField var fishingShowWhen: String = "Both"
