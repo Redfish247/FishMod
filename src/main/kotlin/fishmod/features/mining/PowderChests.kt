@@ -23,6 +23,7 @@ object PowderChests {
     private const val MAX_DIST_SQ = 15.0 * 15.0
     private const val TTL_MS = 60_000L
     private val chests = ConcurrentHashMap<BlockPos, Long>()
+    private val opened = ConcurrentHashMap.newKeySet<BlockPos>()
 
     fun init() {
         registerPacket(ClientboundBlockUpdatePacket::class.java, ClientboundSectionBlocksUpdatePacket::class.java, gate = { S.miningChests }) { packet ->
@@ -32,9 +33,9 @@ object PowderChests {
             }
             false
         }
-        FishEvents.worldChange.register { chests.clear(); false }
+        FishEvents.worldChange.register { chests.clear(); opened.clear(); false }
         UseBlockCallback.EVENT.register(UseBlockCallback { _, level, _, hit ->
-            if (level.isClientSide) chests.remove(hit.blockPos)
+            if (level.isClientSide && chests.remove(hit.blockPos) != null) opened.add(hit.blockPos.immutable())
             InteractionResult.PASS
         })
         FishEvents.chat.register { text ->
@@ -48,7 +49,8 @@ object PowderChests {
             if (!S.miningChests || chests.isEmpty()) return@register
             val now = System.currentTimeMillis()
             val lvl = Minecraft.getInstance().level
-            chests.entries.removeIf { now - it.value > TTL_MS || (lvl != null && !lvl.getBlockState(it.key).`is`(Blocks.CHEST)) }
+            chests.entries.removeIf { now - it.value > TTL_MS }
+            opened.removeIf { lvl != null && !lvl.getBlockState(it).`is`(Blocks.CHEST) }
             val start = Mining.lineStart()
             val pp = Minecraft.getInstance().player?.position()
             val nearest = if (pp == null) null else chests.keys.minByOrNull { Vec3.atCenterOf(it).distanceToSqr(pp) }
@@ -74,7 +76,7 @@ object PowderChests {
         if (st.`is`(Blocks.CHEST)) {
             fishmod.utils.debug.FishTrace.log("mining") { "chest update at $pos dist=${"%.1f".format(Math.sqrt(p.position().distanceToSqr(Vec3.atCenterOf(pos))))} hollows=${Mining.inHollows()} tracked=${chests.size}" }
             if (!Mining.inHollows()) return
-            if (p.position().distanceToSqr(Vec3.atCenterOf(pos)) <= MAX_DIST_SQ) chests[pos.immutable()] = System.currentTimeMillis()
+            if (pos !in opened && p.position().distanceToSqr(Vec3.atCenterOf(pos)) <= MAX_DIST_SQ) chests[pos.immutable()] = System.currentTimeMillis()
         } else chests.remove(pos)
     }
 }
