@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer
 import fishmod.compat.cam
 import fishmod.compat.curScreen
 import fishmod.utils.SkyblockLocation
+import fishmod.utils.debug.DevReload
 import fishmod.utils.debug.FishDiag
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
@@ -20,12 +21,12 @@ import fishmod.features.extras.ExtrasSettings as S
 
 object HubWarpMap {
     private class Warp(val name: String, val u: Double, val v: Double, val icon: String? = null) {
-        private val title = NAMES[name] ?: name.replaceFirstChar { it.uppercase() }
+        private val title = names()[name] ?: name.replaceFirstChar { it.uppercase() }
         val label: Component = if (icon == null) Component.literal("§e$title")
             else Component.empty().append(Component.`object`(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$title"))
     }
 
-    private val NAMES = mapOf(
+    private fun names() = mapOf(
         "skull" to "Skull", "smold" to "Smoldering Tomb", "drag" to "Dragon's Nest", "void" to "Void Sepulture",
         "end" to "The End", "murk" to "Murkwater Loch", "isle" to "Crimson Isle", "nest" to "Spider's Den Top",
         "arachne" to "Arachne's Sanctuary", "spider" to "Spider's Den", "howl" to "Howling Cave", "park" to "The Park",
@@ -42,10 +43,10 @@ object HubWarpMap {
     private val COS = DoubleArray(SEGMENTS + 1) { Math.cos(it * 2 * Math.PI / SEGMENTS) }
     private val SIN = DoubleArray(SEGMENTS + 1) { Math.sin(it * 2 * Math.PI / SEGMENTS) }
 
-    private val left = 6.6
-    private val width = -12.3
-    private val top = 76.0
-    private val height = 7.0
+    private const val left = 6.6
+    private const val width = -12.3
+    private const val top = 76.0
+    private const val height = 7.0
     private const val SURF_Z = -4.9
     
 
@@ -53,24 +54,26 @@ object HubWarpMap {
     private fun wy(w: Warp) = top - height * w.v
     private fun z(d: Double) = SURF_Z - d
 
-    private val MAP_WARPS = arrayOf(
+    private fun mapWarps() = arrayOf(
         Warp("skull", 0.656, 0.23), Warp("smold", 0.7, 0.27), Warp("drag", 0.182, 0.425),
         Warp("void", 0.316, 0.41), Warp("end", 0.312, 0.498), Warp("murk", 0.087, 0.498),
         Warp("galatea", 0.179, 0.539), Warp("jungle", 0.273, 0.544), Warp("isle", 0.455, 0.48),
         Warp("nest", 0.46, 0.533), Warp("arachne", 0.36, 0.55), Warp("spider", 0.423, 0.611),
-        Warp("howl", 0.298, 0.593), Warp("park", 0.304, 0.643), Warp("castle", 0.285, 0.686),
+        Warp("howl", 0.298, 0.593), Warp("park", 0.304, 0.643), Warp("castle", 0.300, 0.686),
         Warp("crypt", 0.391, 0.685), Warp("hub", 0.416, 0.712), Warp("wiz", 0.386, 0.799),
         Warp("da", 0.376, 0.888), Warp("gold", 0.533, 0.645), Warp("barn", 0.553, 0.747),
         Warp("deep", 0.617, 0.546), Warp("glowing", 0.669, 0.627), Warp("desert", 0.63, 0.72),
         Warp("trapper", 0.744, 0.643),
     )
 
-    private val SIDE_WARPS = listOf(
+    private fun sideWarps() = listOf(
         "garden" to "moss_block", "dungeon" to "mossy_stone_bricks", "rift" to "crying_obsidian",
         "bayou" to "mud", "basecamp" to "packed_ice", "mines" to "iron_ore", "ch" to "amethyst_block", "forge" to "blast_furnace_front_on",
     ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.2 + i * 0.085, icon) }.toTypedArray()
 
-    private val ALL = MAP_WARPS + SIDE_WARPS
+    @Volatile private var SIDE_WARPS = sideWarps()
+    @Volatile private var ALL = mapWarps() + SIDE_WARPS
+    private var devTick = 0
 
     @Volatile private var active = false
     @Volatile private var hovered: Warp? = null
@@ -87,6 +90,7 @@ object HubWarpMap {
         val p = mc.player
         active = S.hubWarpMap && p != null && SkyblockLocation.`in`(SkyblockLocation.HUB) && ZONE.contains(p.position())
         if (!active || p == null) { hovered = null; attackWasDown = false; return }
+        if (DevReload.enabled && ++devTick % 20 == 0) { val s = sideWarps(); SIDE_WARPS = s; ALL = mapWarps() + s }
         val h = pick(p.eyePosition, p.getViewVector(1f))
         hovered = h
         val down = mc.options.keyAttack.isDown
