@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component
 import java.util.Locale
 
 object DropCalc {
+    private const val MF_MAX_CHANCE = 0.05
     data class Drop(val mob: String, val chance: Double)
 
     @Volatile private var index: Map<String, List<Drop>> = emptyMap()
@@ -20,8 +21,7 @@ object DropCalc {
                     .suggests { _, b ->
                         val rem = b.remaining
                         if (' ' !in rem) {
-                            val up = rem.uppercase(Locale.ROOT)
-                            drops().keys.filter { it.startsWith(up) }.sorted().take(60).forEach { b.suggest(it) }
+                            matches(rem).take(60).forEach { b.suggest(it) }
                         }
                         b.buildFuture()
                     }
@@ -34,9 +34,10 @@ object DropCalc {
         val mf = if (parts.size > 1) parts.last().toDoubleOrNull() else null
         val item = (if (mf != null) parts.dropLast(1) else parts).joinToString("_").uppercase(Locale.ROOT)
         if (!NeuRepoCache.isFullyLoaded()) { NeuRepoCache.start(); return listOf("§cItem data still loading, try again in a moment.") }
-        val list = drops()[item] ?: return listOf("§cNo mob drops item $item.")
+        val key = if (item in drops()) item else matches(item).firstOrNull() ?: return listOf("§cNo magic find drop matches $item.")
+        val list = drops().getValue(key)
         val m = mf ?: 0.0
-        return listOf("§6Drop chances for §e$item §7(${fmt(m)} MF)") + list.sortedByDescending { it.chance }.map {
+        return listOf("§6Drop chances for §e${name(key)} §7(${fmt(m)} MF)") + list.sortedByDescending { it.chance }.map {
             val p = withMf(it.chance, m)
             "§b${it.mob}§7: ${pct(it.chance)} → §a${pct(p)} §7(~${fmt(kills(p))} kills)"
         }
@@ -45,6 +46,14 @@ object DropCalc {
     fun withMf(base: Double, mf: Double): Double = (base * (1 + mf / 100)).coerceAtMost(1.0)
     fun kills(p: Double): Double = if (p > 0) 1 / p else Double.POSITIVE_INFINITY
     fun parseChance(s: String?): Double? = s?.trim()?.removeSuffix("%")?.toDoubleOrNull()?.div(100)
+
+    private fun name(id: String) = fishmod.utils.TextStrip.plain(NeuRepoCache.get(id)?.get("displayname")?.asString ?: id).trim()
+
+    private fun matches(query: String): List<String> {
+        val q = query.lowercase(Locale.ROOT).replace('_', ' ').trim()
+        return drops().keys.filter { q in it.lowercase(Locale.ROOT).replace('_', ' ') || q in name(it).lowercase(Locale.ROOT) }
+            .sortedWith(compareBy({ !it.lowercase(Locale.ROOT).startsWith(q) && !name(it).lowercase(Locale.ROOT).startsWith(q) }, { it }))
+    }
 
     private fun pct(p: Double) = String.format(Locale.ROOT, "%.4g%%", p * 100)
     private fun fmt(d: Double) = if (d.isInfinite()) "∞" else String.format(Locale.ROOT, "%,.0f", d)
@@ -63,6 +72,7 @@ object DropCalc {
                     val dObj = dr.asJsonObject
                     val dropId = dObj.get("id")?.asString?.substringBefore(':')?.uppercase(Locale.ROOT) ?: continue
                     val chance = parseChance(dObj.get("chance")?.asString) ?: continue
+                    if (chance >= MF_MAX_CHANCE || dObj.getAsJsonArray("extra")?.any { "Chest" in it.asString } == true) continue
                     out.getOrPut(dropId) { mutableListOf() }.add(Drop(mob, chance))
                 }
             }
