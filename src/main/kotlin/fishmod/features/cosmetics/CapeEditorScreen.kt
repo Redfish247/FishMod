@@ -62,6 +62,10 @@ class CapeEditorScreen(
         val BUTTONS = listOf("Clear", "Brush", "Fill", "Pick", "Done")
 
         fun colX(c: Int) = c * P + when { c == 0 -> 0; c <= 10 -> 3; c == 11 -> 6; else -> 9 }
+        fun faceOf(i: Int): Int {
+            val c = i % W
+            return if (i / W == 0) (if (c <= 10) 0 else 1) else when { c == 0 -> 2; c <= 10 -> 3; c == 11 -> 4; else -> 5 }
+        }
         fun rowY(r: Int) = r * P + if (r == 0) 0 else 3
     }
 
@@ -134,7 +138,7 @@ class CapeEditorScreen(
         val stack = ArrayDeque<Int>().apply { add(tex) }
         while (stack.isNotEmpty()) {
             val i = stack.removeLast()
-            if (i !in ON_CAPE || px[i] != old) continue
+            if (i !in ON_CAPE || px[i] != old || faceOf(i) != faceOf(tex)) continue
             px[i] = c
             if (i % W > 0) stack.add(i - 1)
             if (i % W < W - 1) stack.add(i + 1)
