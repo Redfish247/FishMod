@@ -631,6 +631,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Accessory Power", "From the Hypixel API, every 10 min", "sbSectionMp"))
             f.sub.add(ToggleSetting("Pet", "Active pet", "sbSectionPet"))
             f.sub.add(ToggleSetting("Party", "Only while in a party", "sbSectionParty"))
+            f.sub.add(InputSetting("Order", "Comma-separated: Header,Island,Money,Stats,Slayer,Area,Powder,Mayor,Party",
+                { FishSettings.sbOrder }, { v -> FishSettings.sbOrder = v }))
             f.sub.add(ToggleSetting("Footer", "", "sbSectionFooter"))
             f.sub.add(InputSetting("Footer Text", "& colours; blank = Hypixel's", "sbFooterText"))
             general.features.add(f)

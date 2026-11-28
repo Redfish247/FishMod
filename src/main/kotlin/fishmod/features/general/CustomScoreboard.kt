@@ -299,7 +299,7 @@ object CustomScoreboard {
         }
         for (i in raw.indices) if (raw[i].s.isEmpty()) used[i] = true
 
-        val groups = ArrayList<List<Component>>()
+        val groups = LinkedHashMap<String, List<Component>>()
 
         val hyFooter = raw.indices.lastOrNull { !used[it] && raw[it].s.contains("hypixel", true) }?.let { used[it] = true; raw[it].c }
         val footer: Component? = if (!FishSettings.sbSectionFooter) null
@@ -314,7 +314,7 @@ object CustomScoreboard {
             }
             if (FishSettings.sbSectionServer && m.groupValues[2].isNotBlank()) top.add(Component.literal("§8${m.groupValues[2]}"))
         }
-        groups.add(top)
+        groups["Header"] = top
 
         val world = ArrayList<Component>()
         take { ScoreboardSection.DATE.matches(core(it.s)) }?.let { if (FishSettings.sbSectionDate) world.add(Component.literal("§f" + bare(it.s))) }
@@ -348,7 +348,7 @@ object CustomScoreboard {
                 }
             }
         }
-        groups.add(world)
+        groups["Island"] = world
 
         val money = ArrayList<Component>()
         if (FishSettings.sbSectionLevel) (if (ex) exLevel() else stickyLevel(mc))?.let { money.add(it) }
@@ -374,8 +374,8 @@ object CustomScoreboard {
         if (others.none { it.first == ScoreboardSection.SOULFLOW })
             (if (ex) "12,345" else tabValue(TAB_SOULFLOW))?.let { others.add(ScoreboardSection.SOULFLOW to Raw(kv("Soulflow: $it", "§3"), "Soulflow: $it")) }
         if (FishSettings.sbSectionOther) others.sortedBy { it.first.ordinal }.forEach { money.add(it.second.c) }
-        groups.add(money)
-        groups.add(statLines(ex))
+        groups["Money"] = money
+        groups["Stats"] = statLines(ex)
 
         val slayerIdx = raw.indices.firstOrNull { !used[it] && raw[it].s.equals("Slayer Quest", true) }
         if (slayerIdx != null) {
@@ -386,7 +386,7 @@ object CustomScoreboard {
                 slayer.add(if (i == slayerIdx) Component.literal("§fSlayer Quest") else raw[i].c)
                 i++
             }
-            if (FishSettings.sbSectionSlayer) groups.add(slayer)
+            if (FishSettings.sbSectionSlayer) groups["Slayer"] = slayer
         }
 
         val area = ArrayList<Component>()
@@ -402,14 +402,15 @@ object CustomScoreboard {
             if (sec == ScoreboardSection.POWDER || sec == ScoreboardSection.PARTY) continue
             if (FishSettings.sbSectionOther) area.add(r.c)
         }
-        groups.add(area)
+        groups["Area"] = area
 
-        if (FishSettings.sbSectionPowder && (ex || SkyblockLocation.getCurrentLocation() in MINING)) groups.add(if (ex) exPowder() else powderLines())
-        groups.add(if (ex) exMayor() else mayorLines())
-        if (FishSettings.sbSectionParty) groups.add(if (ex) exParty() else partyLines())
+        if (FishSettings.sbSectionPowder && (ex || SkyblockLocation.getCurrentLocation() in MINING)) groups["Powder"] = if (ex) exPowder() else powderLines()
+        groups["Mayor"] = if (ex) exMayor() else mayorLines()
+        if (FishSettings.sbSectionParty) groups["Party"] = if (ex) exParty() else partyLines()
 
         val out = ArrayList<Component>()
-        for (g in groups) {
+        val order = FishSettings.sbOrder.split(",").map { it.trim().lowercase() }
+        for (g in groups.entries.sortedBy { e -> order.indexOf(e.key.lowercase()).let { if (it < 0) Int.MAX_VALUE else it } }.map { it.value }) {
             if (g.isEmpty()) continue
             if (out.isNotEmpty()) out.add(BLANK)
             out.addAll(g)
