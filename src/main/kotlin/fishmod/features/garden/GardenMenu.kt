@@ -62,7 +62,7 @@ object GardenMenu {
         rare.sub.add(ColorPickerSetting("Accept Highlight", "", S::class.java, "gardenRareRewardColor"))
         col.features.add(rare)
 
-        val alert = Feature("Rare Drop Alert", S::class.java, "gardenAlert")
+        val alert = Feature("Garden Drop Alert", S::class.java, "gardenAlert")
         alert.sub.add(SliderIntSetting("Show For (s)", "Position and size: HUD editor", S::class.java, "gardenAlertSeconds", 1, 15))
         col.features.add(alert)
 
@@ -175,7 +175,7 @@ object GardenMenu {
         "Visitor Shopping List" -> "Items your visitors want, with prices"
         "Visitor Menu Info" -> "Cost and coins/copper on the Accept Offer tooltip"
         "Visitor Rare Reward Warning" -> "Title and highlight for rare visitor rewards"
-        "Rare Drop Alert" -> "On-screen alert for rare crops and rare visitor rewards, coloured by rarity"
+        "Garden Drop Alert" -> "On-screen alert for rare crops and rare visitor rewards, coloured by rarity"
         "Visitor Stats" -> "Accepted visitors, copper, garden XP, rare rewards"
         "Pest Spawn Title" -> "Title when a pest spawns"
         "Pest Finder" -> "Waypoints on infested plots"
