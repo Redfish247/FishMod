@@ -33,9 +33,10 @@ loom {
             // -Pworld=<save> joins that singleplayer world on launch (smoke tests)
             if (project.findProperty('world')) programArgs("--quickPlaySingleplayer", project.findProperty('world').toString())
         }
-        if (System.getProperty("java.vendor.version")?.contains("JBR") ||
-                System.getProperty("java.vm.vendor")?.contains("JetBrains")) {
+        if (project.findProperty('jbr')) {
             vmArg("-XX:+AllowEnhancedClassRedefinition")
+            vmArg("-Dmixin.hotSwap=true")
+            vmArg("-Dfishmod.dev=true")
         }
     }
 
@@ -107,6 +108,16 @@ processResources {
 	filesMatching("fishmod.mixins.json") {
 		filter { line -> mixinsOff.any { line.trim() == "\"${it}\"," } ? null : line }
 	}
+}
+
+if (project.findProperty('jbr')) {
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        executable = file("${project.findProperty('jbr')}/bin/java.exe").path
+        doFirst {
+            def mixin = configurations.runtimeClasspath.find { it.name.startsWith('sponge-mixin') }
+            if (mixin) jvmArgs("-javaagent:${mixin}")
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
