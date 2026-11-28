@@ -8,6 +8,7 @@ import fishmod.utils.rendering.RenderHooks
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
+import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
@@ -22,8 +23,11 @@ object PowderChests {
     private val chests = ConcurrentHashMap<BlockPos, Long>()
 
     fun init() {
-        registerPacket(ClientboundBlockUpdatePacket::class.java, gate = { S.miningChests }) { packet ->
-            if (packet is ClientboundBlockUpdatePacket && S.miningChests && Mining.inHollows()) onBlock(packet.pos, packet.blockState)
+        registerPacket(ClientboundBlockUpdatePacket::class.java, ClientboundSectionBlocksUpdatePacket::class.java, gate = { S.miningChests }) { packet ->
+            if (S.miningChests && Mining.inHollows()) when (packet) {
+                is ClientboundBlockUpdatePacket -> onBlock(packet.pos, packet.blockState)
+                is ClientboundSectionBlocksUpdatePacket -> packet.runUpdates(::onBlock)
+            }
             false
         }
         FishEvents.worldChange.register { chests.clear(); false }
