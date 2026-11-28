@@ -326,6 +326,7 @@ object CustomScoreboard {
             ?: timeIdx?.plus(1)?.takeIf { it < raw.size && !used[it] && ':' !in raw[it].s && raw[it].s.isNotBlank() }
         if (locIdx != null) {
             used[locIdx] = true
+            take { core(it.s) == "Rift Dimension" }?.let { if (FishSettings.sbSectionLocation) world.add(it.c) }
             if (FishSettings.sbSectionLocation) world.add(raw[locIdx].c)
             val guestIdx = locIdx + 1
             if (guestIdx < raw.size && !used[guestIdx] && (GUESTS.containsMatchIn(raw[guestIdx].s) || raw[guestIdx].s.startsWith("Nearby Players"))) {
