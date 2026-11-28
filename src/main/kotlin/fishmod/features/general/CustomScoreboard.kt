@@ -146,7 +146,7 @@ object CustomScoreboard {
     )
     private fun exMayor(): List<Component> = buildList {
         if (FishSettings.sbSectionMayor) addAll(listOf(Component.literal("§6Diana §7(3d 4h)"), Component.literal(" §8- §eMythological Ritual"), Component.literal(" §8- §ePet XP Buff")))
-        if (FishSettings.sbSectionMinister) addAll(listOf(Component.literal("§fMinister: §bPaul"), Component.literal(" §8- §eEZPZ")))
+        if (FishSettings.sbSectionMinister) addAll(listOf(Component.literal("§2Paul"), Component.literal(" §8- §eEZPZ")))
     }
     private fun exParty(): List<Component> = listOf(
         Component.literal("§9Party §7(3)"), Component.literal(" §7- §bPlayerOne"), Component.literal(" §7- §aPlayerTwo"),
@@ -515,7 +515,7 @@ object CustomScoreboard {
         }
         val min = MayorApi.ministerName()
         if (FishSettings.sbSectionMinister && min != null) {
-            out.add(Component.literal("§fMinister: §b$min"))
+            out.add(Component.literal("§2$min"))
             MayorApi.ministerPerk()?.let { out.add(Component.literal(" §8- §e$it")) }
         }
         return out
