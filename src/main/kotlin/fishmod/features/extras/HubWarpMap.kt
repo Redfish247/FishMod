@@ -58,12 +58,12 @@ object HubWarpMap {
         Warp("skull", 0.656, 0.23), Warp("smold", 0.7, 0.27), Warp("drag", 0.182, 0.425),
         Warp("void", 0.316, 0.41), Warp("end", 0.312, 0.498), Warp("murk", 0.087, 0.498),
         Warp("galatea", 0.179, 0.539), Warp("jungle", 0.273, 0.544), Warp("isle", 0.455, 0.48),
-        Warp("nest", 0.46, 0.533), Warp("arachne", 0.36, 0.55), Warp("spider", 0.423, 0.611),
-        Warp("howl", 0.298, 0.593), Warp("park", 0.304, 0.643), Warp("castle", 0.300, 0.686),
-        Warp("crypt", 0.391, 0.685), Warp("hub", 0.416, 0.712), Warp("wiz", 0.386, 0.799),
-        Warp("da", 0.376, 0.888), Warp("gold", 0.533, 0.645), Warp("barn", 0.553, 0.747),
-        Warp("deep", 0.617, 0.546), Warp("glowing", 0.669, 0.627), Warp("desert", 0.63, 0.72),
-        Warp("trapper", 0.744, 0.643),
+        Warp("nest", 0.46, 0.533), Warp("arachne", 0.36, 0.55), Warp("spider", 0.406, 0.610),
+        Warp("howl", 0.298, 0.593), Warp("park", 0.304, 0.643), Warp("castle", 0.271, 0.646),
+        Warp("crypt", 0.383, 0.670), Warp("hub", 0.412, 0.742), Warp("wiz", 0.383, 0.790),
+        Warp("da", 0.364, 0.887), Warp("gold", 0.512, 0.670), Warp("barn", 0.533, 0.758),
+        Warp("deep", 0.617, 0.546), Warp("glowing", 0.688, 0.670), Warp("desert", 0.621, 0.70),
+        Warp("trapper", 0.765, 0.640),
     )
 
     private fun sideWarps() = listOf(
