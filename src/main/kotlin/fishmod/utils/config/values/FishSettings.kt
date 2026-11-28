@@ -1100,6 +1100,10 @@ object FishSettings {
     @ConfigValue @JvmField var customScoreboardImageAlpha: Int = 255
     @ConfigValue @JvmField var sbSectionLevel: Boolean = true
     @ConfigValue @JvmField var sbSectionMayor: Boolean = true
+    @ConfigValue @JvmField var sbSectionMinister: Boolean = true
+    @ConfigValue @JvmField var sbSectionArrows: Boolean = false
+    @ConfigValue @JvmField var sbSectionMp: Boolean = false
+    @ConfigValue @JvmField var sbSectionPet: Boolean = false
     @ConfigValue @JvmField var sbSectionFooter: Boolean = true
     @ConfigValue @JvmField var sbFooterText: String = ""
     @ConfigValue @JvmField var sbSectionDate: Boolean = true

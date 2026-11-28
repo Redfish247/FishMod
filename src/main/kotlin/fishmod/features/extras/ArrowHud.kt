@@ -27,8 +27,10 @@ object ArrowHud {
     private val REMAINING = Regex("""(?i)arrows remaining:?\s*([\d,]+)|([\d,]+)\s*arrows remaining""")
     private const val EMPTY_MSG = "You don't have any more arrows left in your Quiver!"
 
-    private var type = "Unknown"
-    private var count = -1L
+    var type = "Unknown"
+        private set
+    var count = -1L
+        private set
     private var rarityRgb = 0
     private var extra = 0L
     private var warnedLow = false

@@ -35,6 +35,10 @@ object MayorApi {
     @Volatile
     private var mayorPerks: List<String> = emptyList()
     @Volatile
+    private var ministerName: String? = null
+    @Volatile
+    private var ministerPerk: String? = null
+    @Volatile
     private var lastFetch = 0L
     @Volatile
     private var fetching = false
@@ -142,6 +146,8 @@ object MayorApi {
 
     @JvmStatic
     fun mayorPerks(): List<String> { refreshIfStale(); return mayorPerks }
+    fun ministerName(): String? { refreshIfStale(); return ministerName }
+    fun ministerPerk(): String? = ministerPerk
 
     @JvmStatic
     fun termMsLeft(): Long { val now = System.currentTimeMillis(); return lastSwitchMs(now) + YEAR_MS - now }
@@ -150,6 +156,9 @@ object MayorApi {
         val mayor = root.get("mayor")?.takeIf { it.isJsonObject }?.asJsonObject
         mayorName = mayor?.get("name")?.takeIf { it.isJsonPrimitive }?.asString
         mayorPerks = runCatching { mayor?.getAsJsonArray("perks")?.mapNotNull { it.asJsonObject.get("name")?.asString } }.getOrNull() ?: emptyList()
+        val minister = mayor?.get("minister")?.takeIf { it.isJsonObject }?.asJsonObject
+        ministerName = minister?.get("name")?.takeIf { it.isJsonPrimitive }?.asString
+        ministerPerk = minister?.get("perk")?.takeIf { it.isJsonObject }?.asJsonObject?.get("name")?.asString
     }
 
     private fun parseMayorLine(root: JsonObject): String? {

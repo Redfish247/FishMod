@@ -144,9 +144,10 @@ object CustomScoreboard {
         Component.literal("§fPowder"), Component.literal(" §7- §fMithril: §a1,234,567"),
         Component.literal(" §7- §fGemstone: §d2,345,678"), Component.literal(" §7- §fGlacite: §b345,678"),
     )
-    private fun exMayor(): List<Component> = listOf(
-        Component.literal("§6Diana §7(3d 4h)"), Component.literal(" §8- §eMythological Ritual"), Component.literal(" §8- §ePet XP Buff"),
-    )
+    private fun exMayor(): List<Component> = buildList {
+        if (FishSettings.sbSectionMayor) addAll(listOf(Component.literal("§6Diana §7(3d 4h)"), Component.literal(" §8- §eMythological Ritual"), Component.literal(" §8- §ePet XP Buff")))
+        if (FishSettings.sbSectionMinister) addAll(listOf(Component.literal("§fMinister: §bPaul"), Component.literal(" §8- §eEZPZ")))
+    }
     private fun exParty(): List<Component> = listOf(
         Component.literal("§9Party §7(3)"), Component.literal(" §7- §bPlayerOne"), Component.literal(" §7- §aPlayerTwo"),
     )
@@ -374,6 +375,7 @@ object CustomScoreboard {
             (if (ex) "12,345" else tabValue(TAB_SOULFLOW))?.let { others.add(ScoreboardSection.SOULFLOW to Raw(kv("Soulflow: $it", "§3"), "Soulflow: $it")) }
         if (FishSettings.sbSectionOther) others.sortedBy { it.first.ordinal }.forEach { money.add(it.second.c) }
         groups.add(money)
+        groups.add(statLines(ex))
 
         val slayerIdx = raw.indices.firstOrNull { !used[it] && raw[it].s.equals("Slayer Quest", true) }
         if (slayerIdx != null) {
@@ -403,7 +405,7 @@ object CustomScoreboard {
         groups.add(area)
 
         if (FishSettings.sbSectionPowder && (ex || SkyblockLocation.getCurrentLocation() in MINING)) groups.add(if (ex) exPowder() else powderLines())
-        if (FishSettings.sbSectionMayor) groups.add(if (ex) exMayor() else mayorLines())
+        groups.add(if (ex) exMayor() else mayorLines())
         if (FishSettings.sbSectionParty) groups.add(if (ex) exParty() else partyLines())
 
         val out = ArrayList<Component>()
@@ -503,11 +505,40 @@ object CustomScoreboard {
     }
 
     private fun mayorLines(): List<Component> {
-        val name = MayorApi.mayorName() ?: return emptyList()
-        val left = MayorApi.termMsLeft() / 60_000
-        val time = if (left >= 1440) "${left / 1440}d ${left % 1440 / 60}h" else "${left / 60}h ${left % 60}m"
-        val out = arrayListOf<Component>(Component.literal("§6$name §7($time)"))
-        for (p in MayorApi.mayorPerks()) out.add(Component.literal(" §8- §e$p"))
+        val out = ArrayList<Component>()
+        val name = MayorApi.mayorName()
+        if (FishSettings.sbSectionMayor && name != null) {
+            val left = MayorApi.termMsLeft() / 60_000
+            val time = if (left >= 1440) "${left / 1440}d ${left % 1440 / 60}h" else "${left / 60}h ${left % 60}m"
+            out.add(Component.literal("§6$name §7($time)"))
+            for (p in MayorApi.mayorPerks()) out.add(Component.literal(" §8- §e$p"))
+        }
+        val min = MayorApi.ministerName()
+        if (FishSettings.sbSectionMinister && min != null) {
+            out.add(Component.literal("§fMinister: §b$min"))
+            MayorApi.ministerPerk()?.let { out.add(Component.literal(" §8- §e$it")) }
+        }
+        return out
+    }
+
+    private val TAB_MP = Regex("""^Magical Power:\s*([\d,]+)""")
+
+    private fun statLines(ex: Boolean): List<Component> {
+        val out = ArrayList<Component>()
+        if (FishSettings.sbSectionPet) {
+            val pet = if (ex) "Golden Dragon" else fishmod.features.hud.PetHud.activePetName()
+            if (pet != null) {
+                val lvl = if (ex) 200 else fishmod.features.hud.PetHud.activePetLevel()
+                val rgb = if (ex) fishmod.features.hud.RarityTier.LEGENDARY.color else fishmod.features.hud.PetHud.activePetRarity().color
+                val name = Component.literal(pet).withStyle(if (rgb == 0) Style.EMPTY.withColor(ChatFormatting.WHITE) else Style.EMPTY.withColor(TextColor.fromRgb(rgb and 0xFFFFFF)))
+                out.add(Component.literal("Pet: " + (if (lvl > 0) "§7[Lvl $lvl] " else "")).withStyle(ChatFormatting.WHITE).append(name))
+            }
+        }
+        if (FishSettings.sbSectionArrows) {
+            val n = if (ex) 1234L else fishmod.features.extras.ArrowHud.count
+            if (n >= 0) out.add(Component.literal("§fArrows: §a%,d".format(n)))
+        }
+        if (FishSettings.sbSectionMp) (if (ex) "1,234" else tabValue(TAB_MP))?.let { out.add(Component.literal("§fMagical Power: §6$it")) }
         return out
     }
 
