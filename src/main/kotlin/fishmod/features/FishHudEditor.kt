@@ -2,8 +2,6 @@ package fishmod.features
 import fishmod.compat.curScreen
 import fishmod.compat.showScreen
 
-import fishmod.utils.SkyblockLocation
-import fishmod.utils.SkyblockLocation.*
 import fishmod.utils.debug.FishDiag
 import com.mojang.blaze3d.platform.InputConstants
 import fishmod.shaded.practicalconfig.hud.HUDComponent
@@ -65,7 +63,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             )
         }
         fun isEnabledInList(): Boolean =
-            (enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false) && (CONTEXT[nameVal]?.invoke() ?: true)
+            (enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false) && isVisible() && (CONTEXT[nameVal]?.invoke() ?: true)
     }
 
     companion object {
@@ -117,24 +115,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private fun addEntry(e: HudEntry) {
             if (ENTRIES.any { it.name() == e.name() }) FishDiag.fail("FishHudEditor.1", "HUD '${e.name()}' registered twice (entries=${ENTRIES.size})")
             ENTRIES.add(e)
-            val pkg = StackWalker.getInstance().walk { s ->
-                s.map { it.className }.filter { c -> ISLANDS.keys.any { c.startsWith(it) } }.reduce { _, b -> b }.orElse(null)
-            } ?: return
-            val islands = ISLANDS.entries.first { pkg.startsWith(it.key) }.value
-            CONTEXT.putIfAbsent(e.name()) { islands.any { SkyblockLocation.`in`(it) } }
         }
-
-        private val ISLANDS: Map<String, List<SkyblockLocation>> =
-            mapOf(
-                "fishmod.features.dungeon." to listOf(DUNGEON, DUNGEON_HUB),
-                "fishmod.features.mining." to listOf(DWARVEN_MINES, CRYSTAL_HOLLOWS, MINESHAFT, GOLD_MINE, DEEP_CAVERNS),
-                "fishmod.features.garden." to listOf(GARDEN),
-                "fishmod.features.rift." to listOf(THE_RIFT),
-                "fishmod.features.slayer." to listOf(HUB, SPIDERS_DEN, THE_END, CRIMSON_ISLE, THE_RIFT),
-                "fishmod.features.extras.GiftTracker" to listOf(JERRYS_WORKSHOP),
-                "fishmod.features.fishing." to listOf(HUB, CRIMSON_ISLE, BACKWATER_BAYOU, JERRYS_WORKSHOP, GALATEA),
-                "fishmod.features.general.ExperimentProfitTracker" to listOf(PRIVATE_ISLAND),
-            )
 
         @JvmStatic
         fun drawPreview(ctx: GuiGraphicsExtractor, name: String): Boolean {
