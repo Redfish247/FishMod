@@ -280,7 +280,7 @@ object MiningProfitTracker {
         if (prev == null || now - lastBreakMs > 3000) return
         for ((id, n) in cur) {
             val d = (n - (prev[id] ?: 0)).toLong()
-            if (d <= 0 || ProfitTrackerKit.inSacks(id, *MINING_SACKS)) continue
+            if (d <= 0 || id.startsWith("ENCHANTED_")) continue
             val name = names[id] ?: continue
             if (!trackable(name)) continue
             val rest = consumePending(name, d, now)
