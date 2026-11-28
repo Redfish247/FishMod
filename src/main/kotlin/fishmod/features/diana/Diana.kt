@@ -33,6 +33,8 @@ object Diana {
 
     @JvmStatic fun inHub(): Boolean = testMode || SkyblockLocation.`in`(SkyblockLocation.HUB)
 
+    @JvmStatic fun hudContext(): Boolean = inHub() && fishmod.utils.MayorApi.isDianaRitualActive()
+
     @JvmStatic fun active(): Boolean = inHub() && hasSpade
 
     fun clickedRecently(pos: BlockPos): Boolean =

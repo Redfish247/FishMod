@@ -63,11 +63,15 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             )
         }
         fun isEnabledInList(): Boolean =
-            enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false
+            (enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false) && (CONTEXT[nameVal]?.invoke() ?: true)
     }
 
     companion object {
         private val ENTRIES: MutableList<HudEntry> = ArrayList()
+        private val CONTEXT = HashMap<String, () -> Boolean>()
+
+        @JvmStatic
+        fun onlyWhen(name: String, cond: () -> Boolean) { CONTEXT[name] = cond }
         private val FROZEN: MutableSet<String> = HashSet()
         private const val EYE_W = 11
         private const val EYE_H = 9
@@ -302,9 +306,9 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private val ROW_HOV = 0x1AFFFFFF
         private val ROW_PICKED = 0x26D6D6D6
         private val HOVER_OUTLINE = 0xB3FFFFFF.toInt()
-        private val PILL_BG = 0xE0111111.toInt()
+        private val PILL_BG = 0xFF111111.toInt()
         private val PILL_BORDER = 0xFF323232.toInt()
-        private val PILL_TEXT = 0xFFCFD6DD.toInt()
+        private val PILL_TEXT = 0xFFFFFFFF.toInt()
         private val LABEL = 0xFFAEB8C2.toInt()
         private val FAINT = 0xFF616161.toInt()
         private val CAP_BG = 0xFF1F1F1F.toInt()
@@ -613,18 +617,18 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
     }
 
     private fun drawReadout(sel: HudEntry?) {
-        val ts = 6.5f
+        val ts = 8f
         val lead = sel?.name() ?: if (picked.isEmpty()) "No HUDs enabled" else "Click a HUD to select it"
         val rest = if (sel != null) "  ·  ${Math.round(sel.scale() * 100)}%  ·  x ${sel.getX().asInt}, y ${sel.getY().asInt}" else ""
         val lw = if (sel != null) UiRecorder.textWidthBold(lead, ts) else UiRecorder.textWidth(lead, ts)
         val pw = lw + UiRecorder.textWidth(rest, ts) + 18f
-        val ph = 13f
+        val ph = 15f
         val px = (cW() - pw) / 2f
         val py = 6f
         UiRecorder.roundedRectRing(px, py, pw, ph, ph / 2f, 1f, PILL_BG, PILL_BORDER)
         val ty = py + (ph - ts) / 2f
         if (sel != null) {
-            UiRecorder.textBold(lead, px + 9f, ty, ts, ACCENT_HOVER)
+            UiRecorder.textBold(lead, px + 9f, ty, ts, 0xFFFFFFFF.toInt())
             UiRecorder.text(rest, px + 9f + lw, ty, ts, PILL_TEXT)
         } else {
             UiRecorder.text(lead, px + 9f, ty, ts, PILL_TEXT)
@@ -654,7 +658,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
     }
 
     private fun drawButtons(mouseX: Int, mouseY: Int) {
-        val ts = 7f
+        val ts = 8f
         val by = btnY().toFloat()
         val bw = BTN_W.toFloat()
         val bh = BTN_H.toFloat()
@@ -662,20 +666,20 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
         val dx = doneX().toFloat()
         val dHov = inRect(mouseX, mouseY, doneX(), btnY(), BTN_W, BTN_H)
-        UiRecorder.roundedRectRing(dx, by, bw, bh, bh / 2f, 1.5f, if (dHov) 0xF2231A1D.toInt() else 0xE6171717.toInt(), if (dHov) ACCENT_HOVER else ACCENT)
+        UiRecorder.roundedRectRing(dx, by, bw, bh, bh / 2f, 1.5f, if (dHov) 0xFF2A2A2A.toInt() else 0xFF171717.toInt(), 0xFFFFFFFF.toInt())
         centerText("Done", dx + bw / 2f, ty, ts, 0xFFFFFFFF.toInt())
 
         val rx = resetX().toFloat()
         val rHov = inRect(mouseX, mouseY, resetX(), btnY(), BTN_W, BTN_H)
         if (resetArmed) {
-            UiRecorder.fillPillBar(rx, by, bw, bh, if (rHov) ScreenTheme.DANGER_HOVER else ScreenTheme.DANGER)
+            UiRecorder.fillPillBar(rx, by, bw, bh, 0xFFFF6B6B.toInt())
             centerText("Sure?", rx + bw / 2f, ty, ts, 0xFF2A0B0B.toInt())
         } else {
             UiRecorder.roundedRectRing(
-                rx, by, bw, bh, bh / 2f, 1f, if (rHov) 0xF2231A1D.toInt() else 0xE6171717.toInt(),
-                if (rHov) ScreenTheme.DANGER_HOVER else 0x80E05A5A.toInt()
+                rx, by, bw, bh, bh / 2f, 1f, if (rHov) 0xFF2A2A2A.toInt() else 0xFF171717.toInt(),
+                0xFFFF5A5A.toInt()
             )
-            centerText("Reset shown", rx + bw / 2f, ty, ts, if (rHov) ScreenTheme.DANGER_HOVER else ScreenTheme.DANGER)
+            centerText("Reset shown", rx + bw / 2f, ty, ts, 0xFFFF6B6B.toInt())
         }
     }
 

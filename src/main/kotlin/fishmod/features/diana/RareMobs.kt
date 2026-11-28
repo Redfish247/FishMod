@@ -98,6 +98,8 @@ object RareMobs {
 
     @JvmStatic
     fun init() {
+        FishHudEditor.onlyWhen(HP_HUD) { Diana.hudContext() }
+        FishHudEditor.onlyWhen(SHURIKEN_HUD) { Diana.hudContext() }
         FishHudEditor.register(
             HP_HUD,
             { DianaSettings.dianaHpHudX }, { v -> DianaSettings.dianaHpHudX = v },

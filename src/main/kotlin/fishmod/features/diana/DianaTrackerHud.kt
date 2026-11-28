@@ -166,6 +166,7 @@ object DianaTrackerHud {
         gs: () -> Double, ss: (Double) -> Unit, on: () -> Boolean, lines: (Src) -> List<Row>,
     ) {
         FishHudEditor.register(name, gx, sx, gy, sy, w, h, gs, ss, { DianaSettings.dianaTracker && on() })
+        FishHudEditor.onlyWhen(name) { Diana.hudContext() }
         val hud = Hud(gx, gy, gs, on) { lines(live()) }
         huds[id] = hud
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", id)) { ctx, _ ->
