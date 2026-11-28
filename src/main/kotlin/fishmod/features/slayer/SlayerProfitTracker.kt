@@ -227,6 +227,7 @@ object SlayerProfitTracker {
 
     private fun addDrop(k: String, name: String, count: Long) {
         if (name.isEmpty() || count <= 0 || name == COINS_ROW) return
+        if (!name.endsWith("Coins") && idFor(name) == null) fishmod.utils.debug.FishDebug.LOGGER.debug("[Slayer] unpriced drop: '{}'", name)
         synchronized(lock) {
             val (t, s) = bothData(k)
             t.drops[name] = (t.drops[name] ?: 0L) + count
