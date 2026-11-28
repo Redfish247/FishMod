@@ -60,7 +60,7 @@ object PowderChests {
             val pp = Minecraft.getInstance().player?.position()
             val nearest = if (pp == null) null else chests.keys.minByOrNull { Vec3.atCenterOf(it).distanceToSqr(pp) }
             for ((p, t) in chests) {
-                val col = ageColor((now - t).toFloat() / TTL_MS)
+                val col = S.miningChestColor
                 val b = AABB(p.x + 0.0625, p.y.toDouble(), p.z + 0.0625, p.x + 0.9375, p.y + 0.875, p.z + 0.9375)
                 FishDraw.fillBox(ps, vc, b, Mining.alpha(col, S.miningChestOpacity))
                 Mining.outline(ps, vc, b, Mining.alpha(col, 100), 2f)
