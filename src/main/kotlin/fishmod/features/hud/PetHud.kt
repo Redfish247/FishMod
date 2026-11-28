@@ -105,6 +105,8 @@ object PetHud {
     )
 
     @JvmStatic
+    private fun tracking() = FishSettings.petHudEnabled || (FishSettings.customScoreboardEnabled && FishSettings.sbSectionPet)
+
     fun init() {
         FishHudEditor.register("Pet",
                 { FishSettings.petHudX }, { v -> FishSettings.petHudX = v },
@@ -114,7 +116,7 @@ object PetHud {
         registerExample()
 
         net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register { msg, overlay ->
-            if (overlay || !FishSettings.petHudEnabled) return@register
+            if (overlay || !tracking()) return@register
             try {
             val s = HypixelApi.STRIP_COLOR.matcher(msg.string).replaceAll("").trim()
 
@@ -182,7 +184,7 @@ object PetHud {
         }
 
         ClientTickEvents.END_CLIENT_TICK.register { client ->
-            if (!FishSettings.petHudEnabled || client.connection == null) return@register
+            if (!tracking() || client.connection == null) return@register
             if (!SkyblockLocation.inSkyblock()) {
                 reset()
                 return@register

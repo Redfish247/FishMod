@@ -37,6 +37,8 @@ object ArrowHud {
     private var warnedOut = false
     private var tickN = 0
 
+    private fun tracking() = S.arrowHud || S.quiverWarning || (fishmod.utils.config.values.FishSettings.customScoreboardEnabled && fishmod.utils.config.values.FishSettings.sbSectionArrows)
+
     fun init() {
         registerPreview()
         FishHudEditor.register("Arrow HUD", { S.arrowHudX }, { S.arrowHudX = it }, { S.arrowHudY }, { S.arrowHudY = it }, 110, 10,
@@ -45,10 +47,10 @@ object ArrowHud {
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("ArrowHud.1", "arrow hud render failed", t) }
         }
         FishEvents.chat.register { text ->
-            if (S.arrowHud || S.quiverWarning) onChat(text.chatPlain.trim())
+            if (tracking()) onChat(text.chatPlain.trim())
             false
         }
-        ClientTickEvents.END_CLIENT_TICK.register { if ((S.arrowHud || S.quiverWarning) && ++tickN % 10 == 0) scan() }
+        ClientTickEvents.END_CLIENT_TICK.register { if (tracking() && ++tickN % 10 == 0) scan() }
         FishEvents.worldChange.register { reset(); false }
     }
 
