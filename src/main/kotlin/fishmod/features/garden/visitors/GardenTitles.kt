@@ -29,7 +29,7 @@ object GardenTitles {
         S.gardenVisitorArrivalTitle -> visitorArrived("Example Visitor")
         S.gardenPestTitle -> pest("3")
         S.gardenComposterWarn -> composterIdle()
-        else -> null
+        else -> visitorArrived("Example Visitor")
     })
 
     fun init() {

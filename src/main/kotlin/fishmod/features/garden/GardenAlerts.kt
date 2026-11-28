@@ -37,7 +37,7 @@ object GardenAlerts {
     private fun example(): List<String> = when {
         S.gardenRareCrop && S.gardenRareCropTitle -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
         S.gardenRareRewardWarn -> alertLines(Visitors.rareRewardAlert("Overgrown Grass"))
-        else -> emptyList()
+        else -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
     }
 
     fun init() {
