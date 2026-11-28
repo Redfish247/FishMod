@@ -70,7 +70,7 @@ object HubWarpMap {
     private fun sideWarps() = listOf(
         "garden" to "moss_block", "dungeon" to "mossy_stone_bricks", "rift" to "crying_obsidian",
         "basecamp" to "packed_ice", "mines" to "iron_ore", "ch" to "amethyst_block", "forge" to "blast_furnace_front_on",
-    ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.2 + i * 0.085, icon) }.toTypedArray()
+    ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.29 + i * 0.085, icon) }.toTypedArray()
 
     @Volatile private var SIDE_WARPS = sideWarps()
     @Volatile private var ALL = mapWarps() + SIDE_WARPS
