@@ -17,7 +17,7 @@ object NecronDeath {
     private var lastTag: String? = null
     private val listeners = ArrayList<() -> Unit>()
 
-    @JvmStatic fun onDeath(l: () -> Unit) { listeners.add(l) }
+    @JvmStatic fun onDeath(l: () -> Unit) { listeners.add(fishmod.utils.debug.DevReload.wrap(this, l)) }
 
     @JvmStatic
     fun init() {

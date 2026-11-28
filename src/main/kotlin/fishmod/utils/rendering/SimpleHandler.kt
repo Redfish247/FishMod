@@ -8,7 +8,7 @@ class SimpleHandler<T> {
     private val listeners = ArrayList<T>()
 
     fun register(listener: T) {
-        listeners.add(listener)
+        listeners.add(fishmod.utils.debug.DevReload.wrap(this, listener))
     }
 
     fun invoke(action: Consumer<T>) {

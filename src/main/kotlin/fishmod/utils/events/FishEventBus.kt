@@ -8,7 +8,7 @@ class FishEventBus<T> {
     private val listeners = CopyOnWriteArrayList<T>()
 
     fun register(listener: T) {
-        listeners.add(listener)
+        listeners.add(fishmod.utils.debug.DevReload.wrap(this, listener))
     }
 
     fun size(): Int = listeners.size

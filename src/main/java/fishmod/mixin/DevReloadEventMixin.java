@@ -9,6 +9,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public class DevReloadEventMixin {
     @ModifyVariable(method = "register", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
     private Object fishmod$wrapListener(Object listener) {
-        return DevReload.wrap(listener);
+        return DevReload.wrap(this, listener);
     }
 }

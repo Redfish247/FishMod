@@ -30,7 +30,7 @@ sealed interface AchEvent {
 object AchBus {
     private val listeners = CopyOnWriteArrayList<(AchEvent) -> Unit>()
 
-    fun on(l: (AchEvent) -> Unit) { listeners.add(l) }
+    fun on(l: (AchEvent) -> Unit) { listeners.add(fishmod.utils.debug.DevReload.wrap(this, l)) }
 
     @JvmStatic
     fun post(e: AchEvent) {
