@@ -127,7 +127,7 @@ object HubWarpMap {
     }
 
     private fun text(ctx: LevelRenderContext, ps: PoseStack, c: Component, pos: Vec3, eye: Vec3, big: Boolean) {
-        val k = if (big) 0.0045 else 0.003
+        val k = if (big) 0.006 else 0.0042
         FishDraw.renderSeeThroughText(ctx, ps, c, pos, (pos.distanceTo(eye) * k).toFloat().coerceAtLeast(0.015f), -1, true)
     }
 
