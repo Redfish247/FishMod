@@ -113,7 +113,8 @@ class CapeEditorScreen(
         if (!ScreenTheme.inside(mx, my, viewX, viewY, NET_W, NET_H)) return null
         val c = (0 until COLS).firstOrNull { mx - viewX in colX(it) until colX(it) + P } ?: return null
         val r = (0 until ROWS).firstOrNull { my - viewY in rowY(it) until rowY(it) + P } ?: return null
-        return (r * W + c).takeIf { it in ON_CAPE }
+        val tc = if (r == 0 && c >= 12) c - 1 else if (r == 0 && c == 11) return null else c
+        return (r * W + tc).takeIf { it in ON_CAPE }
     }
 
     private fun paintAt(mx: Int, my: Int): Boolean {
@@ -247,13 +248,13 @@ class CapeEditorScreen(
         UiRecorder.text("Left colour · Right erase · Drag the preview to spin", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
         val hover = cellAt(mx, my)
         for (tex in ON_CAPE) {
-            val x = viewX + colX(tex % W)
+            val x = viewX + colX(if (tex < W && tex >= 11) tex + 1 else tex % W)
             val y = viewY + rowY(tex / W)
             val c = if (tex == hover) color or 0xFF000000.toInt() else px[tex] or 0xFF000000.toInt()
             UiRecorder.fillRect(x.toFloat(), y.toFloat(), P.toFloat(), P.toFloat(), c)
         }
         label("Top", 1, 10, viewY - 8)
-        label("Bottom", 11, 10, viewY - 8)
+        label("Bottom", 12, 10, viewY - 8)
         label("L", 0, 1, viewY + NET_H + 2)
         label("Front", 1, 10, viewY + NET_H + 2)
         label("R", 11, 1, viewY + NET_H + 2)
