@@ -63,7 +63,7 @@ object HubWarpMap {
         Warp("crypt", 0.383, 0.670), Warp("hub", 0.412, 0.742), Warp("wiz", 0.383, 0.790),
         Warp("da", 0.364, 0.887), Warp("gold", 0.512, 0.670), Warp("barn", 0.533, 0.758),
         Warp("deep", 0.598, 0.556), Warp("glowing", 0.688, 0.670), Warp("desert", 0.621, 0.70),
-        Warp("trapper", 0.765, 0.640), Warp("bayou", 0.53, 0.886), Warp("lotus", 0.58, 0.886),
+        Warp("trapper", 0.765, 0.640), Warp("bayou", 0.53, 0.886, "mud"), Warp("lotus", 0.58, 0.886, "lily_pad"),
     )
 
     private fun sideWarps() = listOf(
@@ -124,7 +124,7 @@ object HubWarpMap {
         for (w in ALL) if (w !== h) drawPin(ps, vc, w, 1.0, pin, dark, white)
         if (h != null) drawPin(ps, vc, h, 1.4, pin, dark, white)
         val eye = Minecraft.getInstance().cam.position()
-        for (w in SIDE_WARPS) if (w !== h) {
+        for (w in ALL) if (w !== h && w.icon != null) {
             val dx = if (w.icon != null) 0.12 * Math.signum(width) else 0.0
             text(ctx, ps, w.label, Vec3(wx(w) + dx, wy(w) - PIN_R * 0.4, z(0.03)), eye, false)
         }
