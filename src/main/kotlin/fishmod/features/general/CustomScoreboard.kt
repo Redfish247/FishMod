@@ -523,6 +523,25 @@ object CustomScoreboard {
         "Pet", "Arrows", "Accessory Power", "Slayer", "Area", "Powder", "Mayor", "Minister", "Party")
     const val DEFAULT_LAYOUT = "Header,Server,Gap,Date,Time,Location,Gap,Level,Purse,Bank,Bits,Gems,Currencies,Gap,Pet,Arrows,Accessory Power,Gap,Slayer,Gap,Area,Gap,Powder,Gap,Mayor,Minister,Gap,Party"
 
+    private fun on(k: String): Boolean = with(FishSettings) { when (k) {
+        "Header" -> sbSectionHeader; "Server" -> sbSectionServer; "Date" -> sbSectionDate; "Time" -> sbSectionTime
+        "Location" -> sbSectionLocation; "Level" -> sbSectionLevel; "Purse", "Bank" -> sbSectionPurse
+        "Bits" -> sbSectionBits || sbSectionMotes; "Gems" -> sbSectionGems; "Currencies", "Area" -> sbSectionOther
+        "Pet" -> sbSectionPet; "Arrows" -> sbSectionArrows; "Accessory Power" -> sbSectionMp; "Slayer" -> sbSectionSlayer
+        "Powder" -> sbSectionPowder; "Mayor" -> sbSectionMayor; "Minister" -> sbSectionMinister; "Party" -> sbSectionParty
+        else -> true
+    } }
+
+    fun shownLayout(): List<String> = layout().filter { on(it) }
+
+    fun setShownLayout(v: List<String>) {
+        val it = v.iterator()
+        val full = layout().map { k -> if (on(k)) null else k }
+        val out = full.map { k -> k ?: if (it.hasNext()) it.next() else null }.filterNotNull().toMutableList()
+        while (it.hasNext()) out.add(it.next())
+        FishSettings.sbLayout = out.joinToString(",")
+    }
+
     fun layout(): List<String> {
         val out = ArrayList<String>()
         for (t in FishSettings.sbLayout.split(",")) {

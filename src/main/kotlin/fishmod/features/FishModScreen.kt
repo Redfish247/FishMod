@@ -633,7 +633,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Party", "Only while in a party", "sbSectionParty"))
             f.sub.add(SubcategoryHeader("Order"))
             f.sub.add(DragListSetting("Lines", "Drag to reorder; right-click a gap to remove it", fishmod.features.general.CustomScoreboard.GAP,
-                { fishmod.features.general.CustomScoreboard.layout() }, { v -> FishSettings.sbLayout = v.joinToString(",") }))
+                { fishmod.features.general.CustomScoreboard.shownLayout() }, { v -> fishmod.features.general.CustomScoreboard.setShownLayout(v) }))
             f.sub.add(ToggleSetting("Footer", "", "sbSectionFooter"))
             f.sub.add(InputSetting("Footer Text", "& colours; blank = Hypixel's", "sbFooterText"))
             general.features.add(f)
