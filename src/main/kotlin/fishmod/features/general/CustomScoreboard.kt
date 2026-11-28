@@ -109,7 +109,7 @@ object CustomScoreboard {
         if (FishSettings.sbSectionTitle) ctx.centeredText(tr, b.title, (x1 + x2) / 2, y0 + 1, 0xFFFFFFFF.toInt())
         var y = y0 + b.top
         for (l in b.lines) {
-            if (l !== BLANK) ctx.text(tr, l, x1 + 1, y, 0xFFFFFFFF.toInt(), true)
+            if (l !== BLANK) ctx.text(tr, if (l === POWDER_TITLE) powderTitle() else l, x1 + 1, y, 0xFFFFFFFF.toInt(), true)
             y += LINE_H
         }
         b.footer?.let { ctx.text(tr, it, x1 + 1, if (b.lines.isEmpty()) y else y + LINE_H, 0xFFFFFFFF.toInt(), true) }
@@ -504,15 +504,19 @@ object CustomScoreboard {
         return out
     }
 
-    private val POWDER_TITLE: Component by lazy {
-        val stops = intArrayOf(0x55FF55, 0xFF55FF, 0x55FFFF)
+    private val POWDER_TITLE: Component = Component.literal("§fPowder")
+    private val POWDER_STOPS = intArrayOf(0x55FF55, 0xFF55FF, 0x55FFFF)
+
+    private fun powderTitle(): Component {
+        val stops = POWDER_STOPS
         val word = "Powder"
         val out = Component.empty()
+        val phase = (System.currentTimeMillis() % 3000L) / 3000f * stops.size
         for ((i, ch) in word.withIndex()) {
-            val t = i.toFloat() / (word.length - 1) * (stops.size - 1)
-            val k = min(t.toInt(), stops.size - 2)
-            val f = t - k
-            val a = stops[k]; val b = stops[k + 1]
+            val t = (phase + i * 0.25f) % stops.size
+            val k = t.toInt() % stops.size
+            val f = t - t.toInt()
+            val a = stops[k]; val b = stops[(k + 1) % stops.size]
             fun mix(s: Int) = (((a shr s) and 255) * (1 - f) + ((b shr s) and 255) * f).roundToInt() shl s
             out.append(Component.literal(ch.toString()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(mix(16) or mix(8) or mix(0)))))
         }
