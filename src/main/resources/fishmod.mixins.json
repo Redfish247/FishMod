@@ -83,6 +83,7 @@
     "OptionsSaveMixin",
     "PerspectiveToggleMixin",
     "FishMouseMixin",
+    "BorderlessFullscreenMixin",
     "CameraZoomMixin",
     "ChannelMixin",
     "SoundEngineMixin",

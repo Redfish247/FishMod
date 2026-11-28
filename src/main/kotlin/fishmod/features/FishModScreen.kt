@@ -291,6 +291,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ColorPickerSetting("Outline Colour", "", "inventorySearchHighlightColor").gatedBy { FishSettings.inventorySearchHighlight })
             general.features.add(f)
         }
+        general.features.add(Feature("Borderless Fullscreen", "borderlessFullscreen"))
         run {
             val f = Feature("Zoom", "zoomEnabled")
             f.sub.add(KeybindSetting("Zoom Key (hold)", "", { fishmod.utils.FishKeys.zoom }))
