@@ -366,6 +366,7 @@ object FishSettings {
 
     @ConfigValue @JvmField var customCapeEnabled: Boolean = false
     @ConfigValue @JvmField var showOthersCapes: Boolean = true
+    @ConfigValue @JvmField var capeImage: String = "Drawn"
 
     @ConfigValue @JvmField var disableFrontFacingCamera: Boolean = false
 

@@ -29,7 +29,6 @@ object CustomCape {
 
     private val DIR: Path = FabricLoader.getInstance().configDir.resolve("FishMod").resolve("cape")
     private val OWN: Path = DIR.resolve("cape.png")
-    private val IMPORT: Path = DIR.resolve("import.png")
 
     private val ownId: Identifier = Identifier.fromNamespaceAndPath("fishmod", "cape_own")
     @Volatile private var ownLoaded = false
@@ -152,7 +151,6 @@ object CustomCape {
         null
     }
 
-    private fun front(full: IntArray): IntArray = IntArray(FRONT_W * FRONT_H) { i -> full[(1 + i / FRONT_W) * W + 1 + i % FRONT_W] }
 
     private fun writeOwn(full: IntArray) {
         Files.createDirectories(DIR)
@@ -164,32 +162,43 @@ object CustomCape {
         reloadOwn()
     }
 
-    private fun importPng(): IntArray? {
-        val raw = try {
-            NativeImage.read(Files.readAllBytes(IMPORT))
-        } catch (t: Throwable) {
-            FishUtil.addChatMessage(Component.literal("§c[Cape] Put a PNG at §f$IMPORT"))
-            return null
+    const val DRAWN = "Drawn"
+
+    @JvmStatic
+    fun imageNames(): List<String> = listOf(DRAWN) + try {
+        Files.list(folder()).use { s ->
+            s.map { it.fileName.toString() }.filter { it.lowercase().endsWith(".png") && it != OWN.fileName.toString() }.sorted().toList()
         }
-        raw.use { img ->
-            if (img.width == img.height * 2) {
-                val full = IntArray(W * H) { i -> img.getPixel(i % W * img.width / W, i / W * img.height / H) }
-                FishDiag.guard("CustomCape.6", "saving imported cape failed") { writeOwn(full) }
-                return front(full)
+    } catch (t: Throwable) {
+        emptyList()
+    }
+
+    @JvmStatic
+    fun useImage(name: String) {
+        if (name == DRAWN) return
+        val img = try {
+            NativeImage.read(Files.readAllBytes(DIR.resolve(name)))
+        } catch (t: Throwable) {
+            FishUtil.addChatMessage(Component.literal("§c[Cape] Could not read §f$name"))
+            return
+        }
+        img.use {
+            val full = if (it.width == it.height * 2) IntArray(W * H) { i -> it.getPixel(i % W * it.width / W, i / W * it.height / H) }
+            else (readFull(OWN) ?: IntArray(W * H) { BASE }).also { out ->
+                for (i in 0 until FRONT_W * FRONT_H) out[(1 + i / FRONT_W) * W + 1 + i % FRONT_W] =
+                    it.getPixel(i % FRONT_W * it.width / FRONT_W, i / FRONT_W * it.height / FRONT_H) or 0xFF000000.toInt()
             }
-            return IntArray(FRONT_W * FRONT_H) { i -> img.getPixel(i % FRONT_W * img.width / FRONT_W, i / FRONT_W * img.height / FRONT_H) }
+            FishDiag.guard("CustomCape.6", "saving cape image failed") { writeOwn(full) }
         }
     }
 
     @JvmStatic
     fun openEditor() {
         val mc = Minecraft.getInstance()
-        val full = readFull(OWN)
-        mc.showScreen(CrosshairEditorScreen(mc.curScreen, "Draw Cape", FRONT_W, FRONT_H,
-            if (full != null) front(full) else IntArray(FRONT_W * FRONT_H), false, ::importPng) { px ->
-            val out = readFull(OWN) ?: IntArray(W * H) { BASE }
-            for (i in px.indices) out[(1 + i / FRONT_W) * W + 1 + i % FRONT_W] = if ((px[i] ushr 24) == 0) BASE else px[i] or 0xFF000000.toInt()
-            writeOwn(out)
+        val full = readFull(OWN) ?: IntArray(W * H) { BASE }
+        mc.showScreen(CapeEditorScreen(mc.curScreen, full, BASE) { px ->
+            FishSettings.capeImage = DRAWN
+            writeOwn(px)
         })
     }
 }

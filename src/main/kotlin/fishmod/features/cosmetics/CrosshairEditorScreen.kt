@@ -25,7 +25,7 @@ class CrosshairEditorScreen(
     private val onSave: (IntArray) -> Unit = { CrosshairPixels.save(it) },
 ) : Screen(Component.literal(title)), HasUiOverlay {
 
-    private companion object {
+    internal companion object {
         const val CELL = 10
         const val SCRIM = 0x99000000.toInt()
         const val BG = 0xFF151515.toInt()

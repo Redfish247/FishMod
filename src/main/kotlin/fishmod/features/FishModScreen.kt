@@ -1332,18 +1332,18 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
         run {
             val f = Feature("Custom Cape", "customCapeEnabled")
-            f.sub.add(SubcategoryHeader("Draw a cape or import a PNG; other FishMod users see it"))
-            f.sub.add(ButtonSetting("Draw Cape", "Draw the 10x16 back of your cape. Import reads config/FishMod/cape/import.png (2:1 = full cape texture)") {
+            f.sub.add(SubcategoryHeader("Wear your own cape; other FishMod users see it"))
+            f.sub.add(ButtonSetting("Draw Cape", "Spin the cape in 3D and paint every side, edges included") {
                 FishDiag.guard("FishModScreen.capeEditor", "open cape editor failed") { fishmod.features.cosmetics.CustomCape.openEditor() }
             })
-            f.sub.add(ButtonSetting("Open Cape Folder", "") {
+            f.sub.add(DropdownSetting("Cape Image", "PNGs from the cape folder. 2:1 = full cape texture, any other shape fills the back", fishmod.features.cosmetics.CustomCape.imageNames().toTypedArray(),
+                { if (FishSettings.capeImage in fishmod.features.cosmetics.CustomCape.imageNames()) FishSettings.capeImage else fishmod.features.cosmetics.CustomCape.DRAWN },
+                { v -> FishSettings.capeImage = v; fishmod.features.cosmetics.CustomCape.useImage(v) },
+                refreshValues = { fishmod.features.cosmetics.CustomCape.imageNames().toTypedArray() }))
+            f.sub.add(ButtonSetting("Open Cape Folder", "Drop PNGs here, then pick them in Cape Image") {
                 FishDiag.guard("FishModScreen.capeFolder", "open cape folder failed") { fishmod.compat.GLFW.openUri(fishmod.features.cosmetics.CustomCape.folder().toUri()) }
             })
-            cosmetics.features.add(f)
-        }
-        run {
-            val f = Feature("Show Others' Capes", "showOthersCapes")
-            f.sub.add(SubcategoryHeader("Off: other players' FishMod capes are not downloaded or shown"))
+            f.sub.add(ToggleSetting("Show Others' Capes", "See other FishMod users' capes. Off: they are not downloaded or shown", "showOthersCapes"))
             cosmetics.features.add(f)
         }
         run {
