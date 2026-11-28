@@ -104,6 +104,12 @@ object RiftSettings {
     @ConfigValue @JvmField var riftVerminY: Int = 100
     @ConfigValue @JvmField var riftVerminScale: Double = 1.0
 
+    @ConfigValue @JvmField var riftUbik: Boolean = false
+    @ConfigValue @JvmField var riftUbikLast: Long = 0
+    @ConfigValue @JvmField var riftUbikX: Int = 5
+    @ConfigValue @JvmField var riftUbikY: Int = 120
+    @ConfigValue @JvmField var riftUbikScale: Double = 1.0
+
     @ConfigValue @JvmField var riftHacking: Boolean = false
     @ConfigValue @JvmField var riftHackingColor: Int = 0x8055FF55.toInt()
     @ConfigValue @JvmField var riftTimite: Boolean = false

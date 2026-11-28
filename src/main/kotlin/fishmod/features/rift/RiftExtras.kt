@@ -36,6 +36,9 @@ object RiftExtras {
     // from SkyHanni VerminTracker
     private val VACUUMED = Regex("""You vacuumed a (Silverfish|Spider|Fly)!""")
 
+    private val UBIK = Regex("""\s*You earned [\d,]+ Motes in this match!\s*""")
+    private const val UBIK_MS = 2 * 60 * 60 * 1000L
+
     // from SkyHanni KloonHacking
     private val HACKING_TITLES = setOf("Hacking", "Hacking (As seen on CSI)")
     private val answers = ArrayList<String>()
@@ -61,6 +64,11 @@ object RiftExtras {
             { S.riftVermin && Rift.inArea("West Village", "Infested House") }, { S.riftVermin },
             example = { verminLines() }) { verminLines() }
         fishmod.features.FishHudEditor.onlyWhen("Vermin Tracker") { Rift.inRift() }
+        MiningHuds.reg("Ubik's Cube Timer", "rift_ubik", 110, 10,
+            { S.riftUbikX }, { S.riftUbikX = it }, { S.riftUbikY }, { S.riftUbikY = it },
+            { S.riftUbikScale }, { S.riftUbikScale = it },
+            { S.riftUbik }, { S.riftUbik },
+            example = { listOf("§dUbik's Cube: §e1:23:45") }) { ubikLines() }
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             val me = mc.player ?: return@register
             if (S.riftTimer && Rift.inRift() && me.experienceLevel > maxTime) maxTime = me.experienceLevel
@@ -69,6 +77,7 @@ object RiftExtras {
             if (defense.isNotEmpty()) defense.removeIf { !it.mob.isAlive || mc.level?.getBlockState(it.pos)?.isAir != false }
         }
         FishEvents.chat.register { t ->
+            if (S.riftUbik && UBIK.matches(Mining.strip(t.chatRaw))) { S.riftUbikLast = System.currentTimeMillis(); fishmod.utils.config.FishConfig.manager.save() }
             if (S.riftVermin && Rift.inRift()) VACUUMED.find(Mining.strip(t.chatRaw))?.let { m ->
                 when (m.groupValues[1]) { "Silverfish" -> S.riftVerminSilverfish++; "Spider" -> S.riftVerminSpider++; else -> S.riftVerminFly++ }
             }
@@ -104,6 +113,12 @@ object RiftExtras {
         val c = if (cur <= 60) "§c" else if (cur <= 300) "§e" else "§b"
         val tail = if (max > 0) "§7/§b${fmt(max)} §7(${cur * 100 / max}%)" else ""
         return listOf("${fishmod.features.garden.Garden.legacy(S.riftTimerColor)}Rift Time: $c${fmt(cur)}$tail")
+    }
+
+    private fun ubikLines(): List<String> {
+        val left = (S.riftUbikLast + UBIK_MS - System.currentTimeMillis()) / 1000
+        if (left <= 0) return listOf("§dUbik's Cube: §aReady!")
+        return listOf("§dUbik's Cube: §e%d:%02d:%02d".format(left / 3600, left / 60 % 60, left % 60))
     }
 
     private fun verminLines() = listOf("§7Vermin Tracker:", "§7- §e${S.riftVerminFly} §aFlies",

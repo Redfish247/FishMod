@@ -124,6 +124,8 @@ object RiftMenu {
         vermin.sub.add(fishmod.features.FishModScreen.ButtonSetting("Reset Counts", "", "Reset", Runnable { RiftExtras.resetVermin() }))
         col.features.add(vermin)
 
+        col.features.add(Feature("Ubik's Cube Timer", S::class.java, "riftUbik"))
+
         val hack = Feature("Kloon Hacking Solver", S::class.java, "riftHacking")
         hack.sub.add(ColorPickerSetting("Correct Colour", "", S::class.java, "riftHackingColor"))
         col.features.add(hack)
@@ -160,6 +162,7 @@ object RiftMenu {
         "Leech Supreme Helper" -> "Laser phase: box + line to the safe spot and a go-there title"
         "Rift Timer" -> "Rift time left (with max and %) as a HUD (move it in Edit HUD)"
         "Vermin Tracker" -> "Flies, spiders and silverfish you vacuumed in West Village"
+        "Ubik's Cube Timer" -> "2h cooldown from your last Ubik's Cube match (move it in Edit HUD)"
         "Kloon Hacking Solver" -> "Colours the right buttons in Kloon's Hacking menu"
         "Timite Expiry Timer" -> "Countdown on blue Timite panes in their last 6 seconds"
         "Sun Gecko Helper" -> "Time Chamber HUD: Sun Gecko HP (with Revival phase), combo hits, combo timer, modifiers"
