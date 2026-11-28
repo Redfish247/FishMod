@@ -18,7 +18,9 @@ class ReportPage(private val font: Font) {
     }
 
     private var bug = true
+    private var otherDetails: EditBox? = null
     var browse = false
+        set(v) { if (v != field) { if (field) unpick() else focused = -1; val t = details; details = otherDetails; otherDetails = t }; field = v }
     private var tab = 0
     private var tabScroll = 0
     private var tabMax = 0
@@ -136,6 +138,12 @@ class ReportPage(private val font: Font) {
         pill("cancel", "Cancel", x + w - 228, by, 110, 26, false, mx, my)
     }
 
+    private fun unpick() {
+        if ((details?.value?.length ?: 0) <= 1) details?.value = ""
+        picked = null
+        focused = -1
+    }
+
     private fun statusName(s: String) = when (s) { "testing" -> "Testing"; "in_progress" -> "In progress"; else -> "Planned" }
 
     private fun fit(s: String, maxW: Int, size: Float): String {
@@ -234,7 +242,7 @@ class ReportPage(private val font: Font) {
             !browse && inside(mx, my, rects["bug"]) -> bug = true
             !browse && inside(mx, my, rects["feat"]) -> bug = false
             browse && rects.keys.any { it.startsWith("tab") && inside(mx, my, rects[it]) } -> {
-                tab = rects.keys.first { it.startsWith("tab") && inside(mx, my, rects[it]) }.drop(3).toInt(); scroll = 0; picked = null; focused = -1
+                tab = rects.keys.first { it.startsWith("tab") && inside(mx, my, rects[it]) }.drop(3).toInt(); scroll = 0; unpick()
             }
             browse && inside(mx, my, rects["send"]) -> send()
             browse && picked != null && inside(mx, my, rects["cancel"]) -> { picked = null; focused = -1; details?.value = ""; status = "" }
@@ -242,7 +250,7 @@ class ReportPage(private val font: Font) {
             browse -> {
                 if (tab != 0) { focused = -1; return false }
                 val c = BoardBrowse.cards.firstOrNull { inside(mx, my, rects["c${it.id}"]) } ?: run { focused = -1; return false }
-                if (inside(mx, my, rects["v${c.id}"])) BoardBrowse.vote(c) else { picked = c; focused = 1; status = "" }
+                if (inside(mx, my, rects["v${c.id}"])) BoardBrowse.vote(c) else { if (picked !== c) unpick(); picked = c; focused = 1; status = "" }
             }
             inside(mx, my, rects["title"]) -> focused = 0
             inside(mx, my, rects["details"]) -> focused = 1
@@ -253,7 +261,7 @@ class ReportPage(private val font: Font) {
     }
 
     fun key(input: KeyEvent): Boolean {
-        if (browse && picked != null && input.key() == GLFW.GLFW_KEY_ESCAPE) { picked = null; focused = -1; return true }
+        if (browse && picked != null && input.key() == GLFW.GLFW_KEY_ESCAPE) { unpick(); return true }
         if (focused < 0 || input.key() == GLFW.GLFW_KEY_ESCAPE) return false
         if (input.key() == GLFW.GLFW_KEY_TAB) { if (!browse) focused = 1 - focused; return true }
         if (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER) {
