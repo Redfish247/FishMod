@@ -143,6 +143,8 @@ object NeuItems {
 
     fun armorColor(id: String): Int? = armorColors[id]
 
+    fun armorColors(): Map<String, Int> = armorColors
+
     fun get(id: String): Entry? = entries[id]
 
     fun dyes(): List<Entry> = dyeList

@@ -709,6 +709,7 @@ object FishSettings {
 
     @ConfigValue @JvmField var itemQualityTooltip: Boolean = false
     @ConfigValue @JvmField var exoticTooltip: Boolean = true
+    @ConfigValue @JvmField var seymourTooltip: Boolean = true
     @ConfigValue @JvmField var originalNameTooltip: Boolean = true
     @ConfigValue @JvmField var originalNameLabel: String = "Original: "
     @ConfigValue @JvmField var stonksAuctionPricePer: Boolean = false
