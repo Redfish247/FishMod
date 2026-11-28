@@ -24,8 +24,8 @@ object HubWarpMap {
             else Component.empty().append(Component.`object`(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
     }
 
-    private const val PIN_R = 0.075
-    private const val HIT_R2 = 0.0256
+    private const val PIN_R = 0.045
+    private const val HIT_R2 = 0.01
     private val ZONE = AABB(-8.0, 66.0, -18.0, 10.0, 79.0, -5.5)
     private const val SEGMENTS = 12
     private val COS = DoubleArray(SEGMENTS + 1) { Math.cos(it * 2 * Math.PI / SEGMENTS) }
@@ -108,12 +108,15 @@ object HubWarpMap {
         for (w in ALL) if (w !== h) drawPin(ps, vc, w, 1.0, pin, dark, white)
         if (h != null) drawPin(ps, vc, h, 1.4, pin, dark, white)
         val eye = Minecraft.getInstance().cam.position()
-        for (w in ALL) if (w.icon != null) text(ctx, ps, w.label, Vec3(wx(w) + 0.12 * Math.signum(width), wy(w) + PIN_R * 3.6, z(0.03)), eye, false)
+        for (w in ALL) if (w !== h) {
+            val dx = if (w.icon != null) 0.12 * Math.signum(width) else 0.0
+            text(ctx, ps, w.label, Vec3(wx(w) + dx, wy(w) + PIN_R * 3.6, z(0.03)), eye, false)
+        }
         if (h != null) text(ctx, ps, Component.literal("§f/warp ").append(h.label), Vec3(wx(h), wy(h) + PIN_R * 6.5, z(0.05)), eye, true)
     }
 
     private fun text(ctx: LevelRenderContext, ps: PoseStack, c: Component, pos: Vec3, eye: Vec3, big: Boolean) {
-        val k = if (big) 0.004 else 0.0028
+        val k = if (big) 0.0035 else 0.002
         FishDraw.renderSeeThroughText(ctx, ps, c, pos, (pos.distanceTo(eye) * k).toFloat().coerceAtLeast(0.015f), -1, true)
     }
 
