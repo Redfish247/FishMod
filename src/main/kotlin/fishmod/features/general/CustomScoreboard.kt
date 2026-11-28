@@ -141,7 +141,7 @@ object CustomScoreboard {
         return Component.literal("Level: ").withStyle(ChatFormatting.WHITE).append(Component.literal("287").withStyle(style))
     }
     private fun exPowder(): List<Component> = listOf(
-        Component.literal("§fPowder"), Component.literal(" §7- §fMithril: §a1,234,567"),
+        POWDER_TITLE, Component.literal(" §7- §fMithril: §a1,234,567"),
         Component.literal(" §7- §fGemstone: §d2,345,678"), Component.literal(" §7- §fGlacite: §b345,678"),
     )
     private fun exMayor(): List<Component> = buildList {
@@ -500,10 +500,25 @@ object CustomScoreboard {
             val gain = powderGain[k]?.takeIf { now - (powderGainAt[k] ?: 0L) < 5000L }
             out.add(Component.literal(" §7- §f$k: $col$v" + (gain?.let { " $col(+%,d)".format(it) } ?: "")))
         }
-        if (out.isNotEmpty()) out.add(0, Component.literal("§fPowder"))
+        if (out.isNotEmpty()) out.add(0, POWDER_TITLE)
         return out
     }
 
+    private val POWDER_TITLE: Component by lazy {
+        val stops = intArrayOf(0x55FF55, 0xFF55FF, 0x55FFFF)
+        val word = "Powder"
+        val out = Component.empty()
+        for ((i, ch) in word.withIndex()) {
+            val t = i.toFloat() / (word.length - 1) * (stops.size - 1)
+            val k = min(t.toInt(), stops.size - 2)
+            val f = t - k
+            val a = stops[k]; val b = stops[k + 1]
+            fun mix(s: Int) = (((a shr s) and 255) * (1 - f) + ((b shr s) and 255) * f).roundToInt() shl s
+            out.append(Component.literal(ch.toString()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(mix(16) or mix(8) or mix(0)))))
+        }
+        out
+    }
+        return out
     private fun mayorLines(): List<Component> {
         val out = ArrayList<Component>()
         val name = MayorApi.mayorName()
