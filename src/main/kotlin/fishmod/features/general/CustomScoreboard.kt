@@ -520,7 +520,7 @@ object CustomScoreboard {
             fun mix(s: Int) = (((a shr s) and 255) * (1 - f) + ((b shr s) and 255) * f).roundToInt() shl s
             out.append(Component.literal(ch.toString()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(mix(16) or mix(8) or mix(0)))))
         }
-        out
+        return out
     }
 
     private fun mayorLines(): List<Component> {
