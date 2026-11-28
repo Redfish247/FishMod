@@ -86,7 +86,7 @@ object SlayerExtras {
         }
         cocoons.removeIf { c ->
             val e = level.getEntity(c.id)
-            if (e == null || e.isRemoved) { if (now - c.start > 500) return@removeIf true } else c.pos = e.position()
+            if (e == null || e.isRemoved) { if (c === slayerCocoon && now - c.start > 500) return@removeIf true } else c.pos = e.position()
             false
         }
     }
