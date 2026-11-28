@@ -58,6 +58,8 @@ object GardenSettings {
     @ConfigValue @JvmField var gardenTitleY: Int = 60
     @ConfigValue @JvmField var gardenTitleScale: Double = 1.6
     @ConfigValue @JvmField var gardenAlertSeconds: Int = 4
+    @ConfigValue @JvmField var gardenAlertCrops: Boolean = true
+    @ConfigValue @JvmField var gardenAlertRewards: Boolean = true
     @ConfigValue @JvmField var gardenAlertX: Int = 300
     @ConfigValue @JvmField var gardenAlertY: Int = 90
     @ConfigValue @JvmField var gardenAlertScale: Double = 1.6

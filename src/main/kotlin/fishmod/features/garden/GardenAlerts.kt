@@ -35,8 +35,8 @@ object GardenAlerts {
     private fun alertLines(t: Pair<String, String>) = listOf(t.first, t.second).filter { it.isNotEmpty() }
 
     private fun example(): List<String> = when {
-        S.gardenRareCrop && S.gardenRareCropTitle -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
-        S.gardenRareRewardWarn -> alertLines(Visitors.rareRewardAlert("Overgrown Grass"))
+        S.gardenAlertCrops && S.gardenRareCrop && S.gardenRareCropTitle -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
+        S.gardenAlertRewards && S.gardenRareRewardWarn ->alertLines(Visitors.rareRewardAlert("Overgrown Grass"))
         else -> alertLines(GardenWidgets.rareCropAlert("RARE CROP! Cropie"))
     }
 

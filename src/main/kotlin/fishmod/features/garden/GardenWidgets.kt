@@ -29,7 +29,7 @@ object GardenWidgets {
             val s = if (S.gardenRareCrop) Garden.strip(t.chatRaw).trim() else ""
             if (S.gardenRareCrop && RARE_CROP.containsMatchIn(s)) {
                 S.gardenRareCropCount++
-                if (S.gardenRareCropTitle) rareCropAlert(s).let { (t, sub) -> GardenAlerts.show(t, sub) }
+                if (S.gardenRareCropTitle && S.gardenAlertCrops) rareCropAlert(s).let { (t, sub) -> GardenAlerts.show(t, sub) }
             }
             false
         }

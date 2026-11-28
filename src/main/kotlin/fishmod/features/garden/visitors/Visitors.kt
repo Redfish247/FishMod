@@ -134,7 +134,7 @@ object Visitors {
             warnedScreen = scr
             val rare = rareIn(lore)
             if (rare != null && S.gardenRareRewardWarn) {
-                rareRewardAlert(rare).let { (t, sub) -> GardenAlerts.show(t, sub) }
+                if (S.gardenAlertRewards) rareRewardAlert(rare).let { (t, sub) -> GardenAlerts.show(t, sub) }
                 FishMsg.send("§dThis visitor offers §f$rare§d!")
             }
         }
