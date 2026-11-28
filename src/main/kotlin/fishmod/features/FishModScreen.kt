@@ -631,8 +631,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Accessory Power", "From the Hypixel API, every 10 min", "sbSectionMp"))
             f.sub.add(ToggleSetting("Pet", "Active pet", "sbSectionPet"))
             f.sub.add(ToggleSetting("Party", "Only while in a party", "sbSectionParty"))
-            f.sub.add(OrderSetting("Order", "", listOf("Header", "Island", "Money", "Stats", "Slayer", "Area", "Powder", "Mayor", "Party"),
-                { FishSettings.sbOrder }, { v -> FishSettings.sbOrder = v }))
+            f.sub.add(DragListSetting("Order", "Drag to reorder; gaps are blank lines", fishmod.features.general.CustomScoreboard.GAP,
+                { fishmod.features.general.CustomScoreboard.layout() }, { v -> FishSettings.sbLayout = v.joinToString(",") }))
             f.sub.add(ToggleSetting("Footer", "", "sbSectionFooter"))
             f.sub.add(InputSetting("Footer Text", "& colours; blank = Hypixel's", "sbFooterText"))
             general.features.add(f)
@@ -3685,7 +3685,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             if (sy + sh < clipTop || sy > clipBot) { sy += sh; continue }
             if (s !is SubcategoryHeader && s !is LabelSetting && s !is InputSetting && s !is SliderIntSetting && s !is SliderDoubleSetting &&
                 s !is InputIntSetting && s !is InputDoubleSetting && s !is ColorPickerSetting) {
-                val labelH = if (s is DropdownSetting<*> || s is OrderSetting) ITEM_HEIGHT else sh
+                val labelH = if (s is DropdownSetting<*> || s is DragListSetting) ITEM_HEIGHT else sh
                 st(ctx, this.font, s.name, leftX + 2, sy + (labelH - 9) / 2, TEXT_COLOR)
             }
             try {
@@ -4803,44 +4803,40 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
     }
 
-    class OrderSetting(name: String, desc: String, val all: List<String>, val getter: () -> String, val setter: (String) -> Unit) : Setting(name, desc) {
-        private fun items(): List<String> {
-            val saved = getter().split(",").map { it.trim() }.mapNotNull { s -> all.firstOrNull { it.equals(s, true) } }.distinct()
-            return saved + all.filter { it !in saved }
-        }
-        override fun getHeight(): Int = ITEM_HEIGHT + all.size * ROW
-        private fun btn(rightX: Int, i: Int, up: Boolean) = (rightX - 2 - (if (up) 2 * B + 4 else B))
+    class DragListSetting(name: String, desc: String, val gap: String, val getter: () -> List<String>, val setter: (List<String>) -> Unit) : Setting(name, desc) {
+        private var drag: MutableList<String>? = null
+        private var dragIdx = -1
+        override fun getHeight(): Int = ITEM_HEIGHT + getter().size * ROW
         override fun render(ctx: GuiGraphicsExtractor, leftX: Int, rightX: Int, sy: Int, mx: Int, my: Int, tr: Font) {
-            val list = items()
+            drag?.let { d ->
+                val mc = Minecraft.getInstance()
+                if (org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.window.handle(), 0) != org.lwjgl.glfw.GLFW.GLFW_PRESS) {
+                    setter(d); drag = null; dragIdx = -1
+                } else {
+                    val to = ((my - sy - ITEM_HEIGHT) / ROW).coerceIn(0, d.size - 1)
+                    if (to != dragIdx) { d.add(to, d.removeAt(dragIdx)); dragIdx = to }
+                }
+            }
+            val list = drag ?: getter()
             for ((i, s) in list.withIndex()) {
                 val ry = sy + ITEM_HEIGHT + i * ROW
-                st(ctx, tr, "${i + 1}. $s", leftX + 10, ry + (ROW - 9) / 2, TEXT_COLOR)
-                for (up in listOf(true, false)) {
-                    if (up && i == 0 || !up && i == list.size - 1) continue
-                    val bx = btn(rightX, i, up); val by = ry + 1
-                    val hov = mx >= bx && mx <= bx + B && my >= by && my <= by + ROW - 2
-                    roundedRectRing(ctx, bx, by, B, ROW - 2, 4, 1, if (hov) ScreenTheme.ink(0x24) else ScreenTheme.ink(0x14), if (hov) ScreenTheme.ink(0x40) else ScreenTheme.ink(0x26))
-                    val t = if (up) "↑" else "↓"
-                    st(ctx, tr, t, bx + (B - stw(tr, t)) / 2, by + (ROW - 2 - 9) / 2 + 1, TEXT_COLOR)
-                }
+                val held = i == dragIdx && drag != null
+                val hov = mx >= leftX && mx <= rightX && my >= ry && my < ry + ROW
+                if (held || hov) roundedRectRing(ctx, leftX + 4, ry, rightX - leftX - 6, ROW - 1, 4, 1, ScreenTheme.ink(if (held) 0x30 else 0x14), ScreenTheme.ink(if (held) 0x50 else 0x26))
+                if (s == gap) st(ctx, tr, "- - - gap - - -", leftX + 10, ry + (ROW - 9) / 2, SUBTEXT_COLOR)
+                else st(ctx, tr, s, leftX + 10, ry + (ROW - 9) / 2, TEXT_COLOR)
+                st(ctx, tr, "::", rightX - 12, ry + (ROW - 9) / 2, SUBTEXT_COLOR)
             }
         }
         override fun onClick(mx: Int, my: Int, leftX: Int, rightX: Int, sy: Int, btn: Int): Boolean {
-            val list = items().toMutableList()
+            if (btn != 0) return false
+            val list = getter()
             val i = (my - sy - ITEM_HEIGHT).let { if (it < 0) return false else it / ROW }
             if (i >= list.size) return false
-            for (up in listOf(true, false)) {
-                val bx = btn(rightX, i, up)
-                if (mx < bx || mx > bx + B) continue
-                val j = if (up) i - 1 else i + 1
-                if (j !in list.indices) return false
-                list[i] = list[j].also { list[j] = list[i] }
-                setter(list.joinToString(","))
-                return true
-            }
-            return false
+            drag = list.toMutableList(); dragIdx = i
+            return true
         }
-        companion object { const val ROW = 14; const val B = 16 }
+        companion object { const val ROW = 13 }
     }
 
     class KeybindSetting(name: String, desc: String, val getter: () -> KeyMapping?) : Setting(name, desc) {

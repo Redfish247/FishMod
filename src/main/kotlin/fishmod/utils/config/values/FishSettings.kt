@@ -1104,7 +1104,7 @@ object FishSettings {
     @ConfigValue @JvmField var sbSectionArrows: Boolean = false
     @ConfigValue @JvmField var sbSectionMp: Boolean = false
     @ConfigValue @JvmField var sbSectionPet: Boolean = false
-    @ConfigValue @JvmField var sbOrder: String = "Header,Island,Money,Stats,Slayer,Area,Powder,Mayor,Party"
+    @ConfigValue @JvmField var sbLayout: String = fishmod.features.general.CustomScoreboard.DEFAULT_LAYOUT
     @ConfigValue @JvmField var sbSectionFooter: Boolean = true
     @ConfigValue @JvmField var sbFooterText: String = ""
     @ConfigValue @JvmField var sbSectionDate: Boolean = true

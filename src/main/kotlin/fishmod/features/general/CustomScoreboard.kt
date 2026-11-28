@@ -144,9 +144,9 @@ object CustomScoreboard {
         POWDER_TITLE, Component.literal(" §7- §fMithril: §a1,234,567"),
         Component.literal(" §7- §fGemstone: §d2,345,678"), Component.literal(" §7- §fGlacite: §b345,678"),
     )
-    private fun exMayor(): List<Component> = buildList {
-        if (FishSettings.sbSectionMayor) addAll(listOf(Component.literal("§6Diana §7(3d 4h)"), Component.literal(" §8- §eMythological Ritual"), Component.literal(" §8- §ePet XP Buff")))
-        if (FishSettings.sbSectionMinister) addAll(listOf(Component.literal("§2Paul"), Component.literal(" §8- §eEZPZ")))
+    private fun exMayor(minister: Boolean): List<Component> = buildList {
+        if (!minister && FishSettings.sbSectionMayor) addAll(listOf(Component.literal("§6Diana §7(3d 4h)"), Component.literal(" §8- §eMythological Ritual"), Component.literal(" §8- §ePet XP Buff")))
+        if (minister && FishSettings.sbSectionMinister) addAll(listOf(Component.literal("§2Paul"), Component.literal(" §8- §eEZPZ")))
     }
     private fun exParty(): List<Component> = listOf(
         Component.literal("§9Party §7(3)"), Component.literal(" §7- §bPlayerOne"), Component.literal(" §7- §aPlayerTwo"),
@@ -299,73 +299,69 @@ object CustomScoreboard {
         }
         for (i in raw.indices) if (raw[i].s.isEmpty()) used[i] = true
 
-        val groups = LinkedHashMap<String, List<Component>>()
+        val groups = HashMap<String, MutableList<Component>>()
+        fun put(k: String, c: Component) { groups.getOrPut(k) { ArrayList() }.add(c) }
 
         val hyFooter = raw.indices.lastOrNull { !used[it] && raw[it].s.contains("hypixel", true) }?.let { used[it] = true; raw[it].c }
         val footer: Component? = if (!FishSettings.sbSectionFooter) null
             else FishSettings.sbFooterText.takeIf { it.isNotBlank() }?.let { Component.literal(it.replace('&', '§')) } ?: hyFooter
 
-        val top = ArrayList<Component>()
         take { HEADER.containsMatchIn(it.s) }?.let { h ->
             val m = HEADER.find(h.s)!!
             if (FishSettings.sbSectionHeader) {
                 val irl = if (FishSettings.sbHeaderIrlTime) " " + LocalTime.now().format(IRL) else ""
-                top.add(Component.literal("§7${m.groupValues[1]}$irl"))
+                put("Header", Component.literal("§7${m.groupValues[1]}$irl"))
             }
-            if (FishSettings.sbSectionServer && m.groupValues[2].isNotBlank()) top.add(Component.literal("§8${m.groupValues[2]}"))
+            if (FishSettings.sbSectionServer && m.groupValues[2].isNotBlank()) put("Server", Component.literal("§8${m.groupValues[2]}"))
         }
-        groups["Header"] = top
 
-        val world = ArrayList<Component>()
-        take { ScoreboardSection.DATE.matches(core(it.s)) }?.let { if (FishSettings.sbSectionDate) world.add(Component.literal("§f" + bare(it.s))) }
+        take { ScoreboardSection.DATE.matches(core(it.s)) }?.let { if (FishSettings.sbSectionDate) put("Date", Component.literal("§f" + bare(it.s))) }
         val timeIdx = raw.indices.firstOrNull { !used[it] && ScoreboardSection.TIME.matches(core(raw[it].s)) }
         if (timeIdx != null) {
             used[timeIdx] = true
-            if (FishSettings.sbSectionTime) world.add(Component.literal("§7" + bare(raw[timeIdx].s)))
+            if (FishSettings.sbSectionTime) put("Time", Component.literal("§7" + bare(raw[timeIdx].s)))
         }
         val locIdx = raw.indices.firstOrNull { !used[it] && (LOCATION.containsMatchIn(raw[it].c.string) || ScoreboardSection.classify(raw[it].s) == ScoreboardSection.LOCATION) }
             ?: timeIdx?.plus(1)?.takeIf { it < raw.size && !used[it] && ':' !in raw[it].s && raw[it].s.isNotBlank() }
         if (locIdx != null) {
             used[locIdx] = true
-            take { core(it.s) == "Rift Dimension" }?.let { if (FishSettings.sbSectionLocation) world.add(it.c) }
-            if (FishSettings.sbSectionLocation) world.add(raw[locIdx].c)
+            take { core(it.s) == "Rift Dimension" }?.let { if (FishSettings.sbSectionLocation) put("Location", it.c) }
+            if (FishSettings.sbSectionLocation) put("Location", raw[locIdx].c)
             val guestIdx = locIdx + 1
             if (guestIdx < raw.size && !used[guestIdx] && (GUESTS.containsMatchIn(raw[guestIdx].s) || raw[guestIdx].s.startsWith("Nearby Players"))) {
                 used[guestIdx] = true
-                if (FishSettings.sbSectionLocation) world.add(raw[guestIdx].c)
+                if (FishSettings.sbSectionLocation) put("Location", raw[guestIdx].c)
             }
             // Garden: "Plot - N" (and the pest count under it) sits right under the location row instead of at the bottom
             if (FishSettings.sbSectionLocation) {
                 val plotIdx = raw.indices.firstOrNull { !used[it] && PLOT.containsMatchIn(core(raw[it].s)) }
                 if (plotIdx != null) {
                     used[plotIdx] = true
-                    world.add(raw[plotIdx].c)
+                    put("Location", raw[plotIdx].c)
                     val pestIdx = plotIdx + 1
                     if (pestIdx < raw.size && !used[pestIdx] && PEST_COUNT.containsMatchIn(raw[pestIdx].s.trim())) {
                         used[pestIdx] = true
-                        world.add(raw[pestIdx].c)
+                        put("Location", raw[pestIdx].c)
                     }
                 }
             }
         }
-        groups["Island"] = world
 
-        val money = ArrayList<Component>()
-        if (FishSettings.sbSectionLevel) (if (ex) exLevel() else stickyLevel(mc))?.let { money.add(it) }
-        take { PURSE.containsMatchIn(it.s) }?.let { if (FishSettings.sbSectionPurse) money.add(kv(it.s, "§6")) }
+        if (FishSettings.sbSectionLevel) (if (ex) exLevel() else stickyLevel(mc))?.let { put("Level", it) }
+        take { PURSE.containsMatchIn(it.s) }?.let { if (FishSettings.sbSectionPurse) put("Purse", kv(it.s, "§6")) }
         val bank = take { ScoreboardSection.classify(it.s) == ScoreboardSection.BANK }?.let { bare(it.s) }
             ?: (if (ex) null else tabValue(TAB_BANK))?.let { "Bank: $it" }
-        if (bank != null && FishSettings.sbSectionPurse) money.add(kv(bank, "§6"))
+        if (bank != null && FishSettings.sbSectionPurse) put("Bank", kv(bank, "§6"))
         val bits = take { BITS.containsMatchIn(it.s) }
         val motes = take { MOTES.containsMatchIn(it.s) }
         val showBits = bits != null && FishSettings.sbSectionBits
         val showMotes = motes != null && FishSettings.sbSectionMotes
         if (showBits && showMotes) {
-            money.add(Component.literal("§fBits/Motes: §b${BITS.find(bits!!.s)!!.groupValues[1]}§7/§5${MOTES.find(motes!!.s)!!.groupValues[1]}"))
-        } else if (showBits) money.add(kv(bits!!.s, "§b"))
-        else if (showMotes) money.add(kv(motes!!.s, "§5"))
+            put("Bits", Component.literal("§fBits/Motes: §b${BITS.find(bits!!.s)!!.groupValues[1]}§7/§5${MOTES.find(motes!!.s)!!.groupValues[1]}"))
+        } else if (showBits) put("Bits", kv(bits!!.s, "§b"))
+        else if (showMotes) put("Bits", kv(motes!!.s, "§5"))
         val gems = take { ScoreboardSection.GEMS.matches(bare(it.s)) }?.let { bare(it.s) } ?: (if (ex) null else tabValue(TAB_GEMS))?.let { "Gems: $it" }
-        if (gems != null && FishSettings.sbSectionGems) money.add(kv(gems, "§a"))
+        if (gems != null && FishSettings.sbSectionGems) put("Gems", kv(gems, "§a"))
         val others = ArrayList<Pair<ScoreboardSection, Raw>>()
         while (true) {
             val r = take { ScoreboardSection.classify(it.s) in OTHER_CURRENCIES } ?: break
@@ -373,23 +369,19 @@ object CustomScoreboard {
         }
         if (others.none { it.first == ScoreboardSection.SOULFLOW })
             (if (ex) "12,345" else tabValue(TAB_SOULFLOW))?.let { others.add(ScoreboardSection.SOULFLOW to Raw(kv("Soulflow: $it", "§3"), "Soulflow: $it")) }
-        if (FishSettings.sbSectionOther) others.sortedBy { it.first.ordinal }.forEach { money.add(it.second.c) }
-        groups["Money"] = money
-        groups["Stats"] = statLines(ex)
+        if (FishSettings.sbSectionOther) others.sortedBy { it.first.ordinal }.forEach { put("Currencies", it.second.c) }
+        statLines(ex, ::put)
 
         val slayerIdx = raw.indices.firstOrNull { !used[it] && raw[it].s.equals("Slayer Quest", true) }
         if (slayerIdx != null) {
-            val slayer = ArrayList<Component>()
             var i = slayerIdx
             while (i < raw.size && i <= slayerIdx + 2 && raw[i].s.isNotEmpty()) {
                 used[i] = true
-                slayer.add(if (i == slayerIdx) Component.literal("§fSlayer Quest") else raw[i].c)
+                if (FishSettings.sbSectionSlayer) put("Slayer", if (i == slayerIdx) Component.literal("§fSlayer Quest") else raw[i].c)
                 i++
             }
-            if (FishSettings.sbSectionSlayer) groups["Slayer"] = slayer
         }
 
-        val area = ArrayList<Component>()
         var last: ScoreboardSection? = null
         sidePowder.clear()
         for (i in raw.indices) {
@@ -400,19 +392,22 @@ object CustomScoreboard {
             val sec = if (r.s.startsWith("- ") && last != null) last else ScoreboardSection.classify(r.s)
             last = sec
             if (sec == ScoreboardSection.POWDER || sec == ScoreboardSection.PARTY) continue
-            if (FishSettings.sbSectionOther) area.add(r.c)
+            if (FishSettings.sbSectionOther) put("Area", r.c)
         }
-        groups["Area"] = area
 
-        if (FishSettings.sbSectionPowder && (ex || SkyblockLocation.getCurrentLocation() in MINING)) groups["Powder"] = if (ex) exPowder() else powderLines()
-        groups["Mayor"] = if (ex) exMayor() else mayorLines()
-        if (FishSettings.sbSectionParty) groups["Party"] = if (ex) exParty() else partyLines()
+        if (FishSettings.sbSectionPowder && (ex || SkyblockLocation.getCurrentLocation() in MINING)) groups["Powder"] = (if (ex) exPowder() else powderLines()).toMutableList()
+        groups["Mayor"] = (if (ex) exMayor(false) else mayorLines(false)).toMutableList()
+        groups["Minister"] = (if (ex) exMayor(true) else mayorLines(true)).toMutableList()
+        if (FishSettings.sbSectionParty) groups["Party"] = (if (ex) exParty() else partyLines()).toMutableList()
 
         val out = ArrayList<Component>()
-        val order = FishSettings.sbOrder.split(",").map { it.trim().lowercase() }
-        for (g in groups.entries.sortedBy { e -> order.indexOf(e.key.lowercase()).let { if (it < 0) Int.MAX_VALUE else it } }.map { it.value }) {
+        var gap = false
+        for (k in layout()) {
+            if (k == GAP) { gap = true; continue }
+            val g = groups[k] ?: continue
             if (g.isEmpty()) continue
-            if (out.isNotEmpty()) out.add(BLANK)
+            if (gap && out.isNotEmpty()) out.add(BLANK)
+            gap = false
             out.addAll(g)
         }
         return Built(sbTitle, out, footer, 0)
@@ -524,17 +519,35 @@ object CustomScoreboard {
         return out
     }
 
-    private fun mayorLines(): List<Component> {
+    const val GAP = "Gap"
+    val ITEMS = listOf("Header", "Server", "Date", "Time", "Location", "Level", "Purse", "Bank", "Bits", "Gems", "Currencies",
+        "Pet", "Arrows", "Accessory Power", "Slayer", "Area", "Powder", "Mayor", "Minister", "Party")
+    const val DEFAULT_LAYOUT = "Header,Server,Gap,Date,Time,Location,Gap,Level,Purse,Bank,Bits,Gems,Currencies,Gap,Pet,Arrows,Accessory Power,Gap,Slayer,Gap,Area,Gap,Powder,Gap,Mayor,Minister,Gap,Party"
+    private const val GAPS = 9
+
+    fun layout(): List<String> {
+        val out = ArrayList<String>()
+        for (t in FishSettings.sbLayout.split(",")) {
+            val k = t.trim()
+            if (k.equals(GAP, true)) { if (out.count { it == GAP } < GAPS) out.add(GAP) }
+            else ITEMS.firstOrNull { it.equals(k, true) }?.takeIf { it !in out }?.let { out.add(it) }
+        }
+        out.addAll(ITEMS.filter { it !in out })
+        repeat(GAPS - out.count { it == GAP }) { out.add(GAP) }
+        return out
+    }
+
+    private fun mayorLines(minister: Boolean): List<Component> {
         val out = ArrayList<Component>()
         val name = MayorApi.mayorName()
-        if (FishSettings.sbSectionMayor && name != null) {
+        if (!minister && FishSettings.sbSectionMayor && name != null) {
             val left = MayorApi.termMsLeft() / 60_000
             val time = if (left >= 1440) "${left / 1440}d ${left % 1440 / 60}h" else "${left / 60}h ${left % 60}m"
             out.add(Component.literal("§6$name §7($time)"))
             for (p in MayorApi.mayorPerks()) out.add(Component.literal(" §8- §e$p"))
         }
         val min = MayorApi.ministerName()
-        if (FishSettings.sbSectionMinister && min != null) {
+        if (minister && FishSettings.sbSectionMinister && min != null) {
             out.add(Component.literal("§2$min"))
             MayorApi.ministerPerk()?.let { out.add(Component.literal(" §8- §e$it")) }
         }
@@ -554,15 +567,14 @@ object CustomScoreboard {
         return if (mp >= 0) "%,d".format(mp) else null
     }
 
-    private fun statLines(ex: Boolean): List<Component> {
-        val out = ArrayList<Component>()
+    private fun statLines(ex: Boolean, put: (String, Component) -> Unit) {
         if (FishSettings.sbSectionPet) {
             val pet = if (ex) "Golden Dragon" else fishmod.features.hud.PetHud.activePetName()?.replace(Regex("""^\[\d+] """), "")
             if (pet != null) {
                 val lvl = if (ex) 200 else fishmod.features.hud.PetHud.activePetLevel()
                 val rgb = if (ex) fishmod.features.hud.RarityTier.LEGENDARY.color else fishmod.features.hud.PetHud.activePetRarity().color
                 val name = Component.literal(pet).withStyle(if (rgb == 0) Style.EMPTY.withColor(ChatFormatting.WHITE) else Style.EMPTY.withColor(TextColor.fromRgb(rgb and 0xFFFFFF)))
-                out.add(Component.literal("Pet: " + (if (lvl > 0) "§7[Lvl $lvl] " else "")).withStyle(ChatFormatting.WHITE).append(name))
+                put("Pet", Component.literal("Pet: " + (if (lvl > 0) "§7[Lvl $lvl] " else "")).withStyle(ChatFormatting.WHITE).append(name))
             }
         }
         if (FishSettings.sbSectionArrows) {
@@ -570,10 +582,9 @@ object CustomScoreboard {
             val type = if (ex) "Flint Arrow" else fishmod.features.extras.ArrowHud.type
             val label = if (type == "Unknown") "Arrows" else if (type.endsWith("s")) type else type + "s"
             val rgb = if (ex) 0xFFFFFF else fishmod.features.extras.ArrowHud.rarityRgb
-            if (n >= 0) out.add(Component.literal(label).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(if (rgb != 0) rgb else 0xFFFFFF))).append(Component.literal("§f: §a%,d".format(n))))
+            if (n >= 0) put("Arrows", Component.literal(label).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(if (rgb != 0) rgb else 0xFFFFFF))).append(Component.literal("§f: §a%,d".format(n))))
         }
-        if (FishSettings.sbSectionMp) (if (ex) "1,234" else apiMp())?.let { out.add(Component.literal("§fAccessory Power: §6$it")) }
-        return out
+        if (FishSettings.sbSectionMp) (if (ex) "1,234" else apiMp())?.let { put("Accessory Power", Component.literal("§fAccessory Power: §6$it")) }
     }
 
     private fun partyLines(): List<Component> {
