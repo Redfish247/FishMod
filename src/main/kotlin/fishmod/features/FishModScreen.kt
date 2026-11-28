@@ -3687,7 +3687,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             if (s !is SubcategoryHeader && s !is LabelSetting && s !is InputSetting && s !is SliderIntSetting && s !is SliderDoubleSetting &&
                 s !is InputIntSetting && s !is InputDoubleSetting && s !is ColorPickerSetting) {
                 val labelH = if (s is DropdownSetting<*> || s is DragListSetting) ITEM_HEIGHT else sh
-                st(ctx, this.font, s.name, leftX + 2, sy + (labelH - 9) / 2, TEXT_COLOR)
+                st(ctx, this.font, s.name, leftX + 2, midY(sy, labelH), TEXT_COLOR)
             }
             try {
                 s.render(ctx, leftX, rightX, sy, mouseX, mouseY, this.font)
@@ -4189,7 +4189,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val hov = mx >= pillX && mx <= pillX + pillW && my >= by && my <= by + PILL_H
             roundedRectRing(ctx, pillX, by, pillW, PILL_H, 6, 1, if (ScreenTheme.lightBg()) (if (hov) ScreenTheme.ink(0x24) else ScreenTheme.ink(0x14)) else (if (hov) 0x80000000.toInt() else 0x66000000), if (hov) ScreenTheme.ink(0x40) else ScreenTheme.ink(0x26))
             if (sw != null) disc(ctx, pillX + 12, by + PILL_H / 2, 4, sw(currentValue))
-            sst(ctx, tr, current, pillX + (if (sw != null) 22 else 10), by + (PILL_H - 9) / 2, TEXT_COLOR, 0.9f)
+            sst(ctx, tr, current, pillX + (if (sw != null) 22 else 10), midY(by, PILL_H, 0.9f), TEXT_COLOR, 0.9f)
 
             val animating = expandAnim.isAnimating()
             if (expanded || animating) {
@@ -4204,7 +4204,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                     val rowHov = mx >= leftX + 2 && mx <= rightX - 2 && my >= rowY && my <= rowY + OPTION_H
                     if (rowHov) roundedRect(ctx, leftX + 4, rowY + 1, rightX - leftX - 8, OPTION_H - 2, 4, ROW_HOVER)
                     if (sw != null) disc(ctx, leftX + 12, rowY + OPTION_H / 2, 4, sw(values[i]))
-                    st(ctx, tr, label(values[i]), leftX + (if (sw != null) 22 else 10), rowY + (OPTION_H - 9) / 2,
+                    st(ctx, tr, label(values[i]), leftX + (if (sw != null) 22 else 10), midY(rowY, OPTION_H),
                         if (selected || rowHov) TEXT_COLOR else SUBTEXT_COLOR)
                     if (selected) UiRecorder.fillRect((leftX + 2).toFloat(), (rowY + 3).toFloat(), 2f, (OPTION_H - 6).toFloat(), TEXT_COLOR)
                 }
@@ -4436,7 +4436,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 if (hov) roundedRect(ctx, leftX + 4, ry + 1, rightX - leftX - 8, OPTION_H - 2, 4, ROW_HOVER)
                 val sel = id == cur
                 val short = id.removePrefix("minecraft:")
-                st(ctx, tr, short, leftX + 10, ry + (OPTION_H - 9) / 2,
+                st(ctx, tr, short, leftX + 10, midY(ry, OPTION_H),
                     if (sel) ACCENT_HOVER else if (hov) TEXT_COLOR else SUBTEXT_COLOR)
                 rowRects.add(intArrayOf(leftX + 2, ry, rightX - 2, ry + OPTION_H) to id)
                 ry += OPTION_H
@@ -4566,7 +4566,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
 
         override fun render(ctx: GuiGraphicsExtractor, leftX: Int, rightX: Int, sy: Int, mx: Int, my: Int, tr: Font) {
-            st(ctx, tr, name, leftX + 2, sy + (ITEM_HEIGHT - 9) / 2, TEXT_COLOR)
+            st(ctx, tr, name, leftX + 2, midY(sy, ITEM_HEIGHT), TEXT_COLOR)
             val cur = getter() or 0xFF000000.toInt()
             val idx = PRESET_ARGB.indexOf(cur)
             val label = if (idx >= 0) PRESET_NAMES[idx] else "#" + Integer.toHexString(cur and 0xFFFFFF).padStart(6, '0').uppercase()
@@ -4578,7 +4578,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val hov = mx >= pillX && mx <= pillX + pillW && my >= by && my <= by + PILL_H
             roundedRectRing(ctx, pillX, by, pillW, PILL_H, 6, 1, if (hov) ScreenTheme.ink(0x24) else ScreenTheme.ink(0x14), if (hov) ScreenTheme.ink(0x40) else ScreenTheme.ink(0x26))
             disc(ctx, pillX + 12, by + PILL_H / 2, swatchD / 2, getter() or 0xFF000000.toInt())
-            st(ctx, tr, label, pillX + 22, by + (PILL_H - 9) / 2, TEXT_COLOR)
+            st(ctx, tr, label, pillX + 22, midY(by, PILL_H), TEXT_COLOR)
 
             val animating = expandAnim.isAnimating()
             if (expanded || animating) {
@@ -4591,9 +4591,9 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 val tabW = (innerX1 - innerX0) / 2
                 val tab0Hov = mx >= innerX0 && mx < innerX0 + tabW && my >= oy && my <= oy + TAB_BAR_H
                 val tab1Hov = mx >= innerX0 + tabW && mx <= innerX1 && my >= oy && my <= oy + TAB_BAR_H
-                st(ctx, tr, "Presets", innerX0 + (tabW - stw(tr, "Presets")) / 2, oy + (TAB_BAR_H - 9) / 2,
+                st(ctx, tr, "Presets", innerX0 + (tabW - stw(tr, "Presets")) / 2, midY(oy, TAB_BAR_H),
                     if (activeTab == 0) TEXT_COLOR else (if (tab0Hov) TEXT_COLOR else SUBTEXT_COLOR))
-                st(ctx, tr, "Your Colors", innerX0 + tabW + (tabW - stw(tr, "Your Colors")) / 2, oy + (TAB_BAR_H - 9) / 2,
+                st(ctx, tr, "Your Colors", innerX0 + tabW + (tabW - stw(tr, "Your Colors")) / 2, midY(oy, TAB_BAR_H),
                     if (activeTab == 1) TEXT_COLOR else (if (tab1Hov) TEXT_COLOR else SUBTEXT_COLOR))
                 val underlineX = if (activeTab == 0) innerX0 else innerX0 + tabW
                 UiRecorder.fillRect(underlineX.toFloat(), (oy + TAB_BAR_H - 2).toFloat(), tabW.toFloat(), 2f, TEXT_COLOR)
@@ -4606,7 +4606,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                         val rowHov = mx >= innerX0 && mx <= innerX1 && my >= cy && my <= cy + OPTION_H
                         if (rowHov) roundedRect(ctx, innerX0 + 2, cy + 1, innerX1 - innerX0 - 4, OPTION_H - 2, 4, ROW_HOVER)
                         disc(ctx, innerX0 + 10, cy + OPTION_H / 2, 4, dc)
-                        st(ctx, tr, "Default", innerX0 + 20, cy + (OPTION_H - 9) / 2,
+                        st(ctx, tr, "Default", innerX0 + 20, midY(cy, OPTION_H),
                             if (selected || rowHov) TEXT_COLOR else SUBTEXT_COLOR)
                         if (selected) UiRecorder.fillRect(innerX0.toFloat(), (cy + 3).toFloat(), 2f, (OPTION_H - 6).toFloat(), TEXT_COLOR)
                         cy += OPTION_H
@@ -4617,7 +4617,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                         val rowHov = mx >= innerX0 && mx <= innerX1 && my >= rowY && my <= rowY + OPTION_H
                         if (rowHov) roundedRect(ctx, innerX0 + 2, rowY + 1, innerX1 - innerX0 - 4, OPTION_H - 2, 4, ROW_HOVER)
                         disc(ctx, innerX0 + 10, rowY + OPTION_H / 2, 4, PRESET_ARGB[i])
-                        st(ctx, tr, PRESET_NAMES[i], innerX0 + 20, rowY + (OPTION_H - 9) / 2,
+                        st(ctx, tr, PRESET_NAMES[i], innerX0 + 20, midY(rowY, OPTION_H),
                             if (selected || rowHov) TEXT_COLOR else SUBTEXT_COLOR)
                         if (selected) UiRecorder.fillRect(innerX0.toFloat(), (rowY + 3).toFloat(), 2f, (OPTION_H - 6).toFloat(), TEXT_COLOR)
                     }
@@ -4630,12 +4630,12 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                     val addX = fieldX + fieldW + 4
                     val addHov = mx >= addX && mx <= addX + ADD_BTN_W && my >= fieldY - 2 && my <= fieldY + INPUT_H + 2
                     roundedRect(ctx, addX, fieldY - 2, ADD_BTN_W, INPUT_H + 4, 3, if (addHov) ACCENT_HOVER else ACCENT)
-                    st(ctx, tr, "Add", addX + (ADD_BTN_W - stw(tr, "Add")) / 2, fieldY + (INPUT_H - 9) / 2, ScreenTheme.textOn(ACCENT))
+                    st(ctx, tr, "Add", addX + (ADD_BTN_W - stw(tr, "Add")) / 2, midY(fieldY, INPUT_H), ScreenTheme.textOn(ACCENT))
 
                     cy += HEX_ROW_H
                     val colors = UserColorStore.all()
                     if (colors.isEmpty()) {
-                        st(ctx, tr, "No custom colors yet - type a hex code above", innerX0 + 4, cy + (OPTION_H - 9) / 2, SUBTEXT_COLOR)
+                        st(ctx, tr, "No custom colors yet - type a hex code above", innerX0 + 4, midY(cy, OPTION_H), SUBTEXT_COLOR)
                     }
                     for (i in colors.indices) {
                         val rowY = cy + i * OPTION_H
@@ -4644,7 +4644,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                         val rowHov = mx >= innerX0 && mx <= innerX1 && my >= rowY && my <= rowY + OPTION_H
                         if (rowHov) roundedRect(ctx, innerX0 + 2, rowY + 1, innerX1 - innerX0 - 4, OPTION_H - 2, 4, ROW_HOVER)
                         disc(ctx, innerX0 + 10, rowY + OPTION_H / 2, 4, c)
-                        st(ctx, tr, "#" + Integer.toHexString(c and 0xFFFFFF).padStart(6, '0').uppercase(), innerX0 + 20, rowY + (OPTION_H - 9) / 2,
+                        st(ctx, tr, "#" + Integer.toHexString(c and 0xFFFFFF).padStart(6, '0').uppercase(), innerX0 + 20, midY(rowY, OPTION_H),
                             if (selected || rowHov) TEXT_COLOR else SUBTEXT_COLOR)
                         if (selected) UiRecorder.fillRect(innerX0.toFloat(), (rowY + 3).toFloat(), 2f, (OPTION_H - 6).toFloat(), TEXT_COLOR)
                     }
@@ -4790,7 +4790,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val by = sy + (ITEM_HEIGHT - PILL_H) / 2
             val hov = mx >= bx && mx <= bx + bw && my >= by && my <= by + PILL_H
             roundedRectRing(ctx, bx, by, bw, PILL_H, 6, 1, if (hov) ScreenTheme.ink(0x24) else ScreenTheme.ink(0x14), if (hov) ScreenTheme.ink(0x40) else ScreenTheme.ink(0x26))
-            st(ctx, tr, text, bx + (bw - stw(tr, text)) / 2, by + (PILL_H - 9) / 2, TEXT_COLOR)
+            st(ctx, tr, text, bx + (bw - stw(tr, text)) / 2, midY(by, PILL_H), TEXT_COLOR)
         }
         override fun onClick(mx: Int, my: Int, leftX: Int, rightX: Int, sy: Int, btn: Int): Boolean {
             val tr = Minecraft.getInstance().font ?: return false
@@ -4821,14 +4821,14 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val bw = stw(tr, "+ Gap") + 16; val bx = rightX - bw - 2; val by = sy + (ITEM_HEIGHT - 16) / 2
             val bh = mx >= bx && mx <= bx + bw && my >= by && my <= by + 16
             roundedRectRing(ctx, bx, by, bw, 16, 6, 1, ScreenTheme.ink(if (bh) 0x24 else 0x14), ScreenTheme.ink(if (bh) 0x40 else 0x26))
-            st(ctx, tr, "+ Gap", bx + (bw - stw(tr, "+ Gap")) / 2, by + (16 - 9) / 2, TEXT_COLOR)
+            st(ctx, tr, "+ Gap", bx + (bw - stw(tr, "+ Gap")) / 2, midY(by, 16), TEXT_COLOR)
             val list = drag ?: getter()
             for ((i, s) in list.withIndex()) {
                 val ry = sy + ITEM_HEIGHT + i * ROW
                 val held = i == dragIdx && drag != null
                 val hov = mx >= leftX && mx <= rightX && my >= ry && my < ry + ROW
                 if (held || hov) roundedRectRing(ctx, leftX + 4, ry, rightX - leftX - 6, ROW - 1, 4, 1, ScreenTheme.ink(if (held) 0x30 else 0x14), ScreenTheme.ink(if (held) 0x50 else 0x26))
-                val ty = ry + (ROW - 1 - 9) / 2
+                val ty = midY(ry, ROW - 1)
                 if (s == gap) st(ctx, tr, "- - - gap - - -", leftX + 10, ty, SUBTEXT_COLOR)
                 else st(ctx, tr, s, leftX + 10, ty, TEXT_COLOR)
                 for (dx in intArrayOf(rightX - 14, rightX - 10)) for (dy in intArrayOf(ry + 3, ry + 7)) UiRecorder.fillRect(dx.toFloat(), dy.toFloat(), 2f, 2f, SUBTEXT_COLOR)
@@ -4869,7 +4869,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val hov = mx >= pillX && mx <= pillX + pillW && my >= by && my <= by + PILL_H
             val ring = if (capturing) ACCENT_HOVER else (if (hov) ACCENT else TRACK_OFF)
             roundedRectRing(ctx, pillX, by, pillW, PILL_H, 6, 1, ScreenTheme.ink(0x14), ring)
-            st(ctx, tr, t, pillX + (pillW - textW) / 2, by + (PILL_H - 9) / 2, if (capturing) ACCENT_HOVER else TEXT_COLOR)
+            st(ctx, tr, t, pillX + (pillW - textW) / 2, midY(by, PILL_H), if (capturing) ACCENT_HOVER else TEXT_COLOR)
         }
         override fun onClick(mx: Int, my: Int, leftX: Int, rightX: Int, sy: Int, btn: Int): Boolean {
             val by = sy + (ITEM_HEIGHT - PILL_H) / 2
@@ -5108,6 +5108,13 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         fun st(ctx: GuiGraphicsExtractor, tr: Font, s: String, x: Int, y: Int, color: Int) {
             UiRecorder.text(s, x.toFloat(), y.toFloat(), NVG_BASE_TEXT_SIZE * TEXT_SCALE, color)
         }
+        fun st(ctx: GuiGraphicsExtractor, tr: Font, s: String, x: Int, y: Float, color: Int) {
+            UiRecorder.text(s, x.toFloat(), y, NVG_BASE_TEXT_SIZE * TEXT_SCALE, color)
+        }
+        fun sst(ctx: GuiGraphicsExtractor, tr: Font, s: String, x: Int, y: Float, color: Int, scale: Float) {
+            UiRecorder.text(s, x.toFloat(), y, NVG_BASE_TEXT_SIZE * scale, color)
+        }
+        fun midY(top: Int, h: Int, scale: Float = TEXT_SCALE): Float = top + h / 2f - fishmod.utils.rendering.UiFont.ascender(NVG_BASE_TEXT_SIZE * scale) * 0.6245f
         fun stw(tr: Font, s: String): Int = Math.ceil(UiRecorder.textWidth(s, NVG_BASE_TEXT_SIZE * TEXT_SCALE).toDouble()).toInt()
 
         fun sst(ctx: GuiGraphicsExtractor, tr: Font, s: String, x: Int, y: Int, color: Int, scale: Float) {
