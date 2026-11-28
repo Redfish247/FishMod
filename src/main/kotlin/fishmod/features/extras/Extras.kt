@@ -34,6 +34,7 @@ object Extras {
         FishDiag.guard("Extras.7", "VanquisherShare.init failed") { fishmod.features.alerts.VanquisherShare.init() }
         FishDiag.guard("Extras.8", "WikiLookup.init failed") { WikiLookup.init() }
         FishDiag.guard("Extras.9", "CustomTodos.init failed") { CustomTodos.init() }
+        FishDiag.guard("Extras.43", "DropCalc.init failed") { DropCalc.init() }
         FishDiag.guard("Extras.10", "BackpackPreview.init failed") { fishmod.features.inventory.BackpackPreview.init() }
         FishDiag.guard("Extras.11", "SkillProgressHud.init failed") { SkillProgressHud.init() }
         FishDiag.guard("Extras.12", "ItemPickupLog.init failed") { ItemPickupLog.init() }
