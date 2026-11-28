@@ -63,7 +63,7 @@ object HubWarpMap {
         Warp("crypt", 0.383, 0.670), Warp("hub", 0.412, 0.742), Warp("wiz", 0.383, 0.790),
         Warp("da", 0.364, 0.887), Warp("gold", 0.512, 0.670), Warp("barn", 0.533, 0.758),
         Warp("deep", 0.598, 0.556), Warp("glowing", 0.688, 0.670), Warp("desert", 0.621, 0.70),
-        Warp("trapper", 0.765, 0.640), Warp("bayou", 0.53, 0.886, "mud"), Warp("lotus", 0.58, 0.886, "lily_pad"),
+        Warp("trapper", 0.765, 0.640), Warp("bayou", 0.53, 0.85, "mud"), Warp("lotus", 0.58, 0.93, "lily_pad"),
     )
 
     private fun sideWarps() = listOf(
