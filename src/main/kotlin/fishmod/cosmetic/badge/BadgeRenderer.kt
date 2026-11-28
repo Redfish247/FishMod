@@ -10,7 +10,7 @@ import java.util.Optional
 object BadgeRenderer {
 
     private val LEVEL_ANYWHERE = Regex("""\[(\d{1,4})[^\[\]\d]{0,4}]""")
-    private val NAME_AFTER = Regex("""^\s*([A-Za-z0-9_]{1,16})""")
+    private val NAME_AFTER = Regex("""^\s*(?:[^\w\s\[]+\s*)*(?:\[[^\]]*]\s*)*([A-Za-z0-9_]{1,16})""")
 
     private class Seg(@JvmField val text: String, @JvmField val style: Style)
 
