@@ -1331,6 +1331,22 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             cosmetics.features.add(f)
         }
         run {
+            val f = Feature("Custom Cape", "customCapeEnabled")
+            f.sub.add(SubcategoryHeader("Draw a cape or import a PNG; other FishMod users see it"))
+            f.sub.add(ButtonSetting("Draw Cape", "Draw the 10x16 back of your cape. Import reads config/FishMod/cape/import.png (2:1 = full cape texture)") {
+                FishDiag.guard("FishModScreen.capeEditor", "open cape editor failed") { fishmod.features.cosmetics.CustomCape.openEditor() }
+            })
+            f.sub.add(ButtonSetting("Open Cape Folder", "") {
+                FishDiag.guard("FishModScreen.capeFolder", "open cape folder failed") { fishmod.compat.GLFW.openUri(fishmod.features.cosmetics.CustomCape.folder().toUri()) }
+            })
+            cosmetics.features.add(f)
+        }
+        run {
+            val f = Feature("Show Others' Capes", "showOthersCapes")
+            f.sub.add(SubcategoryHeader("Off: other players' FishMod capes are not downloaded or shown"))
+            cosmetics.features.add(f)
+        }
+        run {
             val f = Feature("Force Others' Size", "forceOthersSizeEnabled")
             f.sub.add(SubcategoryHeader("Everyone else renders at this size, overriding shared sizes"))
             f.sub.add(SliderDoubleSetting("Size", "", "forceOthersSizeScale",

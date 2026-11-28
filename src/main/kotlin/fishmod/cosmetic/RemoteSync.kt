@@ -82,12 +82,14 @@ object RemoteSync {
         if (!itemsOn) RemoteItems.clearAll()
         if (!nicksOn) RemoteNicks.clearAll()
         if (!sizeOn) RemoteScales.clearAll()
+        if (!FishSettings.showOthersCapes) fishmod.features.cosmetics.CustomCape.clearAll()
         if (!badgesOn) fishmod.cosmetic.badge.BadgeManager.clearAll()
-        if (!nicksOn && !sizeOn && !badgesOn && !itemsOn) return
+        if (!nicksOn && !sizeOn && !badgesOn && !itemsOn && !FishSettings.showOthersCapes && !FishSettings.customCapeEnabled) return
 
         val mc = Minecraft.getInstance()
         if (mc.connection == null || mc.player == null) return
         val selfUuid = dashless(mc.player!!.getUUID())
+        fishmod.features.cosmetics.CustomCape.syncOwn(selfUuid)
         val selfName = mc.player!!.gameProfile.name()
         val names = HashMap<String, String>()
         if (selfName != null && selfName.isNotEmpty()) names[selfName] = selfUuid
@@ -125,18 +127,18 @@ object RemoteSync {
             if (!newPlayers && CosmeticLive.rev == appliedLiveRev && keys == lastUuids) return
             appliedLiveRev = CosmeticLive.rev
             lastUuids = keys
-            apply(keys, queryKeys, uuidToName, selfUuid, live.nicks, live.items, live.scales, live.badges, live.blocked, live.cleared)
+            apply(keys, queryKeys, uuidToName, selfUuid, live.nicks, live.items, live.scales, live.badges, live.blocked, live.cleared, live.capes)
             return
         }
 
-        HypixelApi.fetchSync(queryKeys, since) { ver, nicks, items, scales, badges, blocked, cleared ->
+        HypixelApi.fetchSync(queryKeys, since) { ver, nicks, items, scales, badges, blocked, cleared, capes ->
             mc.execute {
                 version = ver
                 lastUuids = keys
                 lastTabSize = tabSize()
-                val changed = nicks != null || items != null || scales != null || badges != null
+                val changed = nicks != null || items != null || scales != null || badges != null || capes != null
                 interval = if (changed) BASE_TICKS else minOf(interval + STEP_TICKS, MAX_TICKS)
-                apply(keys, queryKeys, uuidToName, selfUuid, nicks, items, scales, badges, blocked, cleared)
+                apply(keys, queryKeys, uuidToName, selfUuid, nicks, items, scales, badges, blocked, cleared, capes)
             }
         }
     }
@@ -144,13 +146,14 @@ object RemoteSync {
     private fun apply(
         keys: Set<String>, queryKeys: Set<String>, uuidToName: Map<String, String>, selfUuid: String,
         nicks: Map<String, String>?, items: Map<String, String>?, scales: Map<String, String>?,
-        badges: Map<String, String>?, blocked: Set<String>?, cleared: Map<String, Long>?,
+        badges: Map<String, String>?, blocked: Set<String>?, cleared: Map<String, Long>?, capes: Map<String, String>?,
     ) {
         try {
             fishmod.utils.InstallHeartbeat.applyAdminRevoke(blocked?.contains(selfUuid) == true, cleared?.get(selfUuid) ?: 0L)
             if (nicks != null && FishSettings.remoteNicksEnabled) RemoteNicks.acceptNicks(uuidToName, nicks)
             if (items != null && FishSettings.remoteItemsEnabled) RemoteItems.acceptItems(keys, items)
             if (scales != null && FishSettings.playerSizeShared) RemoteScales.acceptScales(keys, scales)
+            if (capes != null && FishSettings.showOthersCapes) fishmod.features.cosmetics.CustomCape.acceptCapes(keys, capes)
             if (badges != null && FishSettings.badgesEnabled) fishmod.cosmetic.badge.BadgeManager.acceptBadges(queryKeys, badges)
         } catch (t: Throwable) {
             FishDiag.fail("RemoteSync.3", "applying synced cosmetics failed (${keys.size} players)", t)

@@ -14,10 +14,18 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
 // 16x16 pixel editor for the Custom crosshair: left paint, right erase
-class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.literal("Crosshair Editor")), HasUiOverlay {
+class CrosshairEditorScreen(
+    private val parent: Screen?,
+    private val title: String = "Draw Crosshair",
+    private val cols: Int = CrosshairPixels.SIZE,
+    private val rows: Int = CrosshairPixels.SIZE,
+    initial: IntArray = CrosshairPixels.get(),
+    private val guides: Boolean = true,
+    private val onImport: (() -> IntArray?)? = null,
+    private val onSave: (IntArray) -> Unit = { CrosshairPixels.save(it) },
+) : Screen(Component.literal(title)), HasUiOverlay {
 
     private companion object {
-        const val N = CrosshairPixels.SIZE
         const val CELL = 10
         const val SCRIM = 0x99000000.toInt()
         const val BG = 0xFF151515.toInt()
@@ -33,20 +41,21 @@ class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.lite
         )
     }
 
-    private val px = CrosshairPixels.get().copyOf()
+    private val px = initial.copyOf(cols * rows)
     private var color = PALETTE[0]
     private var paintMode = 0
     private val pad = 12
-    private val panelW = N * CELL + pad * 2
-    private val panelH = N * CELL + pad * 2 + 30 + SW * 2 + 6 + 28
+    private val panelW = maxOf(cols * CELL, 8 * (SW + 4), 3 * 60 + 8) + pad * 2
+    private val panelH = rows * CELL + pad * 2 + 30 + SW * 2 + 6 + 28
     private var panelX = 0
     private var panelY = 0
     private val gridX get() = panelX + pad
     private val gridY get() = panelY + pad + 30
-    private val palY get() = gridY + N * CELL + 8
+    private val palY get() = gridY + rows * CELL + 8
     private val btnY get() = palY + SW * 2 + 10
     private val btnW = 60
     private val btnH = 18
+    private val importX get() = panelX + (panelW - btnW) / 2
 
     override fun init() {
         val vw = (this.width / UiScale.factor()).toInt()
@@ -57,8 +66,8 @@ class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.lite
 
     // paints/erases the cell under the virtual mouse; true if inside the grid
     private fun paintAt(mx: Int, my: Int): Boolean {
-        if (paintMode == 0 || !ScreenTheme.inside(mx, my, gridX, gridY, N * CELL, N * CELL)) return false
-        val i = ((my - gridY) / CELL).coerceAtMost(N - 1) * N + ((mx - gridX) / CELL).coerceAtMost(N - 1)
+        if (paintMode == 0 || !ScreenTheme.inside(mx, my, gridX, gridY, cols * CELL, rows * CELL)) return false
+        val i = ((my - gridY) / CELL).coerceAtMost(rows - 1) * cols + ((mx - gridX) / CELL).coerceAtMost(cols - 1)
         px[i] = if (paintMode == 1) color else 0
         return true
     }
@@ -66,7 +75,7 @@ class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.lite
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
         val mx = UiScale.vx(click.x())
         val my = UiScale.vx(click.y())
-        if (ScreenTheme.inside(mx, my, gridX, gridY, N * CELL, N * CELL)) {
+        if (ScreenTheme.inside(mx, my, gridX, gridY, cols * CELL, rows * CELL)) {
             paintMode = if (click.button() == 1) 2 else 1
             paintAt(mx, my)
             return true
@@ -75,6 +84,7 @@ class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.lite
             if (ScreenTheme.inside(mx, my, gridX + (k % 8) * (SW + 4), palY + (k / 8) * (SW + 2), SW, SW)) { color = PALETTE[k]; return true }
         }
         if (ScreenTheme.inside(mx, my, gridX, btnY, btnW, btnH)) { px.fill(0); return true }
+        if (onImport != null && ScreenTheme.inside(mx, my, importX, btnY, btnW, btnH)) { onImport.invoke()?.let { it.copyInto(px, 0, 0, minOf(it.size, px.size)) }; return true }
         if (ScreenTheme.inside(mx, my, panelX + panelW - pad - btnW, btnY, btnW, btnH)) { onClose(); return true }
         return super.mouseClicked(click, doubled)
     }
@@ -103,21 +113,21 @@ class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.lite
         UiRecorder.fillRect(0f, 0f, this.width / UiScale.factor(), this.height / UiScale.factor(), SCRIM)
         ScreenTheme.nPanel(panelX, panelY, panelX + panelW, panelY + panelH, 10, BG, BORDER)
         UiRecorder.fillRect((panelX + 10).toFloat(), panelY.toFloat(), (panelW - 20).toFloat(), 2f, ScreenTheme.ACCENT)
-        UiRecorder.textBold("Draw Crosshair", (panelX + pad).toFloat(), (panelY + pad).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
+        UiRecorder.textBold(title, (panelX + pad).toFloat(), (panelY + pad).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
         UiRecorder.text("Left click paint · Right click erase", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
-        for (r in 0 until N) for (c in 0 until N) {
+        for (r in 0 until rows) for (c in 0 until cols) {
             val x = (gridX + c * CELL).toFloat()
             val y = (gridY + r * CELL).toFloat()
             UiRecorder.fillRect(x, y, CELL.toFloat(), CELL.toFloat(), if ((r + c) % 2 == 0) CHECK_A else CHECK_B)
-            val p = px[r * N + c]
+            val p = px[r * cols + c]
             if ((p ushr 24) != 0) UiRecorder.fillRect(x, y, CELL.toFloat(), CELL.toFloat(), p)
         }
         // centre guides so the crosshair can be lined up
-        UiRecorder.fillRect((gridX + N * CELL / 2).toFloat() - 0.5f, gridY.toFloat(), 1f, (N * CELL).toFloat(), 0x40FFFFFF)
-        UiRecorder.fillRect(gridX.toFloat(), (gridY + N * CELL / 2).toFloat() - 0.5f, (N * CELL).toFloat(), 1f, 0x40FFFFFF)
-        if (ScreenTheme.inside(mx, my, gridX, gridY, N * CELL, N * CELL)) {
-            val hx = gridX + ((mx - gridX) / CELL).coerceAtMost(N - 1) * CELL
-            val hy = gridY + ((my - gridY) / CELL).coerceAtMost(N - 1) * CELL
+        if (guides) UiRecorder.fillRect((gridX + cols * CELL / 2).toFloat() - 0.5f, gridY.toFloat(), 1f, (rows * CELL).toFloat(), 0x40FFFFFF)
+        if (guides) UiRecorder.fillRect(gridX.toFloat(), (gridY + rows * CELL / 2).toFloat() - 0.5f, (cols * CELL).toFloat(), 1f, 0x40FFFFFF)
+        if (ScreenTheme.inside(mx, my, gridX, gridY, cols * CELL, rows * CELL)) {
+            val hx = gridX + ((mx - gridX) / CELL).coerceAtMost(cols - 1) * CELL
+            val hy = gridY + ((my - gridY) / CELL).coerceAtMost(rows - 1) * CELL
             UiRecorder.fillRect(hx.toFloat(), hy.toFloat(), CELL.toFloat(), CELL.toFloat(), 0x30FFFFFF)
         }
         for (k in PALETTE.indices) {
@@ -127,6 +137,7 @@ class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.lite
             UiRecorder.fillRect(sx.toFloat(), sy.toFloat(), SW.toFloat(), SW.toFloat(), PALETTE[k])
         }
         button("Clear", gridX, mx, my)
+        if (onImport != null) button("Import", importX, mx, my)
         button("Done", panelX + panelW - pad - btnW, mx, my)
     }
 
@@ -144,7 +155,7 @@ class CrosshairEditorScreen(private val parent: Screen?) : Screen(Component.lite
     override fun isPauseScreen(): Boolean = false
 
     override fun onClose() {
-        CrosshairPixels.save(px)
+        FishDiag.guard("CrosshairEditorScreen.3", "saving pixel editor failed") { onSave(px) }
         FishDiag.guard("CrosshairEditorScreen.2", "saving custom crosshair failed") { fishmod.utils.config.FishConfig.manager.save() }
         Minecraft.getInstance().showScreen(parent)
     }

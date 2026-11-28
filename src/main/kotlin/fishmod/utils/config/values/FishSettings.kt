@@ -364,6 +364,9 @@ object FishSettings {
     @ConfigValue @JvmField var crosshairScale: Double = 1.0
     @ConfigValue @JvmField var crosshairHideInF3: Boolean = true
 
+    @ConfigValue @JvmField var customCapeEnabled: Boolean = false
+    @ConfigValue @JvmField var showOthersCapes: Boolean = true
+
     @ConfigValue @JvmField var disableFrontFacingCamera: Boolean = false
 
     @ConfigValue @JvmField var dungeonWaypointsEnabled: Boolean = false

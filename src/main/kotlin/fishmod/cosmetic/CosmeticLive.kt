@@ -28,7 +28,7 @@ object CosmeticLive {
 
     class Slice(
         val nicks: Map<String, String>, val items: Map<String, String>, val scales: Map<String, String>,
-        val badges: Map<String, String>, val blocked: Set<String>, val cleared: Map<String, Long>,
+        val badges: Map<String, String>, val blocked: Set<String>, val cleared: Map<String, Long>, val capes: Map<String, String>,
     )
 
     @Volatile var ready = false; private set
@@ -37,6 +37,7 @@ object CosmeticLive {
     private val nicks = ConcurrentHashMap<String, String>()
     private val items = ConcurrentHashMap<String, String>()
     private val scales = ConcurrentHashMap<String, String>()
+    private val capes = ConcurrentHashMap<String, String>()
     private val badges = ConcurrentHashMap<String, String>()
     private val cleared = ConcurrentHashMap<String, Long>()
     @Volatile private var blocked: Set<String> = emptySet()
@@ -134,7 +135,7 @@ object CosmeticLive {
         if (!ready) return null
         fun <V> pick(m: Map<String, V>) = HashMap<String, V>().also { out -> for (u in uuids) m[u]?.let { out[u] = it } }
         val b = blocked
-        return Slice(pick(nicks), pick(items), pick(scales), pick(badges), uuids.filterTo(HashSet()) { it in b }, pick(cleared))
+        return Slice(pick(nicks), pick(items), pick(scales), pick(badges), uuids.filterTo(HashSet()) { it in b }, pick(cleared), pick(capes))
     }
 
     private fun accept(text: String) {
@@ -145,10 +146,11 @@ object CosmeticLive {
         if (type == "chat") { FishChat.receive(root); return }
         if (type == "drop") { FishChat.receiveDrop(root); return }
         val full = type == "snap"
-        if (full) { ready = false; nicks.clear(); items.clear(); scales.clear(); badges.clear(); cleared.clear() }
+        if (full) { ready = false; nicks.clear(); items.clear(); scales.clear(); capes.clear(); badges.clear(); cleared.clear() }
         mergeStrings(root, "nicks", nicks)
         mergeStrings(root, "items", items)
         mergeStrings(root, "scales", scales)
+        mergeStrings(root, "capes", capes)
         mergeStrings(root, "badges", badges)
         root.get("cleared")?.takeIf { it.isJsonObject }?.asJsonObject?.entrySet()?.forEach { (k, v) -> if (v.isJsonNull) cleared.remove(k) else cleared[k] = v.asLong }
         root.get("blocked")?.takeIf { it.isJsonArray }?.asJsonArray?.let { arr -> blocked = arr.mapTo(HashSet()) { it.asString } }

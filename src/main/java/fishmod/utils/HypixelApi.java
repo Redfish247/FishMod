@@ -2047,12 +2047,35 @@ public class HypixelApi {
         } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.106", "uploadScale failed", ignored);}
     }
 
+    public static void uploadCape(String uuidNoDashes, String pngBase64) {
+        try {
+            JsonObject o = new JsonObject();
+            o.addProperty("uuid", uuidNoDashes);
+            o.addProperty("png", pngBase64 == null ? "" : pngBase64);
+            HttpRequest req = proxy("/cape", 15)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(o.toString()))
+                .build();
+            HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.cape1", "uploadCape failed", ignored);}
+    }
+
+    public static void fetchCape(String hash, java.util.function.Consumer<byte[]> cb) {
+        try {
+            fishmod.utils.Http.sendAsync(proxyGet("/cape?h=" + hash, 10), HttpResponse.BodyHandlers.ofByteArray()).whenComplete((r, t) -> {
+                try {
+                    cb.accept(t == null && r != null && r.statusCode() == 200 ? r.body() : null);
+                } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.cape2", "fetchCape callback failed", e); }
+            });
+        } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.cape3", "fetchCape failed", e); cb.accept(null); }
+    }
+
     public interface SyncCallback {
-        void onData(long version, Map<String, String> nicks, Map<String, String> items, Map<String, String> scales, Map<String, String> badges, java.util.Set<String> blocked, Map<String, Long> cleared);
+        void onData(long version, Map<String, String> nicks, Map<String, String> items, Map<String, String> scales, Map<String, String> badges, java.util.Set<String> blocked, Map<String, Long> cleared, Map<String, String> capes);
     }
 
     public static void fetchSync(java.util.Collection<String> uuidsNoDashes, long version, SyncCallback cb) {
-        if (uuidsNoDashes == null || uuidsNoDashes.isEmpty()) { cb.onData(version, null, null, null, null, null, null); return; }
+        if (uuidsNoDashes == null || uuidsNoDashes.isEmpty()) { cb.onData(version, null, null, null, null, null, null, null); return; }
         try {
             String q = String.join(",", uuidsNoDashes);
             HttpRequest req = proxyGet("/sync?since=" + version + "&uuids=" + q, 10);
@@ -2060,15 +2083,15 @@ public class HypixelApi {
                 try {
                     String body = r.body();
                     com.google.gson.JsonElement el = body == null || body.isBlank() ? null : JsonParser.parseString(body);
-                    if (el == null || !el.isJsonObject()) { cb.onData(version, null, null, null, null, null, null); return; }
+                    if (el == null || !el.isJsonObject()) { cb.onData(version, null, null, null, null, null, null, null); return; }
                     JsonObject root = el.getAsJsonObject();
-                    if (!root.has("success") || !root.get("success").getAsBoolean()) { cb.onData(version, null, null, null, null, null, null); return; }
+                    if (!root.has("success") || !root.get("success").getAsBoolean()) { cb.onData(version, null, null, null, null, null, null, null); return; }
                     long ver = root.has("version") ? root.get("version").getAsLong() : version;
-                    if (!root.has("changed") || !root.get("changed").getAsBoolean()) { cb.onData(ver, null, null, null, null, null, null); return; }
-                    cb.onData(ver, parseStringMap(root, "nicks"), parseStringMap(root, "items"), parseStringMap(root, "scales"), parseStringMap(root, "badges"), parseStringSet(root, "blocked"), parseLongMap(root, "cleared"));
-                } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.107", "fetchSync failed", ignored); cb.onData(version, null, null, null, null, null, null); }
-            }).exceptionally(t -> { fishmod.utils.debug.FishDiag.fail("HypixelApi.108", "fetchSync request future failed", t); cb.onData(version, null, null, null, null, null, null); return null; });
-        } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.109", "fetchSync failed", e); cb.onData(version, null, null, null, null, null, null); }
+                    if (!root.has("changed") || !root.get("changed").getAsBoolean()) { cb.onData(ver, null, null, null, null, null, null, null); return; }
+                    cb.onData(ver, parseStringMap(root, "nicks"), parseStringMap(root, "items"), parseStringMap(root, "scales"), parseStringMap(root, "badges"), parseStringSet(root, "blocked"), parseLongMap(root, "cleared"), parseStringMap(root, "capes"));
+                } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.107", "fetchSync failed", ignored); cb.onData(version, null, null, null, null, null, null, null); }
+            }).exceptionally(t -> { fishmod.utils.debug.FishDiag.fail("HypixelApi.108", "fetchSync request future failed", t); cb.onData(version, null, null, null, null, null, null, null); return null; });
+        } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.109", "fetchSync failed", e); cb.onData(version, null, null, null, null, null, null, null); }
     }
 
         private static java.util.Set<String> parseStringSet(JsonObject root, String key) {

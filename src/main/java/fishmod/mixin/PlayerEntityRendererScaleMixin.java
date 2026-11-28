@@ -6,6 +6,9 @@ import fishmod.cosmetic.ScaleHolder;
 import fishmod.utils.config.values.FishSettings;
 import fishmod.utils.data.EntityTools;
 import net.minecraft.world.entity.Avatar;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -31,5 +34,22 @@ public class PlayerEntityRendererScaleMixin {
     private boolean fishmod$showOwnLabel(boolean original, Avatar entity, double dist) {
         if (original) return true;
         return FishSettings.nickPreviewEnabled && entity instanceof Player p && EntityTools.isClientPlayer(p);
+    }
+
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
+            at = @At("TAIL"))
+    private void fishmod$customCape(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo ci) {
+        try {
+            if (!(entity instanceof Player p) || state.skin == null) return;
+            Identifier tex = EntityTools.isClientPlayer(p)
+                ? fishmod.features.cosmetics.CustomCape.ownTexture()
+                : fishmod.features.cosmetics.CustomCape.textureFor(p.getUUID().toString().replace("-", ""));
+            if (tex == null) return;
+            ClientAsset.Texture asset = new ClientAsset.ResourceTexture(tex, tex);
+            PlayerSkin s = state.skin;
+            state.skin = new PlayerSkin(s.body(), asset, asset, s.model(), s.secure());
+        } catch (Throwable t) {
+            fishmod.utils.debug.FishDiag.fail("PlayerEntityRendererScaleMixin.cape", "custom cape swap failed", t);
+        }
     }
 }
