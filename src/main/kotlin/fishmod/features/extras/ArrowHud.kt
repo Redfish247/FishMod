@@ -31,7 +31,8 @@ object ArrowHud {
         private set
     var count = -1L
         private set
-    private var rarityRgb = 0
+    var rarityRgb = 0
+        private set
     private var extra = 0L
     private var warnedLow = false
     private var warnedOut = false
