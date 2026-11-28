@@ -48,6 +48,7 @@ object Extras {
         FishDiag.guard("Extras.20", "GiftTracker.init failed") { GiftTracker.init() }
         FishDiag.guard("Extras.21", "TeleportPadNames.init failed") { TeleportPadNames.init() }
         FishDiag.guard("Extras.22", "HoppityEggWaypoints.init failed") { HoppityEggWaypoints.init() }
+        FishDiag.guard("Extras.23", "HubWarpMap.init failed") { HubWarpMap.init() }
         FishDiag.guard("Extras.24", "StackingEnchantTooltip.init failed") { StackingEnchantTooltip.init() }
         FishDiag.guard("Extras.25", "JerryHighlight.init failed") { JerryHighlight.init() }
         FishDiag.guard("Extras.26", "CarnivalShootout.init failed") { CarnivalShootout.init() }

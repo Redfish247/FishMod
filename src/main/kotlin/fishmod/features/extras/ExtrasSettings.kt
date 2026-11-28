@@ -133,6 +133,8 @@ object ExtrasSettings {
     @ConfigValue @JvmField var strayRabbitAlert: Boolean = false
     @ConfigValue @JvmField var strayRabbitSound: String = "Note: Pling"
     @ConfigValue @JvmField var hoppityEggColor: Int = 0xFFFFAA00.toInt()
+    @ConfigValue @JvmField var hubWarpMap: Boolean = false
+    @ConfigValue @JvmField var hubWarpMapColor: Int = 0xFF55FFFF.toInt()
     @ConfigValue @JvmField var giftHudX: Int = 10
     @ConfigValue @JvmField var giftHudY: Int = 230
     @ConfigValue @JvmField var giftHudScale: Double = 1.0
