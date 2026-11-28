@@ -388,9 +388,12 @@ object CustomScoreboard {
 
         val area = ArrayList<Component>()
         var last: ScoreboardSection? = null
+        sidePowder.clear()
         for (i in raw.indices) {
             if (used[i]) continue
             val r = raw[i]
+            val pm = POWDER.find(bare(r.s))
+            if (pm != null && FishSettings.sbSectionPowder) { sidePowder[pm.groupValues[1]] = pm.groupValues[2]; continue }
             val sec = if (r.s.startsWith("- ") && last != null) last else ScoreboardSection.classify(r.s)
             last = sec
             if (sec == ScoreboardSection.POWDER || sec == ScoreboardSection.PARTY) continue
@@ -470,6 +473,11 @@ object CustomScoreboard {
         return found
     }
 
+    private val sidePowder = HashMap<String, String>()
+    private val powderLast = HashMap<String, Long>()
+    private val powderGain = HashMap<String, Long>()
+    private val powderGainAt = HashMap<String, Long>()
+
     private fun powderLines(): List<Component> {
         val found = HashMap<String, String>()
         for (e in TabListCache.entries) {
@@ -477,9 +485,17 @@ object CustomScoreboard {
             found.putIfAbsent(m.groupValues[1], m.groupValues[2])
         }
         val out = ArrayList<Component>()
+        val now = System.currentTimeMillis()
         for ((k, col) in listOf("Mithril" to "§2", "Gemstone" to "§d", "Glacite" to "§b")) {
-            val v = found[k] ?: continue
-            out.add(Component.literal(" §7- §f$k: $col$v"))
+            val v = sidePowder[k] ?: found[k] ?: continue
+            val n = v.replace(",", "").toLongOrNull()
+            val prev = powderLast[k]
+            if (n != null) {
+                if (prev != null && n > prev) { powderGain[k] = n - prev; powderGainAt[k] = now }
+                powderLast[k] = n
+            }
+            val gain = powderGain[k]?.takeIf { now - (powderGainAt[k] ?: 0L) < 5000L }
+            out.add(Component.literal(" §7- §f$k: $col$v" + (gain?.let { " §7(+%,d)".format(it) } ?: "")))
         }
         if (out.isNotEmpty()) out.add(0, Component.literal("§fPowder"))
         return out
