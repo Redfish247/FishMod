@@ -55,7 +55,7 @@ object HubWarpMap {
     private fun z(d: Double) = SURF_Z - d
 
     private fun mapWarps() = arrayOf(
-        Warp("skull", 0.656, 0.23), Warp("smold", 0.7, 0.27), Warp("drag", 0.182, 0.425),
+        Warp("skull", 0.656, 0.23), Warp("smold", 0.692, 0.288), Warp("drag", 0.182, 0.425),
         Warp("void", 0.316, 0.41), Warp("end", 0.312, 0.498), Warp("murk", 0.087, 0.498),
         Warp("galatea", 0.179, 0.539), Warp("jungle", 0.273, 0.544), Warp("isle", 0.455, 0.48),
         Warp("nest", 0.46, 0.533), Warp("arachne", 0.36, 0.55), Warp("spider", 0.406, 0.610),
