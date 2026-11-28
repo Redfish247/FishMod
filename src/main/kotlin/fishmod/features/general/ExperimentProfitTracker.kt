@@ -171,15 +171,20 @@ object ExperimentProfitTracker {
     }
 
     private fun priceOf(name: String): Double {
-        ItemsDb.idFor(name)?.let { return CroesusPrices.price(it) }
+        ItemsDb.idFor(name)?.let { id -> CroesusPrices.price(id).let { if (it > 0 && !it.isNaN()) return it } }
         petPrice(name).let { if (it > 0) return it }
-        val m = ROMAN.find(name) ?: return 0.0
+        val m = ROMAN.find(name) ?: return unpriced(name)
         val lvl = fishmod.utils.data.Roman.toInt(m.groupValues[2])
         val base = m.groupValues[1].uppercase().replace(' ', '_').replace("'", "")
         for (id in listOf("ENCHANTMENT_${base}_$lvl", "ENCHANTMENT_ULTIMATE_${base}_$lvl", "ENCHANTMENT_${base.removePrefix("ULTIMATE_")}_$lvl")) {
             val p = CroesusPrices.price(id)
             if (p > 0 && !p.isNaN()) return p
         }
+        return unpriced(name)
+    }
+
+    private fun unpriced(name: String): Double {
+        fishmod.utils.debug.FishDebug.LOGGER.debug("[Experiment] unpriced reward: '{}'", name)
         return 0.0
     }
 
