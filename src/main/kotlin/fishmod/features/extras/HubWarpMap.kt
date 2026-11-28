@@ -51,14 +51,13 @@ object HubWarpMap {
         Warp("crypt", 0.391, 0.685), Warp("hub", 0.416, 0.712), Warp("wiz", 0.386, 0.799),
         Warp("da", 0.376, 0.888), Warp("gold", 0.533, 0.645), Warp("barn", 0.553, 0.747),
         Warp("deep", 0.617, 0.546), Warp("glowing", 0.669, 0.627), Warp("desert", 0.63, 0.72),
-        Warp("trapper", 0.744, 0.643), Warp("mines", 0.905, 0.785, "iron_ore"), Warp("ch", 0.905, 0.86, "amethyst_block"),
-        Warp("forge", 0.905, 0.935, "blast_furnace_front_on"),
+        Warp("trapper", 0.744, 0.643),
     )
 
     private val SIDE_WARPS = listOf(
         "garden" to "moss_block", "dungeon" to "mossy_stone_bricks", "rift" to "crying_obsidian",
-        "bayou" to "mud", "basecamp" to "packed_ice",
-    ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.08 + i * 0.075, icon) }.toTypedArray()
+        "bayou" to "mud", "basecamp" to "packed_ice", "mines" to "iron_ore", "ch" to "amethyst_block", "forge" to "blast_furnace_front_on",
+    ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.2 + i * 0.085, icon) }.toTypedArray()
 
     private val ALL = MAP_WARPS + SIDE_WARPS
 
