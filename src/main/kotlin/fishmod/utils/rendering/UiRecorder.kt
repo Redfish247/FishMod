@@ -20,6 +20,7 @@ object UiRecorder {
     private const val OP_POP_SCISSOR = 12
     private const val OP_FILL_ROUNDED_CORNERS = 13
     private const val OP_LINE = 14
+    private const val OP_QUAD = 15
 
     private const val FLOATS_PER_CMD = 8
     private const val INTS_PER_CMD = 2
@@ -120,7 +121,8 @@ object UiRecorder {
             }
             OP_PUSH_SCISSOR -> UiRenderer.pushScissor(x, y, w, h)
             OP_POP_SCISSOR -> UiRenderer.popScissor()
-            OP_LINE -> UiRenderer.line(x, y, w + ox, h + oy, f4, c0, square = c1 != 0)
+            OP_LINE -> UiRenderer.line(x, y, w + ox, h + oy, f4, c0, square = ints[ib + 1] != 0)
+            OP_QUAD -> UiRenderer.quad(x, y, w + ox, h + oy, f4 + ox, f5 + oy, floats[fb + 6] * k + ox, floats[fb + 7] * k + oy, c0)
             OP_FILL_ROUNDED_CORNERS -> UiRenderer.shape(x, y, w, h, f4, f5, floats[fb + 6] * k, floats[fb + 7] * k, c0)
             else -> FishDiag.fail("UiRecorder.3", "unknown UI op $op at index $idx")
         }
@@ -190,6 +192,11 @@ object UiRecorder {
     @JvmStatic
     fun line(x0: Float, y0: Float, x1: Float, y1: Float, width: Float, color: Int, square: Boolean = false) {
         push(OP_LINE, x0, y0, x1, y1, width, i0 = color, i1 = if (square) 1 else 0)
+    }
+
+    @JvmStatic
+    fun quad(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float, color: Int) {
+        push(OP_QUAD, x0, y0, x1, y1, x2, y2, x3, y3, i0 = color)
     }
 
     @JvmStatic

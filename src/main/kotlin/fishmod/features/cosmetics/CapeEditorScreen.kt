@@ -10,7 +10,9 @@ import fishmod.utils.rendering.UiScale
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
+import org.lwjgl.glfw.GLFW
 import net.minecraft.network.chat.Component
 import kotlin.math.cos
 import kotlin.math.sin
@@ -58,6 +60,20 @@ class CapeEditorScreen(
     private var color = CrosshairEditorScreen.PALETTE[0]
     private var mode = 0
     private var tool = 1
+    private var size = 1
+    private val history = ArrayDeque<IntArray>()
+    private val sideX get() = viewX + 8 * (SW + 4) + 4
+    private val sideW get() = viewX + VIEW - sideX
+    private val sideH = SW
+
+    private fun snapshot() {
+        history.addLast(px.copyOf())
+        if (history.size > 50) history.removeFirst()
+    }
+
+    private fun undo() {
+        history.removeLastOrNull()?.copyInto(px)
+    }
     private var yaw = 0.35f
     private var pitch = -0.25f
     private val pad = 12
@@ -120,7 +136,14 @@ class CapeEditorScreen(
 
     private fun paintAt(mx: Int, my: Int): Boolean {
         val t = pick(mx, my) ?: return false
-        px[t.tex] = if (mode == 1) color or 0xFF000000.toInt() else base
+        val c = if (mode == 1) color or 0xFF000000.toInt() else base
+        val r = size - 1
+        val col = t.tex % W
+        for (dy in -r..r) for (dx in -r..r) {
+            if (col + dx !in 0 until W) continue
+            val i = t.tex + dy * W + dx
+            if (i in ON_CAPE) px[i] = c
+        }
         return true
     }
 
@@ -146,6 +169,7 @@ class CapeEditorScreen(
         val my = UiScale.vx(click.y())
         if (ScreenTheme.inside(mx, my, viewX, viewY, VIEW, VIEW)) {
             mode = if (pick(mx, my) == null) 3 else if (click.button() == 1) 2 else 1
+            if (mode != 3 && tool != 3) snapshot()
             if (mode != 3) { if (tool == 1) paintAt(mx, my) else { applyOnce(mx, my); mode = 0 } }
             return true
         }
@@ -153,10 +177,12 @@ class CapeEditorScreen(
         for (k in pal.indices) {
             if (ScreenTheme.inside(mx, my, viewX + (k % 8) * (SW + 4), palY + (k / 8) * (SW + 2), SW, SW)) { color = pal[k]; return true }
         }
+        if (ScreenTheme.inside(mx, my, sideX, palY, sideW, sideH)) { undo(); return true }
+        if (ScreenTheme.inside(mx, my, sideX, palY + SW + 2, sideW, sideH)) { size = size % 3 + 1; return true }
         for (i in BUTTONS.indices) {
             if (!ScreenTheme.inside(mx, my, btnX(i), btnY, btnW, btnH)) continue
             when (i) {
-                0 -> px.fill(base)
+                0 -> { snapshot(); px.fill(base) }
                 BUTTONS.size - 1 -> onClose()
                 else -> tool = i
             }
@@ -174,6 +200,11 @@ class CapeEditorScreen(
         }
         if (mode != 0 && paintAt(UiScale.vx(click.x()), UiScale.vx(click.y()))) return true
         return super.mouseDragged(click, dragX, dragY)
+    }
+
+    override fun keyPressed(input: KeyEvent): Boolean {
+        if (input.key() == GLFW.GLFW_KEY_Z && input.modifiers() and GLFW.GLFW_MOD_CONTROL != 0) { undo(); return true }
+        return super.keyPressed(input)
     }
 
     override fun mouseReleased(click: MouseButtonEvent): Boolean {
@@ -207,11 +238,10 @@ class CapeEditorScreen(
         UiRecorder.fillRect(viewX.toFloat(), viewY.toFloat(), VIEW.toFloat(), VIEW.toFloat(), 0xFF1B1B1B.toInt())
         val hover = if (ScreenTheme.inside(mx, my, viewX, viewY, VIEW, VIEW)) pick(mx, my) else null
         for (s in visible()) {
-            val x0 = s.sx - s.v[0] * S / 2f; val y0 = s.sy - s.v[1] * S / 2f
-            val x1 = s.sx + s.v[0] * S / 2f; val y1 = s.sy + s.v[1] * S / 2f
-            val w = Math.hypot(s.u[0].toDouble(), s.u[1].toDouble()).toFloat() * S + 0.6f
+            val h = S * 0.52f
+            val ux = s.u[0] * h; val uy = s.u[1] * h; val vx = s.v[0] * h; val vy = s.v[1] * h
             val c = if (s.t === hover) shade(color, 1f) else shade(px[s.t.tex], s.light)
-            UiRecorder.line(x0, y0, x1, y1, w, c, square = true)
+            UiRecorder.quad(s.sx - ux - vx, s.sy - uy - vy, s.sx + ux - vx, s.sy + uy - vy, s.sx + ux + vx, s.sy + uy + vy, s.sx - ux + vx, s.sy - uy + vy, c)
         }
         val pal = CrosshairEditorScreen.PALETTE
         for (k in pal.indices) {
@@ -220,16 +250,18 @@ class CapeEditorScreen(
             if (pal[k] == color) UiRecorder.fillRect((sx - 1).toFloat(), (sy - 1).toFloat(), (SW + 2).toFloat(), (SW + 2).toFloat(), ScreenTheme.ACCENT)
             UiRecorder.fillRect(sx.toFloat(), sy.toFloat(), SW.toFloat(), SW.toFloat(), pal[k])
         }
-        for (i in BUTTONS.indices) button(BUTTONS[i], btnX(i), mx, my, i == tool)
+        for (i in BUTTONS.indices) button(BUTTONS[i], btnX(i), btnY, btnW, btnH, mx, my, i == tool)
+        button("Undo", sideX, palY, sideW, sideH, mx, my, false)
+        button("Size $size", sideX, palY + SW + 2, sideW, sideH, mx, my, false)
     }
 
-    private fun button(label: String, x: Int, mx: Int, my: Int, active: Boolean) {
-        val hov = ScreenTheme.inside(mx, my, x, btnY, btnW, btnH)
+    private fun button(label: String, x: Int, y: Int, w: Int, h: Int, mx: Int, my: Int, active: Boolean) {
+        val hov = ScreenTheme.inside(mx, my, x, y, w, h)
         val bg = if (active || hov) ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT
-        if (active) ScreenTheme.nRoundedRect(x - 1, btnY - 1, btnW + 2, btnH + 2, btnH / 2 + 1, ScreenTheme.TEXT_COLOR)
-        ScreenTheme.nRoundedRect(x, btnY, btnW, btnH, btnH / 2, bg)
-        val size = 7.5f
-        UiRecorder.textBold(label, x + btnW / 2f - UiRecorder.textWidth(label, size) / 2f, btnY + (btnH - size) / 2f, size, ScreenTheme.onAccent())
+        if (active) ScreenTheme.nRoundedRect(x - 1, y - 1, w + 2, h + 2, h / 2 + 1, ScreenTheme.TEXT_COLOR)
+        ScreenTheme.nRoundedRect(x, y, w, h, h / 2, bg)
+        val ts = if (h < 16) 6.5f else 7.5f
+        UiRecorder.textBold(label, x + w / 2f - UiRecorder.textWidth(label, ts) / 2f, y + (h - ts) / 2f, ts, ScreenTheme.onAccent())
     }
 
     override fun paintUiOverlay() {

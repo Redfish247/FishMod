@@ -171,6 +171,13 @@ object UiRenderer {
         v(-se, -pad); v(se, -pad); v(se, pad); v(-se, -pad); v(se, pad); v(-se, pad)
     }
 
+    fun quad(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float, color: Int) {
+        radTmp[0] = 0f; radTmp[1] = 0f; radTmp[2] = 0f; radTmp[3] = 0f
+        ensure(6)
+        fun v(x: Float, y: Float) = vert(x, y, 0f, 0f, 1e4f, 1e4f, radTmp, color, color, MODE_SHAPE, 0f, 0f, 0f, 0f, 0f)
+        v(x0, y0); v(x1, y1); v(x2, y2); v(x0, y0); v(x2, y2); v(x3, y3)
+    }
+
     fun text(s: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = false) {
         if (s.isEmpty() || size <= 0f) return
         if (size.isNaN() || x.isNaN() || y.isNaN()) FishDiag.fail("UiRenderer.19", "text() given NaN x=$x y=$y size=$size for '${s.take(24)}'")
