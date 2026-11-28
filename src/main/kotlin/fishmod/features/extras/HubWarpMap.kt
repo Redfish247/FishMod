@@ -119,7 +119,7 @@ object HubWarpMap {
         for (w in ALL) if (w !== h) drawPin(ps, vc, w, 1.0, pin, dark, white)
         if (h != null) drawPin(ps, vc, h, 1.4, pin, dark, white)
         val eye = Minecraft.getInstance().cam.position()
-        for (w in ALL) if (w !== h) {
+        for (w in SIDE_WARPS) if (w !== h) {
             val dx = if (w.icon != null) 0.12 * Math.signum(width) else 0.0
             text(ctx, ps, w.label, Vec3(wx(w) + dx, wy(w) - PIN_R * 1.5, z(0.03)), eye, false)
         }
@@ -127,7 +127,7 @@ object HubWarpMap {
     }
 
     private fun text(ctx: LevelRenderContext, ps: PoseStack, c: Component, pos: Vec3, eye: Vec3, big: Boolean) {
-        val k = if (big) 0.006 else 0.0042
+        val k = if (big) 0.006 else 0.0034
         FishDraw.renderSeeThroughText(ctx, ps, c, pos, (pos.distanceTo(eye) * k).toFloat().coerceAtLeast(0.015f), -1, true)
     }
 
