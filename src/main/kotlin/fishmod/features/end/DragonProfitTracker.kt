@@ -7,7 +7,9 @@ import fishmod.features.mining.MiningHuds
 import fishmod.features.slayer.EndAlertSettings as S
 import fishmod.utils.SkyblockLocation
 import fishmod.utils.TextStrip
-import fishmod.utils.data.ItemTools
+import fishmod.features.hud.ItemValue
+import fishmod.features.hud.fishmodCustomDataTag
+import fishmod.utils.debug.FishDebug
 import fishmod.utils.debug.FishDiag
 import fishmod.utils.events.FishEvents
 import fishmod.utils.events.chatPlain
@@ -24,7 +26,7 @@ object DragonProfitTracker {
     private const val EYE_RECOVERED = "You recovered a Summoning Eye!"
     private const val LOOT_WINDOW_MS = 60_000L
 
-    private class Loot(val name: String, var count: Long)
+    private class Loot(val name: String, var count: Long, var unit: Double = 0.0)
 
     private val kills = LinkedHashMap<String, Int>()
     private val loot = LinkedHashMap<String, Loot>()
@@ -86,12 +88,20 @@ object DragonProfitTracker {
         }
     }
 
+    private fun keyOf(st: net.minecraft.world.item.ItemStack): String? {
+        val id = ItemValue.priceId(st) ?: return null
+        if (id != "PET") return id
+        val raw = st.fishmodCustomDataTag()?.getString("petInfo")?.orElse("") ?: return id
+        val o = try { com.google.gson.JsonParser.parseString(raw).asJsonObject } catch (e: Exception) { return id }
+        return "PET_" + o.get("type")?.asString + "_" + o.get("tier")?.asString
+    }
+
     private fun inventoryCounts(p: net.minecraft.world.entity.player.Player): Map<String, Int> {
         val m = HashMap<String, Int>()
         for (i in 0 until 36) {
             val st = p.inventory.getItem(i)
             if (st.isEmpty) continue
-            val id = ItemTools.getId(st) ?: continue
+            val id = keyOf(st) ?: continue
             m.merge(id, st.count, Int::plus)
         }
         return m
@@ -106,13 +116,17 @@ object DragonProfitTracker {
         for ((id, n) in now) {
             val d = n - (before[id] ?: 0)
             if (d <= 0) continue
-            val st = (0 until 36).map { p.inventory.getItem(it) }.firstOrNull { ItemTools.getId(it) == id } ?: continue
-            add(id, st.hoverName.string, d.toLong())
+            val st = (0 until 36).map { p.inventory.getItem(it) }.firstOrNull { !it.isEmpty && keyOf(it) == id } ?: continue
+            val unit = if (id.startsWith("PET_")) ItemValue.estimate(st) else 0.0
+            if (unit == 0.0 && id.startsWith("PET_")) FishDebug.LOGGER.debug("Dragon pet unpriced: {}", id)
+            add(id, st.hoverName.string, d.toLong(), unit)
         }
     }
 
-    private fun add(id: String, name: String, n: Long) {
-        loot.getOrPut(id) { Loot(name, 0) }.count += n
+    private fun add(id: String, name: String, n: Long, unit: Double = 0.0) {
+        val l = loot.getOrPut(id) { Loot(name, 0) }
+        l.count += n
+        if (unit > 0) l.unit = unit
     }
 
     private fun sh(v: Double): String = fishmod.features.diana.DianaTracker.short(v)
@@ -121,7 +135,7 @@ object DragonProfitTracker {
         val total = kills.values.sum()
         if (total == 0 && eyesPlaced == 0 && loot.isEmpty()) return listOf("§5§lDragon Profit", "§7No dragons yet")
         val eyeCost = eyesPlaced * CroesusPrices.price("SUMMONING_EYE")
-        val rows = loot.entries.map { (id, l) -> Triple(l, id, CroesusPrices.price(id) * l.count) }.sortedByDescending { it.third }
+        val rows = loot.entries.map { (id, l) -> Triple(l, id, (if (l.unit > 0) l.unit else CroesusPrices.price(id)) * l.count) }.sortedByDescending { it.third }
         val profit = rows.sumOf { it.third } - eyeCost
         val out = ArrayList<String>()
         out.add("§5§lDragon Profit")
