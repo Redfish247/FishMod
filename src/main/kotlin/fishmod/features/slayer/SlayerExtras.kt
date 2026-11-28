@@ -5,6 +5,7 @@ import fishmod.utils.FishUtil
 import fishmod.utils.TextStrip
 import net.minecraft.client.Minecraft
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.AABB
@@ -29,7 +30,8 @@ object SlayerExtras {
     private class Cocoon(val label: String, val start: Long, var id: Int, var pos: Vec3, val lift: Double)
     private val cocoons = ArrayList<Cocoon>()
     private var slayerCocoon: Cocoon? = null
-    private val pendingCatch = ArrayList<Pair<String, Long>>()
+    private class Pending(val name: String, val at: Long, var pos: Vec3? = null)
+    private val pendingCatch = ArrayList<Pending>()
 
     fun init() {
         FishEvents.chat.register { text ->
@@ -39,7 +41,7 @@ object SlayerExtras {
             false
         }
         FishEvents.chat.register { c ->
-            if (S.cocoonTimer) COCOON_RE.find(c.chatPlain)?.let { pendingCatch.add(it.groupValues[1] to System.currentTimeMillis()) }
+            if (S.cocoonTimer) COCOON_RE.find(c.chatPlain)?.let { pendingCatch.add(Pending(it.groupValues[1], System.currentTimeMillis())) }
             false
         }
         FishEvents.worldChange.register { cocoons.clear(); pendingCatch.clear(); slayerCocoon = null; false }
@@ -73,23 +75,29 @@ object SlayerExtras {
         } else slayerCocoon = null
 
         pendingCatch.removeIf { p ->
-            (now - p.second > 3000).also { if (it) FishDebug.LOGGER.debug("[Cocoon] no stand found for cocooned catch '{}'", p.first) }
+            (now - p.at > 3000).also { if (it) FishDebug.LOGGER.debug("[Cocoon] no egg found for cocooned catch '{}'", p.name) }
         }
         if (pendingCatch.isNotEmpty()) {
             val it = pendingCatch.iterator()
             while (it.hasNext()) {
-                val (name, at) = it.next()
-                val stand = findStand(level, pl.position(), name, true) ?: continue
-                if (cocoons.none { c -> c.id == stand.id }) cocoons.add(Cocoon(name, at, stand.id, stand.position(), 0.9))
+                val p = it.next()
+                if (p.pos == null) p.pos = findStand(level, pl.position(), p.name, true)?.position()
+                val egg = findEgg(level, p.pos ?: continue) ?: continue
+                cocoons.add(Cocoon(p.name, now, egg.id, egg.position(), 2.2))
                 it.remove()
             }
         }
         cocoons.removeIf { c ->
             val e = level.getEntity(c.id)
-            if (e == null || e.isRemoved) { if (c === slayerCocoon && now - c.start > 500) return@removeIf true } else c.pos = e.position()
+            if (e == null || e.isRemoved) { if (now - c.start > 500) return@removeIf true } else c.pos = e.position()
             false
         }
     }
+
+    private fun findEgg(level: net.minecraft.client.multiplayer.ClientLevel, at: Vec3): Entity? =
+        level.getEntitiesOfClass(ArmorStand::class.java, AABB.ofSize(at, 8.0, 8.0, 8.0))
+            .filter { s -> !s.isCustomNameVisible && !s.getItemBySlot(EquipmentSlot.HEAD).isEmpty && cocoons.none { c -> c.id == s.id } }
+            .minByOrNull { s -> s.position().distanceToSqr(at) }
 
     private fun findStand(level: net.minecraft.client.multiplayer.ClientLevel, from: Vec3, name: String, needHealth: Boolean = false): Entity? {
         var best: Entity? = null
