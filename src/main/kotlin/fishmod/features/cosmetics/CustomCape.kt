@@ -1,6 +1,7 @@
 package fishmod.features.cosmetics
 
 import com.mojang.blaze3d.platform.NativeImage
+import fishmod.compat.curScreen
 import fishmod.compat.showScreen
 import fishmod.utils.FishUtil
 import fishmod.utils.HypixelApi
