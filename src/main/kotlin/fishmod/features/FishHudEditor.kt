@@ -132,6 +132,8 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                 "fishmod.features.rift." to listOf(THE_RIFT),
                 "fishmod.features.slayer." to listOf(HUB, SPIDERS_DEN, THE_END, CRIMSON_ISLE, THE_RIFT),
                 "fishmod.features.extras.GiftTracker" to listOf(JERRYS_WORKSHOP),
+                "fishmod.features.fishing." to listOf(HUB, CRIMSON_ISLE, BACKWATER_BAYOU, JERRYS_WORKSHOP, GALATEA),
+                "fishmod.features.general.ExperimentProfitTracker" to listOf(PRIVATE_ISLAND),
             )
 
         @JvmStatic
