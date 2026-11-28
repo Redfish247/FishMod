@@ -5081,7 +5081,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             UiRecorder.pushScissor((x + 1).toFloat(), (y + 1).toFloat(), (w - 2).toFloat(), (h - 2).toFloat())
             UiRecorder.text(text, x + pad - scroll, y + (h - size) / 2f, size, TEXT_COLOR)
             if (tf.isFocused && (System.currentTimeMillis() / 500) % 2 == 0L) {
-                UiRecorder.fillRect(x + pad + cursorX - scroll, (y + 2).toFloat(), 1f, (h - 4).toFloat(), TEXT_COLOR)
+                UiRecorder.fillRect(x + pad + cursorX - scroll, y + (h - size) / 2f - 2f, 1f, size + 4f, TEXT_COLOR)
             }
             UiRecorder.popScissor()
         }
