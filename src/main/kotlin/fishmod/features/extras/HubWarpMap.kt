@@ -22,7 +22,7 @@ import fishmod.features.extras.ExtrasSettings as S
 object HubWarpMap {
     private class Warp(val name: String, val u: Double, val v: Double, icon: String? = null) {
         val label: Component = if (icon == null) Component.literal("§e${name}")
-            else Component.empty().append(Component.object(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
+            else Component.empty().append(Component.`object`(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
     }
 
     private const val PIN_R = 0.055
