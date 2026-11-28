@@ -148,8 +148,48 @@ class ReportPage(private val font: Font) {
         ScreenTheme.nRoundedRectRing(x, y, w, bh, 7, 1, ScreenTheme.ink(0x0C), if (active) ScreenTheme.ACCENT else ScreenTheme.ink(0x33))
         val cy = if (bh > FIELD_H + 6) y + 3 else y + (bh - FIELD_H) / 2
         if (f.value.isEmpty() && !active) UiRecorder.text(hint, (x + 6).toFloat(), cy + (FIELD_H - 10f) / 2f, 10f, ScreenTheme.SUBTEXT_COLOR)
+        else if (bh > FIELD_H + 6) wrapped(f, x + 8, y + 6, w - 16, bh - 12, active)
         else FishModScreen.nvgTextFieldContent(f, x + 2, cy, w - 2, FIELD_H, 10f)
         rects[id] = intArrayOf(x, y, w, bh)
+    }
+
+    private fun wrapLines(s: String, maxW: Int): List<Int> {
+        val starts = arrayListOf(0)
+        var start = 0
+        var lastSpace = -1
+        var i = 0
+        while (i < s.length) {
+            if (s[i] == ' ') lastSpace = i
+            if (i > start && UiRecorder.textWidth(s.substring(start, i + 1), 10f) > maxW) {
+                start = if (lastSpace > start) lastSpace + 1 else i
+                starts.add(start)
+                lastSpace = -1
+                i = start
+                continue
+            }
+            i++
+        }
+        return starts
+    }
+
+    private fun wrapped(f: EditBox, x: Int, y: Int, w: Int, h: Int, active: Boolean) {
+        val s = f.value
+        val starts = wrapLines(s, w)
+        val lh = 13
+        val cur = Math.min(f.cursorPosition, s.length)
+        val curLine = starts.indexOfLast { it <= cur }
+        val first = Math.max(0, curLine - h / lh + 1)
+        UiRecorder.pushScissor(x.toFloat(), y.toFloat(), w.toFloat(), h.toFloat())
+        for (n in first until starts.size) {
+            val ly = y + (n - first) * lh
+            if (ly > y + h) break
+            UiRecorder.text(s.substring(starts[n], if (n + 1 < starts.size) starts[n + 1] else s.length), x.toFloat(), ly.toFloat(), 10f, ScreenTheme.TEXT_COLOR)
+        }
+        if (active) {
+            val cx = x + UiRecorder.textWidth(s.substring(starts[curLine], cur), 10f)
+            UiRecorder.fillRect(cx, (y + (curLine - first) * lh - 1).toFloat(), 1f, 12f, ScreenTheme.TEXT_COLOR)
+        }
+        UiRecorder.popScissor()
     }
 
     private fun pill(id: String, label: String, x: Int, y: Int, w: Int, h: Int, filled: Boolean, mx: Int, my: Int) {
