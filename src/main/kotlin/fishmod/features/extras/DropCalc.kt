@@ -67,7 +67,7 @@ object DropCalc {
         val key = TAG + results.size
         results[key] = lines
         if (results.size > 30) results.remove(results.keys.first())
-        return Component.literal("${lines[0]} §d§n[hover, scroll]").withStyle { it.withInsertion(key) }
+        return Component.literal("${lines[0]} §d[hover, scroll]").withStyle { it.withInsertion(key) }
     }
 
     private fun renderTip(ctx: GuiGraphicsExtractor, mx: Int, my: Int) {
