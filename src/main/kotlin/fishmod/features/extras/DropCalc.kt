@@ -13,6 +13,7 @@ object DropCalc {
 
     @Volatile private var index: Map<String, List<Drop>> = emptyMap()
     @Volatile private var indexedSize = -1
+    @Volatile private var names: Map<String, String> = emptyMap()
 
     fun init() {
         ClientCommandRegistrationCallback.EVENT.register { d, _ ->
@@ -20,8 +21,8 @@ object DropCalc {
                 ClientCommands.argument("args", StringArgumentType.greedyString())
                     .suggests { _, b ->
                         val rem = b.remaining
-                        if (' ' !in rem) {
-                            matches(rem).take(60).forEach { b.suggest(it) }
+                        if (rem.trim().split(' ').size < 2 || rem.trim().substringAfterLast(' ').toDoubleOrNull() == null) {
+                            matches(rem).take(60).forEach { b.suggest(name(it)) }
                         }
                         b.buildFuture()
                     }
@@ -32,9 +33,9 @@ object DropCalc {
     fun run(args: String): List<String> {
         val parts = args.trim().split(Regex("\\s+"))
         val mf = if (parts.size > 1) parts.last().toDoubleOrNull() else null
-        val item = (if (mf != null) parts.dropLast(1) else parts).joinToString("_").uppercase(Locale.ROOT)
+        val item = (if (mf != null) parts.dropLast(1) else parts).joinToString(" ")
         if (!NeuRepoCache.isFullyLoaded()) { NeuRepoCache.start(); return listOf("§cItem data still loading, try again in a moment.") }
-        val key = if (item in drops()) item else matches(item).firstOrNull() ?: return listOf("§cNo magic find drop matches $item.")
+        val key = matches(item).firstOrNull() ?: return listOf("§cNo magic find drop matches $item.")
         val list = drops().getValue(key)
         val m = mf ?: 0.0
         return listOf("§6Drop chances for §e${name(key)} §7(${fmt(m)} MF)") + list.sortedByDescending { it.chance }.map {
@@ -47,12 +48,25 @@ object DropCalc {
     fun kills(p: Double): Double = if (p > 0) 1 / p else Double.POSITIVE_INFINITY
     fun parseChance(s: String?): Double? = s?.trim()?.removeSuffix("%")?.toDoubleOrNull()?.div(100)
 
-    private fun name(id: String) = fishmod.utils.TextStrip.plain(NeuRepoCache.get(id)?.get("displayname")?.asString ?: id).trim()
+    private fun name(id: String) = names[id] ?: id
+
+    private fun label(id: String, multiLevel: Boolean): String {
+        val base = id.substringBefore(';')
+        val dn = fishmod.utils.TextStrip.plain(NeuRepoCache.get(id)?.get("displayname")?.asString ?: "").replace(Regex("[^\\p{L}\\p{N}' -]"), "").trim()
+        val plain = if (dn.isEmpty() || dn == "Enchanted Book") base.split('_').joinToString(" ") { it.lowercase(Locale.ROOT).replaceFirstChar(Char::titlecase) }
+            else dn.replace(Regex(" [IVX]+$"), "")
+        val lvl = id.substringAfter(';', "").toIntOrNull()
+        return if (multiLevel && lvl != null) "$plain ${ROMAN.getOrElse(lvl - 1) { "$lvl" }}" else plain
+    }
+
+    private val ROMAN = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
 
     private fun matches(query: String): List<String> {
         val q = query.lowercase(Locale.ROOT).replace('_', ' ').trim()
-        return drops().keys.filter { q in it.lowercase(Locale.ROOT).replace('_', ' ') || q in name(it).lowercase(Locale.ROOT) }
-            .sortedWith(compareBy({ !it.lowercase(Locale.ROOT).startsWith(q) && !name(it).lowercase(Locale.ROOT).startsWith(q) }, { it }))
+        val keys = drops().keys
+        keys.firstOrNull { name(it).equals(q, true) }?.let { return listOf(it) }
+        return keys.filter { q in name(it).lowercase(Locale.ROOT) || q in it.lowercase(Locale.ROOT).replace('_', ' ') }
+            .sortedWith(compareBy({ !name(it).lowercase(Locale.ROOT).startsWith(q) }, { name(it) }))
     }
 
     private fun pct(p: Double) = String.format(Locale.ROOT, "%.4g%%", p * 100)
@@ -77,6 +91,8 @@ object DropCalc {
                 }
             }
         }
+        val levels = out.keys.groupingBy { it.substringBefore(';') }.eachCount()
+        names = out.keys.associateWith { label(it, (levels[it.substringBefore(';')] ?: 0) > 1) }
         index = out
         indexedSize = ids.size
         return out
