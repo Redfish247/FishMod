@@ -2299,7 +2299,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             end.features.add(Feature("Endstone Protector Stage", fishmod.features.slayer.EndAlertSettings::class.java, "protectorHud"))
             end.features.add(Feature("Endstone Protector Alert", fishmod.features.slayer.EndAlertSettings::class.java, "endstoneProtectorAlert"))
             end.features.add(Feature("Zealot / Dragon Counter", fishmod.features.slayer.EndAlertSettings::class.java, "zealotHud"))
-            slayer.features.add(Feature("Cocoon Overlay", fishmod.features.slayer.EndAlertSettings::class.java, "cocoonTimer"))
+            general.features.add(Feature("Cocoon Overlay", fishmod.features.slayer.EndAlertSettings::class.java, "cocoonTimer"))
             slayer.features.add(Feature("Summons Recall Alert", fishmod.features.slayer.EndAlertSettings::class.java, "summonsRecallAlert"))
             slayer.features.add(Feature("Broodmother Countdown", fishmod.features.slayer.EndAlertSettings::class.java, "broodmotherHud"))
             slayer.features.add(Feature("No Slayer Quest Warning", fishmod.features.slayer.EndAlertSettings::class.java, "noQuestWarning"))
@@ -5255,7 +5255,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "Superior Dragon Alert" -> "Title when a Superior Dragon spawns"
                 "Endstone Protector Alert" -> "Alert when the Endstone Protector spawns"
                 "Zealot / Dragon Counter" -> "Counts Zealots killed and dragons spawned"
-                "Cocoon Overlay" -> "Shows the mob name and a countdown over any cocooned mob (slayer boss or caught sea creature)"
+                "Cocoon Overlay" -> "Shows the mob name and a countdown over any cocooned mob"
                 "Summons Recall Alert" -> "Alert when your summons are recalled"
                 "Egg Sac Highlight" -> "Highlights Broodfather egg sacs"
                 "Yang Glyph Tracer" -> "Line to Voidgloom Yang Glyphs"
