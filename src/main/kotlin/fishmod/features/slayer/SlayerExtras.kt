@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.item.Items
 import net.minecraft.world.phys.AABB
 import fishmod.utils.debug.FishDiag
 import fishmod.utils.debug.FishDebug
@@ -30,7 +31,7 @@ object SlayerExtras {
     private class Cocoon(val label: String, val start: Long, var id: Int, var pos: Vec3, val lift: Double)
     private val cocoons = ArrayList<Cocoon>()
     private var slayerCocoon: Cocoon? = null
-    private class Pending(val name: String, val at: Long, var pos: Vec3? = null)
+    private class Pending(val name: String, val at: Long)
     private val pendingCatch = ArrayList<Pending>()
 
     fun init() {
@@ -81,23 +82,24 @@ object SlayerExtras {
             val it = pendingCatch.iterator()
             while (it.hasNext()) {
                 val p = it.next()
-                if (p.pos == null) p.pos = findStand(level, pl.position(), p.name, true)?.position()
-                val egg = findEgg(level, p.pos ?: continue) ?: continue
-                cocoons.add(Cocoon(p.name, now, egg.id, egg.position(), 2.2))
+                val egg = findEgg(level, pl.position()) ?: continue
+                cocoons.add(Cocoon(p.name, p.at, egg.id, egg.position(), 1.0))
                 it.remove()
             }
         }
         cocoons.removeIf { c ->
             val e = level.getEntity(c.id)
-            if (e == null || e.isRemoved) { if (now - c.start > 500) return@removeIf true } else c.pos = e.position()
+            if (e == null || e.isRemoved) { if (c === slayerCocoon && now - c.start > 500) return@removeIf true } else c.pos = e.position()
             false
         }
     }
 
     private fun findEgg(level: net.minecraft.client.multiplayer.ClientLevel, at: Vec3): Entity? =
-        level.getEntitiesOfClass(ArmorStand::class.java, AABB.ofSize(at, 8.0, 8.0, 8.0))
-            .filter { s -> !s.isCustomNameVisible && !s.getItemBySlot(EquipmentSlot.HEAD).isEmpty && cocoons.none { c -> c.id == s.id } }
+        level.getEntitiesOfClass(ArmorStand::class.java, AABB.ofSize(at, 40.0, 40.0, 40.0))
+            .filter { s -> s.isSmall && !s.isCustomNameVisible && s.getItemBySlot(EquipmentSlot.HEAD).`is`(Items.PLAYER_HEAD)
+                && cocoons.none { c -> c.pos.distanceToSqr(s.position()) < 4.0 } }
             .minByOrNull { s -> s.position().distanceToSqr(at) }
+            ?.let { s -> level.getEntitiesOfClass(ArmorStand::class.java, AABB.ofSize(s.position(), 1.0, 3.0, 1.0)).filter { it.isSmall }.maxByOrNull { it.y } ?: s }
 
     private fun findStand(level: net.minecraft.client.multiplayer.ClientLevel, from: Vec3, name: String, needHealth: Boolean = false): Entity? {
         var best: Entity? = null
