@@ -65,8 +65,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
     private var activeInput: Setting? = null
     private var capturingKeybind: KeybindSetting? = null
     private var searchField: EditBox? = null
-    private var resetArmed = false
-    private var resetArmedAt = 0L
     private var hoverDesc: String? = null
     private var hoverDescX = 0
     private var hoverDescY = 0
@@ -2884,7 +2882,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
 
     private fun extractRenderStateCached(ctx: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         refreshButtonTheme()
-        if (resetArmed && System.currentTimeMillis() - resetArmedAt > 3000) resetArmed = false
 
         if (closing && !closeFinalized && (!FishSettings.fmUiAnimations || System.currentTimeMillis() - closeAt >= CLOSE_MS + 10)) {
             closeFinalized = true
@@ -2983,7 +2980,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
     private fun cmdButtons(): List<Btn> {
         val out = ArrayList<Btn>()
         var x = left() + 10
-        for ((id, label) in listOf("hud" to "Edit HUD", "|" to "", "report" to "Feedback", "credits" to "Credits", "reset" to (if (resetArmed) "Confirm?" else "Reset"), "|" to "", "look" to "Appearance", "conflicts" to conflictsLabel())) {
+        for ((id, label) in listOf("hud" to "Edit HUD", "|" to "", "report" to "Feedback", "board" to "Updates", "credits" to "Credits", "|" to "", "look" to "Appearance", "conflicts" to conflictsLabel())) {
             if (id == "|") { x += 9; continue }
             val w = sw(this.font, label, 0.85f) + 18
             out.add(Btn(id, label, x, CMD_Y, w, 22)); x += w + 2
@@ -3033,7 +3030,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 ctext(b.label, b.x, b.y, b.w, b.h, 0.85f, ScreenTheme.textOn(bg))
                 continue
             } else if (a > 0f || (b.id == page)) UiRecorder.fillRoundedRect(b.x.toFloat(), b.y.toFloat(), b.w.toFloat(), b.h.toFloat(), 6f, fa(ROW_HOVER, if (b.id == page) 1f else a))
-            val c = if (b.id == "conflicts" && conflictsPage.dupCount() > 0) 0xFFFF5555.toInt() else if (b.id == "reset" && resetArmed) 0xFFE05A5A.toInt() else TEXT_COLOR
+            val c = if (b.id == "conflicts" && conflictsPage.dupCount() > 0) 0xFFFF5555.toInt() else TEXT_COLOR
             ctext(b.label, b.x, b.y, b.w, b.h, 0.85f, c)
         }
         var sx = left() + 10 + sw(this.font, "Edit HUD", 0.85f) + 22
@@ -3117,7 +3114,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "report" -> openPage("report")
                 "credits" -> openPage("credits")
                 "conflicts" -> openPage("conflicts")
-                "reset" -> if (resetArmed) { resetAllColumns(); resetArmed = false } else { resetArmed = true; resetArmedAt = System.currentTimeMillis() }
+                "board" -> openPage("board")
                 "look" -> openPage("ui")
                 "view" -> viewOpen = !wasViewOpen
             }
@@ -3253,7 +3250,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
     private fun pageFeature(): Feature? = page?.let { p -> columns.firstNotNullOfOrNull { c -> c.features.firstOrNull { it.pageId == p } } }
     private fun openPage(p: String) { pgScroll = 0; page = p; selected = null; openedAt = System.currentTimeMillis() }
     private fun goHome() { page = null; allMode = true; selected = null; gridScroll = 0; if (searchText.isNotEmpty()) { searchField?.value = ""; searchText = "" }; openedAt = System.currentTimeMillis() }
-    private fun pageTitle(): String = when (page) { "report" -> "Report to RedFish"; "conflicts" -> "Mod Conflicts"; "player" -> "Player Customizer"; "ui" -> "UI Customization"; else -> "Credits" }
+    private fun pageTitle(): String = when (page) { "report" -> "Report to RedFish"; "board" -> "Updates"; "conflicts" -> "Mod Conflicts"; "player" -> "Player Customizer"; "ui" -> "UI Customization"; else -> "Credits" }
 
     private fun crumbs(): List<Pair<String, (() -> Unit)?>> {
         val out = ArrayList<Pair<String, (() -> Unit)?>>()
@@ -3482,7 +3479,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 }
             } else if (page == "credits") creditsPage.render(cx0(), pt + 34 + oy, cx1() - cx0(), cyBot() - pt - 34, mouseX, mouseY)
             else if (page == "conflicts") conflictsPage.render(ctx, cx0(), pt + 34 + oy, cx1() - cx0(), cyBot() - pt - 34, mouseX, mouseY)
-            else reportPage.render(cx0(), pt + 32 + oy, cx1() - cx0(), cyBot() - pt - 32, mouseX, mouseY)
+            else { reportPage.browse = page == "board"; reportPage.render(cx0(), pt + 32 + oy, cx1() - cx0(), cyBot() - pt - 32, mouseX, mouseY) }
             return
         }
         val items = exItems()
@@ -3749,7 +3746,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
 
         if (page != null) {
             if (pageFeature() != null) { val pf = pageFeature(); if (pf != null) subClick(pf, cx0(), pageX1(pf), cyTop() - HEADER_H + 34 - pgScroll, mx, my, btn) }
-            else if (page == "report") { if (!reportPage.click(mx, my)) reportPage.focused = -1 } else if (page == "conflicts") conflictsPage.click(mx, my) else creditsPage.click(mx, my)
+            else if (page == "report" || page == "board") { if (!reportPage.click(mx, my)) reportPage.focused = -1 } else if (page == "conflicts") conflictsPage.click(mx, my) else creditsPage.click(mx, my)
             return true
         }
         if (my >= headerTop && my <= cyBot()) return exClick(mx, my, btn)
@@ -3831,7 +3828,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             navScroll = Mth.clamp(navScroll - scrollStep(verticalAmount, NAV_ROW), 0, navMax())
             return true
         }
-        if (page == "report" && reportPage.scroll(verticalAmount)) return true
+        if (page == "board" && reportPage.scroll(verticalAmount)) return true
         pageFeature()?.let { pf ->
             var ssy = cyTop() - HEADER_H + 34 - pgScroll
             val dirP = if (verticalAmount > 0) -1 else 1
@@ -3853,18 +3850,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
         gridScroll = Mth.clamp(gridScroll - scrollStep(verticalAmount, 18), 0, gridMax(exItems().size))
         return true
-    }
-
-    private fun resetAllColumns() {
-        for (t in columns) {
-            for (f in t.features) {
-                try {
-                    if (f.hasMaster() && f.get!!()) f.set!!(false)
-                } catch (e: Throwable) {
-                    FishDiag.fail("FishModScreen.28", "reset '${f.name}' in '${t.name}' failed", e)
-                }
-            }
-        }
     }
 
     override fun keyPressed(input: KeyEvent): Boolean =
@@ -3902,7 +3887,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         if (ai is InputDoubleSetting && ai.textField != null) { ai.textField!!.keyPressed(input); return true }
         if (ai is ColorPickerSetting && ai.hexField != null && ai.hexField!!.isFocused) { ai.hexField!!.keyPressed(input); return true }
         if (searchFocused && searchField != null) { searchField!!.keyPressed(input); return true }
-        if (page == "report" && reportPage.key(input)) return true
+        if ((page == "report" || page == "board") && reportPage.key(input)) return true
         if (page != null && input.key() == GLFW.GLFW_KEY_ESCAPE) { page = null; return true }
         return super.keyPressed(input)
     }
@@ -3929,7 +3914,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         if (searchFocused && searchField != null) {
             searchField!!.charTyped(input); searchText = searchField!!.value; for (c in columns) c.scroll = 0; return true
         }
-        if (page == "report" && reportPage.char(input)) return true
+        if ((page == "report" || page == "board") && reportPage.char(input)) return true
         return super.charTyped(input)
     }
 
