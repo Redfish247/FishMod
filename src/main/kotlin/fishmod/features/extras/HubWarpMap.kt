@@ -36,7 +36,7 @@ object HubWarpMap {
     )
 
     private const val PIN_R = 0.055
-    private const val HIT_R2 = 0.04
+    private const val HIT_R2 = 0.09
     private val ZONE = AABB(-8.0, 66.0, -18.0, 10.0, 79.0, -5.5)
     private const val SEGMENTS = 12
     private val COS = DoubleArray(SEGMENTS + 1) { Math.cos(it * 2 * Math.PI / SEGMENTS) }
