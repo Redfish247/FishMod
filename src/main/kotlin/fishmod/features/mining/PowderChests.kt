@@ -5,7 +5,9 @@ import fishmod.utils.events.FishEvents
 import fishmod.utils.events.registerPacket
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
+import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.minecraft.client.Minecraft
+import net.minecraft.world.InteractionResult
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket
@@ -31,6 +33,10 @@ object PowderChests {
             false
         }
         FishEvents.worldChange.register { chests.clear(); false }
+        UseBlockCallback.EVENT.register(UseBlockCallback { _, level, _, hit ->
+            if (level.isClientSide) chests.remove(hit.blockPos)
+            InteractionResult.PASS
+        })
         FishEvents.chat.register { text ->
             if (chests.isNotEmpty() && text.chatRaw.contains("CHEST LOCKPICKED")) {
                 val pp = Minecraft.getInstance().player?.position()
