@@ -2,6 +2,8 @@ package fishmod.features
 import fishmod.compat.curScreen
 import fishmod.compat.showScreen
 
+import fishmod.utils.SkyblockLocation
+import fishmod.utils.SkyblockLocation.*
 import fishmod.utils.debug.FishDiag
 import com.mojang.blaze3d.platform.InputConstants
 import fishmod.shaded.practicalconfig.hud.HUDComponent
@@ -119,10 +121,10 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                 s.map { it.className }.filter { c -> ISLANDS.keys.any { c.startsWith(it) } }.findFirst().orElse(null)
             } ?: return
             val islands = ISLANDS.entries.first { pkg.startsWith(it.key) }.value
-            CONTEXT.putIfAbsent(e.name()) { islands.any { fishmod.utils.SkyblockLocation.`in`(it) } }
+            CONTEXT.putIfAbsent(e.name()) { islands.any { SkyblockLocation.`in`(it) } }
         }
 
-        private val ISLANDS: Map<String, List<fishmod.utils.SkyblockLocation>> = fishmod.utils.SkyblockLocation.run {
+        private val ISLANDS: Map<String, List<SkyblockLocation>> =
             mapOf(
                 "fishmod.features.dungeon." to listOf(DUNGEON, DUNGEON_HUB),
                 "fishmod.features.mining." to listOf(DWARVEN_MINES, CRYSTAL_HOLLOWS, MINESHAFT, GOLD_MINE, DEEP_CAVERNS),
@@ -131,7 +133,6 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                 "fishmod.features.slayer." to listOf(HUB, SPIDERS_DEN, THE_END, CRIMSON_ISLE, THE_RIFT),
                 "fishmod.features.extras.GiftTracker" to listOf(JERRYS_WORKSHOP),
             )
-        }
 
         @JvmStatic
         fun drawPreview(ctx: GuiGraphicsExtractor, name: String): Boolean {
