@@ -119,7 +119,7 @@ object ScoreMessages {
 
     fun registerPreview() {
         fishmod.features.HudPreview.register("Dungeon Score Title") {
-            val text = previewText() ?: return@register null
+            val text = previewText() ?: titleText(DungeonMapSettings.mapScore300TitleText.ifBlank { "300 Score" }, "12m 34s")
             val mc = Minecraft.getInstance()
             val w = mc.font.width(text)
             fishmod.features.HudExample(w, 9) { renderAt(it, mc, w / 2f, 0f, 1f, text, 1f) }

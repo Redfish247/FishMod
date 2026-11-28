@@ -220,7 +220,6 @@ object CustomScoreboard {
         fishmod.features.HudPreview.register("Custom Scoreboard") {
             val mc = Minecraft.getInstance()
             val b = preview()
-            if (b.lines.isEmpty() && b.footer == null) return@register null
             val gs = mc.window.guiScale.toInt().coerceAtLeast(1)
             fishmod.features.HudExample(b.width + 4, b.totalH) { drawBoard(it, mc.font, b, 2, 0, gs) }
         }

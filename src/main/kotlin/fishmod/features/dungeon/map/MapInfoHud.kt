@@ -79,9 +79,11 @@ object MapInfoHud {
     fun registerPreview() {
         fishmod.features.HudPreview.register("Dungeon Map Info") {
             val font = Minecraft.getInstance().font
-            val l1 = line1(EXAMPLE)
-            val l2 = line2(EXAMPLE)
-            if (l1.isEmpty() && l2.isEmpty()) return@register null
+            val e1 = line1(EXAMPLE)
+            val e2 = line2(EXAMPLE)
+            val blank = e1.isEmpty() && e2.isEmpty()
+            val l1 = if (blank) "§b34§7-§e41§7-§c52" else e1
+            val l2 = e2
             val w = maxOf(font.width(l1), font.width(l2))
             val h = if (l1.isNotEmpty() && l2.isNotEmpty()) font.lineHeight * 2 + 1 else font.lineHeight
             fishmod.features.HudExample(w, h) { drawLines(it, Minecraft.getInstance(), l1, l2, w / 2, font.lineHeight) }

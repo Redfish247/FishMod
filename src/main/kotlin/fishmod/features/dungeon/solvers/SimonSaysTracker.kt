@@ -372,7 +372,7 @@ object SimonSaysTracker {
     private fun registerPreview() {
         fishmod.features.HudPreview.register("Simon Says") {
             val (text, color) = textFor(3, false) ?: textFor(SS_ROUNDS, false)
-                ?: (if (FishSettings.ssProgressShowReset) textFor(0, true) else null) ?: return@register null
+                ?: textFor(0, true)!!
             fishmod.features.HudExample(Minecraft.getInstance().font.width(labelOf(text, color)), fishmod.features.HudPreview.TEXT_H) {
                 drawLabel(it, text, color)
             }

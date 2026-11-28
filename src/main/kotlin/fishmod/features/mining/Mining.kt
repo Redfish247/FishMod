@@ -242,7 +242,7 @@ object MiningHuds {
         if (c == null) ctx.text(font, l, x, y, -1, true) else ctx.text(font, Component.literal(l.substring(7)).withColor(c), x, y, -1, true)
     }
 
-    fun exampleOf(lines: List<String>) = if (lines.isEmpty()) null else fishmod.features.HudExample(linesWidth(lines), fishmod.features.HudPreview.textHeight(lines.size)) { ctx -> drawLines(ctx, lines) }
+    fun exampleOf(lines0: List<String>) = lines0.ifEmpty { listOf("§7No data yet") }.let { lines -> fishmod.features.HudExample(linesWidth(lines), fishmod.features.HudPreview.textHeight(lines.size)) { ctx -> drawLines(ctx, lines) } }
 
     fun registerExample(name: String, lines: () -> List<String>) = fishmod.features.HudPreview.register(name) { exampleOf(lines()) }
 }

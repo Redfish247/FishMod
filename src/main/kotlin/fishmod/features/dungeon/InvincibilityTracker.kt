@@ -244,9 +244,9 @@ object InvincibilityTracker {
     private fun registerPreview() {
         HudPreview.register(NAME) {
             val font = Minecraft.getInstance().font
-            val rows = Type.entries.map { it to exampleState(it) }.filter { (t, s) -> visible(t, s.first, s.second) }
+            val all = Type.entries.map { it to exampleState(it) }
+            val rows = all.filter { (t, s) -> visible(t, s.first, s.second) }.ifEmpty { all }
                 .map { (t, s) -> Row(t, s.first, s.second, "§e") }
-            if (rows.isEmpty()) return@register null
             var w = 0
             var y = 0
             var h = 0

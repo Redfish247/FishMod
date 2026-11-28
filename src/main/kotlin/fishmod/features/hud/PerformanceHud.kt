@@ -39,8 +39,8 @@ object PerformanceHud {
             { FishSettings.clockHudScale }, { v -> FishSettings.clockHudScale = v },
             { FishSettings.perfHudEnabled && clockDetached() }
         )
-        HudPreview.register(NAME) { block(lines(144, 19.9, 42)).takeIf { it.isNotEmpty() }?.let { HudPreview.text(it, LINE_H) } }
-        HudPreview.register(CLOCK_NAME) { if (clockDetached()) HudPreview.text(listOf(clockText())) else null }
+        HudPreview.register(NAME) { HudPreview.text(block(lines(144, 19.9, 42)).ifEmpty { listOf("§7FPS: §a144") }, LINE_H) }
+        HudPreview.register(CLOCK_NAME) { HudPreview.text(listOf(clockText())) }
     }
 
     private fun lines(mc: Minecraft): List<String> = lines(mc.fps, PartyCommandHandler.currentTps(), ping(mc))
