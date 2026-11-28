@@ -34,6 +34,14 @@ object DropCalc {
                     }
                     .executes { ctx -> ctx.source.sendFeedback(message(run(StringArgumentType.getString(ctx, "args")))); 1 }))
         }
+        hooks()
+    }
+
+    private var hooked = false
+
+    private fun hooks() {
+        if (hooked) return
+        hooked = true
         ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { _, screen, _, _ ->
             if (screen !is ChatScreen) return@AfterInit
             ScreenEvents.afterExtract(screen).register(ScreenEvents.AfterExtract { _, ctx, mx, my, _ ->
@@ -54,6 +62,7 @@ object DropCalc {
     private var scroll = 0
 
     private fun message(lines: List<String>): Component {
+        hooks()
         if (lines.size < 2) return Component.literal(lines.firstOrNull() ?: "")
         val key = TAG + results.size
         results[key] = lines
