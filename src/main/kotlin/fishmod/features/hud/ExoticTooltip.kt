@@ -55,8 +55,13 @@ object ExoticTooltip {
         val best = targets().filter { it.slot == null || it.slot == slot }.minByOrNull {
             val dl = it.lab[0] - l[0]; val da = it.lab[1] - l[1]; val db = it.lab[2] - l[2]; dl * dl + da * da + db * db
         }
-        lines.add(Component.literal("§7Hex: ").append(Component.literal("#%06X".format(rgb)).withStyle { it.withColor(rgb) }))
-        if (best == null) return
+        val out = ArrayList<Component>()
+        out.add(Component.literal("§7Hex: ").append(Component.literal("#%06X".format(rgb)).withStyle { it.withColor(rgb) }))
+        if (best != null) quality(best, l, out)
+        lines.addAll(minOf(1, lines.size), out)
+    }
+
+    private fun quality(best: Target, l: DoubleArray, lines: MutableList<Component>) {
         val de = Math.sqrt((0..2).sumOf { (best.lab[it] - l[it]).let { d -> d * d } })
         val (col, tier) = when {
             de <= 1 -> "§c" to "T1<"
