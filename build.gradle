@@ -133,6 +133,7 @@ test {
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
 	compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
 	if (isBase) compilerOptions.freeCompilerArgs.addAll('-Xno-param-assertions', '-Xno-call-assertions', '-Xno-receiver-assertions')
+	compilerOptions.freeCompilerArgs.add('-Xstring-concat=inline')
 }
 
 if (isBase) {
