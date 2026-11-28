@@ -25,6 +25,12 @@ object GardenAlerts {
         return null
     }
 
+    fun names(csv: String) = csv.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun cropPicked(text: String) = S.gardenAlertCrops && names(S.gardenAlertCropFilter).let { f -> f.isEmpty() || f.any { text.contains(it, true) } }
+
+    fun rewardPicked(text: String) = S.gardenAlertRewards && names(S.gardenAlertRewardList).any { text.contains(it, true) }
+
     fun show(title: String, sub: String, sound: Boolean = true) {
         if (!S.gardenAlert) return
         lines = alertLines(title to sub)
