@@ -115,6 +115,10 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private fun addEntry(e: HudEntry) {
             if (ENTRIES.any { it.name() == e.name() }) FishDiag.fail("FishHudEditor.1", "HUD '${e.name()}' registered twice (entries=${ENTRIES.size})")
             ENTRIES.add(e)
+            val fromDungeon = StackWalker.getInstance().walk { s -> s.anyMatch { it.className.startsWith("fishmod.features.dungeon.") } }
+            if (fromDungeon) CONTEXT.putIfAbsent(e.name()) {
+                fishmod.utils.SkyblockLocation.inDungeon() || fishmod.utils.SkyblockLocation.`in`(fishmod.utils.SkyblockLocation.DUNGEON_HUB)
+            }
         }
 
         @JvmStatic
