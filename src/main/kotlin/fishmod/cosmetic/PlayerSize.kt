@@ -11,7 +11,7 @@ import java.util.UUID
 object PlayerSize {
 
     const val MIN = 0.25f
-    const val MAX = 50.0f
+    const val MAX = 5.0f
 
     private val IDENTITY = floatArrayOf(1.0f, 1.0f, 1.0f)
     private val KEYS = java.util.concurrent.ConcurrentHashMap<UUID, String>()
