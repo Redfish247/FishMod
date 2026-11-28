@@ -152,10 +152,10 @@ object CustomCape {
     }
 
 
-    private fun writeOwn(full: IntArray) {
+    private fun writeOwn(full: IntArray, w: Int = W, h: Int = H) {
         Files.createDirectories(DIR)
-        NativeImage(NativeImage.Format.RGBA, W, H, false).use { img ->
-            for (i in full.indices) img.setPixel(i % W, i / W, full[i])
+        NativeImage(NativeImage.Format.RGBA, w, h, false).use { img ->
+            for (i in full.indices) img.setPixel(i % w, i / w, full[i])
             img.writeToFile(OWN)
         }
         ownLoaded = true
@@ -183,12 +183,19 @@ object CustomCape {
             return
         }
         img.use {
-            val full = if (it.width == it.height * 2) IntArray(W * H) { i -> it.getPixel(i % W * it.width / W, i / W * it.height / H) }
-            else (readFull(OWN) ?: IntArray(W * H) { BASE }).also { out ->
-                for (i in 0 until FRONT_W * FRONT_H) out[(1 + i / FRONT_W) * W + 1 + i % FRONT_W] =
-                    it.getPixel(i % FRONT_W * it.width / FRONT_W, i / FRONT_W * it.height / FRONT_H) or 0xFF000000.toInt()
+            val full2to1 = it.width == it.height * 2
+            val s = ((if (full2to1) it.width / W else maxOf(it.width / FRONT_W, it.height / FRONT_H))).coerceIn(1, 8)
+            val sw = W * s
+            val sh = H * s
+            val base = readFull(OWN) ?: IntArray(W * H) { BASE }
+            val full = if (full2to1) IntArray(sw * sh) { i -> it.getPixel(i % sw * it.width / sw, i / sw * it.height / sh) }
+            else IntArray(sw * sh) { i -> base[i / sw / s * W + i % sw / s] }.also { out ->
+                val fw = FRONT_W * s
+                val fh = FRONT_H * s
+                for (i in 0 until fw * fh) out[(s + i / fw) * sw + s + i % fw] =
+                    it.getPixel(i % fw * it.width / fw, i / fw * it.height / fh) or 0xFF000000.toInt()
             }
-            FishDiag.guard("CustomCape.6", "saving cape image failed") { writeOwn(full) }
+            FishDiag.guard("CustomCape.6", "saving cape image failed") { writeOwn(full, sw, sh) }
         }
     }
 
