@@ -83,7 +83,7 @@ object SlayerExtras {
             while (it.hasNext()) {
                 val p = it.next()
                 val egg = findEgg(level, pl.position()) ?: continue
-                cocoons.add(Cocoon(p.name, p.at, egg.id, egg.position(), 1.0))
+                cocoons.add(Cocoon(p.name, p.at + 200, egg.id, egg.position(), 1.0))
                 it.remove()
             }
         }
@@ -120,7 +120,7 @@ object SlayerExtras {
         if (!S.cocoonTimer || cocoons.isEmpty()) return
         val now = System.currentTimeMillis()
         for (c in cocoons) {
-            val left = (COCOON_MS - (now - c.start)) / 1000.0
+            val left = ((COCOON_MS - (now - c.start)) / 1000.0).coerceAtMost(COCOON_MS / 1000.0)
             if (left < 0) continue
             FishDraw.gizmoText(Component.literal("§f" + c.label + " §e" + String.format("%.1f", left) + "s"),
                 Vec3(c.pos.x, c.pos.y + c.lift, c.pos.z), 1.0f, -0x1, true)
