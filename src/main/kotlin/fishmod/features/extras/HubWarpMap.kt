@@ -14,25 +14,34 @@ import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.objects.AtlasSprite
 import net.minecraft.resources.Identifier
+import net.minecraft.world.entity.decoration.HangingEntity
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import fishmod.features.extras.ExtrasSettings as S
 
 object HubWarpMap {
-    private class Warp(val name: String, u: Double, v: Double, icon: String? = null) {
-        val x = 6.6 - 12.3 * u
-        val y = 76.0 - 7.0 * v
+    private class Warp(val name: String, val u: Double, val v: Double, icon: String? = null) {
         val label: Component = if (icon == null) Component.literal("§e${name}")
             else Component.empty().append(Component.object(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
     }
 
-    private const val WALL_Z = -5.32
     private const val PIN_R = 0.055
     private const val HIT_R2 = 0.0144
     private val ZONE = AABB(-8.0, 66.0, -18.0, 10.0, 79.0, -5.5)
     private const val SEGMENTS = 12
     private val COS = DoubleArray(SEGMENTS + 1) { Math.cos(it * 2 * Math.PI / SEGMENTS) }
     private val SIN = DoubleArray(SEGMENTS + 1) { Math.sin(it * 2 * Math.PI / SEGMENTS) }
+
+    @Volatile private var left = 6.6
+    @Volatile private var width = -12.3
+    @Volatile private var top = 76.0
+    @Volatile private var height = 7.0
+    @Volatile private var surfZ = -5.3
+    @Volatile private var out = -1.0
+
+    private fun wx(w: Warp) = left + width * w.u
+    private fun wy(w: Warp) = top - height * w.v
+    private fun z(d: Double) = surfZ + out * d
 
     private val MAP_WARPS = arrayOf(
         Warp("skull", 0.656, 0.23), Warp("smold", 0.7, 0.27), Warp("drag", 0.182, 0.425),
@@ -48,16 +57,16 @@ object HubWarpMap {
     )
 
     private val SIDE_WARPS = listOf(
-        "dragontail" to "nether_bricks", "scarleton" to "crimson_nylium_side", "wasteland" to "blackstone",
         "garden" to "moss_block", "dungeon" to "mossy_stone_bricks", "rift" to "crying_obsidian",
         "bayou" to "mud", "basecamp" to "packed_ice",
-    ).mapIndexed { i, (n, icon) -> Warp(n, 1.06, 0.2 + i * 0.1, icon) }.toTypedArray()
+    ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.08 + i * 0.075, icon) }.toTypedArray()
 
     private val ALL = MAP_WARPS + SIDE_WARPS
 
     @Volatile private var active = false
     @Volatile private var hovered: Warp? = null
     private var attackWasDown = false
+    private var tickN = 0
 
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
@@ -70,6 +79,7 @@ object HubWarpMap {
         val p = mc.player
         active = S.hubWarpMap && p != null && SkyblockLocation.`in`(SkyblockLocation.HUB) && ZONE.contains(p.position())
         if (!active || p == null) { hovered = null; attackWasDown = false; return }
+        if (tickN++ % 40 == 0) locate(mc)
         val h = pick(p.eyePosition, p.getViewVector(1f))
         hovered = h
         val down = mc.options.keyAttack.isDown
@@ -77,17 +87,35 @@ object HubWarpMap {
         attackWasDown = down
     }
 
+    private fun locate(mc: Minecraft) {
+        val level = mc.level ?: return
+        var box: AABB? = null
+        var dir = 0
+        for (e in level.getEntitiesOfClass(HangingEntity::class.java, ZONE.inflate(3.0))) {
+            val s = e.direction.stepZ
+            if (s == 0) continue
+            box = box?.minmax(e.boundingBox) ?: e.boundingBox
+            dir = s
+        }
+        val b = box ?: return
+        out = dir.toDouble()
+        surfZ = if (dir < 0) b.minZ else b.maxZ
+        top = b.maxY
+        height = b.maxY - b.minY
+        if (dir < 0) { left = b.maxX; width = -(b.maxX - b.minX) } else { left = b.minX; width = b.maxX - b.minX }
+    }
+
     private fun pick(eye: Vec3, look: Vec3): Warp? {
-        if (look.z <= 1e-4) return null
-        val t = (WALL_Z - eye.z) / look.z
+        if (Math.abs(look.z) <= 1e-4) return null
+        val t = (z(0.0) - eye.z) / look.z
         if (t <= 0) return null
         val hx = eye.x + look.x * t
         val hy = eye.y + look.y * t
         var best: Warp? = null
         var bestD = HIT_R2
         for (w in ALL) {
-            val dx = w.x - hx
-            val dy = w.y + PIN_R * 2.2 - hy
+            val dx = wx(w) - hx
+            val dy = wy(w) + PIN_R * 2.2 - hy
             val d = dx * dx + dy * dy
             if (d < bestD) { bestD = d; best = w }
         }
@@ -102,8 +130,8 @@ object HubWarpMap {
         for (w in ALL) if (w !== h) drawPin(ps, vc, w, 1.0, pin, dark, white)
         if (h != null) drawPin(ps, vc, h, 1.4, pin, dark, white)
         val eye = Minecraft.getInstance().cam.position()
-        for (w in SIDE_WARPS) text(ctx, ps, w.label, Vec3(w.x - 0.12, w.y + PIN_R * 2.2, WALL_Z - 0.03), eye, false)
-        if (h != null) text(ctx, ps, Component.literal("§f/warp ").append(h.label), Vec3(h.x, h.y + PIN_R * 5.5, WALL_Z - 0.05), eye, true)
+        for (w in SIDE_WARPS) text(ctx, ps, w.label, Vec3(wx(w) + 0.12 * Math.signum(width), wy(w) + PIN_R * 2.2, z(0.03)), eye, false)
+        if (h != null) text(ctx, ps, Component.literal("§f/warp ").append(h.label), Vec3(wx(h), wy(h) + PIN_R * 5.5, z(0.05)), eye, true)
     }
 
     private fun text(ctx: LevelRenderContext, ps: PoseStack, c: Component, pos: Vec3, eye: Vec3, big: Boolean) {
@@ -113,13 +141,15 @@ object HubWarpMap {
 
     private fun drawPin(ps: PoseStack, vc: VertexConsumer, w: Warp, scale: Double, fill: FloatArray, edge: FloatArray, dot: FloatArray) {
         val r = PIN_R * scale
-        val cy = w.y + r * 2.2
-        disc(ps, vc, w.x, cy, r * 1.15, WALL_Z - 0.004, edge)
+        val x = wx(w)
+        val y = wy(w)
+        val cy = y + r * 2.2
+        disc(ps, vc, x, cy, r * 1.15, z(0.004), edge)
+        val tz = z(0.006)
         FishDraw.renderFilledQuad(ps, vc, arrayOf(
-            Vec3(w.x - r * 0.75, cy - r * 0.6, WALL_Z - 0.006), Vec3(w.x, w.y, WALL_Z - 0.006),
-            Vec3(w.x, w.y, WALL_Z - 0.006), Vec3(w.x + r * 0.75, cy - r * 0.6, WALL_Z - 0.006)), fill)
-        disc(ps, vc, w.x, cy, r, WALL_Z - 0.008, fill)
-        disc(ps, vc, w.x, cy, r * 0.4, WALL_Z - 0.012, dot)
+            Vec3(x - r * 0.75, cy - r * 0.6, tz), Vec3(x, y, tz), Vec3(x, y, tz), Vec3(x + r * 0.75, cy - r * 0.6, tz)), fill)
+        disc(ps, vc, x, cy, r, z(0.008), fill)
+        disc(ps, vc, x, cy, r * 0.4, z(0.012), dot)
     }
 
     private fun disc(ps: PoseStack, vc: VertexConsumer, x: Double, y: Double, r: Double, z: Double, rgba: FloatArray) {
