@@ -328,7 +328,7 @@ object StorageOverlay {
         val active = activePage(screen)
         val all = allData()
         val data = visibleData(active, chestSlots, all)
-        if (shouldFilterPages) updateLayoutHeight(data)
+        updateLayoutHeight(data)
 
         rect(ctx, mx0 + 3, my0 + 3, overviewW - 6, overviewH - 6, MENU_BG)
         UiRecorder.roundedRectRing(mx0.toFloat(), my0.toFloat(), overviewW.toFloat(), overviewH.toFloat(), PANEL_R, PANEL_BAND, 0, MENU_BG)
