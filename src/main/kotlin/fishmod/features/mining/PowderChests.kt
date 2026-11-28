@@ -38,13 +38,6 @@ object PowderChests {
             if (level.isClientSide && chests.remove(hit.blockPos) != null) opened.add(hit.blockPos.immutable())
             InteractionResult.PASS
         })
-        FishEvents.chat.register { text ->
-            if (chests.isNotEmpty() && text.chatRaw.contains("CHEST LOCKPICKED")) {
-                val pp = Minecraft.getInstance().player?.position()
-                if (pp != null) chests.keys.minByOrNull { Vec3.atCenterOf(it).distanceToSqr(pp) }?.let { chests.remove(it) }
-            }
-            false
-        }
         RenderHooks.NO_DEPTH_FILLED.register { _, ps, vc ->
             if (!S.miningChests || chests.isEmpty()) return@register
             val now = System.currentTimeMillis()
