@@ -26,7 +26,7 @@ object PowderChests {
 
     fun init() {
         registerPacket(ClientboundBlockUpdatePacket::class.java, ClientboundSectionBlocksUpdatePacket::class.java, gate = { S.miningChests }) { packet ->
-            if (S.miningChests && Mining.inHollows()) when (packet) {
+            if (S.miningChests) when (packet) {
                 is ClientboundBlockUpdatePacket -> onBlock(packet.pos, packet.blockState)
                 is ClientboundSectionBlocksUpdatePacket -> packet.runUpdates(::onBlock)
             }
@@ -72,6 +72,8 @@ object PowderChests {
     private fun onBlock(pos: BlockPos, st: BlockState) {
         val p = Minecraft.getInstance().player ?: return
         if (st.`is`(Blocks.CHEST)) {
+            fishmod.utils.debug.FishTrace.log("mining") { "chest update at $pos dist=${"%.1f".format(Math.sqrt(p.position().distanceToSqr(Vec3.atCenterOf(pos))))} hollows=${Mining.inHollows()} tracked=${chests.size}" }
+            if (!Mining.inHollows()) return
             if (p.position().distanceToSqr(Vec3.atCenterOf(pos)) <= MAX_DIST_SQ) chests[pos.immutable()] = System.currentTimeMillis()
         } else chests.remove(pos)
     }
