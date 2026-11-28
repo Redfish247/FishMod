@@ -495,7 +495,7 @@ object CustomScoreboard {
                 powderLast[k] = n
             }
             val gain = powderGain[k]?.takeIf { now - (powderGainAt[k] ?: 0L) < 5000L }
-            out.add(Component.literal(" §7- §f$k: $col$v" + (gain?.let { " §7(+%,d)".format(it) } ?: "")))
+            out.add(Component.literal(" §7- §f$k: $col$v" + (gain?.let { " §d(+%,d)".format(it) } ?: "")))
         }
         if (out.isNotEmpty()) out.add(0, Component.literal("§fPowder"))
         return out
