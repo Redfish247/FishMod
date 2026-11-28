@@ -64,12 +64,12 @@ object HubWarpMap {
         Warp("da", 0.364, 0.887), Warp("gold", 0.512, 0.670), Warp("barn", 0.533, 0.758),
         Warp("deep", 0.598, 0.556), Warp("glowing", 0.688, 0.670), Warp("desert", 0.621, 0.70),
         Warp("trapper", 0.765, 0.640), Warp("bayou", 0.53, 0.85, "mud"), Warp("lotus", 0.58, 0.93, "lily_pad"),
+        Warp("torrhus", 0.09, 0.672, "red_sandstone"),
     )
 
     private fun sideWarps() = listOf(
         "garden" to "moss_block", "dungeon" to "mossy_stone_bricks", "rift" to "crying_obsidian",
         "basecamp" to "packed_ice", "mines" to "iron_ore", "ch" to "amethyst_block", "forge" to "blast_furnace_front_on",
-        "torrhus" to "red_sandstone",
     ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.2 + i * 0.085, icon) }.toTypedArray()
 
     @Volatile private var SIDE_WARPS = sideWarps()
