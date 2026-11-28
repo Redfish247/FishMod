@@ -29,6 +29,8 @@ object SidebarCache {
         private set
 
     private var lastSig = 0
+    private var lastObj: String? = null
+    private var lastServer: String? = null
 
     @JvmStatic
     fun register() {
@@ -79,6 +81,13 @@ object SidebarCache {
         title = newTitle
         if (sig == lastSig && entries.size == built.size) return
         lastSig = sig
+        val objName = obj?.name
+        val server = built.firstOrNull { Regex("""\bm\d+[A-Z]+\b""").containsMatchIn(it.plain) }?.plain
+        if (objName != lastObj || server != lastServer) {
+            fishmod.utils.debug.FishDebug.LOGGER.info("[Sidebar] objective=$objName server=$server lines=${built.size} level=${System.identityHashCode(mc.level)}")
+            lastObj = objName
+            lastServer = server
+        }
         entries = built
         version++
     }
