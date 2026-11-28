@@ -581,7 +581,10 @@ object CustomScoreboard {
             val type = if (ex) "Flint Arrow" else fishmod.features.extras.ArrowHud.type
             val label = if (type == "Unknown") "Arrows" else if (type.endsWith("s")) type else type + "s"
             val rgb = if (ex) 0xFFFFFF else fishmod.features.extras.ArrowHud.rarityRgb
-            if (n >= 0) put("Arrows", Component.literal(label).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(if (rgb != 0) rgb else 0xFFFFFF))).append(Component.literal("§f: §a%,d".format(n))))
+            val chest = Minecraft.getInstance().player?.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+            val inf = !ex && chest != null && fishmod.features.visuals.ClassicSkyblock.skyblockId(chest) == "SKELETON_MASTER_CHESTPLATE"
+            val v = if (inf) "§a∞" else (if (n <= 63) "§c" else if (n < 127) "§6" else "§a") + "%,d".format(n)
+            if (n >= 0 || inf) put("Arrows", Component.literal(label).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(if (rgb != 0) rgb else 0xFFFFFF))).append(Component.literal("§f: $v")))
         }
         if (FishSettings.sbSectionMp) (if (ex) "1,234" else apiMp())?.let { put("Accessory Power", Component.literal("§fAccessory Power: §6$it")) }
     }
