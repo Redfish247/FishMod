@@ -1,5 +1,7 @@
 package fishmod.features.extras
 
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.blaze3d.vertex.VertexConsumer
 import fishmod.compat.cam
 import fishmod.compat.curScreen
 import fishmod.utils.SkyblockLocation
@@ -7,34 +9,51 @@ import fishmod.utils.debug.FishDiag
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.contents.objects.AtlasSprite
+import net.minecraft.resources.Identifier
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import fishmod.features.extras.ExtrasSettings as S
 
 object HubWarpMap {
-    private class Warp(val name: String, u: Float, v: Float) {
-        val pos = Vec3(6.6 - 12.3 * u, 76.0 - 7.0 * v, WALL_Z)
+    private class Warp(val name: String, u: Double, v: Double, icon: String? = null) {
+        val x = 6.6 - 12.3 * u
+        val y = 76.0 - 7.0 * v
+        val label: Component = if (icon == null) Component.literal("§e${name}")
+            else Component.empty().append(Component.object(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
     }
 
     private const val WALL_Z = -5.32
+    private const val PIN_R = 0.055
+    private const val HIT_R2 = 0.0144
     private val ZONE = AABB(-8.0, 66.0, -18.0, 10.0, 79.0, -5.5)
+    private const val SEGMENTS = 12
+    private val COS = DoubleArray(SEGMENTS + 1) { Math.cos(it * 2 * Math.PI / SEGMENTS) }
+    private val SIN = DoubleArray(SEGMENTS + 1) { Math.sin(it * 2 * Math.PI / SEGMENTS) }
 
-    private val WARPS = listOf(
-        Warp("skull", 0.656f, 0.23f), Warp("smold", 0.7f, 0.27f), Warp("drag", 0.182f, 0.425f),
-        Warp("void", 0.316f, 0.41f), Warp("end", 0.312f, 0.498f), Warp("murk", 0.087f, 0.498f),
-        Warp("galatea", 0.179f, 0.539f), Warp("jungle", 0.273f, 0.544f), Warp("isle", 0.455f, 0.48f),
-        Warp("nest", 0.46f, 0.533f), Warp("arachne", 0.36f, 0.55f), Warp("spider", 0.423f, 0.611f),
-        Warp("howl", 0.298f, 0.593f), Warp("park", 0.304f, 0.643f), Warp("castle", 0.285f, 0.686f),
-        Warp("crypt", 0.391f, 0.685f), Warp("hub", 0.416f, 0.712f), Warp("wiz", 0.386f, 0.799f),
-        Warp("da", 0.376f, 0.888f), Warp("gold", 0.533f, 0.645f), Warp("barn", 0.553f, 0.747f),
-        Warp("deep", 0.617f, 0.546f), Warp("glowing", 0.669f, 0.627f), Warp("desert", 0.63f, 0.72f),
-        Warp("trapper", 0.744f, 0.643f), Warp("mines", 0.905f, 0.827f), Warp("ch", 0.905f, 0.855f),
-        Warp("forge", 0.904f, 0.895f), Warp("dragontail", 0.62f, 0.215f), Warp("wasteland", 0.673f, 0.247f),
-        Warp("scarleton", 0.712f, 0.293f), Warp("garden", 0.165f, 0.808f), Warp("dungeon", 0.628f, 0.862f),
-        Warp("rift", 0.752f, 0.855f), Warp("bayou", 0.447f, 0.953f), Warp("basecamp", 0.948f, 0.858f),
+    private val MAP_WARPS = arrayOf(
+        Warp("skull", 0.656, 0.23), Warp("smold", 0.7, 0.27), Warp("drag", 0.182, 0.425),
+        Warp("void", 0.316, 0.41), Warp("end", 0.312, 0.498), Warp("murk", 0.087, 0.498),
+        Warp("galatea", 0.179, 0.539), Warp("jungle", 0.273, 0.544), Warp("isle", 0.455, 0.48),
+        Warp("nest", 0.46, 0.533), Warp("arachne", 0.36, 0.55), Warp("spider", 0.423, 0.611),
+        Warp("howl", 0.298, 0.593), Warp("park", 0.304, 0.643), Warp("castle", 0.285, 0.686),
+        Warp("crypt", 0.391, 0.685), Warp("hub", 0.416, 0.712), Warp("wiz", 0.386, 0.799),
+        Warp("da", 0.376, 0.888), Warp("gold", 0.533, 0.645), Warp("barn", 0.553, 0.747),
+        Warp("deep", 0.617, 0.546), Warp("glowing", 0.669, 0.627), Warp("desert", 0.63, 0.72),
+        Warp("trapper", 0.744, 0.643), Warp("mines", 0.905, 0.827), Warp("ch", 0.905, 0.855),
+        Warp("forge", 0.904, 0.895),
     )
+
+    private val SIDE_WARPS = listOf(
+        "dragontail" to "nether_bricks", "scarleton" to "crimson_nylium_side", "wasteland" to "blackstone",
+        "garden" to "moss_block", "dungeon" to "mossy_stone_bricks", "rift" to "crying_obsidian",
+        "bayou" to "mud", "basecamp" to "packed_ice",
+    ).mapIndexed { i, (n, icon) -> Warp(n, 1.06, 0.2 + i * 0.1, icon) }.toTypedArray()
+
+    private val ALL = MAP_WARPS + SIDE_WARPS
 
     @Volatile private var active = false
     @Volatile private var hovered: Warp? = null
@@ -51,9 +70,9 @@ object HubWarpMap {
         val p = mc.player
         active = S.hubWarpMap && p != null && SkyblockLocation.`in`(SkyblockLocation.HUB) && ZONE.contains(p.position())
         if (!active || p == null) { hovered = null; attackWasDown = false; return }
-        hovered = pick(p.eyePosition, p.getViewVector(1f))
+        val h = pick(p.eyePosition, p.getViewVector(1f))
+        hovered = h
         val down = mc.options.keyAttack.isDown
-        val h = hovered
         if (down && !attackWasDown && h != null && mc.curScreen == null) p.connection.sendCommand("warp ${h.name}")
         attackWasDown = down
     }
@@ -64,21 +83,48 @@ object HubWarpMap {
         if (t <= 0) return null
         val hx = eye.x + look.x * t
         val hy = eye.y + look.y * t
-        return WARPS.map { it to (it.pos.x - hx) * (it.pos.x - hx) + (it.pos.y - hy) * (it.pos.y - hy) }
-            .filter { it.second < 0.0144 }.minByOrNull { it.second }?.first
+        var best: Warp? = null
+        var bestD = HIT_R2
+        for (w in ALL) {
+            val dx = w.x - hx
+            val dy = w.y + PIN_R * 2.2 - hy
+            val d = dx * dx + dy * dy
+            if (d < bestD) { bestD = d; best = w }
+        }
+        return best
     }
 
-    private fun render(ctx: net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext, ps: com.mojang.blaze3d.vertex.PoseStack, vc: com.mojang.blaze3d.vertex.VertexConsumer) {
-        val rgb = S.hubWarpMapColor and 0xFFFFFF
+    private fun render(ctx: LevelRenderContext, ps: PoseStack, vc: VertexConsumer) {
+        val pin = FishDraw.toFloats(S.hubWarpMapColor or (0xFF shl 24))
+        val dark = floatArrayOf(pin[0] * 0.55f, pin[1] * 0.55f, pin[2] * 0.55f, 1f)
+        val white = floatArrayOf(1f, 1f, 1f, 1f)
         val h = hovered
-        for (w in WARPS) {
-            val r = if (w === h) 0.09 else 0.05
-            FishDraw.fillBox(ps, vc, AABB(w.pos.x - r, w.pos.y - r, WALL_Z - 0.01, w.pos.x + r, w.pos.y + r, WALL_Z), (if (w === h) 0xFF shl 24 else 0xAA shl 24) or rgb)
-        }
-        if (h != null) {
-            val eye = Minecraft.getInstance().cam.position()
-            val label = Vec3(h.pos.x, h.pos.y + 0.25, WALL_Z - 0.05)
-            FishDraw.renderSeeThroughText(ctx, ps, Component.literal("§f/warp §e${h.name}"), label, (label.distanceTo(eye) * 0.004).toFloat().coerceAtLeast(0.02f), 0xFF shl 24 or rgb, true)
-        }
+        for (w in ALL) if (w !== h) drawPin(ps, vc, w, 1.0, pin, dark, white)
+        if (h != null) drawPin(ps, vc, h, 1.4, pin, dark, white)
+        val eye = Minecraft.getInstance().cam.position()
+        for (w in SIDE_WARPS) text(ctx, ps, w.label, Vec3(w.x - 0.12, w.y + PIN_R * 2.2, WALL_Z - 0.03), eye, false)
+        if (h != null) text(ctx, ps, Component.literal("§f/warp ").append(h.label), Vec3(h.x, h.y + PIN_R * 5.5, WALL_Z - 0.05), eye, true)
+    }
+
+    private fun text(ctx: LevelRenderContext, ps: PoseStack, c: Component, pos: Vec3, eye: Vec3, big: Boolean) {
+        val k = if (big) 0.004 else 0.0028
+        FishDraw.renderSeeThroughText(ctx, ps, c, pos, (pos.distanceTo(eye) * k).toFloat().coerceAtLeast(0.015f), -1, true)
+    }
+
+    private fun drawPin(ps: PoseStack, vc: VertexConsumer, w: Warp, scale: Double, fill: FloatArray, edge: FloatArray, dot: FloatArray) {
+        val r = PIN_R * scale
+        val cy = w.y + r * 2.2
+        disc(ps, vc, w.x, cy, r * 1.15, WALL_Z - 0.004, edge)
+        FishDraw.renderFilledQuad(ps, vc, arrayOf(
+            Vec3(w.x - r * 0.75, cy - r * 0.6, WALL_Z - 0.006), Vec3(w.x, w.y, WALL_Z - 0.006),
+            Vec3(w.x, w.y, WALL_Z - 0.006), Vec3(w.x + r * 0.75, cy - r * 0.6, WALL_Z - 0.006)), fill)
+        disc(ps, vc, w.x, cy, r, WALL_Z - 0.008, fill)
+        disc(ps, vc, w.x, cy, r * 0.4, WALL_Z - 0.012, dot)
+    }
+
+    private fun disc(ps: PoseStack, vc: VertexConsumer, x: Double, y: Double, r: Double, z: Double, rgba: FloatArray) {
+        val c = Vec3(x, y, z)
+        for (i in 0 until SEGMENTS step 2) FishDraw.renderFilledQuad(ps, vc, arrayOf(
+            c, Vec3(x + COS[i] * r, y + SIN[i] * r, z), Vec3(x + COS[i + 1] * r, y + SIN[i + 1] * r, z), Vec3(x + COS[i + 2] * r, y + SIN[i + 2] * r, z)), rgba)
     }
 }
