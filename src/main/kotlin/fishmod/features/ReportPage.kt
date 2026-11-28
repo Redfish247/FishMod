@@ -125,6 +125,7 @@ class ReportPage(private val font: Font) {
         by += 54
         if (status.isNotEmpty()) UiRecorder.text(status, x.toFloat(), (by + 8).toFloat(), 9f, if (statusOk) OK else ScreenTheme.DANGER)
         pill("send", if (sending) "Sending…" else "Send", x + w - 110, by, 110, 26, true, mx, my)
+        pill("cancel", "Cancel", x + w - 228, by, 110, 26, false, mx, my)
     }
 
     private fun statusName(s: String) = when (s) { "testing" -> "Testing"; "in_progress" -> "In progress"; else -> "Planned" }
@@ -187,6 +188,7 @@ class ReportPage(private val font: Font) {
                 tab = rects.keys.first { it.startsWith("tab") && inside(mx, my, rects[it]) }.drop(3).toInt(); scroll = 0; picked = null; focused = -1
             }
             browse && inside(mx, my, rects["send"]) -> send()
+            browse && picked != null && inside(mx, my, rects["cancel"]) -> { picked = null; focused = -1; details?.value = ""; status = "" }
             browse && inside(mx, my, rects["details"]) -> focused = 1
             browse -> {
                 if (tab != 0) { focused = -1; return false }
@@ -202,6 +204,7 @@ class ReportPage(private val font: Font) {
     }
 
     fun key(input: KeyEvent): Boolean {
+        if (browse && picked != null && input.key() == GLFW.GLFW_KEY_ESCAPE) { picked = null; focused = -1; return true }
         if (focused < 0 || input.key() == GLFW.GLFW_KEY_ESCAPE) return false
         if (input.key() == GLFW.GLFW_KEY_TAB) { if (!browse) focused = 1 - focused; return true }
         if (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER) {
