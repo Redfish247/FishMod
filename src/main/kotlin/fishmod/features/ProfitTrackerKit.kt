@@ -89,10 +89,18 @@ object ProfitTrackerKit {
         "$value	§7| ${nameColor ?: r.cat.color}${r.name} §f${"%,d".format(r.n)}" +
             (if (r.split.isEmpty() || !showSources) "" else " §8(" + r.split.entries.joinToString(" ") { "${it.key.color}${it.key.short} §f${"%,d".format(it.value)}" } + "§8)")
 
-    fun sackScreenOpen(): Boolean {
+    private var sackScreenMs = 0L
+
+    init {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { if (sackTitle()) sackScreenMs = System.currentTimeMillis() }
+    }
+
+    private fun sackTitle(): Boolean {
         val t = net.minecraft.client.Minecraft.getInstance().curScreen?.title?.string ?: return false
         return t.contains("Sack", ignoreCase = true)
     }
+
+    fun sackScreenOpen(): Boolean = sackTitle() || System.currentTimeMillis() - sackScreenMs < 35_000
 
     fun inSacks(id: String?, vararg sacks: String): Boolean {
         id ?: return false
