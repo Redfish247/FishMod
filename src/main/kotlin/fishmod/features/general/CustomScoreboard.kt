@@ -141,7 +141,7 @@ object CustomScoreboard {
         return Component.literal("Level: ").withStyle(ChatFormatting.WHITE).append(Component.literal("287").withStyle(style))
     }
     private fun exPowder(): List<Component> = listOf(
-        Component.literal("§fPowder"), Component.literal(" §7- §fMithril: §21,234,567"),
+        Component.literal("§fPowder"), Component.literal(" §7- §fMithril: §a1,234,567"),
         Component.literal(" §7- §fGemstone: §d2,345,678"), Component.literal(" §7- §fGlacite: §b345,678"),
     )
     private fun exMayor(): List<Component> = listOf(
