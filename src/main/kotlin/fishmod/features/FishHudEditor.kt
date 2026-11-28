@@ -63,7 +63,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             )
         }
         fun isEnabledInList(): Boolean =
-            enabledVal?.asBoolean ?: FeatureMasters.map[nameVal]?.invoke() ?: isVisible()
+            enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false
     }
 
     companion object {
@@ -88,13 +88,25 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             return listOf("§3[HUD] ${rows.size} HUDs, $drawnCount drawn now, $picked would be picked (enabled+drawn)") + (if (big.isEmpty()) emptyList() else listOf("§c[HUD] ignored huge rects: " + big.joinToString(", "))) + rows.map { it.third }
         }
 
-        @JvmStatic
-        fun findEntry(featureName: String): HudEntry? {
-            fun n(s: String) = s.lowercase().filter { it.isLetterOrDigit() }.removeSuffix("hud")
-            val want = n(featureName)
-            if (want.length < 4) return null
-            return ENTRIES.firstOrNull { n(it.name()) == want }
+        private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }.removeSuffix("hud").removeSuffix("display").removeSuffix("tracker")
+
+        private fun looseMatch(a: String, b: String): Boolean {
+            val x = norm(a); val y = norm(b)
+            if (x.length < 4 || y.length < 4) return false
+            return x == y || (Math.min(x.length, y.length) >= 6 && (x.startsWith(y) || y.startsWith(x)))
         }
+
+        private fun masterFor(hudName: String): (() -> Boolean)? {
+            if (FeatureMasters.map.isEmpty()) try { FishModScreen() } catch (_: Throwable) {}
+            FeatureMasters.map[hudName]?.let { return it }
+            return FeatureMasters.map.entries.firstOrNull { norm(it.key) == norm(hudName) }?.value
+                ?: FeatureMasters.map.entries.firstOrNull { looseMatch(it.key, hudName) }?.value
+        }
+
+        @JvmStatic
+        fun findEntry(featureName: String): HudEntry? =
+            ENTRIES.firstOrNull { norm(it.name()) == norm(featureName) && norm(featureName).length >= 4 }
+                ?: ENTRIES.firstOrNull { looseMatch(it.name(), featureName) }
 
         private fun addEntry(e: HudEntry) {
             if (ENTRIES.any { it.name() == e.name() }) FishDiag.fail("FishHudEditor.1", "HUD '${e.name()}' registered twice (entries=${ENTRIES.size})")
