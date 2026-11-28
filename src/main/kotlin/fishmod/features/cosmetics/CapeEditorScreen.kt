@@ -75,13 +75,13 @@ class CapeEditorScreen(
     private val history = ArrayDeque<IntArray>()
     private val pad = 12
     private val panelW = NET_W + 8 + PREV_W + pad * 2
-    private val panelH = 30 + NET_H + 8 + SW * 2 + 10 + 18 + pad * 2
+    private val panelH = 38 + NET_H + 16 + SW * 2 + 10 + 18 + pad * 2
     private var panelX = 0
     private var panelY = 0
     private val viewX get() = panelX + pad
-    private val viewY get() = panelY + pad + 30
+    private val viewY get() = panelY + pad + 38
     private val prevX get() = viewX + NET_W + 8
-    private val palY get() = viewY + NET_H + 8
+    private val palY get() = viewY + NET_H + 16
     private val btnY get() = palY + SW * 2 + 10
     private val sideX get() = viewX + 8 * (SW + 4) + 4
     private val btnGap = 4
@@ -248,6 +248,12 @@ class CapeEditorScreen(
             val c = if (tex == hover) color or 0xFF000000.toInt() else px[tex] or 0xFF000000.toInt()
             UiRecorder.fillRect(x.toFloat(), y.toFloat(), P.toFloat(), P.toFloat(), c)
         }
+        label("Top", 1, 10, viewY - 8)
+        label("Bottom", 11, 10, viewY - 8)
+        label("L", 0, 1, viewY + NET_H + 2)
+        label("Front", 1, 10, viewY + NET_H + 2)
+        label("R", 11, 1, viewY + NET_H + 2)
+        label("Back", 12, 10, viewY + NET_H + 2)
         drawPreview()
         val pal = CrosshairEditorScreen.PALETTE
         for (k in pal.indices) {
@@ -259,6 +265,11 @@ class CapeEditorScreen(
         button("Undo", sideX, palY, SIDE_W, SW, mx, my, false)
         button("Size $size", sideX, palY + SW + 2, SIDE_W, SW, mx, my, false)
         for (i in BUTTONS.indices) button(BUTTONS[i], btnX(i), btnY, btnW, btnH, mx, my, i == tool)
+    }
+
+    private fun label(s: String, col: Int, cols: Int, y: Int) {
+        val mid = viewX + (colX(col) + colX(col + cols - 1) + P) / 2f
+        UiRecorder.text(s, mid - UiRecorder.textWidth(s, 6f) / 2f, y.toFloat(), 6f, ScreenTheme.SUBTEXT_COLOR)
     }
 
     private fun button(label: String, x: Int, y: Int, w: Int, h: Int, mx: Int, my: Int, active: Boolean) {
