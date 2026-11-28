@@ -69,8 +69,7 @@ object ExoticTooltip {
             de <= 5 -> "§6" to "T2"
             else -> "§7" to "T3+"
         }
-        lines.add(Component.literal("§7Closest: §f${best.name} §8" + "(#%06X)".format(best.rgb)))
-        lines.add(Component.literal("§7ΔE: $col%.2f §8- $col$tier".format(de)))
+        lines.add(Component.literal("§7Closest: §f${best.name} " + "$col%.2f §8- $col$tier".format(de)))
     }
 
     private fun hexes(s: String) = s.split(' ').map { it.toInt(16) }.toSet()
