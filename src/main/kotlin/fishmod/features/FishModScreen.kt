@@ -2983,7 +2983,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
     private fun cmdButtons(): List<Btn> {
         val out = ArrayList<Btn>()
         var x = left() + 10
-        for ((id, label) in listOf("hud" to "Edit HUD", "|" to "", "report" to "Report", "credits" to "Credits", "reset" to (if (resetArmed) "Confirm?" else "Reset"), "|" to "", "look" to "Appearance", "conflicts" to conflictsLabel())) {
+        for ((id, label) in listOf("hud" to "Edit HUD", "|" to "", "report" to "Feedback", "credits" to "Credits", "reset" to (if (resetArmed) "Confirm?" else "Reset"), "|" to "", "look" to "Appearance", "conflicts" to conflictsLabel())) {
             if (id == "|") { x += 9; continue }
             val w = sw(this.font, label, 0.85f) + 18
             out.add(Btn(id, label, x, CMD_Y, w, 22)); x += w + 2
@@ -3026,6 +3026,11 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 val segBg = ScreenTheme.over(cardFill(), ScreenTheme.windowBg() or 0xFF000000.toInt())
                 ctext(b.label, b.x - 6, b.y, b.w, b.h, 0.85f, ScreenTheme.textOn(segBg))
                 drawChevron(ctx, b.x + b.w - 11, b.y + b.h / 2, viewOpen, ScreenTheme.subtextOn(segBg))
+                continue
+            } else if (b.id == "report") {
+                val bg = if (a > 0f || page == "report") ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT
+                UiRecorder.fillRoundedRect(b.x.toFloat(), b.y.toFloat(), b.w.toFloat(), b.h.toFloat(), 6f, bg)
+                ctext(b.label, b.x, b.y, b.w, b.h, 0.85f, ScreenTheme.textOn(bg))
                 continue
             } else if (a > 0f || (b.id == page)) UiRecorder.fillRoundedRect(b.x.toFloat(), b.y.toFloat(), b.w.toFloat(), b.h.toFloat(), 6f, fa(ROW_HOVER, if (b.id == page) 1f else a))
             val c = if (b.id == "conflicts" && conflictsPage.dupCount() > 0) 0xFFFF5555.toInt() else if (b.id == "reset" && resetArmed) 0xFFE05A5A.toInt() else TEXT_COLOR
@@ -3826,6 +3831,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             navScroll = Mth.clamp(navScroll - scrollStep(verticalAmount, NAV_ROW), 0, navMax())
             return true
         }
+        if (page == "report" && reportPage.scroll(verticalAmount)) return true
         pageFeature()?.let { pf ->
             var ssy = cyTop() - HEADER_H + 34 - pgScroll
             val dirP = if (verticalAmount > 0) -1 else 1

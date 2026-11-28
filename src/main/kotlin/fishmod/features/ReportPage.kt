@@ -18,6 +18,10 @@ class ReportPage(private val font: Font) {
     }
 
     private var bug = true
+    private var browse = false
+    private var picked: BoardBrowse.Card? = null
+    private var scroll = 0
+    private var maxScroll = 0
     private var title: EditBox? = null
     private var details: EditBox? = null
     var focused = -1
@@ -40,10 +44,12 @@ class ReportPage(private val font: Font) {
         var y = y0
         UiRecorder.text("Tell RedFish what broke or what you'd like added.", x.toFloat(), y.toFloat(), 10f, ScreenTheme.SUBTEXT_COLOR)
         y += 20
-        val half = (inner - 8) / 2
-        pill("bug", "Bug", x, y, half, 28, bug, mx, my)
-        pill("feat", "Feature Request", x + half + 8, y, half, 28, !bug, mx, my)
+        val third = (inner - 16) / 3
+        pill("bug", "Bug", x, y, third, 28, bug && !browse, mx, my)
+        pill("feat", "Feature Request", x + third + 8, y, third, 28, !bug && !browse, mx, my)
+        pill("browse", "Board", x + (third + 8) * 2, y, third, 28, browse, mx, my)
         y += 42
+        if (browse) return renderBoard(x, y, inner, bottom, mx, my)
         UiRecorder.text("Title", x.toFloat(), y.toFloat(), 9.6f, ScreenTheme.TEXT_COLOR)
         y += 15
         title = field(title, 80, x, y, inner).also { box("title", it, x, y, inner, FIELD_H + 6, focused == 0, if (bug) "What broke?" else "What should it do?") }
@@ -56,6 +62,53 @@ class ReportPage(private val font: Font) {
         UiRecorder.text(if (bug) "Sends mod/MC version, area and recent FishMod errors. No name or IP." else "Sends mod/MC version and area. No name or IP.", x.toFloat(), (y + 2).toFloat(), 8.8f, ScreenTheme.SUBTEXT_COLOR)
         if (status.isNotEmpty()) UiRecorder.text(status, x.toFloat(), (y + 15).toFloat(), 9f, if (statusOk) OK else ScreenTheme.DANGER)
         pill("send", if (sending) "Sending…" else "Send", x + inner - 110, y - 2, 110, 28, true, mx, my)
+    }
+
+    private fun renderBoard(x: Int, top: Int, w: Int, bottom: Int, mx: Int, my: Int) {
+        val p = picked
+        val listBottom = if (p != null) bottom - 108 else bottom
+        val rowH = 34
+        val all = BoardBrowse.cards
+        val head = if (BoardBrowse.status.isNotEmpty()) 16 else 0
+        maxScroll = Math.max(0, head + all.size * (rowH + 4) - (listBottom - top))
+        scroll = scroll.coerceIn(0, maxScroll)
+        UiRecorder.pushScissor(x.toFloat(), top.toFloat(), w.toFloat(), (listBottom - top).toFloat())
+        if (head > 0) UiRecorder.text(BoardBrowse.status, x.toFloat(), (top - scroll).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
+        var y = top - scroll + head
+        for (c in all) {
+            if (y + rowH >= top && y <= listBottom) {
+                val sel = c === p
+                ScreenTheme.nRoundedRectRing(x, y, w, rowH, 7, 1, ScreenTheme.ink(if (sel) 0x1A else 0x0C), if (sel) ScreenTheme.ACCENT else ScreenTheme.ink(0x22))
+                val vw = 64
+                UiRecorder.text(fit(c.title, w - vw - 20, 10f), (x + 8).toFloat(), (y + 5).toFloat(), 10f, ScreenTheme.TEXT_COLOR)
+                UiRecorder.text(if (c.bug) "Bug" else c.tag.ifBlank { "Suggestion" }, (x + 8).toFloat(), (y + 19).toFloat(), 8.4f, if (c.bug) ScreenTheme.DANGER else ScreenTheme.SUBTEXT_COLOR)
+                if (!c.bug) pill("v${c.id}", (if (c.voted) "Voted " else "Vote ") + c.votes, x + w - vw - 6, y + 5, vw, rowH - 10, c.voted, mx, my)
+                rects["c${c.id}"] = intArrayOf(x, y, w, rowH)
+            }
+            y += rowH + 4
+        }
+        UiRecorder.popScissor()
+        if (p == null) return
+        var by = listBottom + 8
+        UiRecorder.text(fit("Add info to: " + p.title, w, 9.6f), x.toFloat(), by.toFloat(), 9.6f, ScreenTheme.TEXT_COLOR)
+        by += 15
+        details = field(details, 500, x, by, w).also { box("details", it, x, by, w, 46, focused == 1, "What else should RedFish know?") }
+        by += 54
+        if (status.isNotEmpty()) UiRecorder.text(status, x.toFloat(), (by + 8).toFloat(), 9f, if (statusOk) OK else ScreenTheme.DANGER)
+        pill("send", if (sending) "Sending…" else "Send", x + w - 110, by, 110, 26, true, mx, my)
+    }
+
+    private fun fit(s: String, maxW: Int, size: Float): String {
+        if (UiRecorder.textWidth(s, size) <= maxW) return s
+        var n = s.length
+        while (n > 0 && UiRecorder.textWidth(s.substring(0, n) + "...", size) > maxW) n--
+        return s.substring(0, n) + "..."
+    }
+
+    fun scroll(amount: Double): Boolean {
+        if (!browse) return false
+        scroll = (scroll - (amount * 20).toInt()).coerceIn(0, maxScroll)
+        return true
     }
 
     private fun box(id: String, f: EditBox, x: Int, y: Int, w: Int, bh: Int, active: Boolean, hint: String) {
@@ -84,7 +137,10 @@ class ReportPage(private val font: Font) {
         if (sending) return
         sending = true
         status = ""
-        BoardReport.submit(if (bug) "bug" else "suggest", title?.value ?: "", details?.value ?: "") { ok, msg ->
+        val p = picked.takeIf { browse }
+        val kind = if (p?.bug ?: bug) "bug" else "suggest"
+        val t = if (p != null) "Info #${p.id}: ${p.title}".take(80) + " (${System.currentTimeMillis() % 100000})" else title?.value ?: ""
+        BoardReport.submit(kind, t, details?.value ?: "") { ok, msg ->
             sending = false
             statusOk = ok
             status = if (ok) "Sent, thanks!" else "Not sent: $msg"
@@ -94,8 +150,15 @@ class ReportPage(private val font: Font) {
 
     fun click(mx: Int, my: Int): Boolean {
         when {
-            inside(mx, my, rects["bug"]) -> bug = true
-            inside(mx, my, rects["feat"]) -> bug = false
+            inside(mx, my, rects["bug"]) -> { bug = true; browse = false }
+            inside(mx, my, rects["feat"]) -> { bug = false; browse = false }
+            inside(mx, my, rects["browse"]) -> { browse = true; focused = -1; BoardBrowse.load() }
+            browse && inside(mx, my, rects["send"]) -> send()
+            browse && inside(mx, my, rects["details"]) -> focused = 1
+            browse -> {
+                val c = BoardBrowse.cards.firstOrNull { inside(mx, my, rects["c${it.id}"]) } ?: run { focused = -1; return false }
+                if (inside(mx, my, rects["v${c.id}"])) BoardBrowse.vote(c) else { picked = c; focused = 1; status = "" }
+            }
             inside(mx, my, rects["title"]) -> focused = 0
             inside(mx, my, rects["details"]) -> focused = 1
             inside(mx, my, rects["send"]) -> send()
@@ -106,7 +169,7 @@ class ReportPage(private val font: Font) {
 
     fun key(input: KeyEvent): Boolean {
         if (focused < 0 || input.key() == GLFW.GLFW_KEY_ESCAPE) return false
-        if (input.key() == GLFW.GLFW_KEY_TAB) { focused = 1 - focused; return true }
+        if (input.key() == GLFW.GLFW_KEY_TAB) { if (!browse) focused = 1 - focused; return true }
         if (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER) {
             if (focused == 0) focused = 1 else send()
             return true
