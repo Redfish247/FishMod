@@ -376,9 +376,13 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
     private class CachedExample(val at: Long, val ex: HudExample?)
     private val exampleCache = HashMap<String, CachedExample>()
+    private val noExample = HashSet<String>()
 
     private fun example(e: HudEntry): HudExample? {
-        if (!HudPreview.has(e.name())) return null
+        if (!HudPreview.has(e.name())) {
+            if (noExample.add(e.name())) FishDiag.fail("FishHudEditor.10", "HUD '${e.name()}' has no HudPreview example, editor shows a box")
+            return null
+        }
         val now = System.currentTimeMillis()
         exampleCache[e.name()]?.let { if (now - it.at < 200L) return it.ex }
         val ex = HudPreview.example(e.name())
