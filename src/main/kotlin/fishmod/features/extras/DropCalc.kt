@@ -4,6 +4,12 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import fishmod.pv.neu.NeuRepoCache
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
+import fishmod.utils.debug.FishDiag
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.screens.ChatScreen
 import net.minecraft.network.chat.Component
 import java.util.Locale
 
@@ -26,8 +32,50 @@ object DropCalc {
                         }
                         b.buildFuture()
                     }
-                    .executes { ctx -> run(StringArgumentType.getString(ctx, "args")).forEach { ctx.source.sendFeedback(Component.literal(it)) }; 1 }))
+                    .executes { ctx -> ctx.source.sendFeedback(message(run(StringArgumentType.getString(ctx, "args")))); 1 }))
         }
+        ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { _, screen, _, _ ->
+            if (screen !is ChatScreen) return@AfterInit
+            ScreenEvents.afterExtract(screen).register(ScreenEvents.AfterExtract { _, ctx, mx, my, _ ->
+                try { renderTip(ctx, mx, my) } catch (t: Throwable) { FishDiag.fail("DropCalc.1", "dropcalc tooltip failed", t) }
+            })
+            ScreenMouseEvents.allowMouseScroll(screen).register(ScreenMouseEvents.AllowMouseScroll { _, _, _, _, v ->
+                val lines = results[hovered] ?: return@AllowMouseScroll true
+                scroll = (scroll - Math.signum(v).toInt()).coerceIn(0, (lines.size - 1 - TIP_ROWS).coerceAtLeast(0))
+                false
+            })
+        })
+    }
+
+    private const val TAG = "fmdropcalc:"
+    private const val TIP_ROWS = 15
+    private val results = LinkedHashMap<String, List<String>>()
+    private var hovered: String? = null
+    private var scroll = 0
+
+    private fun message(lines: List<String>): Component {
+        if (lines.size < 2) return Component.literal(lines.firstOrNull() ?: "")
+        val key = TAG + results.size
+        results[key] = lines
+        if (results.size > 30) results.remove(results.keys.first())
+        return Component.literal("${lines[0]} §8[hover, scroll]").withStyle { it.withInsertion(key) }
+    }
+
+    private fun renderTip(ctx: GuiGraphicsExtractor, mx: Int, my: Int) {
+        val key = fishmod.cosmetic.ChatImagePreview.styleAt(ctx, Minecraft.getInstance(), mx, my)?.insertion?.takeIf { it.startsWith(TAG) }
+        if (key != hovered) { hovered = key; scroll = 0 }
+        val lines = results[key ?: return] ?: return
+        val body = lines.drop(1)
+        val shown = body.drop(scroll).take(TIP_ROWS)
+        val tip = buildList {
+            add(lines[0])
+            if (scroll > 0) add("§8▲ $scroll more")
+            addAll(shown)
+            val below = body.size - scroll - shown.size
+            if (below > 0) add("§8▼ $below more")
+        }.map { Component.literal(it) }
+        ctx.setTooltipForNextFrame(Minecraft.getInstance().font, tip, java.util.Optional.empty(), mx, my)
+        ctx.extractDeferredElements(mx, my, 0f)
     }
 
     fun run(args: String): List<String> {
@@ -38,7 +86,7 @@ object DropCalc {
         val key = matches(item).firstOrNull() ?: return listOf("§cNo magic find drop matches $item.")
         val list = drops().getValue(key)
         val m = mf ?: 0.0
-        return listOf("§6Drop chances for §e${name(key)} §7(${fmt(m)} MF)") + list.sortedByDescending { it.chance }.map {
+        return listOf("§6Dropcalc §e${name(key)} §7(${fmt(m)} MF, ${list.size} mobs)") + list.sortedByDescending { it.chance }.map {
             val p = withMf(it.chance, m)
             "§b${it.mob}§7: ${pct(it.chance)} → §a${pct(p)} §7(~${fmt(kills(p))} kills)"
         }

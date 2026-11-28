@@ -112,7 +112,7 @@ object ChatImagePreview {
 
     // ---- hover detection ----
 
-    private fun styleAt(ctx: GuiGraphicsExtractor, mc: Minecraft, mx: Int, my: Int): Style? {
+    fun styleAt(ctx: GuiGraphicsExtractor, mc: Minecraft, mx: Int, my: Int): Style? {
         val chat = mc.hud.chat ?: return null
         val inv = chat as FishChatInvoker
         val scale = inv.invokeChatScale()
