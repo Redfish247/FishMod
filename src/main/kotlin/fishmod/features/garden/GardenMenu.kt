@@ -66,7 +66,12 @@ object GardenMenu {
         alert.sub.add(SliderIntSetting("Show For (s)", "Position and size: HUD editor", S::class.java, "gardenAlertSeconds", 1, 15))
         alert.sub.add(SubcategoryHeader("Drops"))
         alert.sub.add(ToggleSetting("Rare Crops", "Needs Rare Crop Tracker with Title on", S::class.java, "gardenAlertCrops"))
-        alert.sub.add(InputSetting("Crop Filter", "Comma-separated drop names, empty = every rare crop", S::class.java, "gardenAlertCropFilter"))
+        for (item in GardenAlerts.CROP_DROPS) {
+            alert.sub.add(ToggleSetting(item, "", { GardenAlerts.names(S.gardenAlertCropList).any { it.equals(item, true) } }) { on ->
+                val cur = GardenAlerts.names(S.gardenAlertCropList).filterNot { it.equals(item, true) }
+                S.gardenAlertCropList = (if (on) cur + item else cur).joinToString(", ")
+            })
+        }
         alert.sub.add(ToggleSetting("Visitor Rewards", "Needs Visitor Rare Reward Warning on with the reward ticked there", S::class.java, "gardenAlertRewards"))
         for (item in RARE_REWARDS) {
             alert.sub.add(ToggleSetting(item, "", { GardenAlerts.names(S.gardenAlertRewardList).any { it.equals(item, true) } }) { on ->

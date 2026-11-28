@@ -27,7 +27,10 @@ object GardenAlerts {
 
     fun names(csv: String) = csv.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
-    fun cropPicked(text: String) = S.gardenAlertCrops && names(S.gardenAlertCropFilter).let { f -> f.isEmpty() || f.any { text.contains(it, true) } }
+    val CROP_DROPS = listOf("Cropie", "Squash", "Fermento", "Helianthus", "Burrowing Spores")
+
+    fun cropPicked(text: String) = S.gardenAlertCrops && CROP_DROPS.none { text.contains(it, true) }.let { unknown ->
+        unknown || names(S.gardenAlertCropList).any { text.contains(it, true) } }
 
     fun rewardPicked(text: String) = S.gardenAlertRewards && names(S.gardenAlertRewardList).any { text.contains(it, true) }
 
