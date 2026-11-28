@@ -62,7 +62,7 @@ object HubWarpMap {
         Warp("howl", 0.298, 0.593), Warp("park", 0.304, 0.643), Warp("castle", 0.271, 0.646),
         Warp("crypt", 0.383, 0.670), Warp("hub", 0.412, 0.742), Warp("wiz", 0.383, 0.790),
         Warp("da", 0.364, 0.887), Warp("gold", 0.512, 0.670), Warp("barn", 0.533, 0.758),
-        Warp("deep", 0.617, 0.546), Warp("glowing", 0.688, 0.670), Warp("desert", 0.621, 0.70),
+        Warp("deep", 0.598, 0.556), Warp("glowing", 0.688, 0.670), Warp("desert", 0.621, 0.70),
         Warp("trapper", 0.765, 0.640),
     )
 
