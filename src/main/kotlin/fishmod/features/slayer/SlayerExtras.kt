@@ -23,7 +23,7 @@ import fishmod.utils.rendering.RenderHooks
 object SlayerExtras {
 
     // from SkyHanni (SlayerApi: cocoons burst after 5s)
-    private const val COCOON_MS = 5_000L
+    private const val COCOON_MS = 6_000L
     private val COCOON_RE = Regex("CAUGHT! You cocooned (?:an? )?(.+?)!")
     // from SkyHanni (SummoningMobManager)
     private val RECALL = Regex("^The Seraph recalled your (\\d+) summoned allies!$")
