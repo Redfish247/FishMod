@@ -33,7 +33,7 @@ object HubWarpMap {
         "crypt" to "Crypts", "wiz" to "Wizard Tower", "da" to "Dark Auction", "gold" to "Gold Mine",
         "deep" to "Deep Caverns", "glowing" to "Glowing Mushroom Cave", "trapper" to "Trapper's Den",
         "dungeon" to "Dungeon Hub", "rift" to "The Rift", "basecamp" to "Glacite Basecamp",
-        "mines" to "Dwarven Mines", "ch" to "Crystal Hollows", "forge" to "The Forge",
+        "mines" to "Dwarven Mines", "ch" to "Crystal Hollows", "forge" to "The Forge", "torrhus" to "Torrhus Canyon",
     )
 
     private const val PIN_R = 0.055
@@ -69,6 +69,7 @@ object HubWarpMap {
     private fun sideWarps() = listOf(
         "garden" to "moss_block", "dungeon" to "mossy_stone_bricks", "rift" to "crying_obsidian",
         "bayou" to "mud", "basecamp" to "packed_ice", "mines" to "iron_ore", "ch" to "amethyst_block", "forge" to "blast_furnace_front_on",
+        "torrhus" to "red_sandstone",
     ).mapIndexed { i, (n, icon) -> Warp(n, 0.955, 0.2 + i * 0.085, icon) }.toTypedArray()
 
     @Volatile private var SIDE_WARPS = sideWarps()
