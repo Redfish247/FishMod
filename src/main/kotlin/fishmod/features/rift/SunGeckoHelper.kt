@@ -48,6 +48,7 @@ object SunGeckoHelper {
             { S.sunGeckoScale }, { S.sunGeckoScale = it },
             { S.sunGecko && inChamber() && bossId >= 0 }, { S.sunGecko },
             example = { listOf("§eSun Gecko §a180§f/§a250§c❤", "§7Combo\t§a6/10 §e§lx3", "§7Combo Timer\t§a2.4s", "§6Modifiers\t§eRevival") }, lines = ::lines)
+        fishmod.features.FishHudEditor.onlyWhen("Sun Gecko Helper") { Rift.inRift() }
     }
 
     private fun onChat(s: String) {

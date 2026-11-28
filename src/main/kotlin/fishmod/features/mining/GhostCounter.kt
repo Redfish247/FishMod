@@ -49,6 +49,7 @@ object GhostCounter {
             { S.ghostScale }, { S.ghostScale = it },
             { S.ghostCounter && inMist() }, { S.ghostCounter },
             example = { listOf("§9Ghosts", "§7Kills: §e1,204", "§7Kills/h: §e2,410", "§7Sorrows: §91", "§7Since Sorrow: §e312") }, lines = ::lines)
+        fishmod.features.FishHudEditor.onlyWhen("Ghost Counter") { SkyblockLocation.`in`(SkyblockLocation.DWARVEN_MINES) }
     }
 
     private var wasInMist = false
