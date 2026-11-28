@@ -628,7 +628,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Mayor", "", "sbSectionMayor"))
             f.sub.add(ToggleSetting("Minister", "Under the mayor", "sbSectionMinister"))
             f.sub.add(ToggleSetting("Arrows", "Quiver count", "sbSectionArrows"))
-            f.sub.add(ToggleSetting("Magical Power", "From the tab list", "sbSectionMp"))
+            f.sub.add(ToggleSetting("Accessory Power", "From the Hypixel API, every 10 min", "sbSectionMp"))
             f.sub.add(ToggleSetting("Pet", "Active pet", "sbSectionPet"))
             f.sub.add(ToggleSetting("Party", "Only while in a party", "sbSectionParty"))
             f.sub.add(ToggleSetting("Footer", "", "sbSectionFooter"))

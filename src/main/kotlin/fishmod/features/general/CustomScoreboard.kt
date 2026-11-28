@@ -540,7 +540,18 @@ object CustomScoreboard {
         return out
     }
 
-    private val TAB_MP = Regex("""^Magical Power:\s*([\d,]+)""")
+    @Volatile private var mp = -1
+    private var mpAt = 0L
+
+    private fun apiMp(): String? {
+        val now = System.currentTimeMillis()
+        val name = Minecraft.getInstance().player?.gameProfile?.name
+        if (name != null && now - mpAt > 600_000L) {
+            mpAt = now
+            fishmod.utils.HypixelApi.getByNameSilent(name) { d -> if (d.magicalPower >= 0) mp = d.magicalPower }
+        }
+        return if (mp >= 0) "%,d".format(mp) else null
+    }
 
     private fun statLines(ex: Boolean): List<Component> {
         val out = ArrayList<Component>()
@@ -557,7 +568,7 @@ object CustomScoreboard {
             val n = if (ex) 1234L else fishmod.features.extras.ArrowHud.count
             if (n >= 0) out.add(Component.literal("§fArrows: §a%,d".format(n)))
         }
-        if (FishSettings.sbSectionMp) (if (ex) "1,234" else tabValue(TAB_MP))?.let { out.add(Component.literal("§fMagical Power: §6$it")) }
+        if (FishSettings.sbSectionMp) (if (ex) "1,234" else apiMp())?.let { out.add(Component.literal("§fAccessory Power: §6$it")) }
         return out
     }
 
