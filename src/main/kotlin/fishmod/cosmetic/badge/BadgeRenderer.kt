@@ -104,12 +104,7 @@ object BadgeRenderer {
         val uuid = BadgeManager.uuidForName(candidate) ?: selfUuidForNick(candidate) ?: return component
         val defs = BadgeManager.badgesFor(uuid)
         if (defs.isEmpty()) return component
-        val nameStartClean = afterBracketClean + nameMatch.range.first
-        if (nameStartClean >= cleanStr.length) {
-            FishDiag.fail("BadgeRenderer.2", "chat badge name offset $nameStartClean out of range ${cleanStr.length}")
-            return component
-        }
-        val insertAt = mapToFull[nameStartClean]
-        return FishDiag.guard("BadgeRenderer.3", "chat badge splice failed at $insertAt/$fullLen") { spliceAtFullOffset(segs, fullLen, insertAt, badgesComponent(defs, leadingSpace = false)) } ?: component
+        val insertAt = mapToFull[m.range.last] + 1
+        return FishDiag.guard("BadgeRenderer.3", "chat badge splice failed at $insertAt/$fullLen") { spliceAtFullOffset(segs, fullLen, insertAt, badgesComponent(defs, leadingSpace = true)) } ?: component
     }
 }
