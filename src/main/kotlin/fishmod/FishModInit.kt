@@ -419,6 +419,7 @@ class FishModInit : ClientModInitializer {
         FishDiag.guard("FishModInit.2", "fishmod.utils.IoExecutor.init() failed") { fishmod.utils.IoExecutor.init() }
         safeInit("AlertTitles") { fishmod.features.AlertTitles.init() }
         safeInit("HotswapNotice") { fishmod.utils.debug.HotswapNotice.init() }
+        safeInit("DevReload") { fishmod.utils.debug.DevReload.init() }
 
         fishmod.cosmetic.NickData.load()
         if (fishmod.cosmetic.NickState.isActive()) fishmod.cosmetic.NickState.applyFromSettings()

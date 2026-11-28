@@ -10,6 +10,7 @@
     "requireAnnotations": true
   },
   "client": [
+    "DevReloadEventMixin",
     "FishConnectionMixin",
     "ClassicItemModelMixin",
     "ClassicHeadMixin",
