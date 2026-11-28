@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.minecraft.client.Minecraft
 import net.minecraft.world.InteractionResult
 import net.minecraft.core.BlockPos
+import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket
 import net.minecraft.world.level.block.Blocks
@@ -38,6 +39,17 @@ object PowderChests {
             if (level.isClientSide && chests.remove(hit.blockPos) != null) opened.add(hit.blockPos.immutable())
             InteractionResult.PASS
         })
+        RenderHooks.GIZMO.register { _ ->
+            if (!S.miningChests || chests.isEmpty()) return@register
+            val pp = Minecraft.getInstance().player?.position() ?: return@register
+            val now = System.currentTimeMillis()
+            for ((p, t) in chests) {
+                val c = Vec3.atCenterOf(p)
+                if (c.distanceToSqr(pp) > 36.0) continue
+                val left = ((TTL_MS - (now - t)) / 1000).coerceAtLeast(0)
+                FishDraw.gizmoText(Component.literal("${left}s"), c.add(0.0, 0.8, 0.0), 0.6f, ageColor((now - t).toFloat() / TTL_MS), true)
+            }
+        }
         RenderHooks.NO_DEPTH_FILLED.register { _, ps, vc ->
             if (!S.miningChests || chests.isEmpty()) return@register
             val now = System.currentTimeMillis()
