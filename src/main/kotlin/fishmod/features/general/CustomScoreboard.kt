@@ -557,7 +557,7 @@ object CustomScoreboard {
     private fun statLines(ex: Boolean): List<Component> {
         val out = ArrayList<Component>()
         if (FishSettings.sbSectionPet) {
-            val pet = if (ex) "Golden Dragon" else fishmod.features.hud.PetHud.activePetName()
+            val pet = if (ex) "Golden Dragon" else fishmod.features.hud.PetHud.activePetName()?.replace(Regex("""^\[\d+] """), "")
             if (pet != null) {
                 val lvl = if (ex) 200 else fishmod.features.hud.PetHud.activePetLevel()
                 val rgb = if (ex) fishmod.features.hud.RarityTier.LEGENDARY.color else fishmod.features.hud.PetHud.activePetRarity().color

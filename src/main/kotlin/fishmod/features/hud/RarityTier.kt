@@ -3,7 +3,7 @@ package fishmod.features.hud
 enum class RarityTier(val color: Int) {
     NONE(0x0),
     COMMON(0xffdddddd.toInt()),
-    UNCOMMON(0xff42ab42.toInt()),
+    UNCOMMON(0xff55ff55.toInt()),
     RARE(0xff4c4cd0.toInt()),
     EPIC(0xff671067.toInt()),
     LEGENDARY(0xffcf8d0a.toInt()),
