@@ -78,9 +78,9 @@ object SlayerExtras {
         if (pendingCatch.isNotEmpty()) {
             val it = pendingCatch.iterator()
             while (it.hasNext()) {
-                val (name, _) = it.next()
+                val (name, at) = it.next()
                 val stand = findStand(level, pl.position(), name, true) ?: continue
-                if (cocoons.none { c -> c.id == stand.id }) cocoons.add(Cocoon(name, now, stand.id, stand.position(), 0.9))
+                if (cocoons.none { c -> c.id == stand.id }) cocoons.add(Cocoon(name, at, stand.id, stand.position(), 0.9))
                 it.remove()
             }
         }
@@ -112,8 +112,8 @@ object SlayerExtras {
         for (c in cocoons) {
             val left = (COCOON_MS - (now - c.start)) / 1000.0
             if (left < 0) continue
-            FishDraw.gizmoText(Component.literal("§dCocoon §f" + c.label + " §e" + String.format("%.1f", left) + "s"),
-                Vec3(c.pos.x, c.pos.y + c.lift, c.pos.z), 1.4f, -0x1, true)
+            FishDraw.gizmoText(Component.literal("§f" + c.label + " §e" + String.format("%.1f", left) + "s"),
+                Vec3(c.pos.x, c.pos.y + c.lift, c.pos.z), 1.0f, -0x1, true)
         }
     }
 
