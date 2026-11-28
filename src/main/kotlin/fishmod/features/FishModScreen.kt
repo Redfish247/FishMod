@@ -4828,7 +4828,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 val held = i == dragIdx && drag != null
                 val hov = mx >= leftX && mx <= rightX && my >= ry && my < ry + ROW
                 if (held || hov) roundedRectRing(ctx, leftX + 4, ry, rightX - leftX - 6, ROW - 1, 4, 1, ScreenTheme.ink(if (held) 0x30 else 0x14), ScreenTheme.ink(if (held) 0x50 else 0x26))
-                val ty = ry + 3
+                val ty = ry + (ROW - 1 - 9) / 2
                 if (s == gap) st(ctx, tr, "- - - gap - - -", leftX + 10, ty, SUBTEXT_COLOR)
                 else st(ctx, tr, s, leftX + 10, ty, TEXT_COLOR)
                 for (dx in intArrayOf(rightX - 14, rightX - 10)) for (dy in intArrayOf(ry + 3, ry + 7)) UiRecorder.fillRect(dx.toFloat(), dy.toFloat(), 2f, 2f, SUBTEXT_COLOR)
