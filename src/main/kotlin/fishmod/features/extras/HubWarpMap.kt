@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3
 import fishmod.features.extras.ExtrasSettings as S
 
 object HubWarpMap {
-    private class Warp(val name: String, val u: Double, val v: Double, icon: String? = null) {
+    private class Warp(val name: String, val u: Double, val v: Double, val icon: String? = null) {
         val label: Component = if (icon == null) Component.literal("§e${name}")
             else Component.empty().append(Component.`object`(AtlasSprite(AtlasSprite.DEFAULT_ATLAS, Identifier.withDefaultNamespace("block/$icon")))).append(Component.literal(" §e$name"))
     }
@@ -51,8 +51,8 @@ object HubWarpMap {
         Warp("crypt", 0.391, 0.685), Warp("hub", 0.416, 0.712), Warp("wiz", 0.386, 0.799),
         Warp("da", 0.376, 0.888), Warp("gold", 0.533, 0.645), Warp("barn", 0.553, 0.747),
         Warp("deep", 0.617, 0.546), Warp("glowing", 0.669, 0.627), Warp("desert", 0.63, 0.72),
-        Warp("trapper", 0.744, 0.643), Warp("mines", 0.905, 0.827), Warp("ch", 0.905, 0.855),
-        Warp("forge", 0.904, 0.895),
+        Warp("trapper", 0.744, 0.643), Warp("mines", 0.905, 0.785, "iron_ore"), Warp("ch", 0.905, 0.86, "amethyst_block"),
+        Warp("forge", 0.905, 0.935, "blast_furnace_front_on"),
     )
 
     private val SIDE_WARPS = listOf(
@@ -109,7 +109,7 @@ object HubWarpMap {
         for (w in ALL) if (w !== h) drawPin(ps, vc, w, 1.0, pin, dark, white)
         if (h != null) drawPin(ps, vc, h, 1.4, pin, dark, white)
         val eye = Minecraft.getInstance().cam.position()
-        for (w in SIDE_WARPS) text(ctx, ps, w.label, Vec3(wx(w) + 0.12 * Math.signum(width), wy(w) + PIN_R * 2.2, z(0.03)), eye, false)
+        for (w in ALL) if (w.icon != null) text(ctx, ps, w.label, Vec3(wx(w) + 0.12 * Math.signum(width), wy(w) + PIN_R * 2.2, z(0.03)), eye, false)
         if (h != null) text(ctx, ps, Component.literal("§f/warp ").append(h.label), Vec3(wx(h), wy(h) + PIN_R * 5.5, z(0.05)), eye, true)
     }
 
