@@ -49,24 +49,46 @@ class ReportPage(private val font: Font) {
         val bottom = y0 + h - 6
         var y = y0
         if (browse) return renderBoard(x, y, inner, bottom, mx, my)
-        UiRecorder.text("Tell RedFish what broke or what you'd like added.", x.toFloat(), y.toFloat(), 10f, ScreenTheme.SUBTEXT_COLOR)
-        y += 20
-        val half = (inner - 8) / 2
-        pill("bug", "Bug", x, y, half, 28, bug, mx, my)
-        pill("feat", "Feature Request", x + half + 8, y, half, 28, !bug, mx, my)
-        y += 42
-        UiRecorder.text("Title", x.toFloat(), y.toFloat(), 9.6f, ScreenTheme.TEXT_COLOR)
-        y += 15
-        title = field(title, 80, x, y, inner).also { box("title", it, x, y, inner, FIELD_H + 6, focused == 0, if (bug) "What broke?" else "What should it do?") }
-        y += FIELD_H + 6 + 16
-        UiRecorder.text("Details", x.toFloat(), y.toFloat(), 9.6f, ScreenTheme.TEXT_COLOR)
-        y += 15
-        val dh = Math.max(FIELD_H + 6, bottom - 34 - y)
-        details = field(details, 500, x, y, inner).also { box("details", it, x, y, inner, dh, focused == 1, if (bug) "Where, when, what you expected" else "Any details") }
-        y += dh + 10
-        UiRecorder.text(if (bug) "Sends mod/MC version, area and recent FishMod errors. No name or IP." else "Sends mod/MC version and area. No name or IP.", x.toFloat(), (y + 2).toFloat(), 8.8f, ScreenTheme.SUBTEXT_COLOR)
-        if (status.isNotEmpty()) UiRecorder.text(status, x.toFloat(), (y + 15).toFloat(), 9f, if (statusOk) OK else ScreenTheme.DANGER)
-        pill("send", if (sending) "Sending…" else "Send", x + inner - 110, y - 2, 110, 28, true, mx, my)
+        val lw = Math.max(150, inner * 3 / 10)
+        UiRecorder.text("What kind of report?", x.toFloat(), y.toFloat(), 10f, ScreenTheme.SUBTEXT_COLOR)
+        var ly = y + 18
+        option("bug", "Bug", "Something broke or acts wrong", x, ly, lw, bug, mx, my)
+        ly += 50
+        option("feat", "Feature Request", "Something new you'd like", x, ly, lw, !bug, mx, my)
+        val note = if (bug) "Sends mod/MC version, area and recent FishMod errors. No name or IP." else "Sends mod/MC version and area. No name or IP."
+        val noteLines = lines(note, lw)
+        var ny = bottom - noteLines.size * 12
+        for (l in noteLines) { UiRecorder.text(l, x.toFloat(), ny.toFloat(), 8.8f, ScreenTheme.SUBTEXT_COLOR); ny += 12 }
+        val tips = listOf("Where you were (floor, island)", "What you did right before", "What you expected instead")
+        val th = 26 + tips.size * 14
+        val ty = bottom - noteLines.size * 12 - 10 - th
+        if (ty > ly + 54) {
+            ScreenTheme.nRoundedRectRing(x, ty, lw, th, 7, 1, ScreenTheme.ink(0x0C), ScreenTheme.ink(0x33))
+            UiRecorder.text(if (bug) "Good bug reports have" else "Good requests have", (x + 10).toFloat(), (ty + 8).toFloat(), 9.6f, ScreenTheme.TEXT_COLOR)
+            for ((i, t) in tips.withIndex()) UiRecorder.text(fit("• $t", lw - 20, 9f), (x + 10).toFloat(), (ty + 24 + i * 14).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
+        }
+        val rx = x + lw + 14
+        val rw = inner - lw - 14
+        title = field(title, 80, rx, y, rw).also { box("title", it, rx, y, rw, FIELD_H + 6, focused == 0, if (bug) "What broke?" else "What should it do?") }
+        y += FIELD_H + 6 + 8
+        val dh = Math.max(FIELD_H + 6, bottom - 36 - y)
+        details = field(details, 500, rx, y, rw).also { box("details", it, rx, y, rw, dh, focused == 1, if (bug) "Where, when, what you expected" else "Any details") }
+        y += dh + 8
+        if (status.isNotEmpty()) UiRecorder.text(status, rx.toFloat(), (y + 9).toFloat(), 9f, if (statusOk) OK else ScreenTheme.DANGER)
+        pill("send", if (sending) "Sending…" else "Send", rx + rw - 110, y, 110, 28, true, mx, my)
+    }
+
+    private fun option(id: String, label: String, sub: String, x: Int, y: Int, w: Int, on: Boolean, mx: Int, my: Int) {
+        val hov = inside(mx, my, intArrayOf(x, y, w, 42))
+        ScreenTheme.nRoundedRectRing(x, y, w, 42, 8, 1, if (on) ScreenTheme.ink(0x1C) else ScreenTheme.ink(0x0C), if (on || hov) ScreenTheme.ACCENT else ScreenTheme.ink(0x33))
+        UiRecorder.text(label, (x + 10).toFloat(), (y + 8).toFloat(), 10.4f, if (on) ScreenTheme.ACCENT else ScreenTheme.TEXT_COLOR)
+        UiRecorder.text(fit(sub, w - 20, 9f), (x + 10).toFloat(), (y + 24).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
+        rects[id] = intArrayOf(x, y, w, 42)
+    }
+
+    private fun lines(s: String, w: Int): List<String> {
+        val st = wrapLines(s, w)
+        return st.indices.map { s.substring(st[it], if (it + 1 < st.size) st[it + 1] else s.length).trim() }
     }
 
     private fun renderBoard(x: Int, y0: Int, w: Int, bottom: Int, mx: Int, my: Int) {
