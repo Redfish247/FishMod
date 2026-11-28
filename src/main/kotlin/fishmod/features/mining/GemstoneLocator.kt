@@ -1,5 +1,6 @@
 package fishmod.features.mining
 
+import fishmod.compat.cam
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
@@ -40,7 +41,11 @@ object GemstoneLocator {
                 val spot = goal.add(0.0, -1.9, 0.0)
                 val bw = (d * 0.018).coerceAtLeast(0.65)
                 FishDraw.gizmoBox(AABB(spot.add(-bw, 0.0, -bw), spot.add(bw, bw * 2.5, bw)), Mining.alpha(gem.rgb, 60), 0, true)
-                FishDraw.gizmoText(FishDraw.distLabel(gem.display + " Gemstone", d.toInt()), spot.add(0.0, 1.6, 0.0), (d.toFloat() * 0.05f).coerceAtLeast(1.0f), Mining.alpha(gem.rgb, 255), true)
+                val eye = net.minecraft.client.Minecraft.getInstance().cam.position()
+                val tAt = spot.add(0.0, 1.6, 0.0)
+                val k = (24.0 / tAt.distanceTo(eye)).coerceAtMost(1.0)
+                val tp = eye.add(tAt.subtract(eye).scale(k))
+                FishDraw.gizmoText(FishDraw.distLabel(gem.display + " Gemstone", d.toInt()), tp, (d.toFloat() * 0.05f).coerceAtLeast(1.0f) * k.toFloat(), Mining.alpha(gem.rgb, 255), true)
             }
             if (S.miningGemPaths) for (pd in paths) {
                 if (pd.goal.distanceToSqr(feet) < 12.0 * 12.0) continue
