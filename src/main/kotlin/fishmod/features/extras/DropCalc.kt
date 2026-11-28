@@ -74,7 +74,7 @@ object DropCalc {
 
     private fun drops(): Map<String, List<Drop>> {
         val ids = NeuRepoCache.ids()
-        if (ids.size == indexedSize) return index
+        if (ids.size == indexedSize && !fishmod.utils.debug.DevReload.enabled) return index
         val out = HashMap<String, MutableList<Drop>>()
         for (id in ids) {
             val o = NeuRepoCache.get(id) ?: continue
