@@ -77,7 +77,7 @@ dependencies {
 	// the :practical-config-relocated shim project, which repackages it under
 	// fishmod.shaded.practicalconfig so it can't collide with another mod's own bundled copy of the
 	// same library at the same package (see that project's build.gradle for why).
-	include implementation(project(':practical-config-relocated'))
+	include(implementation(project(':practical-config-relocated')) { transitive = false })
 
 	runtimeOnly("me.djtheredstoner:DevAuth-fabric:1.2.1")
 	// DevAuth needs it; MC no longer bundles Apache HttpClient
