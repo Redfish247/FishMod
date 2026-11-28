@@ -86,6 +86,7 @@ object DianaTracker {
         Drop("FATEFUL_STINGER", "Fateful Stinger", "§d", "MANTICORE", "Manticores", ls = true, party = true, loud = true) { DianaSettings.dianaMsgStinger },
         Drop("CHIMERA", "Chimera", "§d", "MINOS_INQUISITOR", "Inquisitors", ls = true, party = true, loud = true) { DianaSettings.dianaMsgChimera },
         Drop("BRAIN_FOOD", "Brain Food", "§5", "SPHINX", "Sphinx", ls = true, party = true, loud = true) { DianaSettings.dianaMsgFood },
+        Drop("CROWN_OF_GREED", "Crown of Greed", "§6", "KING_MINOS", "King Minos", party = true, loud = true),
         Drop("MINOS_RELIC", "Minos Relic", "§5", "MINOS_CHAMPION", "Champions", party = true, loud = true),
         Drop("DAEDALUS_STICK", "Daedalus Stick", "§6", "MINOTAUR", "Minotaurs", party = true, loud = true),
         Drop("BRAIDED_GRIFFIN_FEATHER", "Braided Griffin Feather", "§5", party = true, loud = true),
@@ -99,12 +100,12 @@ object DianaTracker {
     private val DROP_BY_KEY = DROPS.associateBy { it.key }
     private val SHARDS = mapOf(
         "King Minos" to "KING_MINOS_SHARD", "Sphinx" to "SPHINX_SHARD", "Minotaur" to "MINOTAUR_SHARD",
-        "Cretan Bull" to "CRETAN_BULL_SHARD", "Harpy" to "HARPY_SHARD",
+        "Cretan Bull" to "CRETAN_BULL_SHARD", "Harpy" to "HARPY_SHARD", "Minos Hunter" to "MINOS_HUNTER_SHARD",
     )
     private val PRICE_ID = mapOf(
         "CHIMERA" to "ENCHANTMENT_ULTIMATE_CHIMERA_1",
         "KING_MINOS_SHARD" to "SHARD_KING_MINOS", "SPHINX_SHARD" to "SHARD_SPHINX", "MINOTAUR_SHARD" to "SHARD_MINOTAUR",
-        "CRETAN_BULL_SHARD" to "SHARD_CRETAN_BULL", "HARPY_SHARD" to "SHARD_HARPY",
+        "CRETAN_BULL_SHARD" to "SHARD_CRETAN_BULL", "HARPY_SHARD" to "SHARD_HARPY", "MINOS_HUNTER_SHARD" to "SHARD_MINOS_HUNTER",
     )
     private val NO_PRICE = setOf("TOTAL_BURROWS", "COINS", "SHURIKENS_USED")
 
@@ -219,6 +220,8 @@ object DianaTracker {
             val body = m.groupValues[1]
             val mf = MF.find(body)?.groupValues?.get(1)?.replace(",", "")?.toIntOrNull() ?: 0
             val d = DROPS.firstOrNull { body.contains(it.name, true) }
+            if (d == null && body.contains("Mythological Dye", true)) track("MYTHOLOGICAL_DYE", 1)
+            else if (d == null) fishmod.utils.debug.FishDebug.LOGGER.debug("Diana unmatched rare drop: {}", s)
             if (d != null && (d.key != "CHIMERA" || body.contains("Enchanted Book"))) onDrop(d, mf)
             return false
         }

@@ -24,7 +24,8 @@ object DianaTrackerHud {
         "MYTHOS_FRAGMENT" to "§6Mythos Fragment", "WASHED_UP_SOUVENIR" to "§6Washed-up Souvenir", "CRETAN_URN" to "§2Cretan Urn",
         "DWARF_TURTLE_SHELMET" to "§2Dwarf Turtle Shelmet", "CROCHET_TIGER_PLUSHIE" to "§2Crochet Tiger Plushie",
         "ANTIQUE_REMEDIES" to "§2Antique Remedies", "CRETAN_BULL_SHARD" to "§2Cretan Bull Shard", "HARPY_SHARD" to "§2Harpy Shard",
-        "HILT_OF_REVELATIONS" to "§9Hilt of Revelations", "ENCHANTED_GOLD" to "§9Enchanted Gold",
+        "HILT_OF_REVELATIONS" to "§9Hilt of Revelations", "MINOS_HUNTER_SHARD" to "§9Minos Hunter Shard",
+        "CROWN_OF_GREED" to "§6Crown of Greed", "MYTHOLOGICAL_DYE" to "§5Mythological Dye", "ENCHANTED_GOLD" to "§9Enchanted Gold",
         "ENCHANTED_ANCIENT_CLAW" to "§9Enchanted Ancient Claw", "ANCIENT_CLAW" to "§9Ancient Claw",
     )
     private val MOB_COLOR = mapOf(
