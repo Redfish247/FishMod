@@ -23,7 +23,7 @@ object CustomCape {
     const val H = 32
     const val FRONT_W = 10
     const val FRONT_H = 16
-    private const val BASE = 0xFF202020.toInt()
+    private const val BASE = 0xFF3A3A3A.toInt()
     private const val MAX_BYTES = 256 * 1024
     private val HASH = Regex("^[0-9a-f]{64}$")
 

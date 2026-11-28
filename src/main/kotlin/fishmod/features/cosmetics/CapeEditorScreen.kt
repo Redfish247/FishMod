@@ -114,7 +114,7 @@ class CapeEditorScreen(
             val n = rot(t.n)
             if (n[2] >= -0.01f) continue
             val p = rot(t.p)
-            out.add(Shown(t, cx + p[0] * S, cy + p[1] * S, rot(t.u), rot(t.v), p[2], 0.55f + 0.45f * -n[2]))
+            out.add(Shown(t, cx + p[0] * S, cy + p[1] * S, rot(t.u), rot(t.v), p[2], 0.7f + 0.3f * -n[2]))
         }
         out.sortByDescending { it.depth }
         return out
