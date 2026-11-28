@@ -3828,7 +3828,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             navScroll = Mth.clamp(navScroll - scrollStep(verticalAmount, NAV_ROW), 0, navMax())
             return true
         }
-        if (page == "board" && reportPage.scroll(verticalAmount)) return true
+        if (page == "board" && reportPage.scroll(if (horizontalAmount != 0.0) horizontalAmount else verticalAmount, mouseY.toInt(), horizontalAmount != 0.0)) return true
         pageFeature()?.let { pf ->
             var ssy = cyTop() - HEADER_H + 34 - pgScroll
             val dirP = if (verticalAmount > 0) -1 else 1

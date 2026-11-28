@@ -20,6 +20,9 @@ class ReportPage(private val font: Font) {
     private var bug = true
     var browse = false
     private var tab = 0
+    private var tabScroll = 0
+    private var tabMax = 0
+    private var stripY = 0
     private var picked: BoardBrowse.Card? = null
     private var scroll = 0
     private var maxScroll = 0
@@ -66,14 +69,19 @@ class ReportPage(private val font: Font) {
 
     private fun renderBoard(x: Int, y0: Int, w: Int, bottom: Int, mx: Int, my: Int) {
         BoardBrowse.load()
-        var tx = x
+        stripY = y0
         val tabs = listOf(0 to "Upcoming") + BoardBrowse.releases.map { it.id to it.version }
-        for ((id, label) in tabs) {
-            val tw = UiRecorder.textWidth(label, 10f).toInt() + 24
-            if (tx + tw > x + w) break
-            pill("tab$id", label, tx, y0, tw, 26, tab == id, mx, my)
+        val widths = tabs.map { UiRecorder.textWidth(it.second, 10f).toInt() + 24 }
+        tabMax = Math.max(0, widths.sumOf { it + 6 } - 6 - w)
+        tabScroll = tabScroll.coerceIn(0, tabMax)
+        var tx = x - tabScroll
+        UiRecorder.pushScissor(x.toFloat(), (y0 - 1).toFloat(), w.toFloat(), 28f)
+        for ((i, t) in tabs.withIndex()) {
+            val tw = widths[i]
+            if (tx + tw > x && tx < x + w) pill("tab${t.first}", t.second, tx, y0, tw, 26, tab == t.first, mx, my)
             tx += tw + 6
         }
+        UiRecorder.popScissor()
         val rel = BoardBrowse.releases.firstOrNull { it.id == tab }
         if (rel == null) tab = 0 else BoardBrowse.loadRelease(rel.id)
         val sub = if (rel == null) "Planned and in testing. Vote for what you want next, click one to add info."
@@ -137,8 +145,9 @@ class ReportPage(private val font: Font) {
         return s.substring(0, n) + "..."
     }
 
-    fun scroll(amount: Double): Boolean {
+    fun scroll(amount: Double, my: Int, sideways: Boolean): Boolean {
         if (!browse) return false
+        if (sideways || (my >= stripY && my <= stripY + 28)) { tabScroll = (tabScroll - (amount * 30).toInt()).coerceIn(0, tabMax); return true }
         scroll = (scroll - (amount * 20).toInt()).coerceIn(0, maxScroll)
         return true
     }
