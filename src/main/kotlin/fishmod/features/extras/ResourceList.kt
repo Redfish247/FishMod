@@ -89,7 +89,7 @@ object ResourceList {
         val out = LinkedHashMap<String, Long>()
         val exp = expanded()
         fun need(id: String, n: Long, top: Boolean, depth: Int) {
-            val r = if (depth < 8 && (top || id in exp)) RecipeViewer.recipesFor(id).firstOrNull() else null
+            val r = if (depth < 8 && (top || id in exp)) craft(id) else null
             if (r == null) { out.merge(id, n, Long::plus); return }
             val per = r.output.count.coerceAtLeast(1).toLong()
             val crafts = (n + per - 1) / per
@@ -98,6 +98,8 @@ object ResourceList {
         items().forEach { (id, q) -> need(id, q.toLong(), true, 0) }
         return out
     }
+
+    private fun craft(id: String) = RecipeViewer.recipesFor(id).firstOrNull { it.kind == "Crafting" || it.kind == "Forge" }
 
     private fun have(): Map<String, Long> {
         val inv = Minecraft.getInstance().player?.inventory ?: return emptyMap()
@@ -163,7 +165,7 @@ object ResourceList {
             Zone.QTY -> { editing = r!!.id; buf = "" }
             Zone.TARGET -> if (!right && r!!.id != RecipeViewer.COIN) fishmod.features.hud.SkyItemList.openMarket(r.id)
             Zone.MAT -> if (right) {
-                if (RecipeViewer.recipesFor(r!!.id).isNotEmpty()) {
+                if (craft(r!!.id) != null) {
                     S.resourceExpanded = (expanded() + r.id).joinToString(SEP)
                     runCatching { FishConfig.manager.save() }.onFailure { FishDiag.fail("ResourceList.3", "saving resources failed", it) }
                 }
@@ -205,7 +207,7 @@ object ResourceList {
         Zone.QTY -> listOf("§eClick to type an amount", "§7Enter to set, Esc to cancel")
         Zone.TARGET -> listOf("§eClick to open bazaar / auction house")
         Zone.MAT -> listOfNotNull("§eClick to open bazaar / auction house",
-            if (RecipeViewer.recipesFor(r!!.id).isNotEmpty()) "§eRight-click to add its resources to the list" else "§8Can't be crafted, no resources to add")
+            if (craft(r!!.id) != null) "§eRight-click to add its resources to the list" else "§8Can't be crafted, no resources to add")
     }
 
     private fun draw(ctx: GuiGraphicsExtractor, l: List<String>) {
