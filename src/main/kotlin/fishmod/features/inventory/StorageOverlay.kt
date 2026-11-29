@@ -608,7 +608,7 @@ object StorageOverlay {
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, if (isActive) 1.5f else 1f, 0, edge)
         val titleY = y + 2 + (GRID_TOP - 2 - TITLE_SIZE) / 2f
         if (renaming == page) drawRenameField(x + 3, y + 2, CARD_W - 6, GRID_TOP - 2)
-        else if (isActive) UiRecorder.textBold(displayName(page), x + 5f, titleY, TITLE_SIZE, ACCENT)
+        else if (isActive) UiRecorder.textBold(displayName(page), x + 5f, titleY, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
         else UiRecorder.text(displayName(page), x + 5f, titleY, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
 
         drawSlotGrid(ctx, x + 2, slotsY, rows)
