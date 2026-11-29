@@ -41,7 +41,7 @@ object MissingEnchantTooltip {
                 val tag = stack.fishmodCustomDataTag() ?: return@ItemTooltipCallback
                 val groups = lines.asReversed().firstNotNullOfOrNull { line ->
                     val s = line.string.trim().uppercase()
-                    if (RARITY.containsMatchIn(s)) TYPES.firstOrNull { s.endsWith(it.first) }?.second else null
+                    if (RARITY.containsMatchIn(s)) TYPES.firstOrNull { Regex("\\b" + it.first + "\\b").containsMatchIn(s) }?.second else null
                 } ?: return@ItemTooltipCallback
                 if (!held()) {
                     lines.add(Component.literal("§8Hold " + FishKeys.missingEnchants!!.translatedKeyMessage.string + " for missing enchants"))
