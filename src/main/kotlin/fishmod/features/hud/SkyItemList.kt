@@ -351,7 +351,7 @@ object SkyItemList {
         px = sw - pw
         py = 0
         ph = sh
-        rowsVis = ((ph - HEAD_H - FOOT_H) / CELL).coerceAtLeast(1)
+        rowsVis = ((ph - HEAD_H - (if (FishSettings.skyItemListSmoothScroll) 0 else FOOT_H)) / CELL).coerceAtLeast(1)
         return true
     }
 
@@ -412,7 +412,7 @@ object SkyItemList {
             try { ctx.item(RecipeViewer.stackFor(ids[shown[i]]), cx + 2, cy + 2) } finally { fishmod.features.visuals.ItemRarityHotbar.suppress = false }
             if (favs.contains(ids[shown[i]])) ctx.text(font, "★", cx + CELL - 8, cy + 1, 0xFFFFD83A.toInt(), true)
         }
-        drawFooter(ctx, font, mx, my, accent)
+        if (!FishSettings.skyItemListSmoothScroll) drawFooter(ctx, font, mx, my, accent)
         drawDropdown(ctx, font, mx, my, accent)
         if (ddOpen) return
         if (hover >= 0) {
@@ -600,8 +600,8 @@ object SkyItemList {
                 return true
             }
             if (inDd(x, y)) { ddOpen = true; return true }
-            if (inPrev(x, y)) { setPage(curPage() - 1); return true }
-            if (inNext(x, y)) { setPage(curPage() + 1); return true }
+            if (!FishSettings.skyItemListSmoothScroll && inPrev(x, y)) { setPage(curPage() - 1); return true }
+            if (!FishSettings.skyItemListSmoothScroll && inNext(x, y)) { setPage(curPage() + 1); return true }
         }
         val c = cellAt(x, y)
         if (c < 0) return true
