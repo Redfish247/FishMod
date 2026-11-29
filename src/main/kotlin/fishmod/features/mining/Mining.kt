@@ -70,6 +70,7 @@ object Mining {
         MiningAbilities.init()
         Commissions.init()
         PowderChests.init()
+        PrecisionMining.init()
         Corpses.init()
         FallenStar.init()
         MineshaftTimer.init()

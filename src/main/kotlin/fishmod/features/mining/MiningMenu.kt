@@ -99,6 +99,12 @@ object MiningMenu {
         comm.sub.add(SliderIntSetting("Highlight Opacity %", "", S::class.java, "miningCommHighlightOpacity", 10, 100).gatedBy { S.miningCommHighlight })
         col.features.add(comm)
 
+        val precision = Feature("Precision Mining Helper", S::class.java, "miningPrecision")
+        precision.sub.add(ColorPickerSetting("Color", "", S::class.java, "miningPrecisionColor"))
+        precision.sub.add(ColorPickerSetting("Looking Color", "When your crosshair is on it", S::class.java, "miningPrecisionLookColor"))
+        precision.sub.add(SliderIntSetting("Opacity %", "", S::class.java, "miningPrecisionOpacity", 5, 100))
+        col.features.add(precision)
+
         val chest = Feature("Powder Chest Overlay", S::class.java, "miningChests")
         chest.sub.add(ToggleSetting("Line", "Line to the closest chest", S::class.java, "miningChestLine"))
         chest.sub.add(ColorPickerSetting("Color", "", S::class.java, "miningChestColor"))
