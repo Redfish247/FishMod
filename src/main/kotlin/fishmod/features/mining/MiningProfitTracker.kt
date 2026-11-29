@@ -242,7 +242,7 @@ object MiningProfitTracker {
     }
 
     private fun add(cat: Cat, name: String, n: Long) {
-        ScrapTracker.onItem(name, n)
+        if (cat == Cat.MINING) ScrapTracker.onItem(name, n)
         val k = cat.name + "|" + name
         for (t in listOf(data.session, data.total)) t.items[k] = (t.items[k] ?: 0L) + n
         lastActivityMs = System.currentTimeMillis()
