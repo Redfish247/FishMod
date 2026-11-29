@@ -233,7 +233,7 @@ object CustomCape {
         if (name == DRAWN) return
         if (name.startsWith(CapePresets.PREFIX)) {
             val sheet = CapePresets.sheet(name) ?: return
-            FishDiag.guard("CustomCape.9", "saving cape preset failed") { writeOwn(sheet, W, sheet.size / W) }
+            FishDiag.guard("CustomCape.9", "saving cape preset failed") { val w = CapePresets.width(name); writeOwn(sheet, w, sheet.size / w) }
             return
         }
         val raw = try { Files.readAllBytes(DIR.resolve(name)) } catch (t: Throwable) { null }
