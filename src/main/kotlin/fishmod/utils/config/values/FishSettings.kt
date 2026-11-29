@@ -610,7 +610,6 @@ object FishSettings {
     @ConfigValue @JvmField var storageKeepSearch: Boolean = true
     @ConfigValue @JvmField var storageAutoFocusSearch: Boolean = false
     @ConfigValue @JvmField var storageJumpBar: Boolean = true
-    @ConfigValue @JvmField var storagePageColors: String = ""
     @ConfigValue @JvmField var storagePageNames: String = ""
     @ConfigValue @JvmField var storageColPanel: Int = 0xFF18181B.toInt()
     @ConfigValue @JvmField var storageColPanelBorder: Int = 0xFF3D3D3D.toInt()

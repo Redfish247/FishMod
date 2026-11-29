@@ -416,38 +416,8 @@ object StorageOverlay {
     private var jumpFrame = 0L
     private val headerH get() = HEADER_H + jumpRows * (JUMP_H + JUMP_GAP)
     private val jumpRects = ArrayList<Pair<StoragePage, IntArray>>()
-    private val PAGE_COLORS = intArrayOf(
-        0xFFFF5555.toInt(), 0xFFFFAA00.toInt(), 0xFFFFFF55.toInt(), 0xFF55FF55.toInt(),
-        0xFF55FFFF.toInt(), 0xFF5599FF.toInt(), 0xFFAA55FF.toInt(), 0xFFFF77CC.toInt(),
-    )
-    private var colorsSrc: String? = null
-    private var colors = HashMap<Int, Int>()
 
     private fun jumpPerRow() = ((innerW + JUMP_GAP) / (JUMP_W + JUMP_GAP)).coerceAtLeast(1)
-
-    private fun pageColors(): HashMap<Int, Int> {
-        val src = FishSettings.storagePageColors
-        if (src != colorsSrc) {
-            colorsSrc = src
-            colors = HashMap()
-            for (e in src.split(',')) {
-                val (k, v) = e.split('=').takeIf { it.size == 2 } ?: continue
-                val idx = k.toIntOrNull() ?: continue
-                colors[idx] = v.toLongOrNull(16)?.toInt() ?: continue
-            }
-        }
-        return colors
-    }
-
-    private fun pageColor(page: StoragePage) = pageColors()[page.index] ?: 0
-
-    private fun cyclePageColor(page: StoragePage, reset: Boolean) {
-        val map = HashMap(pageColors())
-        val next = PAGE_COLORS.indexOf(map[page.index] ?: 0) + 1
-        if (reset || next >= PAGE_COLORS.size) map.remove(page.index) else map[page.index] = PAGE_COLORS[next]
-        FishSettings.storagePageColors = map.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${Integer.toHexString(it.value)}" }
-        FishDiag.guard("StorageOverlay.10", "saving page colours failed") { fishmod.utils.config.FishConfig.manager.save() }
-    }
 
     private var renaming: StoragePage? = null
     private val renameField = SearchFieldState()
@@ -516,13 +486,12 @@ object StorageOverlay {
         for ((i, page) in pages.withIndex()) {
             val x = scrollPanelX + (i % perRow) * (JUMP_W + JUMP_GAP)
             val y = y0 + (i / perRow) * (JUMP_H + JUMP_GAP)
-            val tint = pageColor(page)
             val hot = inRect(smx, smy, x, y, JUMP_W, JUMP_H)
-            val edge = if (page == active) ACCENT else if (tint != 0) tint else if (hot) CARD_BORDER_HOVER else CARD_BORDER
+            val edge = if (page == active) ACCENT else if (hot) CARD_BORDER_HOVER else CARD_BORDER
             UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), JUMP_W.toFloat(), JUMP_H.toFloat(), 2f, 1f, if (hot) SLOT_CELL_BORDER else CARD_BG, edge)
             val label = jumpLabel(page)
             val tw = UiRecorder.textWidth(label, SEARCH_SIZE)
-            UiRecorder.text(label, x + (JUMP_W - tw) / 2f, y + (JUMP_H - SEARCH_SIZE) / 2f, SEARCH_SIZE, if (tint != 0) tint else ScreenTheme.TEXT_COLOR)
+            UiRecorder.text(label, x + (JUMP_W - tw) / 2f, y + (JUMP_H - SEARCH_SIZE) / 2f, SEARCH_SIZE, ScreenTheme.TEXT_COLOR)
             jumpRects.add(page to intArrayOf(x, y))
         }
     }
@@ -635,14 +604,12 @@ object StorageOverlay {
 
         rect(ctx, x + 1, y + 1, CARD_W - 2, cardH - 2, CARD_BG)
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, 2f, 0, CARD_BG)
-        val tint = pageColor(page)
-        if (tint != 0) rect(ctx, x + 1, y + 1, CARD_W - 2, GRID_TOP - 1, (tint and 0xFFFFFF) or 0x55000000)
-        val edge = if (isActive) ACCENT else if (tint != 0) tint else if (hot) CARD_BORDER_HOVER else CARD_BORDER
+        val edge = if (isActive) ACCENT else if (hot) CARD_BORDER_HOVER else CARD_BORDER
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, if (isActive) 1.5f else 1f, 0, edge)
         val titleY = y + 2 + (GRID_TOP - 2 - TITLE_SIZE) / 2f
         if (renaming == page) drawRenameField(x + 3, y + 2, CARD_W - 6, GRID_TOP - 2)
         else if (isActive) UiRecorder.textBold(displayName(page), x + 5f, titleY, TITLE_SIZE, ACCENT)
-        else UiRecorder.text(displayName(page), x + 5f, titleY, TITLE_SIZE, if (tint != 0) tint else ScreenTheme.TEXT_COLOR)
+        else UiRecorder.text(displayName(page), x + 5f, titleY, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
 
         drawSlotGrid(ctx, x + 2, slotsY, rows)
 
@@ -908,15 +875,13 @@ object StorageOverlay {
             layoutedForEach(data) { x, y, pw, ph, page, _ ->
                 val onTitle = inRect(rx, ry, x, y, pw, GRID_TOP) && data[page] != null
                 if (button == 0 && onTitle) { if (doubled) startRename(page) }
-                else if (button == 1 && onTitle) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
                 else if (inRect(rx, ry, x, y, pw, ph) && activePage != page && button == 0) page.open()
             }
             return true
         }
 
         jumpRects.firstOrNull { inRect(rx, ry, it.second[0], it.second[1], JUMP_W, JUMP_H) }?.let { (page, _) ->
-            if (button == 1) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
-            else if (button == 0) { jumpTarget = page; jumpAt = System.currentTimeMillis(); jumpFrame = System.nanoTime(); if (activePage != page) page.open() }
+            if (button == 0) { jumpTarget = page; jumpAt = System.currentTimeMillis(); jumpFrame = System.nanoTime(); if (activePage != page) page.open() }
             return true
         }
 
