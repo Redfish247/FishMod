@@ -98,7 +98,9 @@ object ResourceList {
         return out
     }
 
-    private fun craft(id: String) = RecipeViewer.recipesFor(id).firstOrNull { it.kind == "Crafting" || it.kind == "Forge" }
+    private fun craft(id: String) = RecipeViewer.recipesFor(id).firstOrNull { r ->
+        (r.kind == "Crafting" || r.kind == "Forge") && r.inputs.filterNotNull().let { it.size != 1 || it[0].count >= r.output.count }
+    }
 
     private val stored = Regex("Stored: ([\\d,]+)")
 
