@@ -142,6 +142,7 @@ public abstract class FishScreenMixin<T extends AbstractContainerMenu> extends S
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void fishmod$screenKey(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
         try {
+            if (fishmod.features.extras.ResourceList.keyPressed(input)) { cir.setReturnValue(true); return; }
             if (fishmod.features.hud.SkyItemList.keyPressed(input)) { cir.setReturnValue(true); return; }
             if (fishmod.features.inventory.StorageOverlay.searchKeyPressed(input, (AbstractContainerScreen<?>) (Object) this)) { cir.setReturnValue(true); return; }
             if (InvSearchBar.keyPressed(input)) { cir.setReturnValue(true); return; }
@@ -165,7 +166,7 @@ public abstract class FishScreenMixin<T extends AbstractContainerMenu> extends S
                 return;
             }
 
-            if (fishmod.features.extras.ResourceList.onClick(cx, cy)) {
+            if (fishmod.features.extras.ResourceList.onClick(click)) {
                 cir.setReturnValue(true);
                 return;
             }

@@ -97,10 +97,11 @@ object ExtrasSettings {
     @ConfigValue @JvmField var todoHudColor: Int = 0xFFFFFFFF.toInt()
     @ConfigValue @JvmField var resourceHud: Boolean = true
     @ConfigValue @JvmField var resourceItems: String = ""
+    @ConfigValue @JvmField var resourceExpanded: String = ""
     @ConfigValue @JvmField var resourceHudX: Int = 10
     @ConfigValue @JvmField var resourceHudY: Int = 200
     @ConfigValue @JvmField var resourceHudScale: Double = 1.0
-    @ConfigValue @JvmField var resourceHudTitleColor: Int = 0xFFFFAA00.toInt()
+    @ConfigValue @JvmField var resourceHudTitleColor: Int = 0xFFFFFF55.toInt()
     @ConfigValue @JvmField var resourceHudColor: Int = 0xFFFFFFFF.toInt()
     @ConfigValue @JvmField var backpackPreview: Boolean = false
     @ConfigValue @JvmField var skillHud: Boolean = false

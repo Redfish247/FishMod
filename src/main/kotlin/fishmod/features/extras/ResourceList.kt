@@ -11,25 +11,35 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+import org.lwjgl.glfw.GLFW
 import fishmod.features.extras.ExtrasSettings as S
 
 object ResourceList {
     private const val SEP = "\n"
-    private const val TITLE = "Resources"
+    private const val TITLE = "§lResources"
     private const val CLEAR = "§c[Clear]"
+    private const val MINUS = "§c[-]"
+    private const val PLUS = "§a[+]"
+
+    private class Row(val id: String, val text: String, val target: Boolean, val name: String = "", val qty: String = "")
+
+    private var editing: String? = null
+    private var buf = ""
 
     fun init() {
         ClientCommandRegistrationCallback.EVENT.register { d, _ ->
             d.register(ClientCommands.literal("fmresources")
                 .executes { list(); 1 }
-                .then(ClientCommands.literal("clear").executes { save(emptyMap()); list(); 1 }))
+                .then(ClientCommands.literal("clear").executes { clear(); list(); 1 }))
         }
         FishHudEditor.register("Resources List", { S.resourceHudX }, { S.resourceHudX = it }, { S.resourceHudY }, { S.resourceHudY = it }, 140, 50,
             { S.resourceHudScale }, { S.resourceHudScale = it })
         fishmod.features.HudPreview.register("Resources List") {
-            val l = lines().ifEmpty { listOf("§eExample Item §7x4", " §f12§7/64 Example Material") }
+            val l = lines().ifEmpty { listOf("§eExample Item $MINUS §f[4] $PLUS", " §f12§7/64 Example Material") }
             val f = Minecraft.getInstance().font
             fishmod.features.HudExample(maxOf(f.width(TITLE) + 4 + f.width(CLEAR), l.maxOf { f.width(it) }), fishmod.features.HudPreview.textHeight(l.size + 1)) { ctx -> draw(ctx, l) }
         }
@@ -43,12 +53,25 @@ object ResourceList {
         if (i <= 0) null else l.substring(i + 1).toIntOrNull()?.let { l.substring(0, i) to it }
     }.toMap()
 
+    private fun expanded(): Set<String> = S.resourceExpanded.split(SEP).filter { it.isNotEmpty() }.toSet()
+
     fun add(id: String, qty: Int) {
         val m = items().toMutableMap()
         m.merge(id, qty, Int::plus)
         save(m)
         FishUtil.addChatMessage(Component.literal("§7Added §e${qty}x §f${RecipeViewer.clean(RecipeViewer.displayName(id))} §7to resources list."))
         if (!S.resourceHud) FishUtil.addChatMessage(Component.literal("§7Resources List HUD is off in the Extras tab."))
+    }
+
+    private fun set(id: String, qty: Int) {
+        val m = items().toMutableMap()
+        m[id] = qty
+        save(m)
+    }
+
+    private fun clear() {
+        S.resourceExpanded = ""
+        save(emptyMap())
     }
 
     private fun save(m: Map<String, Int>) {
@@ -64,12 +87,15 @@ object ResourceList {
 
     private fun needed(): Map<String, Long> {
         val out = LinkedHashMap<String, Long>()
-        for ((id, qty) in items()) {
-            val r = RecipeViewer.recipesFor(id).firstOrNull()
-            if (r == null) { out.merge(id, qty.toLong(), Long::plus); continue }
-            val crafts = (qty + r.output.count.coerceAtLeast(1) - 1) / r.output.count.coerceAtLeast(1)
-            r.inputs.filterNotNull().forEach { out.merge(it.id, it.count.toLong() * crafts, Long::plus) }
+        val exp = expanded()
+        fun need(id: String, n: Long, top: Boolean, depth: Int) {
+            val r = if (depth < 8 && (top || id in exp)) RecipeViewer.recipesFor(id).firstOrNull() else null
+            if (r == null) { out.merge(id, n, Long::plus); return }
+            val per = r.output.count.coerceAtLeast(1).toLong()
+            val crafts = (n + per - 1) / per
+            r.inputs.filterNotNull().forEach { need(it.id, it.count.toLong() * crafts, false, depth + 1) }
         }
+        items().forEach { (id, q) -> need(id, q.toLong(), true, 0) }
         return out
     }
 
@@ -83,40 +109,103 @@ object ResourceList {
         return out
     }
 
-    private fun lines(): List<String> = rows().map { it.second }
+    private fun lines(): List<String> = rows().map { it.text }
 
-    private fun rows(): List<Pair<String, String>> {
+    private fun rows(): List<Row> {
         val targets = items()
         if (targets.isEmpty()) return emptyList()
         val have = have()
-        val out = ArrayList<Pair<String, String>>()
-        targets.forEach { (id, q) -> out.add(id to "${RecipeViewer.displayName(id)} §7x$q") }
+        val out = ArrayList<Row>()
+        targets.forEach { (id, q) ->
+            val name = "${RecipeViewer.displayName(id)} "
+            val qty = "§f[${if (editing == id) "$buf§7_§f" else q}] "
+            out.add(Row(id, "$name$MINUS $qty$PLUS", true, name, qty))
+        }
         needed().forEach { (id, n) ->
             val h = have[id] ?: 0
-            out.add(id to " ${if (h >= n) "§a" else "§f"}${"%,d".format(minOf(h, n))}§7/${"%,d".format(n)} ${RecipeViewer.displayName(id)}")
+            out.add(Row(id, " ${if (h >= n) "§a" else "§f"}${"%,d".format(minOf(h, n))}§7/${"%,d".format(n)} ${RecipeViewer.displayName(id)}", false))
         }
         return out
     }
 
+    private fun commit() {
+        val id = editing ?: return
+        editing = null
+        buf.toIntOrNull()?.let { set(id, it) }
+    }
+
     @JvmStatic
-    fun onClick(x: Double, y: Double): Boolean {
+    fun keyPressed(input: KeyEvent): Boolean {
+        if (editing == null) return false
+        when (val k = input.key()) {
+            in GLFW.GLFW_KEY_0..GLFW.GLFW_KEY_9 -> if (buf.length < 9) buf += ('0' + (k - GLFW.GLFW_KEY_0))
+            in GLFW.GLFW_KEY_KP_0..GLFW.GLFW_KEY_KP_9 -> if (buf.length < 9) buf += ('0' + (k - GLFW.GLFW_KEY_KP_0))
+            GLFW.GLFW_KEY_BACKSPACE -> buf = buf.dropLast(1)
+            GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> commit()
+            GLFW.GLFW_KEY_ESCAPE -> editing = null
+        }
+        return true
+    }
+
+    @JvmStatic
+    fun onClick(click: MouseButtonEvent): Boolean {
         if (!S.resourceHud || FishHudEditor.isOpen()) return false
+        val wasEditing = editing != null
+        commit()
+        val right = fishmod.compat.GLFW.btn(click) == GLFW.GLFW_MOUSE_BUTTON_RIGHT
+        val (zone, r) = zoneAt(click.x(), click.y()) ?: return wasEditing
+        val step = if (Minecraft.getInstance().hasShiftDown()) 10 else 1
+        val cur = r?.let { items()[it.id] } ?: 0
+        when (zone) {
+            Zone.CLEAR -> clear()
+            Zone.PLUS -> set(r!!.id, cur + step)
+            Zone.MINUS -> set(r!!.id, cur - step)
+            Zone.QTY -> { editing = r!!.id; buf = "" }
+            Zone.TARGET -> if (!right && r!!.id != RecipeViewer.COIN) fishmod.features.hud.SkyItemList.openMarket(r.id)
+            Zone.MAT -> if (right) {
+                if (RecipeViewer.recipesFor(r!!.id).isNotEmpty()) {
+                    S.resourceExpanded = (expanded() + r.id).joinToString(SEP)
+                    runCatching { FishConfig.manager.save() }.onFailure { FishDiag.fail("ResourceList.3", "saving resources failed", it) }
+                }
+            } else if (r!!.id != RecipeViewer.COIN) fishmod.features.hud.SkyItemList.openMarket(r.id)
+        }
+        return true
+    }
+
+    private enum class Zone { CLEAR, MINUS, QTY, PLUS, TARGET, MAT }
+
+    private fun zoneAt(x: Double, y: Double): Pair<Zone, Row?>? {
         val sc = S.resourceHudScale
         val lx = (x - S.resourceHudX) / sc
         val row = ((y - S.resourceHudY) / sc / 10).toInt() - 1
-        if (lx < 0 || y < S.resourceHudY || items().isEmpty()) return false
+        val f = Minecraft.getInstance().font
+        if (lx < 0 || y < S.resourceHudY || items().isEmpty()) return null
         if (row == -1) {
-            val f = Minecraft.getInstance().font
             val cx = f.width(TITLE) + 4
-            if (lx < cx || lx > cx + f.width(CLEAR)) return false
-            save(emptyMap())
-            return true
+            return if (lx < cx || lx > cx + f.width(CLEAR)) null else Zone.CLEAR to null
         }
-        val r = rows().getOrNull(row) ?: return false
-        if (lx > Minecraft.getInstance().font.width(r.second)) return false
-        if (r.first == RecipeViewer.COIN) return true
-        fishmod.features.hud.SkyItemList.openMarket(r.first)
-        return true
+        val r = rows().getOrNull(row) ?: return null
+        if (lx > f.width(r.text)) return null
+        if (!r.target) return Zone.MAT to r
+        val m0 = f.width(r.name).toDouble()
+        val q0 = m0 + f.width("$MINUS ")
+        val p0 = q0 + f.width(r.qty)
+        return when {
+            lx >= p0 -> Zone.PLUS
+            lx >= q0 -> Zone.QTY
+            lx >= m0 -> Zone.MINUS
+            else -> Zone.TARGET
+        } to r
+    }
+
+    private fun tip(zone: Zone, r: Row?): List<String> = when (zone) {
+        Zone.CLEAR -> listOf("§eClick to clear the list")
+        Zone.MINUS -> listOf("§eClick to remove 1", "§7Shift-click to remove 10")
+        Zone.PLUS -> listOf("§eClick to add 1", "§7Shift-click to add 10")
+        Zone.QTY -> listOf("§eClick to type an amount", "§7Enter to set, Esc to cancel")
+        Zone.TARGET -> listOf("§eClick to open bazaar / auction house")
+        Zone.MAT -> listOfNotNull("§eClick to open bazaar / auction house",
+            if (RecipeViewer.recipesFor(r!!.id).isNotEmpty()) "§eRight-click to add its resources to the list" else "§8Can't be crafted, no resources to add")
     }
 
     private fun draw(ctx: GuiGraphicsExtractor, l: List<String>) {
@@ -127,7 +216,10 @@ object ResourceList {
     }
 
     private fun render(ctx: GuiGraphicsExtractor) {
-        if (!S.resourceHud || Minecraft.getInstance().curScreen !is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>) return
+        if (!S.resourceHud || Minecraft.getInstance().curScreen !is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>) {
+            editing = null
+            return
+        }
         val l = lines()
         if (l.isEmpty()) return
         val sc = S.resourceHudScale.toFloat()
@@ -139,5 +231,10 @@ object ResourceList {
         } finally {
             ctx.pose().popMatrix()
         }
+        val mc = Minecraft.getInstance()
+        val mx = mc.mouseHandler.xpos() * mc.window.guiScaledWidth / mc.window.screenWidth
+        val my = mc.mouseHandler.ypos() * mc.window.guiScaledHeight / mc.window.screenHeight
+        val (zone, r) = zoneAt(mx, my) ?: return
+        ctx.setTooltipForNextFrame(mc.font, tip(zone, r).map { Component.literal(it) }, java.util.Optional.empty(), mx.toInt(), my.toInt())
     }
 }
