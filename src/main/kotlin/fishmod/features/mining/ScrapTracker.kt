@@ -9,15 +9,12 @@ object ScrapTracker {
 
     fun init() {
         FishEvents.worldChange.register { scraps = 0L; false }
+        FishEvents.chat.register { text -> if (S.miningScrap && Mining.inShaft() && Mining.strip(text.string).trim() == "EXCAVATOR! You found a Suspicious Scrap!") scraps++; false }
         FishEvents.locationChange.register { loc -> if (loc == SkyblockLocation.MINESHAFT) scraps = 0L; false }
         MiningHuds.reg("Scrap Tracker", "mining_scrap_tracker", 90, 10,
             { S.miningScrapX }, { S.miningScrapX = it }, { S.miningScrapY }, { S.miningScrapY = it },
             { S.miningScrapScale }, { S.miningScrapScale = it },
             { S.miningScrap && (Mining.inShaft() || fishmod.features.FishHudEditor.isOpen()) }, { S.miningScrap },
             example = { listOf("§6Suspicious Scrap: §f3") }, lines = { listOf("§6Suspicious Scrap: §f$scraps") })
-    }
-
-    fun onItem(name: String, n: Long) {
-        if (n > 0 && Mining.inShaft() && name.trimStart { !it.isLetterOrDigit() } == "Suspicious Scrap") scraps += n
     }
 }
