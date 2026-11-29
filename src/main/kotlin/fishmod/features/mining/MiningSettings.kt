@@ -135,6 +135,11 @@ object MiningSettings {
     @ConfigValue @JvmField var miningShaftTimerY: Int = 140
     @ConfigValue @JvmField var miningShaftTimerScale: Double = 1.0
 
+    @ConfigValue @JvmField var miningScrap: Boolean = false
+    @ConfigValue @JvmField var miningScrapX: Int = 5
+    @ConfigValue @JvmField var miningScrapY: Int = 152
+    @ConfigValue @JvmField var miningScrapScale: Double = 1.0
+
     @ConfigValue @JvmField var route: Boolean = false
     @ConfigValue @JvmField var routePoints: String = ""
     @ConfigValue @JvmField var routeRadius: Int = 3

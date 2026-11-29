@@ -129,6 +129,7 @@ object MiningMenu {
 
         col.features.add(Feature("Fallen Star Alert", S::class.java, "miningFallenStar"))
         col.features.add(Feature("Mineshaft Timer", S::class.java, "miningShaftTimer"))
+        col.features.add(Feature("Scrap Tracker", S::class.java, "miningScrap"))
 
         val md = Feature("Metal Detector Solver", S::class.java, "miningMetalDetector")
         md.sub.add(ColorPickerSetting("Color", "", S::class.java, "miningMetalDetectorColor"))

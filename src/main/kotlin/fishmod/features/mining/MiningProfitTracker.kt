@@ -79,7 +79,7 @@ object MiningProfitTracker {
         ClientLifecycleEvents.CLIENT_STOPPING.register { save(true) }
         FishEvents.worldChange.register { save(true); lootCat = null; lootPending.clear(); sackMined.clear(); powderSeen.clear(); false }
         FishEvents.chat.register { text ->
-            if (S.miningProfit && Mining.inMiningIsland()) onChat(text)
+            if ((S.miningProfit || S.miningScrap) && Mining.inMiningIsland()) onChat(text)
             false
         }
         Mining.breakListeners += Mining.BreakListener { _, _, _ -> lastActivityMs = System.currentTimeMillis(); lastBreakMs = lastActivityMs }
@@ -242,6 +242,7 @@ object MiningProfitTracker {
     }
 
     private fun add(cat: Cat, name: String, n: Long) {
+        ScrapTracker.onItem(name, n)
         val k = cat.name + "|" + name
         for (t in listOf(data.session, data.total)) t.items[k] = (t.items[k] ?: 0L) + n
         lastActivityMs = System.currentTimeMillis()
