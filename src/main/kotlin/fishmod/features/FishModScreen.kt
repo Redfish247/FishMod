@@ -1358,6 +1358,9 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ButtonSetting("Save Cape", "Keep a copy of your current cape in Cape Image", "Save", Runnable {
                 fishmod.features.cosmetics.CustomCape.saveCurrent()
             }))
+            f.sub.add(ButtonSetting("Delete Saved Cape", "Delete the save picked in Cape Image. Presets can't be deleted", "Delete", Runnable {
+                fishmod.features.cosmetics.CustomCape.deleteSelected()
+            }).gatedBy { FishSettings.capeImage != fishmod.features.cosmetics.CustomCape.DRAWN && !FishSettings.capeImage.startsWith(fishmod.features.cosmetics.CapePresets.PREFIX) })
             f.sub.add(ButtonSetting("Copy Cape Code", "Copy your cape as text to send to a friend", "Copy", Runnable {
                 fishmod.features.cosmetics.CustomCape.copyShareCode()
             }))

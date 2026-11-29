@@ -214,6 +214,19 @@ object CustomCape {
     }
 
     @JvmStatic
+    fun deleteSelected() {
+        val name = FishSettings.capeImage
+        if (name == DRAWN || name.startsWith(CapePresets.PREFIX) || name == OWN.fileName.toString()) return
+        val p = DIR.resolve(name).normalize()
+        if (p.parent != DIR.normalize()) return
+        FishDiag.guard("CustomCape.11", "deleting saved cape failed") {
+            Files.deleteIfExists(p)
+            FishSettings.capeImage = DRAWN
+            FishUtil.addChatMessage(Component.literal("§a[Cape] Deleted §f$name"))
+        }
+    }
+
+    @JvmStatic
     fun copyShareCode() {
         if (!Files.exists(OWN)) { FishUtil.addChatMessage(Component.literal("§c[Cape] Nothing to share yet")); return }
         FishDiag.guard("CustomCape.8", "copying cape code failed") {
