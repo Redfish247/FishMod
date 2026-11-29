@@ -165,6 +165,11 @@ public abstract class FishScreenMixin<T extends AbstractContainerMenu> extends S
                 return;
             }
 
+            if (fishmod.features.extras.ResourceList.onClick(cx, cy)) {
+                cir.setReturnValue(true);
+                return;
+            }
+
             if (fishmod.features.dungeon.floor7.terminal.TermCustomGui.suppressVanilla(this)) {
                 int idx = fishmod.features.dungeon.floor7.terminal.TermCustomGui.slotAt((int) cx, (int) cy);
                 fishmod.features.dungeon.floor7.terminal.TermCustomGui.handleClick(

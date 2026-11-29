@@ -227,6 +227,7 @@ class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Compon
             RecipeViewer.lore(sid).forEach { lines.add(Component.literal(it)) }
             if (s.count > 1) lines.add(Component.literal("§8Amount: ${"%,d".format(s.count)}"))
             if (sid != id && hasPage(sid)) lines.add(Component.literal("§eClick to view"))
+            if (sid != RecipeViewer.COIN) lines.add(Component.literal("§eRight-click to add $qty to list"))
             ScreenTheme.nItemTooltip(lines, mx, my, vw(), vh(), paintScale = UiScale.factor())
         }
     }
@@ -292,6 +293,10 @@ class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Compon
             tabs.firstOrNull { inside(mx, my, it.x, tabY(), it.w, TAB_H) }?.let { page = it.index; return true }
         }
         slots().firstOrNull { it.id != null && inside(mx, my, it.x, it.y, it.size, it.size) }?.let { s ->
+            if (fishmod.compat.GLFW.btn(click) == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                if (s.id != RecipeViewer.COIN) fishmod.features.extras.ResourceList.add(s.id!!, qty)
+                return true
+            }
             if (s.id != id && hasPage(s.id!!)) {
                 history.addLast(id to page)
                 id = s.id

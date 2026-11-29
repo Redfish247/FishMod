@@ -577,7 +577,7 @@ object SkyItemList {
         return LVL_RE.replace(name, "")
     }
 
-    private fun openMarket(id: String) {
+    fun openMarket(id: String) {
         val conn = Minecraft.getInstance().connection ?: return
         val name = searchName(id)
         if (name.isEmpty()) return

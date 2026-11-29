@@ -1,5 +1,6 @@
 package fishmod.features.extras
 
+import fishmod.compat.curScreen
 import fishmod.features.FishHudEditor
 import fishmod.features.hud.RecipeViewer
 import fishmod.utils.FishUtil
@@ -16,6 +17,8 @@ import fishmod.features.extras.ExtrasSettings as S
 
 object ResourceList {
     private const val SEP = "\n"
+    private const val TITLE = "Resources"
+    private const val CLEAR = "§c[Clear]"
 
     fun init() {
         ClientCommandRegistrationCallback.EVENT.register { d, _ ->
@@ -28,7 +31,7 @@ object ResourceList {
         fishmod.features.HudPreview.register("Resources List") {
             val l = lines().ifEmpty { listOf("§eExample Item §7x4", " §f12§7/64 Example Material") }
             val f = Minecraft.getInstance().font
-            fishmod.features.HudExample(maxOf(f.width("Resources"), l.maxOf { f.width(it) }), fishmod.features.HudPreview.textHeight(l.size + 1)) { ctx -> draw(ctx, l) }
+            fishmod.features.HudExample(maxOf(f.width(TITLE) + 4 + f.width(CLEAR), l.maxOf { f.width(it) }), fishmod.features.HudPreview.textHeight(l.size + 1)) { ctx -> draw(ctx, l) }
         }
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "resource_hud")) { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("ResourceList.1", "resource hud render failed", t) }
@@ -80,27 +83,51 @@ object ResourceList {
         return out
     }
 
-    private fun lines(): List<String> {
+    private fun lines(): List<String> = rows().map { it.second }
+
+    private fun rows(): List<Pair<String, String>> {
         val targets = items()
         if (targets.isEmpty()) return emptyList()
         val have = have()
-        val out = ArrayList<String>()
-        targets.forEach { (id, q) -> out.add("§e${RecipeViewer.clean(RecipeViewer.displayName(id))} §7x$q") }
+        val out = ArrayList<Pair<String, String>>()
+        targets.forEach { (id, q) -> out.add(id to "${RecipeViewer.displayName(id)} §7x$q") }
         needed().forEach { (id, n) ->
             val h = have[id] ?: 0
-            out.add(" ${if (h >= n) "§a" else "§f"}${"%,d".format(minOf(h, n))}§7/${"%,d".format(n)} ${RecipeViewer.clean(RecipeViewer.displayName(id))}")
+            out.add(id to " ${if (h >= n) "§a" else "§f"}${"%,d".format(minOf(h, n))}§7/${"%,d".format(n)} ${RecipeViewer.displayName(id)}")
         }
         return out
     }
 
+    @JvmStatic
+    fun onClick(x: Double, y: Double): Boolean {
+        if (!S.resourceHud || FishHudEditor.isOpen()) return false
+        val sc = S.resourceHudScale
+        val lx = (x - S.resourceHudX) / sc
+        val row = ((y - S.resourceHudY) / sc / 10).toInt() - 1
+        if (lx < 0 || y < S.resourceHudY || items().isEmpty()) return false
+        if (row == -1) {
+            val f = Minecraft.getInstance().font
+            val cx = f.width(TITLE) + 4
+            if (lx < cx || lx > cx + f.width(CLEAR)) return false
+            save(emptyMap())
+            return true
+        }
+        val r = rows().getOrNull(row) ?: return false
+        if (lx > Minecraft.getInstance().font.width(r.second)) return false
+        if (r.first == RecipeViewer.COIN) return true
+        fishmod.features.hud.SkyItemList.openMarket(r.first)
+        return true
+    }
+
     private fun draw(ctx: GuiGraphicsExtractor, l: List<String>) {
         val f = Minecraft.getInstance().font
-        ctx.text(f, Component.literal("Resources"), 0, 0, S.resourceHudTitleColor, true)
+        ctx.text(f, Component.literal(TITLE), 0, 0, S.resourceHudTitleColor, true)
+        ctx.text(f, Component.literal(CLEAR), f.width(TITLE) + 4, 0, -1, true)
         l.forEachIndexed { i, s -> ctx.text(f, Component.literal(s), 0, (i + 1) * 10, S.resourceHudColor, true) }
     }
 
     private fun render(ctx: GuiGraphicsExtractor) {
-        if (!S.resourceHud) return
+        if (!S.resourceHud || Minecraft.getInstance().curScreen !is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>) return
         val l = lines()
         if (l.isEmpty()) return
         val sc = S.resourceHudScale.toFloat()
