@@ -37,7 +37,8 @@ class InventoryButtonEditScreen(private val b: InvButton, private val parent: Sc
     private var deleted = false
 
     private val pw = 220
-    private val ph = 196
+    private val ph = 220
+    private var binding = false
     private val pad = 12
     private val fh = 18
     private val side = 30
@@ -161,6 +162,13 @@ class InventoryButtonEditScreen(private val b: InvButton, private val parent: Sc
         if (inside("smaller", mx, my) || inside("bigger", mx, my)) tip = "Button size (10-40)"
         toggle("showName", "Show name", px + pad + 66, ry, iw - 66, b.showName, mx, my)
         if (inside("showName", mx, my)) tip = "Draw the name next to the button"
+        val keyLabel = when {
+            binding -> "Press a key..."
+            b.key == com.mojang.blaze3d.platform.InputConstants.UNKNOWN.value -> "Keybind: none"
+            else -> "Keybind: " + com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(b.key).displayName.string
+        }
+        btn("key", keyLabel, px + pad, ry + fh + 6, iw, fh, mx, my)
+        if (inside("key", mx, my)) tip = "Runs the command in game or in your inventory\nClick, then press a key (Esc or Backspace clears)"
 
         val by = py + ph - pad - 20
         btn("delete", "Delete", px + pad, by, 60, 20, mx, my, danger = true)
@@ -180,6 +188,7 @@ class InventoryButtonEditScreen(private val b: InvButton, private val parent: Sc
             inside("smaller", mx, my) -> b.size = (b.size - 2).coerceAtLeast(10)
             inside("bigger", mx, my) -> b.size = (b.size + 2).coerceAtMost(40)
             inside("showName", mx, my) -> b.showName = !b.showName
+            inside("key", mx, my) -> binding = !binding
             inside("held", mx, my) -> {
                 val held = Minecraft.getInstance().player?.mainHandItem
                 if (held != null && !held.isEmpty) fields[2].box.value = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.item).toString()
@@ -198,6 +207,14 @@ class InventoryButtonEditScreen(private val b: InvButton, private val parent: Sc
     }
 
     override fun keyPressed(input: KeyEvent): Boolean {
+        if (binding) {
+            binding = false
+            b.key = when (input.key()) {
+                GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_BACKSPACE -> com.mojang.blaze3d.platform.InputConstants.UNKNOWN.value
+                else -> input.key()
+            }
+            return true
+        }
         when (input.key()) {
             GLFW.GLFW_KEY_ESCAPE -> return super.keyPressed(input)
             GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> { onClose(); return true }
@@ -208,6 +225,7 @@ class InventoryButtonEditScreen(private val b: InvButton, private val parent: Sc
     }
 
     override fun charTyped(input: CharacterEvent): Boolean {
+        if (binding) return true
         fields[focused].box.charTyped(input)
         return true
     }

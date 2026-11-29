@@ -27,6 +27,7 @@ class InvButton(
     var icon: String = "",
     var color: Int = 0xC0202428.toInt(),
     var showName: Boolean = true,
+    var key: Int = InputConstants.UNKNOWN.value,
 ) {
     @Transient private var iconKey: String? = null
     @Transient private var iconStack: ItemStack = ItemStack.EMPTY
@@ -118,6 +119,28 @@ object InvShortcutButtons {
     }
 
     private fun carried(): ItemStack = Minecraft.getInstance().player?.containerMenu?.carried ?: ItemStack.EMPTY
+
+    private val held = HashSet<Int>()
+
+    fun init() {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
+            try {
+                if (!on() || mc.player == null) { held.clear(); return@register }
+                load()
+                val s = mc.curScreen
+                val free = s == null || (s is net.minecraft.client.gui.screens.inventory.InventoryScreen && !editMode)
+                for (b in buttons) {
+                    if (b.key == InputConstants.UNKNOWN.value) continue
+                    val down = fishmod.compat.GLFW.keyDown(mc.window, b.key)
+                    if (!down) { held.remove(b.key); continue }
+                    if (!held.add(b.key) || !free || b.command.isBlank()) continue
+                    FishUtil.executeCommand(b.command)
+                }
+            } catch (e: Exception) {
+                FishDiag.fail("InvShortcutButtons.4", "inventory button keybind failed", e)
+            }
+        }
+    }
 
     @JvmStatic
     fun on(): Boolean = InvButtonSettings.enableInventoryButtons && !fishmod.compat.BladeCompat.active

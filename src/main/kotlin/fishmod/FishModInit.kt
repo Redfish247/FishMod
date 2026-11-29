@@ -483,7 +483,8 @@ class FishModInit : ClientModInitializer {
         FishDiag.guard("FishModInit.35", "MayorApi.init() failed") { MayorApi.init() }
         FishDiag.guard("FishModInit.36", "fishmod.features.hud.FireFreezeTimer.init() failed") { fishmod.features.hud.FireFreezeTimer.init() }
         FishDiag.guard("FishModInit.37", "fishmod.features.hud.LoadoutTitle.init() failed") { fishmod.features.hud.LoadoutTitle.init() }
-        FishDiag.guard("FishModInit.38", "fishmod.features.general.AutoSprint.init() failed") { fishmod.features.general.AutoSprint.init() }
+        FishDiag.guard("FishModInit.38b", "fishmod.features.general.InvShortcutButtons.init() failed") { fishmod.features.general.InvShortcutButtons.init() }
+        FishDiag.guard("FishModInit.38","fishmod.features.general.AutoSprint.init() failed") { fishmod.features.general.AutoSprint.init() }
         FishDiag.guard("FishModInit.39", "fishmod.features.dungeon.PartyWarpTimer.init() failed") { fishmod.features.dungeon.PartyWarpTimer.init() }
         FishDiag.guard("FishModInit.40x", "DungeonExtras.init() failed") { fishmod.features.dungeon.DungeonExtras.init() }
         FishDiag.guard("FishModInit.40m", "DungeonMilestoneHud.init() failed") { fishmod.features.dungeon.DungeonMilestoneHud.init() }
