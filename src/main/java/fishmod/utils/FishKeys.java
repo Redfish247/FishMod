@@ -49,6 +49,8 @@ public class FishKeys {
 
     public static KeyMapping zoom;
 
+    public static KeyMapping missingEnchants;
+
     private static final Path KEYBIND_BACKUP_FILE = Paths.get(fishmod.utils.config.FishPaths.CONFIG_PATH + "keybinds.txt");
     private static final Map<String, KeyMapping> TRACKED = new LinkedHashMap<>();
     private static final Map<String, String> lastKnown = new LinkedHashMap<>();
@@ -190,6 +192,13 @@ public class FishKeys {
                 GLFW.GLFW_KEY_C,
                 category));
         TRACKED.put("zoom", zoom);
+
+        missingEnchants = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "Show Missing Enchants (Hold)",
+                fishmod.compat.GLFW.KEYSYM,
+                GLFW.GLFW_KEY_LEFT_CONTROL,
+                category));
+        TRACKED.put("missing_enchants", missingEnchants);
 
         restoreKeybindBackup();
 

@@ -136,6 +136,7 @@ object ExtrasSettings {
     @ConfigValue @JvmField var teleportPadNames: Boolean = false
     @ConfigValue @JvmField var hoppityEggWaypoints: Boolean = false
     @ConfigValue @JvmField var stackingEnchantTooltip: Boolean = false
+    @ConfigValue @JvmField var missingEnchantTooltip: Boolean = false
     @ConfigValue @JvmField var jerryHighlight: Boolean = false
     @ConfigValue @JvmField var reindrakeAlert: Boolean = false
     @ConfigValue @JvmField var carnivalShootout: Boolean = false

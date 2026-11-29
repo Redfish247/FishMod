@@ -18,6 +18,7 @@ import fishmod.features.events.HoppityEggWaypoints
 import fishmod.features.events.JerryHighlight
 import fishmod.features.events.StrayRabbitAlert
 import fishmod.features.inventory.BackpackPreview
+import fishmod.features.inventory.MissingEnchantTooltip
 import fishmod.features.inventory.StackingEnchantTooltip
 
 import fishmod.utils.debug.FishDiag
@@ -51,6 +52,7 @@ object Extras {
         FishDiag.guard("Extras.22", "HoppityEggWaypoints.init failed") { HoppityEggWaypoints.init() }
         FishDiag.guard("Extras.23", "HubWarpMap.init failed") { HubWarpMap.init() }
         FishDiag.guard("Extras.24", "StackingEnchantTooltip.init failed") { StackingEnchantTooltip.init() }
+        FishDiag.guard("Extras.24b", "MissingEnchantTooltip.init failed") { MissingEnchantTooltip.init() }
         FishDiag.guard("Extras.25", "JerryHighlight.init failed") { JerryHighlight.init() }
         FishDiag.guard("Extras.26", "CarnivalShootout.init failed") { CarnivalShootout.init() }
         FishDiag.guard("Extras.27", "StrayRabbitAlert.init failed") { StrayRabbitAlert.init() }
