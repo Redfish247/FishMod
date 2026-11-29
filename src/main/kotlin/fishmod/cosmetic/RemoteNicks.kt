@@ -54,6 +54,9 @@ object RemoteNicks {
         RemoteSync.forceSync()
     }
 
+    private fun isHidden(name: String): Boolean =
+        fishmod.utils.config.values.FishSettings.hiddenNicks.split(',').any { it.trim().equals(name, ignoreCase = true) }
+
     @JvmStatic
     fun clearAll() {
         version++
@@ -70,7 +73,7 @@ object RemoteNicks {
         val now = System.currentTimeMillis()
         var newlyResolved = false
         for ((uuid, name) in uuidToName) {
-            val raw = nicks[uuid]
+            val raw = nicks[uuid]?.takeUnless { isHidden(name) }
             if (raw != null && raw.isNotEmpty()) {
                 val styled = FishDiag.guard("RemoteNicks.2", "remote nick parse failed for $name") { NickState.parse(ProfanityFilter.censorIncoming(raw)) } ?: continue
                 val prev = styledByName.put(name, styled)
@@ -150,7 +153,7 @@ object RemoteNicks {
     private fun fetchOne(name: String, uuid: String) {
         HypixelApi.fetchNicks(setOf(uuid)) { nicks ->
             inFlight.remove(name)
-            val raw = nicks[uuid]
+            val raw = nicks[uuid]?.takeUnless { isHidden(name) }
             if (raw != null && raw.isNotEmpty()) {
                 val styled = FishDiag.guard("RemoteNicks.3", "remote nick parse failed for $name") { NickState.parse(ProfanityFilter.censorIncoming(raw)) } ?: return@fetchNicks
                 val prev = styledByName.put(name, styled)
