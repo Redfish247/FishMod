@@ -129,7 +129,7 @@ object AchHooks {
                 AchStore.max("fish.golden", 1)
                 if (java.time.LocalTime.now().hour < 5) AchStore.max("secret.midnightGolden", 1)
             }
-            if (s.contains("Plhlegblast")) AchStore.max("fish.plhleg", 1)
+            if (s.startsWith("WOAH! A Plhlegblast appeared")) AchStore.max("fish.plhleg", 1)
         }
         if (s == MORT_START) {
             resetRun()
