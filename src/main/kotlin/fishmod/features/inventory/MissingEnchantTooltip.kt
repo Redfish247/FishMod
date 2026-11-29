@@ -24,6 +24,8 @@ object MissingEnchantTooltip {
         "AXE" to "efficiency absorb",
     ).map { (t, s) -> t to s.split(' ').map { it.split(',') } }
 
+    private val RARITY = Regex("\\b(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE)\\b")
+
     private fun pretty(id: String) = id.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercaseChar) }
 
     private fun held(): Boolean {
@@ -37,8 +39,10 @@ object MissingEnchantTooltip {
             if (!S.missingEnchantTooltip) return@ItemTooltipCallback
             try {
                 val tag = stack.fishmodCustomDataTag() ?: return@ItemTooltipCallback
-                val typeLine = lines.lastOrNull { it.string.isNotBlank() }?.string?.uppercase() ?: return@ItemTooltipCallback
-                val groups = TYPES.firstOrNull { typeLine.endsWith(it.first) }?.second ?: return@ItemTooltipCallback
+                val groups = lines.asReversed().firstNotNullOfOrNull { line ->
+                    val s = line.string.trim().uppercase()
+                    if (RARITY.containsMatchIn(s)) TYPES.firstOrNull { s.endsWith(it.first) }?.second else null
+                } ?: return@ItemTooltipCallback
                 if (!held()) {
                     lines.add(Component.literal("§8Hold " + FishKeys.missingEnchants!!.translatedKeyMessage.string + " for missing enchants"))
                     return@ItemTooltipCallback
