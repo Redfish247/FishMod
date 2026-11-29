@@ -19,6 +19,7 @@ object PrecisionMining {
 
     fun init() {
         FishEvents.particle.register { packet ->
+            if (S.miningPrecision) fishmod.utils.debug.FishTrace.log("mining") { "particle ${packet.particle.type} at ${packet.x} ${packet.y} ${packet.z}" }
             if (S.miningPrecision && packet.particle.type === ParticleTypes.CRIT) {
                 val p = Vec3(packet.x, packet.y, packet.z)
                 val pp = Minecraft.getInstance().player

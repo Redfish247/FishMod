@@ -104,7 +104,7 @@ object MiningSettings {
     @ConfigValue @JvmField var miningCommHudScale: Double = 1.0
 
     @ConfigValue @JvmField var miningPrecision: Boolean = false
-    @ConfigValue @JvmField var miningPrecisionColor: Int = 0xFF8B5A2B.toInt()
+    @ConfigValue @JvmField var miningPrecisionColor: Int = 0xFFFF5555.toInt()
     @ConfigValue @JvmField var miningPrecisionLookColor: Int = 0xFF55FF55.toInt()
     @ConfigValue @JvmField var miningPrecisionOpacity: Int = 40
     @ConfigValue @JvmField var miningChests: Boolean = false
