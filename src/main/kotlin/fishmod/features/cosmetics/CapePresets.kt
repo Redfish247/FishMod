@@ -22,7 +22,7 @@ object CapePresets {
         val c = x / 4
         val r = y / 6
         val f = (t * 16).toInt()
-        val rows = 24
+        val rows = 32
         val speed = 1 + (hash(c, 0, 1) and 1)
         val head = (hash(c, 0, 2).and(0xFFFF) + f * speed * rows / 16) % rows
         val d = ((head - r) % rows + rows) % rows
@@ -30,17 +30,17 @@ object CapePresets {
         val gy = y % 6
         val bg = 0xFF020A03.toInt()
         if (gx == 3 || gy == 5) return bg
-        val on = hash(c, r, if (d < 8) f / 2 else 0) ushr (gy * 3 + gx) and 1 == 1
+        val on = hash(c, r, f / 2) ushr (gy * 3 + gx) and 1 == 1
         if (!on) return bg
         return when {
             d == 0 -> 0xFFD8FFD8.toInt()
-            d < 8 -> mix(0xFF0B4A14.toInt(), 0xFF2CFF5A.toInt(), 1f - d / 8f)
-            else -> 0xFF07240C.toInt()
+            d < 5 -> mix(0xFF06280B.toInt(), 0xFF2CFF5A.toInt(), 1f - d / 5f)
+            else -> bg
         }
     }
 
     private val ALL = linkedMapOf(
-        "Matrix (animated)" to Preset(16, 3, ::matrix),
+        "Matrix (animated)" to Preset(16, 5, ::matrix),
         "Ocean" to Preset(1) { _, y, _ -> mix(0xFF0B3D91.toInt(), 0xFF3FD0E0.toInt(), y / 17f) },
         "Sunset" to Preset(1) { _, y, _ -> mix(0xFFFF8A3D.toInt(), 0xFF5B2A86.toInt(), y / 17f) },
         "Checker" to Preset(1) { x, y, _ -> if ((x / 2 + y / 2) % 2 == 0) 0xFF111111.toInt() else 0xFFEEEEEE.toInt() },
