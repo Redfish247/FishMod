@@ -1340,25 +1340,25 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         run {
             val f = Feature("Custom Cape", "customCapeEnabled")
             f.sub.add(SubcategoryHeader("Wear your own cape; other FishMod users see it"))
-            f.sub.add(ButtonSetting("Draw Cape", "Spin the cape in 3D and paint every side, edges included") {
+            f.sub.add(ButtonSetting("Draw Cape", "Spin the cape in 3D and paint every side, edges included", "Draw", Runnable {
                 FishDiag.guard("FishModScreen.capeEditor", "open cape editor failed") { fishmod.features.cosmetics.CustomCape.openEditor() }
-            })
+            }))
             f.sub.add(DropdownSetting("Cape Image", "PNGs from the cape folder. 2:1 = full cape texture, any other shape fills the back", fishmod.features.cosmetics.CustomCape.imageNames().toTypedArray(),
                 { if (FishSettings.capeImage in fishmod.features.cosmetics.CustomCape.imageNames()) FishSettings.capeImage else fishmod.features.cosmetics.CustomCape.DRAWN },
                 { v -> FishSettings.capeImage = v; fishmod.features.cosmetics.CustomCape.useImage(v) },
                 refreshValues = { fishmod.features.cosmetics.CustomCape.imageNames().toTypedArray() }))
-            f.sub.add(ButtonSetting("Save Cape", "Keep a copy of your current cape in Cape Image") {
+            f.sub.add(ButtonSetting("Save Cape", "Keep a copy of your current cape in Cape Image", "Save", Runnable {
                 fishmod.features.cosmetics.CustomCape.saveCurrent()
-            })
-            f.sub.add(ButtonSetting("Copy Cape Code", "Copy your cape as text to send to a friend") {
+            }))
+            f.sub.add(ButtonSetting("Copy Cape Code", "Copy your cape as text to send to a friend", "Copy", Runnable {
                 fishmod.features.cosmetics.CustomCape.copyShareCode()
-            })
-            f.sub.add(ButtonSetting("Paste Cape Code", "Wear a cape from a code a friend sent you") {
+            }))
+            f.sub.add(ButtonSetting("Paste Cape Code", "Wear a cape from a code a friend sent you", "Paste", Runnable {
                 fishmod.features.cosmetics.CustomCape.pasteShareCode()
-            })
-            f.sub.add(ButtonSetting("Open Cape Folder", "Drop PNGs here, then pick them in Cape Image") {
+            }))
+            f.sub.add(ButtonSetting("Open Cape Folder", "Drop PNGs here, then pick them in Cape Image", "Folder", Runnable {
                 FishDiag.guard("FishModScreen.capeFolder", "open cape folder failed") { fishmod.compat.GLFW.openUri(fishmod.features.cosmetics.CustomCape.folder().toUri()) }
-            })
+            }))
             f.sub.add(ToggleSetting("Show Others' Capes", "See other FishMod users' capes. Off: they are not downloaded or shown", "showOthersCapes"))
             cosmetics.features.add(f)
         }
