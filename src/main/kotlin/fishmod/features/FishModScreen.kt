@@ -5222,6 +5222,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "Cooldown Overlay" -> "Ability cooldowns on item slots"
                 "Pet HUD" -> "Show your active pet & level"
                 "Soulflow HUD" -> "Track your soulflow count"
+                "Inventory HUD" -> "Shows your inventory on screen"
                 "Deployables HUD" -> "Nearby flares and orbs with time left"
                 "Fire Freeze Timer" -> "Fire Freeze staff cooldown timer"
                 "Party Finder Join Stats" -> "Whisper or PF-join prints their MP/PB/Cata/Gear to chat — also /pfs [name]"
