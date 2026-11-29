@@ -650,7 +650,8 @@ object SkyItemList {
     @JvmStatic
     fun onScroll(mx: Double, my: Double, v: Double, screen: AbstractContainerScreen<*>): Boolean {
         if (!on() || hiddenFor(screen) || !built || !layout(screen) || !inPanel(mx, my)) return false
-        setPage(curPage() + if (v > 0) -1 else 1)
+        if (FishSettings.skyItemListSmoothScroll) scroll = (scroll + if (v > 0) -1 else 1).coerceIn(0, maxScroll())
+        else setPage(curPage() + if (v > 0) -1 else 1)
         return true
     }
 
