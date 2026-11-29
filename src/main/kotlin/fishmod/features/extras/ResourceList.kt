@@ -43,6 +43,10 @@ object ResourceList {
             val f = Minecraft.getInstance().font
             fishmod.features.HudExample(maxOf(f.width(TITLE) + 4 + f.width(CLEAR), l.maxOf { f.width(it) }), fishmod.features.HudPreview.textHeight(l.size + 1)) { ctx -> draw(ctx, l) }
         }
+        var tick = 0
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
+            if (S.resourceHud && ++tick % 10 == 0) try { scanSacks(mc) } catch (t: Throwable) { FishDiag.fail("ResourceList.5", "sack scan failed", t) }
+        }
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "resource_hud")) { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("ResourceList.1", "resource hud render failed", t) }
         }
@@ -96,13 +100,39 @@ object ResourceList {
 
     private fun craft(id: String) = RecipeViewer.recipesFor(id).firstOrNull { it.kind == "Crafting" || it.kind == "Forge" }
 
+    private val stored = Regex("Stored: ([\\d,]+)")
+
+    private fun sacks(): Map<String, Long> = S.resourceSacks.split(SEP).mapNotNull { l ->
+        val i = l.lastIndexOf('|')
+        if (i <= 0) null else l.substring(i + 1).toLongOrNull()?.let { l.substring(0, i) to it }
+    }.toMap()
+
+    private fun scanSacks(mc: Minecraft) {
+        val screen = mc.curScreen as? net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*> ?: return
+        if (!fishmod.utils.ScreenTitle.plain(screen).contains("Sack")) return
+        val m = sacks().toMutableMap()
+        var changed = false
+        for (slot in screen.menu.slots) {
+            if (slot.container === mc.player?.inventory) continue
+            val st = slot.item
+            if (st.isEmpty) continue
+            val lore = st.get(net.minecraft.core.component.DataComponents.LORE)?.lines() ?: continue
+            val n = lore.firstNotNullOfOrNull { stored.find(it.string)?.groupValues?.get(1)?.replace(",", "")?.toLongOrNull() } ?: continue
+            val id = ItemTools.getId(st) ?: fishmod.pv.neu.NeuRepoCache.idForDisplayName(st.hoverName.string) ?: continue
+            if (m[id] != n) { m[id] = n; changed = true }
+        }
+        if (!changed) return
+        S.resourceSacks = m.entries.joinToString(SEP) { "${it.key}|${it.value}" }
+        runCatching { FishConfig.manager.save() }.onFailure { FishDiag.fail("ResourceList.4", "saving sack counts failed", it) }
+    }
+
     private fun have(): Map<String, Long> {
-        val inv = Minecraft.getInstance().player?.inventory ?: return emptyMap()
-        val out = HashMap<String, Long>()
-        for (i in 0 until inv.containerSize) {
-            val s = inv.getItem(i)
+        val out = HashMap<String, Long>(sacks())
+        fun count(s: net.minecraft.world.item.ItemStack) {
             if (!s.isEmpty) ItemTools.getId(s)?.let { out.merge(it, s.count.toLong(), Long::plus) }
         }
+        Minecraft.getInstance().player?.inventory?.let { inv -> for (i in 0 until inv.containerSize) count(inv.getItem(i)) }
+        fishmod.features.inventory.StorageCache.view().values.forEach { it.stacks.forEach(::count) }
         return out
     }
 

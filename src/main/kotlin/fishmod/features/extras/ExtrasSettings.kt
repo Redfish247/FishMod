@@ -98,6 +98,7 @@ object ExtrasSettings {
     @ConfigValue @JvmField var resourceHud: Boolean = true
     @ConfigValue @JvmField var resourceItems: String = ""
     @ConfigValue @JvmField var resourceExpanded: String = ""
+    @ConfigValue @JvmField var resourceSacks: String = ""
     @ConfigValue @JvmField var resourceHudX: Int = 10
     @ConfigValue @JvmField var resourceHudY: Int = 200
     @ConfigValue @JvmField var resourceHudScale: Double = 1.0
