@@ -163,6 +163,7 @@ object MiningMenu {
         "Mining Profit Tracker" -> "Corpses, mining, fossils, nucleus and chest profit"
         "Mining Abilities" -> "Ready title, Pickobulus overlay, Maniac Miner, SkyMall"
         "Commissions" -> "Commission HUD, completed title and menu highlight"
+        "Precision Mining Helper" -> "Highlights the precision mining particle spot on the block you mine"
         "Powder Chest Overlay" -> "Boxes on treasure chests with a despawn timer, line to the closest"
         "Corpse Announcer" -> "Party chat once per corpse you see in a mineshaft"
         "Mineshaft Timer" -> "HUD with time spent in the current mineshaft"
