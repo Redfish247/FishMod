@@ -45,14 +45,24 @@ object StorageOverlay {
     private const val TITLE_SIZE = 8f
     private const val TEXT_SIZE = 7.5f
 
-    private val MENU_BG get() = FishSettings.storageColPanel
-    private val MENU_BORDER get() = FishSettings.storageColPanelBorder
-    private val CARD_BG get() = FishSettings.storageColCard
-    private val CARD_BORDER get() = FishSettings.storageColCardBorder
+    val THEMES = linkedMapOf(
+        "Dark" to intArrayOf(0xFF18181B.toInt(), 0xFF3D3D3D.toInt(), 0xFF232323.toInt(), 0xFF313131.toInt(), 0xFF1E1E1E.toInt(), 0xFF383838.toInt()),
+        "Darker" to intArrayOf(0xFF0E0E10.toInt(), 0xFF2A2A2A.toInt(), 0xFF161618.toInt(), 0xFF242424.toInt(), 0xFF121214.toInt(), 0xFF2A2A2A.toInt()),
+        "Midnight" to intArrayOf(0xFF0F1220.toInt(), 0xFF2E3550.toInt(), 0xFF171B2E.toInt(), 0xFF262C45.toInt(), 0xFF131726.toInt(), 0xFF2A3150.toInt()),
+        "Slate" to intArrayOf(0xFF22262B.toInt(), 0xFF454C55.toInt(), 0xFF2C3138.toInt(), 0xFF3A414A.toInt(), 0xFF262A30.toInt(), 0xFF424952.toInt()),
+        "Moss" to intArrayOf(0xFF151A15.toInt(), 0xFF35402F.toInt(), 0xFF1D241D.toInt(), 0xFF2C3629.toInt(), 0xFF181E18.toInt(), 0xFF323D2E.toInt()),
+        "Wine" to intArrayOf(0xFF1C1215.toInt(), 0xFF46303A.toInt(), 0xFF261A1E.toInt(), 0xFF38262D.toInt(), 0xFF201519.toInt(), 0xFF3F2A33.toInt()),
+    )
+    private fun themeCol(i: Int, custom: Int) = THEMES[FishSettings.storageTheme]?.get(i) ?: custom
+    private val MENU_BG get() = themeCol(0, FishSettings.storageColPanel)
+    private val MENU_BORDER get() = themeCol(1, FishSettings.storageColPanelBorder)
+    private val CARD_BG get() = themeCol(2, FishSettings.storageColCard)
+    private val CARD_BORDER get() = themeCol(3, FishSettings.storageColCardBorder)
+    private val SELECTED get() = FishSettings.storageColSelected
     private const val CARD_BORDER_HOVER = 0xFF4B4B4B.toInt()
     private const val SLOT_BG = 0xC8333333.toInt()
-    private val SLOT_CELL_BG get() = FishSettings.storageColSlot
-    private val SLOT_CELL_BORDER get() = FishSettings.storageColSlotBorder
+    private val SLOT_CELL_BG get() = themeCol(4, FishSettings.storageColSlot)
+    private val SLOT_CELL_BORDER get() = themeCol(5, FishSettings.storageColSlotBorder)
     private const val FIELD_BG = 0xFF121215.toInt()
     private const val SCROLL_BG = 0xB41F1F1F.toInt()
     private const val SCROLL_KNOB = 0xFF797979.toInt()
@@ -487,7 +497,7 @@ object StorageOverlay {
             val x = scrollPanelX + (i % perRow) * (JUMP_W + JUMP_GAP)
             val y = y0 + (i / perRow) * (JUMP_H + JUMP_GAP)
             val hot = inRect(smx, smy, x, y, JUMP_W, JUMP_H)
-            val edge = if (page == active) ACCENT else if (hot) CARD_BORDER_HOVER else CARD_BORDER
+            val edge = if (page == active) SELECTED else if (hot) CARD_BORDER_HOVER else CARD_BORDER
             UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), JUMP_W.toFloat(), JUMP_H.toFloat(), 2f, 1f, if (hot) SLOT_CELL_BORDER else CARD_BG, edge)
             val label = jumpLabel(page)
             val tw = UiRecorder.textWidth(label, SEARCH_SIZE)
@@ -604,11 +614,10 @@ object StorageOverlay {
 
         rect(ctx, x + 1, y + 1, CARD_W - 2, cardH - 2, CARD_BG)
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, 2f, 0, CARD_BG)
-        val edge = if (isActive) ACCENT else if (hot) CARD_BORDER_HOVER else CARD_BORDER
+        val edge = if (isActive) SELECTED else if (hot) CARD_BORDER_HOVER else CARD_BORDER
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, if (isActive) 1.5f else 1f, 0, edge)
         val titleY = y + 2 + (GRID_TOP - 2 - TITLE_SIZE) / 2f
         if (renaming == page) drawRenameField(x + 3, y + 2, CARD_W - 6, GRID_TOP - 2)
-        else if (isActive) UiRecorder.textBold(displayName(page), x + 5f, titleY, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
         else UiRecorder.text(displayName(page), x + 5f, titleY, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
 
         drawSlotGrid(ctx, x + 2, slotsY, rows)

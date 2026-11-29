@@ -498,12 +498,17 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Keep Search","Keep the search text when the overlay reopens (off also clears it when switching pages)", "storageKeepSearch"))
             f.sub.add(ToggleSetting("Autofocus Search", "Focus the search bar when the overlay opens", "storageAutoFocusSearch"))
             f.sub.add(ToggleSetting("Page Jump Bar", "Row of page buttons under the header: click to open and scroll to that page. Double-click a page title to rename it (Enter saves, Esc cancels, empty resets)", "storageJumpBar"))
-            f.sub.add(ColorPickerSetting("Panel Color", "", "storageColPanel"))
-            f.sub.add(ColorPickerSetting("Panel Border", "", "storageColPanelBorder"))
-            f.sub.add(ColorPickerSetting("Page Color", "", "storageColCard"))
-            f.sub.add(ColorPickerSetting("Page Border", "", "storageColCardBorder"))
-            f.sub.add(ColorPickerSetting("Slot Color", "", "storageColSlot"))
-            f.sub.add(ColorPickerSetting("Slot Grid", "", "storageColSlotBorder"))
+            f.sub.add(DropdownSetting("Theme", "Colour preset for the overlay. Custom = pick each colour", (fishmod.features.inventory.StorageOverlay.THEMES.keys + "Custom").toTypedArray(),
+                { FishSettings.storageTheme },
+                { v -> FishSettings.storageTheme = v }))
+            val custom = { FishSettings.storageTheme == "Custom" }
+            f.sub.add(ColorPickerSetting("Panel Color", "", "storageColPanel").gatedBy(custom))
+            f.sub.add(ColorPickerSetting("Panel Border", "", "storageColPanelBorder").gatedBy(custom))
+            f.sub.add(ColorPickerSetting("Page Color", "", "storageColCard").gatedBy(custom))
+            f.sub.add(ColorPickerSetting("Page Border", "", "storageColCardBorder").gatedBy(custom))
+            f.sub.add(ColorPickerSetting("Slot Color", "", "storageColSlot").gatedBy(custom))
+            f.sub.add(ColorPickerSetting("Slot Grid", "", "storageColSlotBorder").gatedBy(custom))
+            f.sub.add(ColorPickerSetting("Selected Page", "Border colour of the open page", "storageColSelected"))
             f.sub.add(ColorPickerSetting("Search Highlight", "", "storageColSearch"))
             f.sub.add(ToggleSetting("Hide Non-Matching Pages","While searching", "storageHideNonMatching"))
             invStorage.features.add(f)
