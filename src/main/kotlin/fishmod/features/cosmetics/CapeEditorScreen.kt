@@ -28,13 +28,11 @@ class CapeEditorScreen(
     private class Texel(val tex: Int, val p: FloatArray, val u: FloatArray, val v: FloatArray, val n: FloatArray)
 
     private companion object {
-        const val P = 8
-        const val S = 6f
-        const val COLS = 22
-        const val ROWS = 17
-        const val NET_W = COLS * P + 9
-        const val NET_H = ROWS * P + 3
-        const val PREV_W = 110
+        val FACES = arrayOf(
+            intArrayOf(1, 1, 10, 16), intArrayOf(12, 1, 10, 16), intArrayOf(0, 1, 1, 16),
+            intArrayOf(11, 1, 1, 16), intArrayOf(1, 0, 10, 1), intArrayOf(11, 0, 10, 1),
+        )
+        val FACE_NAMES = listOf("Front", "Back", "Left", "Right", "Top", "Bottom")
         const val SW = 12
         const val SIDE_W = 60
         const val SCRIM = 0x99000000.toInt()
@@ -64,17 +62,14 @@ class CapeEditorScreen(
         }
         val BUTTONS = listOf("Clear", "Brush", "Fill", "Pick", "Done")
 
-        fun colX(c: Int) = c * P + when { c == 0 -> 0; c <= 10 -> 3; c == 11 -> 6; else -> 9 }
         fun faceOf(i: Int, k: Int): Int {
             val c = i % (W * k) / k
             return if (i / (W * k) / k == 0) (if (c <= 10) 0 else 1) else when { c == 0 -> 2; c <= 10 -> 3; c == 11 -> 4; else -> 5 }
         }
-        fun rowY(r: Int) = r * P + if (r == 0) 0 else 3
     }
 
     private var k = initialScale
     private var wk = W * k
-    private var cs = P / k
     private var px = initial.copyOf()
     private var texels = texels(k)
     private var onCape: Set<Int> = texels.mapTo(HashSet()) { it.tex }
@@ -84,19 +79,20 @@ class CapeEditorScreen(
     private var size = 1
     private var yaw = 0.6f
     private var pitch = -0.25f
-    private var zoom = 1f
-    private var ox = 0f
-    private var oy = 0f
+    private var face = 0
     private val history = ArrayDeque<IntArray>()
     private val pad = 12
-    private val panelW = NET_W + 8 + PREV_W + pad * 2
-    private val panelH = 38 + NET_H + 16 + SW * 2 + 10 + 18 + pad * 2
+    private var viewW = 160
+    private var viewH = 160
+    private var prevW = 128
+    private var panelW = 0
+    private var panelH = 0
     private var panelX = 0
     private var panelY = 0
     private val viewX get() = panelX + pad
     private val viewY get() = panelY + pad + 38
-    private val prevX get() = viewX + NET_W + 8
-    private val palY get() = viewY + NET_H + 16
+    private val prevX get() = viewX + viewW + 8
+    private val palY get() = viewY + viewH + 8
     private val btnY get() = palY + SW * 2 + 10
     private val sideX get() = viewX + 8 * (SW + 4) + 4
     private val btnGap = 4
@@ -107,6 +103,11 @@ class CapeEditorScreen(
     override fun init() {
         val vw = (this.width / UiScale.factor()).toInt()
         val vh = (this.height / UiScale.factor()).toInt()
+        viewH = (vh - 140).coerceIn(140, 360)
+        viewW = viewH
+        prevW = viewH * 4 / 5
+        panelW = viewW + 8 + prevW + pad * 2
+        panelH = 38 + viewH + 8 + SW * 2 + 10 + 18 + pad * 2
         panelX = (vw - panelW) / 2
         panelY = Math.max(8, (vh - panelH) / 2)
     }
@@ -124,45 +125,26 @@ class CapeEditorScreen(
         val old = px
         val ow = wk
         val ok = k
-        k = nk; wk = W * k; cs = P / k
+        k = nk; wk = W * k
         px = IntArray(wk * H * k) { i -> old[i / wk * ok / k * ow + i % wk * ok / k] }
         texels = texels(k)
         onCape = texels.mapTo(HashSet()) { it.tex }
         history.clear()
     }
 
-    private fun texX(tex: Int): Int {
-        val lc = tex % wk
-        val l = lc / k
-        return colX(if (tex / wk / k == 0 && l >= 11) l + 1 else l) + lc % k * cs
-    }
-
-    private fun texY(tex: Int): Int = rowY(tex / wk / k) + tex / wk % k * cs
-
-    private fun clampPan() {
-        ox = ox.coerceIn(0f, NET_W - NET_W / zoom)
-        oy = oy.coerceIn(0f, NET_H - NET_H / zoom)
-    }
-
-    private fun setZoom(nz: Float, mx: Int, my: Int) {
-        val nx = ox + (mx - viewX) / zoom
-        val ny = oy + (my - viewY) / zoom
-        zoom = nz
-        ox = nx - (mx - viewX) / zoom
-        oy = ny - (my - viewY) / zoom
-        clampPan()
-    }
+    private val cols get() = FACES[face][2] * k
+    private val rows get() = FACES[face][3] * k
+    private val cell get() = minOf(viewW.toFloat() / cols, viewH.toFloat() / rows)
+    private val faceX get() = viewX + (viewW - cols * cell) / 2
+    private val faceY get() = viewY + (viewH - rows * cell) / 2
+    private fun texAt(c: Int, r: Int) = (FACES[face][1] * k + r) * wk + FACES[face][0] * k + c
+    private fun tabW() = (viewW + 8 + prevW) / FACE_NAMES.size
 
     private fun cellAt(mx: Int, my: Int): Int? {
-        if (!ScreenTheme.inside(mx, my, viewX, viewY, NET_W, NET_H)) return null
-        val nx = (ox + (mx - viewX) / zoom).toInt()
-        val ny = (oy + (my - viewY) / zoom).toInt()
-        val c = (0 until COLS).firstOrNull { nx in colX(it) until colX(it) + P } ?: return null
-        val r = (0 until ROWS).firstOrNull { ny in rowY(it) until rowY(it) + P } ?: return null
-        val tc = if (r == 0 && c >= 12) c - 1 else if (r == 0 && c == 11) return null else c
-        val sc = (nx - colX(c)) / cs
-        val sr = (ny - rowY(r)) / cs
-        return ((r * k + sr) * wk + tc * k + sc).takeIf { it in onCape }
+        val c = ((mx - faceX) / cell).toInt()
+        val r = ((my - faceY) / cell).toInt()
+        if (mx < faceX || my < faceY || c >= cols || r >= rows) return null
+        return texAt(c, r)
     }
 
     private fun paintAt(mx: Int, my: Int): Boolean {
@@ -173,7 +155,7 @@ class CapeEditorScreen(
         for (dy in -r..r) for (dx in -r..r) {
             if (col + dx !in 0 until wk) continue
             val i = tex + dy * wk + dx
-            if (i in onCape) px[i] = c
+            if (i in onCape && faceOf(i, k) == faceOf(tex, k)) px[i] = c
         }
         return true
     }
@@ -198,8 +180,10 @@ class CapeEditorScreen(
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
         val mx = UiScale.vx(click.x())
         val my = UiScale.vx(click.y())
-        if (ScreenTheme.inside(mx, my, prevX, viewY, PREV_W, NET_H)) { mode = 3; return true }
-        if (click.button() == 2 && ScreenTheme.inside(mx, my, viewX, viewY, NET_W, NET_H)) { mode = 4; return true }
+        if (ScreenTheme.inside(mx, my, prevX, viewY, prevW, viewH)) { mode = 3; return true }
+        for (i in FACE_NAMES.indices) {
+            if (ScreenTheme.inside(mx, my, viewX + i * tabW(), viewY - 14, tabW() - 2, 11)) { face = i; return true }
+        }
         if (cellAt(mx, my) != null) {
             mode = if (click.button() == 1) 2 else 1
             if (tool != 3) snapshot()
@@ -232,23 +216,8 @@ class CapeEditorScreen(
             pitch = (pitch - (dragY / f).toFloat() * 0.03f).coerceIn(-1.5f, 1.5f)
             return true
         }
-        if (mode == 4) {
-            val f = UiScale.factor().toFloat()
-            ox -= (dragX / f).toFloat() / zoom
-            oy -= (dragY / f).toFloat() / zoom
-            clampPan()
-            return true
-        }
         if ((mode == 1 || mode == 2) && paintAt(UiScale.vx(click.x()), UiScale.vx(click.y()))) return true
         return super.mouseDragged(click, dragX, dragY)
-    }
-
-    override fun mouseScrolled(mouseX: Double, mouseY: Double, horizontal: Double, vertical: Double): Boolean {
-        val mx = UiScale.vx(mouseX)
-        val my = UiScale.vx(mouseY)
-        if (vertical == 0.0 || !ScreenTheme.inside(mx, my, viewX, viewY, NET_W, NET_H)) return super.mouseScrolled(mouseX, mouseY, horizontal, vertical)
-        setZoom((if (vertical > 0) zoom * 2 else zoom / 2).coerceIn(1f, 8f), mx, my)
-        return true
     }
 
     override fun keyPressed(input: KeyEvent): Boolean {
@@ -285,9 +254,9 @@ class CapeEditorScreen(
     }
 
     private fun drawPreview() {
-        val cx = prevX + PREV_W / 2f
-        val cy = viewY + NET_H / 2f
-        UiRecorder.fillRect(prevX.toFloat(), viewY.toFloat(), PREV_W.toFloat(), NET_H.toFloat(), 0xFF1B1B1B.toInt())
+        val cx = prevX + prevW / 2f
+        val cy = viewY + viewH / 2f
+        UiRecorder.fillRect(prevX.toFloat(), viewY.toFloat(), prevW.toFloat(), viewH.toFloat(), 0xFF1B1B1B.toInt())
         val shown = ArrayList<Triple<Texel, FloatArray, Float>>()
         for (t in texels) {
             val n = rot(t.n)
@@ -295,10 +264,11 @@ class CapeEditorScreen(
             shown.add(Triple(t, rot(t.p), 0.7f + 0.3f * -n[2]))
         }
         shown.sortByDescending { it.second[2] }
-        val h = S * 0.52f / k
+        val s = viewH / 23f
+        val h = s * 0.52f / k
         for ((t, p, light) in shown) {
             val u = rot(t.u); val v = rot(t.v)
-            val sx = cx + p[0] * S; val sy = cy + p[1] * S
+            val sx = cx + p[0] * s; val sy = cy + p[1] * s
             val ux = u[0] * h; val uy = u[1] * h; val vx = v[0] * h; val vy = v[1] * h
             UiRecorder.quad(sx - ux - vx, sy - uy - vy, sx + ux - vx, sy + uy - vy, sx + ux + vx, sy + uy + vy, sx - ux + vx, sy - uy + vy, shade(px[t.tex], light))
         }
@@ -310,25 +280,16 @@ class CapeEditorScreen(
         ScreenTheme.nPanel(panelX, panelY, panelX + panelW, panelY + panelH, 10, BG, BORDER)
         UiRecorder.fillRect((panelX + 10).toFloat(), panelY.toFloat(), (panelW - 20).toFloat(), 2f, ScreenTheme.ACCENT)
         UiRecorder.textBold("Draw Cape", (panelX + pad).toFloat(), (panelY + pad).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
-        UiRecorder.text("Left colour · Right erase · Scroll zoom · Middle-drag pan", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
+        UiRecorder.text("Pick a side · Left colour · Right erase · Drag the preview to spin", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
         val hover = cellAt(mx, my)
-        val maxX = ox + NET_W / zoom
-        val maxY = oy + NET_H / zoom
-        for (tex in onCape) {
-            val nx = texX(tex)
-            val ny = texY(tex)
-            if (nx < ox || ny < oy || nx + cs > maxX || ny + cs > maxY) continue
-            val c = if (tex == hover) color or 0xFF000000.toInt() else px[tex] or 0xFF000000.toInt()
-            UiRecorder.fillRect(viewX + (nx - ox) * zoom, viewY + (ny - oy) * zoom, cs * zoom, cs * zoom, c)
+        UiRecorder.fillRect(viewX.toFloat(), viewY.toFloat(), viewW.toFloat(), viewH.toFloat(), 0xFF1B1B1B.toInt())
+        val cz = cell
+        for (r in 0 until rows) for (c in 0 until cols) {
+            val tex = texAt(c, r)
+            val col = if (tex == hover) color or 0xFF000000.toInt() else px[tex] or 0xFF000000.toInt()
+            UiRecorder.fillRect(faceX + c * cz, faceY + r * cz, cz, cz, col)
         }
-        if (zoom == 1f) {
-            label("Top", 1, 10, viewY - 8)
-            label("Bottom", 12, 10, viewY - 8)
-            label("L", 0, 1, viewY + NET_H + 2)
-            label("Front", 1, 10, viewY + NET_H + 2)
-            label("R", 11, 1, viewY + NET_H + 2)
-            label("Back", 12, 10, viewY + NET_H + 2)
-        } else UiRecorder.text("${zoom.toInt()}x", (viewX + 2).toFloat(), (viewY + 2).toFloat(), 6f, ScreenTheme.SUBTEXT_COLOR)
+        for (i in FACE_NAMES.indices) button(FACE_NAMES[i], viewX + i * tabW(), viewY - 14, tabW() - 2, 11, mx, my, i == face)
         drawPreview()
         val pal = CrosshairEditorScreen.PALETTE
         for (k in pal.indices) {
@@ -341,11 +302,6 @@ class CapeEditorScreen(
         button("Size $size", sideX, palY + SW + 2, SIDE_W, SW, mx, my, false)
         button("Res ${k}x", sideX + SIDE_W + 4, palY, SIDE_W, SW, mx, my, false)
         for (i in BUTTONS.indices) button(BUTTONS[i], btnX(i), btnY, btnW, btnH, mx, my, i == tool)
-    }
-
-    private fun label(s: String, col: Int, cols: Int, y: Int) {
-        val mid = viewX + (colX(col) + colX(col + cols - 1) + P) / 2f
-        UiRecorder.text(s, mid - UiRecorder.textWidth(s, 6f) / 2f, y.toFloat(), 6f, ScreenTheme.SUBTEXT_COLOR)
     }
 
     private fun button(label: String, x: Int, y: Int, w: Int, h: Int, mx: Int, my: Int, active: Boolean) {
