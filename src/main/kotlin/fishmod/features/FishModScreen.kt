@@ -1354,6 +1354,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 { v -> FishSettings.capePresetColor = v; fishmod.features.cosmetics.CustomCape.recolorLater() }, 0xFF2CFF5A.toInt()).gatedBy { presetPicked() && FishSettings.capePresetRecolor })
             f.sub.add(ColorPickerSetting("Dark Color", "Color of the dark parts", { FishSettings.capePresetDark },
                 { v -> FishSettings.capePresetDark = v; fishmod.features.cosmetics.CustomCape.recolorLater() }, 0xFF020A03.toInt()).gatedBy { presetPicked() && FishSettings.capePresetRecolor })
+            f.sub.add(InputSetting("Save Name", "Name for the next Save Cape. Empty = Saved 1, Saved 2, ...", { fishmod.features.cosmetics.CustomCape.saveName }, { fishmod.features.cosmetics.CustomCape.saveName = it }))
             f.sub.add(ButtonSetting("Save Cape", "Keep a copy of your current cape in Cape Image", "Save", Runnable {
                 fishmod.features.cosmetics.CustomCape.saveCurrent()
             }))

@@ -40,7 +40,7 @@ object CapePresets {
     }
 
     private val ALL = linkedMapOf(
-        "Matrix (animated)" to Preset(16, 4, ::matrix),
+        "Matrix (animated)" to Preset(16, 3, ::matrix),
         "Ocean" to Preset(1) { _, y, _ -> mix(0xFF0B3D91.toInt(), 0xFF3FD0E0.toInt(), y / 17f) },
         "Sunset" to Preset(1) { _, y, _ -> mix(0xFFFF8A3D.toInt(), 0xFF5B2A86.toInt(), y / 17f) },
         "Checker" to Preset(1) { x, y, _ -> if ((x / 2 + y / 2) % 2 == 0) 0xFF111111.toInt() else 0xFFEEEEEE.toInt() },

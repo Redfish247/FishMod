@@ -136,6 +136,7 @@ object CustomCape {
     private fun reloadOwn() {
         val bytes = try { if (Files.exists(OWN)) Files.readAllBytes(OWN) else null } catch (e: Exception) { null }
         val frames = decode(bytes)
+        if (bytes != null && frames == null) FishUtil.addChatMessage(Component.literal("§c[Cape] cape.png is too big or the wrong shape (max 256 KB)"))
         Minecraft.getInstance().execute {
             try {
                 val old = ownIds
@@ -197,10 +198,15 @@ object CustomCape {
         return true
     }
 
+    @JvmField var saveName = ""
+
     @JvmStatic
     fun saveCurrent() {
         if (!Files.exists(OWN)) { FishUtil.addChatMessage(Component.literal("§c[Cape] Nothing to save yet")); return }
-        val name = (1..999).map { "Saved $it.png" }.first { !Files.exists(DIR.resolve(it)) }
+        val base = saveName.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().take(32)
+        val name = if (base.isEmpty()) (1..999).map { "Saved $it.png" }.first { !Files.exists(DIR.resolve(it)) }
+            else (listOf("$base.png") + (2..999).map { "$base $it.png" }).first { !Files.exists(DIR.resolve(it)) }
+        saveName = ""
         FishDiag.guard("CustomCape.7", "saving cape copy failed") {
             Files.copy(OWN, DIR.resolve(name))
             FishUtil.addChatMessage(Component.literal("§a[Cape] Saved as §f$name"))
