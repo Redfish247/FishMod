@@ -45,15 +45,14 @@ object StorageOverlay {
     private const val TITLE_SIZE = 8f
     private const val TEXT_SIZE = 7.5f
 
-    val THEMES = linkedMapOf(
-        "Gray" to intArrayOf(0xFF18181B.toInt(), 0xFF3D3D3D.toInt(), 0xFF232323.toInt(), 0xFF313131.toInt(), 0xFF1E1E1E.toInt(), 0xFF383838.toInt()),
-        "Black" to intArrayOf(0xFF0A0A0B.toInt(), 0xFF262626.toInt(), 0xFF111112.toInt(), 0xFF202020.toInt(), 0xFF0E0E0F.toInt(), 0xFF262626.toInt()),
-        "Blue" to intArrayOf(0xFF0F1424.toInt(), 0xFF2E3A5E.toInt(), 0xFF161D33.toInt(), 0xFF263256.toInt(), 0xFF121829.toInt(), 0xFF2A365A.toInt()),
-        "Green" to intArrayOf(0xFF111A13.toInt(), 0xFF2E4A33.toInt(), 0xFF18241A.toInt(), 0xFF284030.toInt(), 0xFF141E16.toInt(), 0xFF2C4632.toInt()),
-        "Red" to intArrayOf(0xFF1E1012.toInt(), 0xFF552C32.toInt(), 0xFF2A161A.toInt(), 0xFF46252B.toInt(), 0xFF221215.toInt(), 0xFF4E2930.toInt()),
-        "Purple" to intArrayOf(0xFF17111F.toInt(), 0xFF3F2E55.toInt(), 0xFF20182C.toInt(), 0xFF36284A.toInt(), 0xFF1A1424.toInt(), 0xFF3B2B50.toInt()),
-        "Orange" to intArrayOf(0xFF1E150D.toInt(), 0xFF56391E.toInt(), 0xFF2A1D12.toInt(), 0xFF473019.toInt(), 0xFF22180F.toInt(), 0xFF4F351C.toInt()),
-    )
+    private fun shade(c: Int, f: Float): Int {
+        fun ch(s: Int) = (12 + ((if (c and 0xFFFFFF == 0) 0x48 else (c shr s) and 0xFF) - 12) * f).toInt().coerceIn(0, 255) shl s
+        return (0xFF shl 24) or ch(16) or ch(8) or ch(0)
+    }
+    val THEMES: Map<String, IntArray> = fishmod.features.FishModScreen.ColorPickerSetting.PRESET_NAMES.indices.associate { i ->
+        val c = fishmod.features.FishModScreen.ColorPickerSetting.PRESET_ARGB[i]
+        fishmod.features.FishModScreen.ColorPickerSetting.PRESET_NAMES[i] to floatArrayOf(0.07f, 0.24f, 0.11f, 0.19f, 0.09f, 0.22f).map { shade(c, it) }.toIntArray()
+    }
     private fun themeCol(i: Int, custom: Int) = THEMES[FishSettings.storageTheme]?.get(i) ?: custom
     private val MENU_BG get() = themeCol(0, FishSettings.storageColPanel)
     private val MENU_BORDER get() = themeCol(1, FishSettings.storageColPanelBorder)

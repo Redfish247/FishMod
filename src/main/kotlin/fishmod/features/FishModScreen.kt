@@ -501,7 +501,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(DropdownSetting("Theme", "Colour preset for the overlay. Custom = pick each colour", (fishmod.features.inventory.StorageOverlay.THEMES.keys + "Custom").toTypedArray(),
                 { FishSettings.storageTheme },
                 { v -> FishSettings.storageTheme = v },
-                swatch = { fishmod.features.inventory.StorageOverlay.THEMES[it]?.get(1) ?: FishSettings.storageColPanelBorder }))
+                swatch = { n -> ColorPickerSetting.PRESET_ARGB.getOrNull(ColorPickerSetting.PRESET_NAMES.indexOf(n)) ?: FishSettings.storageColPanel }))
             val custom = { FishSettings.storageTheme == "Custom" }
             f.sub.add(ColorPickerSetting("Panel Color", "", "storageColPanel").gatedBy(custom))
             f.sub.add(ColorPickerSetting("Panel Border", "", "storageColPanelBorder").gatedBy(custom))
