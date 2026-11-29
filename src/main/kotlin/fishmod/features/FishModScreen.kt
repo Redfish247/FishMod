@@ -2323,7 +2323,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             end.features.add(Feature("Endstone Protector Stage", fishmod.features.slayer.EndAlertSettings::class.java, "protectorHud"))
             end.features.add(Feature("Endstone Protector Alert", fishmod.features.slayer.EndAlertSettings::class.java, "endstoneProtectorAlert"))
             end.features.add(Feature("Zealot / Dragon Counter", fishmod.features.slayer.EndAlertSettings::class.java, "zealotHud"))
-            general.features.add(Feature("Cocoon Overlay", fishmod.features.slayer.EndAlertSettings::class.java, "cocoonTimer"))
+            slayer.features.add(Feature("Cocoon Overlay", fishmod.features.slayer.EndAlertSettings::class.java, "cocoonTimer"))
             slayer.features.add(Feature("Summons Recall Alert", fishmod.features.slayer.EndAlertSettings::class.java, "summonsRecallAlert"))
             slayer.features.add(Feature("Broodmother Countdown", fishmod.features.slayer.EndAlertSettings::class.java, "broodmotherHud"))
             slayer.features.add(Feature("No Slayer Quest Warning", fishmod.features.slayer.EndAlertSettings::class.java, "noQuestWarning"))
@@ -2405,25 +2405,26 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
 
             val phases = Feature("Slayer QOL", "slayerQolEnabled")
             val ea0 = fishmod.features.slayer.EndAlertSettings::class.java
-            phases.sub.add(SubcategoryHeader("Voidgloom"))
-            phases.sub.add(ToggleSetting("Egg Sac Highlight", "Highlights Broodfather egg sacs", ea0, "eggSacHighlight"))
-            phases.sub.add(ToggleSetting("Egg Sac Hit Count", "Shows the hits/needed text above each Broodfather egg sac", ea0, "eggSacHits"))
-            phases.sub.add(ColorPickerSetting("Egg Sac Colour", "", { fishmod.features.slayer.EndAlertSettings.eggSacColor }, { v -> fishmod.features.slayer.EndAlertSettings.eggSacColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.eggSacHighlight })
-            phases.sub.add(ToggleSetting("Yang Glyph Tracer", "Line to Voidgloom Yang Glyphs", ea0, "yangGlyphTracer"))
-            phases.sub.add(ColorPickerSetting("Yang Glyph Colour", "", { fishmod.features.slayer.EndAlertSettings.yangGlyphColor }, { v -> fishmod.features.slayer.EndAlertSettings.yangGlyphColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.yangGlyphTracer })
-            phases.sub.add(SubcategoryHeader("Boss Stats"))
+            phases.sub.add(SubcategoryHeader("Your Boss"))
             phases.sub.add(ToggleSetting("Boss Stats HUD", "HUD with only your boss: name, health, DPS and time (drag with Edit HUD)", ea0, "bossHud"))
-            phases.sub.add(SubcategoryHeader("Slayer Spawn Box"))
             phases.sub.add(ToggleSetting("Slayer Spawn Box", "Box on your slayer boss while it lives, and on the spot where it is about to spawn (where the last slayer mob died). Only your own boss", ea0, "slayerBossBox"))
             phases.sub.add(ToggleSetting("Mark Spawn Point", "Box where the boss is about to spawn (on the mob you just killed); gone as soon as it spawns", ea0, "slayerBossBoxSpawnMark").gatedBy { fishmod.features.slayer.EndAlertSettings.slayerBossBox })
             phases.sub.add(ColorPickerSetting("Box Colour", "", { fishmod.features.slayer.EndAlertSettings.slayerBossBoxColor }, { v -> fishmod.features.slayer.EndAlertSettings.slayerBossBoxColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.slayerBossBox })
+            phases.sub.add(SubcategoryHeader("Tarantula (Broodfather)"))
+            phases.sub.add(ToggleSetting("Egg Sac Highlight", "Highlights Broodfather egg sacs", ea0, "eggSacHighlight"))
+            phases.sub.add(ToggleSetting("Egg Sac Hit Count", "Shows the hits/needed text above each Broodfather egg sac", ea0, "eggSacHits"))
+            phases.sub.add(ColorPickerSetting("Egg Sac Colour", "", { fishmod.features.slayer.EndAlertSettings.eggSacColor }, { v -> fishmod.features.slayer.EndAlertSettings.eggSacColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.eggSacHighlight })
+            phases.sub.add(SubcategoryHeader("Voidgloom"))
+            phases.sub.add(ToggleSetting("Yang Glyph Tracer", "Line to Voidgloom Yang Glyphs", ea0, "yangGlyphTracer"))
+            phases.sub.add(ColorPickerSetting("Yang Glyph Colour", "", { fishmod.features.slayer.EndAlertSettings.yangGlyphColor }, { v -> fishmod.features.slayer.EndAlertSettings.yangGlyphColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.yangGlyphTracer })
             phases.sub.add(SubcategoryHeader("Inferno Demonlord"))
             phases.sub.add(ToggleSetting("Dagger Attunement Box", "Box on the boss and its split demons in the color of the dagger you need (Ashen = gray, Auric = yellow, Spirit = white, Crystal = cyan). Only shows while an attunement is active", ea0, "attuneHighlight"))
             phases.sub.add(ToggleSetting("Hide Boss Model", "Hides the Inferno Demonlord blaze itself (only your boss, not other blazes). Attunement boxes and text stay", ea0, "hideInfernoBoss"))
-            phases.sub.add(SubcategoryHeader("Boss Phases"))
-            phases.sub.add(ToggleSetting("Boss Phases", "Attack and phase cues on slayer bosses", "slayerPhaseEnabled"))
-                        phases.sub.add(SubcategoryHeader("SkyHanni-style attack/phase cues on the boss — all 6 slayers"))
-            phases.sub.add(SubcategoryHeader("Voidgloom laser/hits/beacon · Inferno shield+dagger/fire pillar/pits · Bloodfiend twinclaws/steak/mania · Rev BOOM · Sven PUPS · Tara hatchlings"))
+            slayer.features.add(phases)
+            val ea = fishmod.features.slayer.EndAlertSettings::class.java
+            run {
+            val phases = Feature("Boss Phases", "slayerPhaseEnabled")
+            phases.sub.add(SubcategoryHeader("Attack and phase cues on your boss, all 6 slayers"))
             phases.sub.add(ToggleSetting("World Text", "Draw the cue as text above the boss", "slayerPhaseWorldText"))
             phases.sub.add(ToggleSetting("Through Walls", "Boss text stays visible behind blocks", "slayerPhaseThroughWalls"))
             phases.sub.add(SliderIntSetting("Text Scale %", "Size of the boss text", "slayerPhaseTextScale", 20, 150, 5))
@@ -2431,7 +2432,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             phases.sub.add(ToggleSetting("Health Phase Split", "Show the 1/3 · 2/3 phase fraction (Voidgloom / Inferno)", "slayerPhaseHealthSplit"))
             phases.sub.add(ToggleSetting("Bosses You Hit", "Also show phase/HP labels on slayer bosses you damage", "slayerPhaseHitBosses").gatedBy { FishSettings.slayerPhaseHealthSplit })
             phases.sub.add(ToggleSetting("Hide Boss Nametag", "Hide the vanilla HP nametag over slayer bosses", "slayerPhaseHideNametag"))
-            val ea = fishmod.features.slayer.EndAlertSettings::class.java
+            phases.sub.add(SubcategoryHeader("Per Boss"))
             phases.sub.add(ToggleSetting("Broodfather Egg Hits", "Egg sac hits left while the Broodfather shields", ea, "phaseEggHits"))
             phases.sub.add(ToggleSetting("Fire Pits Sound", "Play a sound when the Inferno Demonlord fire pits start (the title already shows)", ea, "phaseFirePitSound"))
             phases.sub.add(SoundSearchSetting("Sound", "Type to search every game sound",
@@ -2441,6 +2442,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             phases.sub.add(SliderDoubleSetting("Pitch", "", { fishmod.features.slayer.EndAlertSettings.phaseFirePitSoundPitch }, { v -> fishmod.features.slayer.EndAlertSettings.phaseFirePitSoundPitch = v }, 0.0, 2.0).gatedBy { fishmod.features.slayer.EndAlertSettings.phaseFirePitSound })
             phases.sub.add(ToggleSetting("Blaze Fire Pillar Alert", "Fire pillar countdown text + title (Inferno Demonlord)", ea, "phaseFirePillar"))
             slayer.features.add(phases)
+            }
             slayer.features.add(Feature("Summonings Display", ea, "summonsHud"))
             end.features.add(Feature("Dragon Profit Tracker", ea, "dragonTracker").also { it.sub.add(ButtonSetting("Reset", "", "Reset", Runnable { fishmod.features.end.DragonProfitTracker.reset() })) })
 
@@ -2521,7 +2523,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         order(dungeonTrackers, "Session Stats", "Loot Tracker", "Croesus Profit", "PB Pace", "Croesus Highlights")
         order(dungeonMap, "Dungeon Map", "Info HUD", "Door Highlight", "Score Messages")
         order(floor7, "Terminal Solver", "Simon Says", "Arrow Align", "Arrows Device", "Terminal Tracker", "Hide Terminal Titles", "Goldor Splits", "Gate Display", "Section Count", "Storm Over Alert", "Wither Highlight", "M7 Relics", "Relic Times", "Players Leaped", "Boss Tick Clocks", "Crystal Respawn", "Blood Solver", "Storm LB Waypoint", "M7 Lever Waypoints", "Veno Stack Count", "Relic Slot 9 Scroll Lock", "Wither Dragons")
-        order(slayer, "Slayer QOL", "Boss Timer", "Slayer Stats HUD", "Profit Tracker", "Spawn Progress HUD", "RNG Meter HUD", "Carry Tracker HUD", "Mini/Boss Spawn Alert", "Cocoon Alert", "Cocoon Overlay", "Miniboss Highlight", "Boss Damage Indicator", "Summons Recall Alert", "Summonings Display", "Broodmother Countdown", "No Slayer Quest Warning")
+        order(slayer, "Slayer QOL", "Boss Phases", "Boss Timer", "Miniboss Highlight", "Boss Damage Indicator", "Mini/Boss Spawn Alert", "Cocoon Alert", "Cocoon Overlay", "Summons Recall Alert", "No Slayer Quest Warning", "Profit Tracker", "Slayer Stats HUD", "Spawn Progress HUD", "RNG Meter HUD", "Carry Tracker HUD", "Summonings Display", "Broodmother Countdown")
         order(end, "Dragon Profit Tracker", "Zealot / Dragon Counter", "Superior Dragon Alert", "Endstone Protector Stage", "Endstone Protector Alert")
         order(visuals, "No Fog", "Classic Skyblock Items", "Animations", "Render Optimizer", "Block Overlay", "Item Rarity Background", "Time Changer", "Visual Effects", "Dark Mode", "Custom Water Colour", "Lava To Water", "Etherwarp Helper", "Corpse Highlight", "Ghost Box")
         order(cosmetics, "Player Customizer", "Nametag", "Badges", "Custom Crosshair", "Skyblock Level Colors", "Nametag Stats", "See Others' Items", "Force Others' Size")
@@ -2546,8 +2548,9 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             "Bosses & Relics" to listOf("storm", "wither", "necron", "goldor", "maxor", "relic", "rag", "lever", "veno"))
         groupBy(invStorage, "Storage" to listOf("storage", "backpack", "container", "wardrobe", "loadout"),
             "Slots & Clicks" to listOf("slot", "click", "bind", "lock"), "Inventory" to listOf("inventory", "equipment", "potion", "search", "level", "enchant"))
-        groupBy(slayer, "Slayer QOL" to listOf("qol"), "Timers & Trackers" to listOf("timer", "tracker", "profit", "stats", "carry", "best", "summon", "countdown"),
-            "Alerts" to listOf("alert", "warning", "spawn", "cocoon"), "Highlights" to listOf("highlight", "indicator", "names"))
+        groupBy(slayer, "Boss" to listOf("qol", "phases", "boss timer", "miniboss", "indicator"),
+            "Alerts" to listOf("alert", "warning", "cocoon"),
+            "Trackers & HUDs" to listOf("tracker", "stats", "progress", "rng", "summonings", "countdown"))
         columns.firstOrNull { it.name == "Fishing" }?.let { groupBy(it, "Alerts" to listOf("alert", "warning"),
             "Trackers & HUDs" to listOf("tracker", "hud", "timer", "count", "overlay", "bobbin", "lilypad"), "World & Creatures" to listOf("world", "hotspot", "wormhole", "creature", "trophy", "box", "totem")) }
         for (c in columns) { if (c === general) continue; val m = c.features.filter { it.name == "Waypoint Routes" }; c.features.removeAll(m); general.features.addAll(m) }
