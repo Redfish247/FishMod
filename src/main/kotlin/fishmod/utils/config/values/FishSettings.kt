@@ -26,6 +26,12 @@ object FishSettings {
     @ConfigValue @JvmField var soulflowMissingNotifier: Boolean = false
     @ConfigValue @JvmField var soulflowHudX: Int = 10
     @ConfigValue @JvmField var soulflowHudY: Int = 60
+    @ConfigValue @JvmField var inventoryHudEnabled: Boolean = false
+    @ConfigValue @JvmField var inventoryHudX: Int = 10
+    @ConfigValue @JvmField var inventoryHudY: Int = 120
+    @ConfigValue @JvmField var inventoryHudScale: Double = 1.0
+    @ConfigValue @JvmField var inventoryHudBgColor: Int = 0xFF000000.toInt()
+    @ConfigValue @JvmField var inventoryHudBgAlpha: Int = 50
     @ConfigValue @JvmField var deployablesHudEnabled: Boolean = false
     @ConfigValue @JvmField var deployablesHudX: Int = 10
     @ConfigValue @JvmField var deployablesHudY: Int = 90
