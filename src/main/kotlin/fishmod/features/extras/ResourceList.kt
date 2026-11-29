@@ -46,6 +46,7 @@ object ResourceList {
         var tick = 0
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
             if (S.resourceHud && ++tick % 10 == 0) try { scanSacks(mc) } catch (t: Throwable) { FishDiag.fail("ResourceList.5", "sack scan failed", t) }
+            if (S.resourceHud && tick % 1200 == 100 && S.resourceItems.isNotBlank()) apiSacks(mc)
         }
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "resource_hud")) { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("ResourceList.1", "resource hud render failed", t) }
@@ -108,6 +109,16 @@ object ResourceList {
         val i = l.lastIndexOf('|')
         if (i <= 0) null else l.substring(i + 1).toLongOrNull()?.let { l.substring(0, i) to it }
     }.toMap()
+
+    private fun apiSacks(mc: Minecraft) = fishmod.utils.HypixelApi.getLocalMember(mc) { member ->
+        val inv = member?.getAsJsonObject("inventory")
+        val sc = (inv?.get("sacks_counts") ?: member?.get("sacks_counts"))?.takeIf { it.isJsonObject }?.asJsonObject ?: return@getLocalMember
+        val m = sc.entrySet().mapNotNull { (k, v) -> runCatching { v.asLong }.getOrNull()?.takeIf { it > 0 }?.let { k to it } }
+        mc.execute {
+            S.resourceSacks = m.joinToString(SEP) { "${it.first}|${it.second}" }
+            runCatching { FishConfig.manager.save() }.onFailure { FishDiag.fail("ResourceList.6", "saving api sacks failed", it) }
+        }
+    }
 
     private fun scanSacks(mc: Minecraft) {
         val screen = mc.curScreen as? net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*> ?: return
