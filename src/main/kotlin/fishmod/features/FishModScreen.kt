@@ -92,6 +92,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
 
     private fun addEditHudButtons() {
         for (c in columns) for (f in c.features) {
+            if (f.name == "Inventory Buttons") continue
             val e = FishHudEditor.findEntry(f.name) ?: continue
             if (f.sub.any { it is ButtonSetting && it.name == "Edit HUD" }) continue
             f.sub.add(0, ButtonSetting("Edit HUD", "Move and resize this HUD on screen", "Edit HUD", Runnable {
