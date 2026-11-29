@@ -46,12 +46,13 @@ object StorageOverlay {
     private const val TEXT_SIZE = 7.5f
 
     val THEMES = linkedMapOf(
-        "Dark" to intArrayOf(0xFF18181B.toInt(), 0xFF3D3D3D.toInt(), 0xFF232323.toInt(), 0xFF313131.toInt(), 0xFF1E1E1E.toInt(), 0xFF383838.toInt()),
-        "Darker" to intArrayOf(0xFF0E0E10.toInt(), 0xFF2A2A2A.toInt(), 0xFF161618.toInt(), 0xFF242424.toInt(), 0xFF121214.toInt(), 0xFF2A2A2A.toInt()),
-        "Midnight" to intArrayOf(0xFF0F1220.toInt(), 0xFF2E3550.toInt(), 0xFF171B2E.toInt(), 0xFF262C45.toInt(), 0xFF131726.toInt(), 0xFF2A3150.toInt()),
-        "Slate" to intArrayOf(0xFF22262B.toInt(), 0xFF454C55.toInt(), 0xFF2C3138.toInt(), 0xFF3A414A.toInt(), 0xFF262A30.toInt(), 0xFF424952.toInt()),
-        "Moss" to intArrayOf(0xFF151A15.toInt(), 0xFF35402F.toInt(), 0xFF1D241D.toInt(), 0xFF2C3629.toInt(), 0xFF181E18.toInt(), 0xFF323D2E.toInt()),
-        "Wine" to intArrayOf(0xFF1C1215.toInt(), 0xFF46303A.toInt(), 0xFF261A1E.toInt(), 0xFF38262D.toInt(), 0xFF201519.toInt(), 0xFF3F2A33.toInt()),
+        "Gray" to intArrayOf(0xFF18181B.toInt(), 0xFF3D3D3D.toInt(), 0xFF232323.toInt(), 0xFF313131.toInt(), 0xFF1E1E1E.toInt(), 0xFF383838.toInt()),
+        "Black" to intArrayOf(0xFF0A0A0B.toInt(), 0xFF262626.toInt(), 0xFF111112.toInt(), 0xFF202020.toInt(), 0xFF0E0E0F.toInt(), 0xFF262626.toInt()),
+        "Blue" to intArrayOf(0xFF0F1424.toInt(), 0xFF2E3A5E.toInt(), 0xFF161D33.toInt(), 0xFF263256.toInt(), 0xFF121829.toInt(), 0xFF2A365A.toInt()),
+        "Green" to intArrayOf(0xFF111A13.toInt(), 0xFF2E4A33.toInt(), 0xFF18241A.toInt(), 0xFF284030.toInt(), 0xFF141E16.toInt(), 0xFF2C4632.toInt()),
+        "Red" to intArrayOf(0xFF1E1012.toInt(), 0xFF552C32.toInt(), 0xFF2A161A.toInt(), 0xFF46252B.toInt(), 0xFF221215.toInt(), 0xFF4E2930.toInt()),
+        "Purple" to intArrayOf(0xFF17111F.toInt(), 0xFF3F2E55.toInt(), 0xFF20182C.toInt(), 0xFF36284A.toInt(), 0xFF1A1424.toInt(), 0xFF3B2B50.toInt()),
+        "Orange" to intArrayOf(0xFF1E150D.toInt(), 0xFF56391E.toInt(), 0xFF2A1D12.toInt(), 0xFF473019.toInt(), 0xFF22180F.toInt(), 0xFF4F351C.toInt()),
     )
     private fun themeCol(i: Int, custom: Int) = THEMES[FishSettings.storageTheme]?.get(i) ?: custom
     private val MENU_BG get() = themeCol(0, FishSettings.storageColPanel)
