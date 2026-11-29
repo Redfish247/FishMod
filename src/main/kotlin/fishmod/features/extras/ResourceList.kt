@@ -182,7 +182,7 @@ object ResourceList {
 
     @JvmStatic
     fun onClick(click: MouseButtonEvent): Boolean {
-        if (!S.resourceHud || FishHudEditor.isOpen()) return false
+        if (!S.resourceHud || FishHudEditor.isOpen() || !shown()) return false
         val wasEditing = editing != null
         commit()
         val right = fishmod.compat.GLFW.btn(click) == GLFW.GLFW_MOUSE_BUTTON_RIGHT
@@ -250,8 +250,16 @@ object ResourceList {
         l.forEachIndexed { i, s -> ctx.text(f, Component.literal(s), 0, (i + 1) * 10, S.resourceHudColor, true) }
     }
 
+    private fun shown(): Boolean {
+        val s = Minecraft.getInstance().curScreen ?: return false
+        if (s is net.minecraft.client.gui.screens.inventory.InventoryScreen) return true
+        if (s !is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>) return false
+        val t = fishmod.utils.ScreenTitle.plain(s)
+        return t.contains("Bazaar") || t.contains("Auction")
+    }
+
     private fun render(ctx: GuiGraphicsExtractor) {
-        if (!S.resourceHud || Minecraft.getInstance().curScreen !is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>) {
+        if (!S.resourceHud || !shown()) {
             editing = null
             return
         }
