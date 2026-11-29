@@ -289,11 +289,12 @@ object MiningProfitTracker {
         val prev = invSnap
         invSnap = cur
         val chestOpen = now - lastChestMs <= 3000
-        if (prev == null || (now - lastBreakMs > 3000 && !chestOpen)) return
+        if (prev == null) return
+        val active = now - lastBreakMs <= 3000 || chestOpen
         val cat = if (chestOpen && lastChestMs >= lastBreakMs) Cat.CHEST else Cat.MINING
         for ((id, n) in cur) {
             val d = (n - (prev[id] ?: 0)).toLong()
-            if (d <= 0 || (id.startsWith("ENCHANTED_") && cat == Cat.MINING)) continue
+            if (d <= 0 || (!active && id != "PREHISTORIC_EGG") || (id.startsWith("ENCHANTED_") && cat == Cat.MINING)) continue
             val name = names[id] ?: continue
             if (!trackable(name)) {
                 fishmod.utils.debug.FishDebug.LOGGER.debug("[MiningProfit] inventory gain '{}' x{} (id={}) not trackable, no price id", name, d, id)
