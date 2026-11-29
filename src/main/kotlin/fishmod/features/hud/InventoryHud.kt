@@ -31,17 +31,20 @@ object InventoryHud {
         val mc = Minecraft.getInstance()
         val bg = (FishSettings.inventoryHudBgAlpha * 255 / 100 shl 24) or (FishSettings.inventoryHudBgColor and 0xFFFFFF)
         ctx.fill(0, 0, W, H, bg)
+        val slot = (bg and 0xFF000000.toInt()) or (lighten(bg shr 16) shl 16) or (lighten(bg shr 8) shl 8) or lighten(bg)
         val inv = mc.player?.inventory
         for (i in 0 until 27) {
             val x = 1 + (i % 9) * SLOT
             val y = 1 + (i / 9) * SLOT
-            ctx.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x40000000)
+            ctx.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, slot)
             val st: ItemStack = inv?.getItem(9 + i) ?: continue
             if (st.isEmpty) continue
             ctx.item(st, x + 1, y + 1)
             ctx.itemDecorations(mc.font, st, x + 1, y + 1)
         }
     }
+
+    private fun lighten(c: Int) = minOf(255, (c and 0xFF) + 0x18)
 
     @JvmStatic
     fun renderHud(ctx: GuiGraphicsExtractor) {
