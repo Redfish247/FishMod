@@ -144,7 +144,7 @@ object StorageOverlay {
         return out
     }
 
-    private val isSearching get() = renaming == null && search.isNotBlank()
+    private val isSearching get() = search.isNotBlank()
     private val shouldFilterPages get() = FishSettings.storageHideNonMatching && isSearching
 
     private val searchText = java.util.WeakHashMap<ItemStack, String>()
@@ -396,7 +396,7 @@ object StorageOverlay {
             val color = (ACCENT and 0xFFFFFF) or 0x66000000
             UiRecorder.fillRect(originX + sx, fy + 2f, searchWidthTo(searchField.selEnd) - sx, fh - 4f, color)
         }
-        if (search.isEmpty()) UiRecorder.text(renaming?.let { "Rename ${it.name}…" } ?: "Search…", fx + SEARCH_PAD, textY, SEARCH_SIZE, ScreenTheme.SUBTEXT_COLOR)
+        if (search.isEmpty()) UiRecorder.text("Search…", fx + SEARCH_PAD, textY, SEARCH_SIZE, ScreenTheme.SUBTEXT_COLOR)
         else UiRecorder.text(search, originX, textY, SEARCH_SIZE, ScreenTheme.TEXT_COLOR)
         if (searchFocused && (System.currentTimeMillis() / 500) % 2 == 0L) {
             UiRecorder.fillRect(originX + caretX, fy + 3f, 1f, fh - 6f, ScreenTheme.TEXT_COLOR)
@@ -450,7 +450,7 @@ object StorageOverlay {
     }
 
     private var renaming: StoragePage? = null
-    private var searchBeforeRename = ""
+    private val renameField = SearchFieldState()
     private var namesSrc: String? = null
     private var names = HashMap<Int, String>()
 
@@ -470,11 +470,11 @@ object StorageOverlay {
     private fun displayName(page: StoragePage) = pageNames()[page.index] ?: page.name
 
     private fun startRename(page: StoragePage) {
-        if (renaming == null) searchBeforeRename = search
+        endRename(true)
         renaming = page
-        search = pageNames()[page.index] ?: ""
-        searchField.selectAll()
-        searchFocused = true
+        renameField.text = displayName(page)
+        renameField.selectAll()
+        searchFocused = false
     }
 
     private fun endRename(save: Boolean) {
@@ -482,13 +482,24 @@ object StorageOverlay {
         renaming = null
         if (save) {
             val map = HashMap(pageNames())
-            val name = search.trim()
+            val name = renameField.text.trim().takeIf { it != page.name } ?: ""
             if (name.isEmpty()) map.remove(page.index) else map[page.index] = name
             FishSettings.storagePageNames = map.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" }
             FishDiag.guard("StorageOverlay.11", "saving page names failed") { fishmod.utils.config.FishConfig.manager.save() }
         }
-        search = searchBeforeRename
-        searchField.moveTo(search.length)
+    }
+
+    private fun drawRenameField(fx: Int, fy: Int, fw: Int, fh: Int) {
+        UiRecorder.roundedRectRing(fx.toFloat(), fy.toFloat(), fw.toFloat(), fh.toFloat(), 2f, 1f, FIELD_BG, ACCENT)
+        val t = renameField.text
+        val tx = fx + 3f
+        val ty = fy + (fh - TITLE_SIZE) / 2f
+        val w = { i: Int -> UiRecorder.textWidth(t.substring(0, i), TITLE_SIZE) }
+        UiRecorder.pushScissor(fx + 1f, fy + 1f, fw - 2f, fh - 2f)
+        if (renameField.hasSelection) UiRecorder.fillRect(tx + w(renameField.selStart), fy + 2f, w(renameField.selEnd) - w(renameField.selStart), fh - 4f, (ACCENT and 0xFFFFFF) or 0x66000000)
+        UiRecorder.text(t, tx, ty, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
+        if ((System.currentTimeMillis() / 500) % 2 == 0L) UiRecorder.fillRect(tx + w(renameField.caret), fy + 2f, 1f, fh - 4f, ScreenTheme.TEXT_COLOR)
+        UiRecorder.popScissor()
     }
 
     private fun jumpLabel(page: StoragePage) = when {
@@ -629,7 +640,8 @@ object StorageOverlay {
         val edge = if (isActive) ACCENT else if (tint != 0) tint else if (hot) CARD_BORDER_HOVER else CARD_BORDER
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, if (isActive) 1.5f else 1f, 0, edge)
         val titleY = y + 2 + (GRID_TOP - 2 - TITLE_SIZE) / 2f
-        if (isActive) UiRecorder.textBold(displayName(page), x + 5f, titleY, TITLE_SIZE, ACCENT)
+        if (renaming == page) drawRenameField(x + 3, y + 2, CARD_W - 6, GRID_TOP - 2)
+        else if (isActive) UiRecorder.textBold(displayName(page), x + 5f, titleY, TITLE_SIZE, ACCENT)
         else UiRecorder.text(displayName(page), x + 5f, titleY, TITLE_SIZE, if (tint != 0) tint else ScreenTheme.TEXT_COLOR)
 
         drawSlotGrid(ctx, x + 2, slotsY, rows)
@@ -874,7 +886,7 @@ object StorageOverlay {
             return true
         }
         searchFocused = false
-        endRename(false)
+        endRename(true)
 
         val activePage = activePage(screen)
         val carried = screenMenu()?.carried
@@ -894,16 +906,16 @@ object StorageOverlay {
             val data = visibleData(activePage, null)
             if (activePage != null) activePageSlotAt(rx, ry, activePage, data)?.let { startTweak(it, button, modifiers); dispatchSlotClick(it, button, modifiers); return true }
             layoutedForEach(data) { x, y, pw, ph, page, _ ->
-                if (button == 2 && inRect(rx, ry, x, y, pw, GRID_TOP)) startRename(page)
-                else if (button == 1 && inRect(rx, ry, x, y, pw, GRID_TOP)) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
+                val onTitle = inRect(rx, ry, x, y, pw, GRID_TOP) && data[page] != null
+                if (button == 0 && onTitle) { if (doubled) startRename(page) }
+                else if (button == 1 && onTitle) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
                 else if (inRect(rx, ry, x, y, pw, ph) && activePage != page && button == 0) page.open()
             }
             return true
         }
 
         jumpRects.firstOrNull { inRect(rx, ry, it.second[0], it.second[1], JUMP_W, JUMP_H) }?.let { (page, _) ->
-            if (button == 2) startRename(page)
-            else if (button == 1) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
+            if (button == 1) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
             else if (button == 0) { jumpTarget = page; jumpAt = System.currentTimeMillis(); jumpFrame = System.nanoTime(); if (activePage != page) page.open() }
             return true
         }
@@ -1005,9 +1017,17 @@ object StorageOverlay {
 
     @JvmStatic
     fun searchKeyPressed(input: KeyEvent, screen: AbstractContainerScreen<*>): Boolean {
-        if (!on(screen) || !searchFocused) return false
-        if (input.key() == GLFW.GLFW_KEY_ESCAPE) { searchFocused = false; endRename(false) }
-        else if (renaming != null && (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER)) { searchFocused = false; endRename(true) }
+        if (!on(screen)) return false
+        if (renaming != null) {
+            when (input.key()) {
+                GLFW.GLFW_KEY_ESCAPE -> endRename(false)
+                GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> endRename(true)
+                else -> renameField.keyPressed(input.key(), input.modifiers())
+            }
+            return true
+        }
+        if (!searchFocused) return false
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) searchFocused = false
         else searchField.keyPressed(input.key(), input.modifiers())
         return true
     }
@@ -1027,10 +1047,10 @@ object StorageOverlay {
 
     @JvmStatic
     fun charTyped(input: CharacterEvent, screen: AbstractContainerScreen<*>): Boolean {
-        if (!on(screen) || !searchFocused) return false
+        if (!on(screen) || (!searchFocused && renaming == null)) return false
         val cp = input.codepoint()
         if (Character.isISOControl(cp)) return true
-        searchField.insert(String(Character.toChars(cp)))
+        (if (renaming != null) renameField else searchField).insert(String(Character.toChars(cp)))
         return true
     }
 

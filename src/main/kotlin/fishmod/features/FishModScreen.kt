@@ -497,7 +497,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Click And Drag", "Hold left click and drag over slots: Shift quick-moves each slot, plain drag gathers matching items (like Mouse Tweaks). One slot per mouse move, no scripted clicks", "storageMouseTweaks"))
             f.sub.add(ToggleSetting("Keep Search","Keep the search text when the overlay reopens (off also clears it when switching pages)", "storageKeepSearch"))
             f.sub.add(ToggleSetting("Autofocus Search", "Focus the search bar when the overlay opens", "storageAutoFocusSearch"))
-            f.sub.add(ToggleSetting("Page Jump Bar", "Row of page buttons under the header: click to open, right-click to cycle a colour, shift+right-click to clear, middle-click to rename (Enter saves, empty resets). Page titles take the same clicks", "storageJumpBar"))
+            f.sub.add(ToggleSetting("Page Jump Bar", "Row of page buttons under the header: click to open, right-click to cycle a colour, shift+right-click to clear, double-click a page title to rename it (Enter saves, Esc cancels, empty resets). Right-click a page title to colour it too", "storageJumpBar"))
             f.sub.add(ColorPickerSetting("Panel Color", "", "storageColPanel"))
             f.sub.add(ColorPickerSetting("Panel Border", "", "storageColPanelBorder"))
             f.sub.add(ColorPickerSetting("Page Color", "", "storageColCard"))
