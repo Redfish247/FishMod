@@ -228,11 +228,36 @@ object CustomCape {
         FishUtil.addChatMessage(Component.literal("§a[Cape] Cape loaded, use Save Cape to keep it"))
     }
 
+    private val recolorGen = java.util.concurrent.atomic.AtomicInteger()
+
+    @JvmStatic
+    fun recolorLater() {
+        val gen = recolorGen.incrementAndGet()
+        java.util.concurrent.CompletableFuture.runAsync({
+            Minecraft.getInstance().execute {
+                if (gen == recolorGen.get() && FishSettings.capeImage.startsWith(CapePresets.PREFIX)) useImage(FishSettings.capeImage)
+            }
+        }, java.util.concurrent.CompletableFuture.delayedExecutor(400, java.util.concurrent.TimeUnit.MILLISECONDS))
+    }
+
+    private fun recolor(px: IntArray): IntArray {
+        val lum = FloatArray(px.size) { i -> val c = px[i]; ((c ushr 16 and 0xFF) * 0.3f + (c ushr 8 and 0xFF) * 0.59f + (c and 0xFF) * 0.11f) }
+        val lo = lum.min()
+        val span = (lum.max() - lo).coerceAtLeast(1f)
+        val a = FishSettings.capePresetDark
+        val b = FishSettings.capePresetColor
+        return IntArray(px.size) { i ->
+            val k = (lum[i] - lo) / span
+            fun ch(s: Int) = ((a ushr s and 0xFF) * (1 - k) + (b ushr s and 0xFF) * k).toInt() shl s
+            (0xFF shl 24) or ch(16) or ch(8) or ch(0)
+        }
+    }
+
     @JvmStatic
     fun useImage(name: String) {
         if (name == DRAWN) return
         if (name.startsWith(CapePresets.PREFIX)) {
-            val sheet = CapePresets.sheet(name) ?: return
+            val sheet = CapePresets.sheet(name)?.let { if (FishSettings.capePresetRecolor) recolor(it) else it } ?: return
             FishDiag.guard("CustomCape.9", "saving cape preset failed") { val w = CapePresets.width(name); writeOwn(sheet, w, sheet.size / w) }
             return
         }

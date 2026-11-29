@@ -1347,6 +1347,13 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 { if (FishSettings.capeImage in fishmod.features.cosmetics.CustomCape.imageNames()) FishSettings.capeImage else fishmod.features.cosmetics.CustomCape.DRAWN },
                 { v -> FishSettings.capeImage = v; fishmod.features.cosmetics.CustomCape.useImage(v) },
                 refreshValues = { fishmod.features.cosmetics.CustomCape.imageNames().toTypedArray() }))
+            val presetPicked = { FishSettings.capeImage.startsWith(fishmod.features.cosmetics.CapePresets.PREFIX) }
+            f.sub.add(ToggleSetting("Recolor Preset", "Paint the preset cape with your own two colors", { FishSettings.capePresetRecolor },
+                { v -> FishSettings.capePresetRecolor = v; fishmod.features.cosmetics.CustomCape.recolorLater() }).gatedBy(presetPicked))
+            f.sub.add(ColorPickerSetting("Bright Color", "Color of the bright parts", { FishSettings.capePresetColor },
+                { v -> FishSettings.capePresetColor = v; fishmod.features.cosmetics.CustomCape.recolorLater() }, 0xFF2CFF5A.toInt()).gatedBy { presetPicked() && FishSettings.capePresetRecolor })
+            f.sub.add(ColorPickerSetting("Dark Color", "Color of the dark parts", { FishSettings.capePresetDark },
+                { v -> FishSettings.capePresetDark = v; fishmod.features.cosmetics.CustomCape.recolorLater() }, 0xFF020A03.toInt()).gatedBy { presetPicked() && FishSettings.capePresetRecolor })
             f.sub.add(ButtonSetting("Save Cape", "Keep a copy of your current cape in Cape Image", "Save", Runnable {
                 fishmod.features.cosmetics.CustomCape.saveCurrent()
             }))

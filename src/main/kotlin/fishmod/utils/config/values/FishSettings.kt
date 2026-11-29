@@ -376,6 +376,9 @@ object FishSettings {
     @ConfigValue @JvmField var customCapeEnabled: Boolean = false
     @ConfigValue @JvmField var showOthersCapes: Boolean = true
     @ConfigValue @JvmField var capeImage: String = "Drawn"
+    @ConfigValue @JvmField var capePresetRecolor: Boolean = false
+    @ConfigValue @JvmField var capePresetColor: Int = 0xFF2CFF5A.toInt()
+    @ConfigValue @JvmField var capePresetDark: Int = 0xFF020A03.toInt()
 
     @ConfigValue @JvmField var disableFrontFacingCamera: Boolean = false
 
