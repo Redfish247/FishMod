@@ -41,6 +41,7 @@ class CapeEditorScreen(
         const val BG = 0xFF151515.toInt()
         const val BORDER = 0xFF2D2D2D.toInt()
         const val W = CustomCape.W
+        const val H = CustomCape.H
 
         val SCALES = intArrayOf(1, 2, 4, 8)
 
