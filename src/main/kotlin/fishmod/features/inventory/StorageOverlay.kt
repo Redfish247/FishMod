@@ -459,8 +459,7 @@ object StorageOverlay {
         if (src != namesSrc) {
             namesSrc = src
             names = HashMap()
-            for (line in src.split('
-')) {
+            for (line in src.split('\n')) {
                 val eq = line.indexOf('=')
                 if (eq > 0) names[line.substring(0, eq).toIntOrNull() ?: continue] = line.substring(eq + 1)
             }
@@ -485,8 +484,7 @@ object StorageOverlay {
             val map = HashMap(pageNames())
             val name = search.trim()
             if (name.isEmpty()) map.remove(page.index) else map[page.index] = name
-            FishSettings.storagePageNames = map.entries.sortedBy { it.key }.joinToString("
-") { "${it.key}=${it.value}" }
+            FishSettings.storagePageNames = map.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" }
             FishDiag.guard("StorageOverlay.11", "saving page names failed") { fishmod.utils.config.FishConfig.manager.save() }
         }
         search = searchBeforeRename
