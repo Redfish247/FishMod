@@ -81,6 +81,10 @@ object MiningSettings {
     @ConfigValue @JvmField var miningPickobulusHudX: Int = 200
     @ConfigValue @JvmField var miningPickobulusHudY: Int = 40
     @ConfigValue @JvmField var miningPickobulusHudScale: Double = 1.0
+    @ConfigValue @JvmField var miningAbilityHud: Boolean = true
+    @ConfigValue @JvmField var miningAbilityHudX: Int = 200
+    @ConfigValue @JvmField var miningAbilityHudY: Int = 10
+    @ConfigValue @JvmField var miningAbilityHudScale: Double = 1.0
     @ConfigValue @JvmField var miningManiac: Boolean = true
     @ConfigValue @JvmField var miningManiacHudX: Int = 200
     @ConfigValue @JvmField var miningManiacHudY: Int = 100

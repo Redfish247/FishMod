@@ -49,7 +49,7 @@ object MiningAbilities {
         ClientTickEvents.END_CLIENT_TICK.register { tickPickobulus() }
 
         RenderHooks.NO_DEPTH_FILLED.register { _, ps, vc ->
-            if (!(S.miningAbilities && S.miningPickobulus) || pickBlocks.isEmpty()) return@register
+            if (!(S.miningAbilities && S.miningPickobulus) || pickBlocks.isEmpty() || pickError.isNotEmpty()) return@register
             for (p in pickBlocks) {
                 val b = AABB(p)
                 if (S.miningPickobulusOpacity > 0) FishDraw.fillBox(ps, vc, b, Mining.alpha(S.miningPickobulusColor, S.miningPickobulusOpacity))
@@ -60,9 +60,16 @@ object MiningAbilities {
         MiningHuds.reg("Pickobulus", "mining_pickobulus", 140, 60,
             { S.miningPickobulusHudX }, { S.miningPickobulusHudX = it }, { S.miningPickobulusHudY }, { S.miningPickobulusHudY = it },
             { S.miningPickobulusHudScale }, { S.miningPickobulusHudScale = it },
-            { (S.miningAbilities && S.miningPickobulus) && S.miningPickobulusHud && (pickBlocks.isNotEmpty() || pickError.isNotEmpty()) }, { (S.miningAbilities && S.miningPickobulus) && S.miningPickobulusHud },
+            { S.miningAbilities && S.miningPickobulusHud && (pickBlocks.isNotEmpty() || pickError.isNotEmpty()) }, { S.miningAbilities && S.miningPickobulusHud },
             example = { pickLines(37, mapOf("Mithril" to 24, "Titanium" to 6, "Stone" to 7), "") }) {
             pickLines(pickBlocks.size, pickDrops, pickError)
+        }
+        MiningHuds.reg("Ability Cooldowns", "mining_ability_cd", 120, 24,
+            { S.miningAbilityHudX }, { S.miningAbilityHudX = it }, { S.miningAbilityHudY }, { S.miningAbilityHudY = it },
+            { S.miningAbilityHudScale }, { S.miningAbilityHudScale = it },
+            { S.miningAbilities && S.miningAbilityHud && Mining.inMiningIsland() && abilityLines().isNotEmpty() }, { S.miningAbilities && S.miningAbilityHud },
+            example = { listOf("§6§lAbilities", "§eMining Speed Boost: §aAvailable", "§ePickobulus: §c42s") }) {
+            listOf("§6§lAbilities") + abilityLines()
         }
         MiningHuds.reg("Maniac Miner", "mining_maniac", 120, 30,
             { S.miningManiacHudX }, { S.miningManiacHudX = it }, { S.miningManiacHudY }, { S.miningManiacHudY = it },
@@ -85,6 +92,10 @@ object MiningAbilities {
         if (error.isNotEmpty()) listOf("§b§lPickobulus", error)
         else listOf("§b§lPickobulus §7($blocks blocks)") + drops.entries.sortedByDescending { it.value }.map { "§7${it.key}: §f${it.value}" }
 
+    private fun abilityLines(): List<String> = ABILITIES.mapNotNull { ab ->
+        Mining.tabLine("$ab:")?.removePrefix("$ab:")?.trim()?.let { v -> "§e$ab: " + if (v == "Available") "§aAvailable" else "§c$v" }
+    }
+
     private fun skyMallLines(perk: String) = listOf("§bSkyMall: §f$perk")
 
     private fun maniacLines(active: Boolean, blocks: Int, secs: Long): List<String> =
@@ -105,7 +116,7 @@ object MiningAbilities {
 
     private fun tickPickobulus() {
         pickBlocks = emptyList(); pickError = ""
-        if (!(S.miningAbilities && S.miningPickobulus) || !Mining.inMiningIsland()) return
+        if (!(S.miningAbilities && (S.miningPickobulus || S.miningPickobulusHud)) || !Mining.inMiningIsland()) return
         val mc = Minecraft.getInstance()
         val p = mc.player ?: return
         val level = mc.level ?: return
