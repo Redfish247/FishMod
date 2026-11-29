@@ -334,7 +334,7 @@ object StorageOverlay {
             var top = -1
             layoutedForEach(data) { _, y, _, _, page, _ -> if (page == target) top = y - scrollPanelY + scroll.toInt() }
             if (top >= 0) scroll = top.toFloat().coerceIn(0f, maxScroll)
-            if (active == target || top < 0) jumpTarget = null
+            if (active == target || top < 0 || System.currentTimeMillis() - jumpAt > 2000) jumpTarget = null
         }
 
         rect(ctx, mx0 + 3, my0 + 3, overviewW - 6, overviewH - 6, MENU_BG)
@@ -405,6 +405,7 @@ object StorageOverlay {
     private const val JUMP_GAP = 2
     private var jumpRows = 0
     private var jumpTarget: StoragePage? = null
+    private var jumpAt = 0L
     private val headerH get() = HEADER_H + jumpRows * (JUMP_H + JUMP_GAP)
     private val jumpRects = ArrayList<Pair<StoragePage, IntArray>>()
     private val PAGE_COLORS = intArrayOf(
@@ -850,7 +851,7 @@ object StorageOverlay {
 
         jumpRects.firstOrNull { inRect(rx, ry, it.second[0], it.second[1], JUMP_W, JUMP_H) }?.let { (page, _) ->
             if (button == 1) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
-            else if (button == 0) { jumpTarget = page; if (activePage != page) page.open() }
+            else if (button == 0) { jumpTarget = page; jumpAt = System.currentTimeMillis(); if (activePage != page) page.open() }
             return true
         }
 
