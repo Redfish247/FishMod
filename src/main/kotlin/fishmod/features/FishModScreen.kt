@@ -1739,6 +1739,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(InputSetting("Original Name Text", "", "originalNameLabel").gatedBy { FishSettings.originalNameTooltip })
             f.sub.add(ColorPickerSetting("Original Name Color", "", "originalNameColor").gatedBy { FishSettings.originalNameTooltip })
             f.sub.add(ToggleSetting("Obtained Date", "When the item was obtained", fishmod.features.extras.ExtrasSettings::class.java, "obtainedDateTooltip"))
+            f.sub.add(ToggleSetting("Missing Enchants", "Hold the Show Missing Enchants key (Left Ctrl) to list enchants the item lacks", fishmod.features.extras.ExtrasSettings::class.java, "missingEnchantTooltip"))
             f.sub.add(ToggleSetting("Shrink Tall Tooltips", "Auto-scale tooltips that are taller than the screen so they fit (off = vanilla size)", "tooltipAutoFit"))
             f.sub.add(SubcategoryHeader("Scrollable Tooltips — scroll: move · shift: sideways · ctrl: scale"))
             f.sub.add(ToggleSetting("Scrollable Tooltips", "", "tooltipScrollEnabled"))

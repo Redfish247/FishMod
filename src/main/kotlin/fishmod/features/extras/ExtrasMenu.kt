@@ -147,7 +147,6 @@ object ExtrasMenu {
         hw.sub.add(ColorPickerSetting("Colour", "", S::class.java, "hubWarpMapColor"))
         col.features.add(hw)
         col.features.add(Feature("Stacking Enchant Progress", S::class.java, "stackingEnchantTooltip"))
-        col.features.add(Feature("Missing Enchants (Hold Key)", S::class.java, "missingEnchantTooltip"))
         col.features.add(Feature("Hidden Jerry Highlight", S::class.java, "jerryHighlight"))
         col.features.add(Feature("Reindrake Alert + Warp Link", S::class.java, "reindrakeAlert"))
         col.features.add(Feature("Carnival Zombie Shootout Outlines", S::class.java, "carnivalShootout"))
