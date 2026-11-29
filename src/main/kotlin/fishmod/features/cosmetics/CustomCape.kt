@@ -30,13 +30,27 @@ object CustomCape {
     private val DIR: Path = FabricLoader.getInstance().configDir.resolve("FishMod").resolve("cape")
     private val OWN: Path = DIR.resolve("cape.png")
 
-    private val ownId: Identifier = Identifier.fromNamespaceAndPath("fishmod", "cape_own")
+    private const val MAX_FRAMES = 16
+    private const val FRAME_MS = 100L
+
+    @Volatile private var ownIds: List<Identifier> = emptyList()
     @Volatile private var ownLoaded = false
-    @Volatile private var ownReady = false
     private var lastSent: String? = null
 
     private val hashByUuid = ConcurrentHashMap<String, String>()
-    private val texByHash = ConcurrentHashMap<String, Identifier>()
+    private val texByHash = ConcurrentHashMap<String, List<Identifier>>()
+
+    private fun frame(ids: List<Identifier>): Identifier? =
+        if (ids.isEmpty()) null else ids[(System.currentTimeMillis() / FRAME_MS % ids.size).toInt()]
+
+    private fun register(prefix: String, frames: List<NativeImage>): List<Identifier> {
+        val tm = Minecraft.getInstance().textureManager
+        return frames.mapIndexed { i, img ->
+            val id = Identifier.fromNamespaceAndPath("fishmod", "${prefix}_$i")
+            tm.register(id, DynamicTexture({ id.toString() }, img))
+            id
+        }
+    }
     private val pending = ConcurrentHashMap.newKeySet<String>()
 
     @JvmStatic
@@ -46,14 +60,14 @@ object CustomCape {
     fun ownTexture(): Identifier? {
         if (!FishSettings.customCapeEnabled) return null
         if (!ownLoaded) { ownLoaded = true; reloadOwn() }
-        return if (ownReady) ownId else null
+        return frame(ownIds)
     }
 
     @JvmStatic
     fun textureFor(uuidNoDashes: String): Identifier? {
         if (!FishSettings.showOthersCapes) return null
         val hash = hashByUuid[uuidNoDashes] ?: return null
-        texByHash[hash]?.let { return it }
+        texByHash[hash]?.let { return frame(it) }
         if (pending.add(hash)) fetch(hash)
         return null
     }
@@ -83,22 +97,19 @@ object CustomCape {
         mc.execute {
             for (h in gone) {
                 if (h in hashByUuid.values) continue
-                val id = texByHash.remove(h) ?: continue
-                FishDiag.guard("CustomCape.1", "releasing cape texture failed") { mc.textureManager.release(id) }
+                val ids = texByHash.remove(h) ?: continue
+                FishDiag.guard("CustomCape.1", "releasing cape texture failed") { ids.forEach(mc.textureManager::release) }
             }
         }
     }
 
     private fun fetch(hash: String) {
         HypixelApi.fetchCape(hash) { bytes ->
-            val img = decode(bytes)
-            if (img == null) return@fetchCape
+            val frames = decode(bytes) ?: return@fetchCape
             Minecraft.getInstance().execute {
                 try {
-                    if (hash !in hashByUuid.values) { img.close(); return@execute }
-                    val id = Identifier.fromNamespaceAndPath("fishmod", "cape_$hash")
-                    Minecraft.getInstance().textureManager.register(id, DynamicTexture({ id.toString() }, img))
-                    texByHash[hash] = id
+                    if (hash !in hashByUuid.values) { frames.forEach { it.close() }; return@execute }
+                    texByHash[hash] = register("cape_$hash", frames)
                 } catch (t: Throwable) {
                     FishDiag.fail("CustomCape.2", "registering cape $hash failed", t)
                 }
@@ -106,11 +117,17 @@ object CustomCape {
         }
     }
 
-    private fun decode(bytes: ByteArray?): NativeImage? {
+    private fun decode(bytes: ByteArray?): List<NativeImage>? {
         if (bytes == null || bytes.isEmpty() || bytes.size > MAX_BYTES) return null
         return try {
             val img = NativeImage.read(bytes)
-            if (img.width != img.height * 2 || img.width < W || img.width > 512) { img.close(); null } else img
+            val fh = img.width / 2
+            val n = if (fh > 0 && img.height % fh == 0) img.height / fh else 0
+            if (img.width % 2 != 0 || img.width < W || img.width > 512 || n !in 1..MAX_FRAMES) { img.close(); return null }
+            if (n == 1) return listOf(img)
+            img.use { List(n) { f -> NativeImage(NativeImage.Format.RGBA, it.width, fh, false).apply {
+                for (y in 0 until fh) for (x in 0 until it.width) setPixel(x, y, it.getPixel(x, f * fh + y))
+            } } }
         } catch (t: Throwable) {
             null
         }
@@ -118,16 +135,13 @@ object CustomCape {
 
     private fun reloadOwn() {
         val bytes = try { if (Files.exists(OWN)) Files.readAllBytes(OWN) else null } catch (e: Exception) { null }
-        val img = decode(bytes)
+        val frames = decode(bytes)
         Minecraft.getInstance().execute {
             try {
-                val tm = Minecraft.getInstance().textureManager
-                if (ownReady) tm.release(ownId)
-                ownReady = false
-                if (img != null) {
-                    tm.register(ownId, DynamicTexture({ ownId.toString() }, img))
-                    ownReady = true
-                }
+                val old = ownIds
+                ownIds = emptyList()
+                old.forEach(Minecraft.getInstance().textureManager::release)
+                if (frames != null) ownIds = register("cape_own", frames)
             } catch (t: Throwable) {
                 FishDiag.fail("CustomCape.4", "loading own cape failed", t)
             }
@@ -145,7 +159,7 @@ object CustomCape {
 
     private fun readFull(path: Path): IntArray? = try {
         if (!Files.exists(path)) null else NativeImage.read(Files.readAllBytes(path)).use { img ->
-            IntArray(W * H) { i -> img.getPixel(i % W * img.width / W, i / W * img.height / H) }
+            IntArray(W * H) { i -> img.getPixel(i % W * img.width / W, i / W * img.width / 2 / H) }
         }
     } catch (t: Throwable) {
         null
@@ -165,7 +179,7 @@ object CustomCape {
     const val DRAWN = "Drawn"
 
     @JvmStatic
-    fun imageNames(): List<String> = listOf(DRAWN) + try {
+    fun imageNames(): List<String> = listOf(DRAWN) + CapePresets.names() + try {
         Files.list(folder()).use { s ->
             s.map { it.fileName.toString() }.filter { it.lowercase().endsWith(".png") && it != OWN.fileName.toString() }.sorted().toList()
         }
@@ -173,9 +187,60 @@ object CustomCape {
         emptyList()
     }
 
+    private fun setOwnBytes(bytes: ByteArray): Boolean {
+        val frames = decode(bytes) ?: return false
+        frames.forEach { it.close() }
+        Files.createDirectories(DIR)
+        Files.write(OWN, bytes)
+        ownLoaded = true
+        reloadOwn()
+        return true
+    }
+
+    @JvmStatic
+    fun saveCurrent() {
+        if (!Files.exists(OWN)) { FishUtil.addChatMessage(Component.literal("§c[Cape] Nothing to save yet")); return }
+        val name = (1..999).map { "Saved $it.png" }.first { !Files.exists(DIR.resolve(it)) }
+        FishDiag.guard("CustomCape.7", "saving cape copy failed") {
+            Files.copy(OWN, DIR.resolve(name))
+            FishUtil.addChatMessage(Component.literal("§a[Cape] Saved as §f$name"))
+        }
+    }
+
+    @JvmStatic
+    fun copyShareCode() {
+        if (!Files.exists(OWN)) { FishUtil.addChatMessage(Component.literal("§c[Cape] Nothing to share yet")); return }
+        FishDiag.guard("CustomCape.8", "copying cape code failed") {
+            Minecraft.getInstance().keyboardHandler.clipboard = "fcape:" + Base64.getEncoder().encodeToString(Files.readAllBytes(OWN))
+            FishUtil.addChatMessage(Component.literal("§a[Cape] Cape code copied, send it to a friend"))
+        }
+    }
+
+    @JvmStatic
+    fun pasteShareCode() {
+        val text = Minecraft.getInstance().keyboardHandler.clipboard.trim()
+        val bytes = try { Base64.getDecoder().decode(text.removePrefix("fcape:")) } catch (e: Exception) { null }
+        if (!text.startsWith("fcape:") || bytes == null || !setOwnBytes(bytes)) {
+            FishUtil.addChatMessage(Component.literal("§c[Cape] Clipboard has no valid cape code"))
+            return
+        }
+        FishSettings.capeImage = DRAWN
+        FishUtil.addChatMessage(Component.literal("§a[Cape] Cape loaded, use Save Cape to keep it"))
+    }
+
     @JvmStatic
     fun useImage(name: String) {
         if (name == DRAWN) return
+        if (name.startsWith(CapePresets.PREFIX)) {
+            val sheet = CapePresets.sheet(name) ?: return
+            FishDiag.guard("CustomCape.9", "saving cape preset failed") { writeOwn(sheet, W, sheet.size / W) }
+            return
+        }
+        val raw = try { Files.readAllBytes(DIR.resolve(name)) } catch (t: Throwable) { null }
+        if (raw != null && (decode(raw)?.also { f -> f.forEach { it.close() } }?.size ?: 0) > 1) {
+            FishDiag.guard("CustomCape.10", "loading animated cape failed") { setOwnBytes(raw) }
+            return
+        }
         val img = try {
             NativeImage.read(Files.readAllBytes(DIR.resolve(name)))
         } catch (t: Throwable) {
@@ -203,8 +268,8 @@ object CustomCape {
     fun openEditor() {
         val mc = Minecraft.getInstance()
         val img = try { if (Files.exists(OWN)) NativeImage.read(Files.readAllBytes(OWN)) else null } catch (t: Throwable) { null }
-        val k = img?.let { if (it.width == it.height * 2) listOf(8, 4, 2, 1).first { s -> it.width >= W * s } else 1 } ?: 1
-        val full = img?.use { i -> IntArray(W * k * H * k) { n -> i.getPixel(n % (W * k) * i.width / (W * k), n / (W * k) * i.height / (H * k)) } }
+        val k = img?.let { if (it.width >= W && it.height % (it.width / 2) == 0) listOf(8, 4, 2, 1).first { s -> it.width >= W * s } else 1 } ?: 1
+        val full = img?.use { i -> IntArray(W * k * H * k) { n -> i.getPixel(n % (W * k) * i.width / (W * k), n / (W * k) * i.width / 2 / (H * k)) } }
             ?: IntArray(W * H) { BASE }
         mc.showScreen(CapeEditorScreen(mc.curScreen, full, k, BASE) { px, s ->
             FishSettings.capeImage = DRAWN

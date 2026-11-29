@@ -1347,6 +1347,15 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 { if (FishSettings.capeImage in fishmod.features.cosmetics.CustomCape.imageNames()) FishSettings.capeImage else fishmod.features.cosmetics.CustomCape.DRAWN },
                 { v -> FishSettings.capeImage = v; fishmod.features.cosmetics.CustomCape.useImage(v) },
                 refreshValues = { fishmod.features.cosmetics.CustomCape.imageNames().toTypedArray() }))
+            f.sub.add(ButtonSetting("Save Cape", "Keep a copy of your current cape in Cape Image") {
+                fishmod.features.cosmetics.CustomCape.saveCurrent()
+            })
+            f.sub.add(ButtonSetting("Copy Cape Code", "Copy your cape as text to send to a friend") {
+                fishmod.features.cosmetics.CustomCape.copyShareCode()
+            })
+            f.sub.add(ButtonSetting("Paste Cape Code", "Wear a cape from a code a friend sent you") {
+                fishmod.features.cosmetics.CustomCape.pasteShareCode()
+            })
             f.sub.add(ButtonSetting("Open Cape Folder", "Drop PNGs here, then pick them in Cape Image") {
                 FishDiag.guard("FishModScreen.capeFolder", "open cape folder failed") { fishmod.compat.GLFW.openUri(fishmod.features.cosmetics.CustomCape.folder().toUri()) }
             })
