@@ -2413,6 +2413,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             phases.sub.add(SubcategoryHeader("Tarantula (Broodfather)"))
             phases.sub.add(ToggleSetting("Egg Sac Highlight", "Highlights Broodfather egg sacs", ea0, "eggSacHighlight"))
             phases.sub.add(ToggleSetting("Egg Sac Hit Count", "Shows the hits/needed text above each Broodfather egg sac", ea0, "eggSacHits"))
+            phases.sub.add(ColorPickerSetting("Hit Text Colour", "", { fishmod.features.slayer.EndAlertSettings.eggSacTextColor }, { v -> fishmod.features.slayer.EndAlertSettings.eggSacTextColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.eggSacHits })
             phases.sub.add(ColorPickerSetting("Egg Sac Colour", "", { fishmod.features.slayer.EndAlertSettings.eggSacColor }, { v -> fishmod.features.slayer.EndAlertSettings.eggSacColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.eggSacHighlight })
             phases.sub.add(SubcategoryHeader("Voidgloom"))
             phases.sub.add(ToggleSetting("Yang Glyph Tracer", "Line to Voidgloom Yang Glyphs", ea0, "yangGlyphTracer"))

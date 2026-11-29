@@ -47,6 +47,7 @@ object EndAlertSettings {
     @ConfigValue @JvmField var eggSacHighlight: Boolean = false
     @ConfigValue @JvmField var eggSacHits: Boolean = false
     @ConfigValue @JvmField var eggSacColor: Int = 0xFFFFFF55.toInt()
+    @ConfigValue @JvmField var eggSacTextColor: Int = 0xFFFFFF55.toInt()
     @ConfigValue @JvmField var yangGlyphTracer: Boolean = false
     @ConfigValue @JvmField var yangGlyphColor: Int = 0xFF00FFFF.toInt()
     @ConfigValue @JvmField var broodmotherHud: Boolean = false
