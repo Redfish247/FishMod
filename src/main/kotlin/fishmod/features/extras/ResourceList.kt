@@ -85,17 +85,12 @@ object ResourceList {
         l.forEach { FishUtil.addChatMessage(Component.literal(it)) }
     }
 
-    private fun needed(): Map<String, Long> {
+    private fun inputs(id: String, n: Long): Map<String, Long> {
+        val r = craft(id) ?: return emptyMap()
+        val per = r.output.count.coerceAtLeast(1).toLong()
+        val crafts = (n + per - 1) / per
         val out = LinkedHashMap<String, Long>()
-        val exp = expanded()
-        fun need(id: String, n: Long, top: Boolean, depth: Int) {
-            val r = if (depth < 8 && (top || id in exp)) craft(id) else null
-            if (r == null) { out.merge(id, n, Long::plus); return }
-            val per = r.output.count.coerceAtLeast(1).toLong()
-            val crafts = (n + per - 1) / per
-            r.inputs.filterNotNull().forEach { need(it.id, it.count.toLong() * crafts, false, depth + 1) }
-        }
-        items().forEach { (id, q) -> need(id, q.toLong(), true, 0) }
+        r.inputs.filterNotNull().forEach { out.merge(it.id, it.count.toLong() * crafts, Long::plus) }
         return out
     }
 
@@ -117,15 +112,21 @@ object ResourceList {
         val targets = items()
         if (targets.isEmpty()) return emptyList()
         val have = have()
+        val exp = expanded()
         val out = ArrayList<Row>()
+        fun sub(id: String, n: Long, depth: Int) {
+            inputs(id, n).forEach { (cid, cn) ->
+                val h = have[cid] ?: 0
+                val open = cid in exp && depth < 8 && craft(cid) != null
+                out.add(Row(cid, "${"  ".repeat(depth)}${if (h >= cn) "§a" else "§f"}${"%,d".format(minOf(h, cn))}§7/${"%,d".format(cn)} ${RecipeViewer.displayName(cid)}", false))
+                if (open) sub(cid, cn, depth + 1)
+            }
+        }
         targets.forEach { (id, q) ->
             val name = "${RecipeViewer.displayName(id)} "
             val qty = "§f[${if (editing == id) "$buf§7_§f" else q}] "
             out.add(Row(id, "$name$MINUS $qty$PLUS", true, name, qty))
-        }
-        needed().forEach { (id, n) ->
-            val h = have[id] ?: 0
-            out.add(Row(id, " ${if (h >= n) "§a" else "§f"}${"%,d".format(minOf(h, n))}§7/${"%,d".format(n)} ${RecipeViewer.displayName(id)}", false))
+            sub(id, q.toLong(), 1)
         }
         return out
     }
@@ -166,7 +167,8 @@ object ResourceList {
             Zone.TARGET -> if (!right && r!!.id != RecipeViewer.COIN) fishmod.features.hud.SkyItemList.openMarket(r.id)
             Zone.MAT -> if (right) {
                 if (craft(r!!.id) != null) {
-                    S.resourceExpanded = (expanded() + r.id).joinToString(SEP)
+                    val e = expanded()
+                    S.resourceExpanded = (if (r.id in e) e - r.id else e + r.id).joinToString(SEP)
                     runCatching { FishConfig.manager.save() }.onFailure { FishDiag.fail("ResourceList.3", "saving resources failed", it) }
                 }
             } else if (r!!.id != RecipeViewer.COIN) fishmod.features.hud.SkyItemList.openMarket(r.id)
@@ -207,7 +209,8 @@ object ResourceList {
         Zone.QTY -> listOf("§eClick to type an amount", "§7Enter to set, Esc to cancel")
         Zone.TARGET -> listOf("§eClick to open bazaar / auction house")
         Zone.MAT -> listOfNotNull("§eClick to open bazaar / auction house",
-            if (craft(r!!.id) != null) "§eRight-click to add its resources to the list" else "§8Can't be crafted, no resources to add")
+            if (craft(r!!.id) == null) null else if (r.id in expanded()) "§eRight-click to hide its resources" else "§eRight-click to show its resources below it",
+            if (craft(r.id) != null) null else "§8Can't be crafted, no resources to add")
     }
 
     private fun draw(ctx: GuiGraphicsExtractor, l: List<String>) {
