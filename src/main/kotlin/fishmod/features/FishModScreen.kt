@@ -512,7 +512,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ColorPickerSetting("Selected Page", "Border colour of the open page", "storageColSelected"))
             f.sub.add(SliderIntSetting("Opacity %", "10% see-through - 100% solid", "storageOpacity", 10, 100))
             f.sub.add(ButtonSetting("Default Colors", "Reset theme, colours and opacity", "Reset", Runnable {
-                FishSettings.storageTheme = "Gray"
+                FishSettings.storageTheme = "Default"
                 FishSettings.storageOpacity = 100
                 FishSettings.storageColSelected = 0xFF33C9C0.toInt()
                 FishSettings.storageColPanel = 0xFF18181B.toInt()

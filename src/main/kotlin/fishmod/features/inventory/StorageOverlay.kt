@@ -49,7 +49,7 @@ object StorageOverlay {
         fun ch(s: Int) = (12 + ((if (c and 0xFFFFFF == 0) 0x48 else (c shr s) and 0xFF) - 12) * f).toInt().coerceIn(0, 255) shl s
         return (0xFF shl 24) or ch(16) or ch(8) or ch(0)
     }
-    val THEMES: Map<String, IntArray> = fishmod.features.FishModScreen.ColorPickerSetting.PRESET_NAMES.indices.associate { i ->
+    val THEMES: Map<String, IntArray> = mapOf("Default" to intArrayOf(0xFF18181B.toInt(), 0xFF3D3D3D.toInt(), 0xFF232323.toInt(), 0xFF313131.toInt(), 0xFF1E1E1E.toInt(), 0xFF383838.toInt())) + fishmod.features.FishModScreen.ColorPickerSetting.PRESET_NAMES.indices.associate { i ->
         val c = fishmod.features.FishModScreen.ColorPickerSetting.PRESET_ARGB[i]
         fishmod.features.FishModScreen.ColorPickerSetting.PRESET_NAMES[i] to floatArrayOf(0.07f, 0.24f, 0.11f, 0.19f, 0.09f, 0.22f).map { shade(c, it) }.toIntArray()
     }
