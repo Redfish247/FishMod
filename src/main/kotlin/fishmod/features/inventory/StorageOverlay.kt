@@ -45,20 +45,20 @@ object StorageOverlay {
     private const val TITLE_SIZE = 8f
     private const val TEXT_SIZE = 7.5f
 
-    private const val MENU_BG = 0xFF18181B.toInt()
-    private const val MENU_BORDER = 0xFF3D3D3D.toInt()
-    private const val CARD_BG = 0xFF232323.toInt()
-    private const val CARD_BORDER = 0xFF313131.toInt()
+    private val MENU_BG get() = FishSettings.storageColPanel
+    private val MENU_BORDER get() = FishSettings.storageColPanelBorder
+    private val CARD_BG get() = FishSettings.storageColCard
+    private val CARD_BORDER get() = FishSettings.storageColCardBorder
     private const val CARD_BORDER_HOVER = 0xFF4B4B4B.toInt()
     private const val SLOT_BG = 0xC8333333.toInt()
-    private const val SLOT_CELL_BG = 0xFF1E1E1E.toInt()
-    private const val SLOT_CELL_BORDER = 0xFF383838.toInt()
+    private val SLOT_CELL_BG get() = FishSettings.storageColSlot
+    private val SLOT_CELL_BORDER get() = FishSettings.storageColSlotBorder
     private const val FIELD_BG = 0xFF121215.toInt()
     private const val SCROLL_BG = 0xB41F1F1F.toInt()
     private const val SCROLL_KNOB = 0xFF797979.toInt()
     private const val HOVER_WHITE = 0x32FFFFFF
     private const val TEXT_DIM = 0xFFB4B4B4.toInt()
-    private const val SEARCH_MATCH = 0x5533C9C0
+    private val SEARCH_MATCH get() = FishSettings.storageColSearch
     private val ACCENT get() = ScreenTheme.ACCENT
 
     private var scroll = 0f
@@ -144,7 +144,7 @@ object StorageOverlay {
         return out
     }
 
-    private val isSearching get() = search.isNotBlank()
+    private val isSearching get() = renaming == null && search.isNotBlank()
     private val shouldFilterPages get() = FishSettings.storageHideNonMatching && isSearching
 
     private val searchText = java.util.WeakHashMap<ItemStack, String>()
@@ -396,7 +396,7 @@ object StorageOverlay {
             val color = (ACCENT and 0xFFFFFF) or 0x66000000
             UiRecorder.fillRect(originX + sx, fy + 2f, searchWidthTo(searchField.selEnd) - sx, fh - 4f, color)
         }
-        if (search.isEmpty()) UiRecorder.text("Search…", fx + SEARCH_PAD, textY, SEARCH_SIZE, ScreenTheme.SUBTEXT_COLOR)
+        if (search.isEmpty()) UiRecorder.text(renaming?.let { "Rename ${it.name}…" } ?: "Search…", fx + SEARCH_PAD, textY, SEARCH_SIZE, ScreenTheme.SUBTEXT_COLOR)
         else UiRecorder.text(search, originX, textY, SEARCH_SIZE, ScreenTheme.TEXT_COLOR)
         if (searchFocused && (System.currentTimeMillis() / 500) % 2 == 0L) {
             UiRecorder.fillRect(originX + caretX, fy + 3f, 1f, fh - 6f, ScreenTheme.TEXT_COLOR)
@@ -447,6 +447,50 @@ object StorageOverlay {
         if (reset || next >= PAGE_COLORS.size) map.remove(page.index) else map[page.index] = PAGE_COLORS[next]
         FishSettings.storagePageColors = map.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${Integer.toHexString(it.value)}" }
         FishDiag.guard("StorageOverlay.10", "saving page colours failed") { fishmod.utils.config.FishConfig.manager.save() }
+    }
+
+    private var renaming: StoragePage? = null
+    private var searchBeforeRename = ""
+    private var namesSrc: String? = null
+    private var names = HashMap<Int, String>()
+
+    private fun pageNames(): HashMap<Int, String> {
+        val src = FishSettings.storagePageNames
+        if (src != namesSrc) {
+            namesSrc = src
+            names = HashMap()
+            for (line in src.split('
+')) {
+                val eq = line.indexOf('=')
+                if (eq > 0) names[line.substring(0, eq).toIntOrNull() ?: continue] = line.substring(eq + 1)
+            }
+        }
+        return names
+    }
+
+    private fun displayName(page: StoragePage) = pageNames()[page.index] ?: page.name
+
+    private fun startRename(page: StoragePage) {
+        if (renaming == null) searchBeforeRename = search
+        renaming = page
+        search = pageNames()[page.index] ?: ""
+        searchField.selectAll()
+        searchFocused = true
+    }
+
+    private fun endRename(save: Boolean) {
+        val page = renaming ?: return
+        renaming = null
+        if (save) {
+            val map = HashMap(pageNames())
+            val name = search.trim()
+            if (name.isEmpty()) map.remove(page.index) else map[page.index] = name
+            FishSettings.storagePageNames = map.entries.sortedBy { it.key }.joinToString("
+") { "${it.key}=${it.value}" }
+            FishDiag.guard("StorageOverlay.11", "saving page names failed") { fishmod.utils.config.FishConfig.manager.save() }
+        }
+        search = searchBeforeRename
+        searchField.moveTo(search.length)
     }
 
     private fun jumpLabel(page: StoragePage) = when {
@@ -569,8 +613,8 @@ object StorageOverlay {
             val hot = inView && inRect(mouseX, mouseY, x, y, CARD_W, 18)
             UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), 18f, CARD_R, 1f, SLOT_BG, if (hot) CARD_BORDER_HOVER else MENU_BORDER)
             val ty = y + (18 - TEXT_SIZE) / 2f
-            UiRecorder.text(page.name, x + 5f, ty, TEXT_SIZE, ScreenTheme.TEXT_COLOR)
-            val nw = UiRecorder.textWidth(page.name, TEXT_SIZE)
+            UiRecorder.text(displayName(page), x + 5f, ty, TEXT_SIZE, ScreenTheme.TEXT_COLOR)
+            val nw = UiRecorder.textWidth(displayName(page), TEXT_SIZE)
             UiRecorder.text("·  Click to load", x + 5f + nw + 4f, ty, TEXT_SIZE, TEXT_DIM)
             return
         }
@@ -587,8 +631,8 @@ object StorageOverlay {
         val edge = if (isActive) ACCENT else if (tint != 0) tint else if (hot) CARD_BORDER_HOVER else CARD_BORDER
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, if (isActive) 1.5f else 1f, 0, edge)
         val titleY = y + 2 + (GRID_TOP - 2 - TITLE_SIZE) / 2f
-        if (isActive) UiRecorder.textBold(page.name, x + 5f, titleY, TITLE_SIZE, ACCENT)
-        else UiRecorder.text(page.name, x + 5f, titleY, TITLE_SIZE, if (tint != 0) tint else ScreenTheme.TEXT_COLOR)
+        if (isActive) UiRecorder.textBold(displayName(page), x + 5f, titleY, TITLE_SIZE, ACCENT)
+        else UiRecorder.text(displayName(page), x + 5f, titleY, TITLE_SIZE, if (tint != 0) tint else ScreenTheme.TEXT_COLOR)
 
         drawSlotGrid(ctx, x + 2, slotsY, rows)
 
@@ -832,6 +876,7 @@ object StorageOverlay {
             return true
         }
         searchFocused = false
+        endRename(false)
 
         val activePage = activePage(screen)
         val carried = screenMenu()?.carried
@@ -851,14 +896,16 @@ object StorageOverlay {
             val data = visibleData(activePage, null)
             if (activePage != null) activePageSlotAt(rx, ry, activePage, data)?.let { startTweak(it, button, modifiers); dispatchSlotClick(it, button, modifiers); return true }
             layoutedForEach(data) { x, y, pw, ph, page, _ ->
-                if (button == 1 && inRect(rx, ry, x, y, pw, GRID_TOP)) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
+                if (button == 2 && inRect(rx, ry, x, y, pw, GRID_TOP)) startRename(page)
+                else if (button == 1 && inRect(rx, ry, x, y, pw, GRID_TOP)) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
                 else if (inRect(rx, ry, x, y, pw, ph) && activePage != page && button == 0) page.open()
             }
             return true
         }
 
         jumpRects.firstOrNull { inRect(rx, ry, it.second[0], it.second[1], JUMP_W, JUMP_H) }?.let { (page, _) ->
-            if (button == 1) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
+            if (button == 2) startRename(page)
+            else if (button == 1) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
             else if (button == 0) { jumpTarget = page; jumpAt = System.currentTimeMillis(); jumpFrame = System.nanoTime(); if (activePage != page) page.open() }
             return true
         }
@@ -961,7 +1008,8 @@ object StorageOverlay {
     @JvmStatic
     fun searchKeyPressed(input: KeyEvent, screen: AbstractContainerScreen<*>): Boolean {
         if (!on(screen) || !searchFocused) return false
-        if (input.key() == GLFW.GLFW_KEY_ESCAPE) searchFocused = false
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) { searchFocused = false; endRename(false) }
+        else if (renaming != null && (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER)) { searchFocused = false; endRename(true) }
         else searchField.keyPressed(input.key(), input.modifiers())
         return true
     }
@@ -993,6 +1041,7 @@ object StorageOverlay {
         if (!FishSettings.storageRetainScroll) scroll = 0f
         closedAt = System.currentTimeMillis()
         focusedScreen = null
+        endRename(false)
         if (!FishSettings.storageKeepSearch) search = ""
         searchFocused = false
         searchSelecting = false

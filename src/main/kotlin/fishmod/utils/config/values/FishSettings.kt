@@ -611,6 +611,14 @@ object FishSettings {
     @ConfigValue @JvmField var storageAutoFocusSearch: Boolean = false
     @ConfigValue @JvmField var storageJumpBar: Boolean = true
     @ConfigValue @JvmField var storagePageColors: String = ""
+    @ConfigValue @JvmField var storagePageNames: String = ""
+    @ConfigValue @JvmField var storageColPanel: Int = 0xFF18181B.toInt()
+    @ConfigValue @JvmField var storageColPanelBorder: Int = 0xFF3D3D3D.toInt()
+    @ConfigValue @JvmField var storageColCard: Int = 0xFF232323.toInt()
+    @ConfigValue @JvmField var storageColCardBorder: Int = 0xFF313131.toInt()
+    @ConfigValue @JvmField var storageColSlot: Int = 0xFF1E1E1E.toInt()
+    @ConfigValue @JvmField var storageColSlotBorder: Int = 0xFF383838.toInt()
+    @ConfigValue @JvmField var storageColSearch: Int = 0x5533C9C0
     @ConfigValue @JvmField var containerValueEnabled: Boolean = false
 
     @ConfigValue @JvmField var leapMenuEnabled: Boolean = false
