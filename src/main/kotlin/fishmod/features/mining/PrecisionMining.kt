@@ -7,7 +7,9 @@ import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import fishmod.features.mining.MiningSettings as S
 
@@ -52,6 +54,8 @@ object PrecisionMining {
             if (bp != null && pl.level().getBlockState(bp).isAir) { broken = p; spot = null; return@register }
             val b = AABB(p.x - R, p.y - R, p.z - R, p.x + R, p.y + R, p.z + R)
             val eye = pl.getEyePosition(1f)
+            val hit = pl.level().clip(ClipContext(eye, p, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pl))
+            if (hit.type == HitResult.Type.BLOCK && hit.blockPos != bp && hit.location.distanceToSqr(eye) < p.distanceToSqr(eye) - 0.04) return@register
             val looking = b.inflate(0.05).clip(eye, eye.add(pl.getViewVector(1f).scale(8.0))).isPresent
             val col = if (looking) S.miningPrecisionLookColor else S.miningPrecisionColor
             FishDraw.fillBox(ps, vc, b, Mining.alpha(col, S.miningPrecisionOpacity))
