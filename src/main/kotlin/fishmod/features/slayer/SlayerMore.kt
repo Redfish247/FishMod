@@ -203,7 +203,7 @@ object SlayerMore {
             if (e.isRemoved) continue
             val hits = TextStrip.plain(e.customName?.string ?: continue).trim().substringAfter(' ')
             val p = e.position()
-            FishDraw.gizmoText(net.minecraft.network.chat.Component.literal("§e§l$hits"), Vec3(p.x, p.y + 1.3, p.z), 1.6f, -0x1, true)
+            FishDraw.gizmoText(net.minecraft.network.chat.Component.literal(hits), Vec3(p.x, p.y + 1.3, p.z), 0.6f, 0xFFFFFF55.toInt(), true)
         }
         val g = glyph
         if (S.yangGlyphTracer && g != null) {
