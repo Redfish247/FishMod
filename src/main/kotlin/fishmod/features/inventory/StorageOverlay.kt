@@ -194,7 +194,8 @@ object StorageOverlay {
         mx0 = (vw / 2 - (overviewW + sideSpan) / 2 + sideSpan).coerceAtLeast(sideSpan + 2)
         val avail = vh - PLAYER_HEIGHT - 12
         overviewH = minOf(avail, FishSettings.storageMaxHeight.coerceIn(80, 900)).coerceAtLeast(80)
-        innerH = overviewH - PADDING * 2 - HEADER_H
+        jumpRows = if (FishSettings.storageJumpBar) (allData().size + jumpPerRow() - 1) / jumpPerRow() else 0
+        innerH = overviewH - PADDING * 2 - headerH
         my0 = (vh / 2 - (overviewH + PLAYER_HEIGHT) / 2).coerceAtLeast(6)
         playerX0 = mx0 + overviewW / 2 - PLAYER_WIDTH / 2
         playerY0 = my0 + overviewH + 2
@@ -275,11 +276,11 @@ object StorageOverlay {
     private const val GOLD = 0xFFFFAA00.toInt()
 
     private val scrollPanelX get() = mx0 + PADDING
-    private val scrollPanelY get() = my0 + PADDING + HEADER_H
+    private val scrollPanelY get() = my0 + PADDING + headerH
     private val scrollPanelW get() = innerW
     private val scrollPanelH get() = innerH
     private val scrollBarX get() = mx0 + PADDING + innerW + PADDING
-    private val scrollBarY get() = my0 + PADDING + HEADER_H
+    private val scrollBarY get() = my0 + PADDING + headerH
     private val scrollBarH get() = innerH
     private val maxScroll get() = (lastRenderedInnerHeight.toFloat() + 6 - innerH).coerceAtLeast(0f)
 
@@ -336,6 +337,7 @@ object StorageOverlay {
 
         drawValueSidebar(ctx, screen, smx, smy)
         drawHeader(all.size)
+        drawJumpBar(all.keys, active, smx, smy)
         drawPages(ctx, data, smx, smy, active, chestSlots)
         drawScrollBar()
         drawPlayerInventory(ctx, smx, smy)
@@ -391,6 +393,70 @@ object StorageOverlay {
     }
 
     private var searchFieldRect = IntArray(4)
+
+    private const val JUMP_W = 17
+    private const val JUMP_H = 11
+    private const val JUMP_GAP = 2
+    private var jumpRows = 0
+    private val headerH get() = HEADER_H + jumpRows * (JUMP_H + JUMP_GAP)
+    private val jumpRects = ArrayList<Pair<StoragePage, IntArray>>()
+    private val PAGE_COLORS = intArrayOf(
+        0xFFFF5555.toInt(), 0xFFFFAA00.toInt(), 0xFFFFFF55.toInt(), 0xFF55FF55.toInt(),
+        0xFF55FFFF.toInt(), 0xFF5599FF.toInt(), 0xFFAA55FF.toInt(), 0xFFFF77CC.toInt(),
+    )
+    private var colorsSrc: String? = null
+    private var colors = HashMap<Int, Int>()
+
+    private fun jumpPerRow() = ((innerW + JUMP_GAP) / (JUMP_W + JUMP_GAP)).coerceAtLeast(1)
+
+    private fun pageColors(): HashMap<Int, Int> {
+        val src = FishSettings.storagePageColors
+        if (src != colorsSrc) {
+            colorsSrc = src
+            colors = HashMap()
+            for (e in src.split(',')) {
+                val (k, v) = e.split('=').takeIf { it.size == 2 } ?: continue
+                val idx = k.toIntOrNull() ?: continue
+                colors[idx] = v.toLongOrNull(16)?.toInt() ?: continue
+            }
+        }
+        return colors
+    }
+
+    private fun pageColor(page: StoragePage) = pageColors()[page.index] ?: 0
+
+    private fun cyclePageColor(page: StoragePage, reset: Boolean) {
+        val map = HashMap(pageColors())
+        val next = PAGE_COLORS.indexOf(map[page.index] ?: 0) + 1
+        if (reset || next >= PAGE_COLORS.size) map.remove(page.index) else map[page.index] = PAGE_COLORS[next]
+        FishSettings.storagePageColors = map.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${Integer.toHexString(it.value)}" }
+        FishDiag.guard("StorageOverlay.10", "saving page colours failed") { fishmod.utils.config.FishConfig.manager.save() }
+    }
+
+    private fun jumpLabel(page: StoragePage) = when {
+        page.isRift -> "R${page.index - StoragePage.RIFT_BASE + 1}"
+        page.isEnderChest -> "E${page.index + 1}"
+        else -> "${page.index - 8}"
+    }
+
+    private fun drawJumpBar(pages: Collection<StoragePage>, active: StoragePage?, smx: Int, smy: Int) {
+        jumpRects.clear()
+        if (jumpRows == 0) return
+        val perRow = jumpPerRow()
+        val y0 = my0 + PADDING + HEADER_H
+        for ((i, page) in pages.withIndex()) {
+            val x = scrollPanelX + (i % perRow) * (JUMP_W + JUMP_GAP)
+            val y = y0 + (i / perRow) * (JUMP_H + JUMP_GAP)
+            val tint = pageColor(page)
+            val hot = inRect(smx, smy, x, y, JUMP_W, JUMP_H)
+            val edge = if (page == active) ACCENT else if (tint != 0) tint else if (hot) CARD_BORDER_HOVER else CARD_BORDER
+            UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), JUMP_W.toFloat(), JUMP_H.toFloat(), 2f, 1f, if (hot) SLOT_CELL_BORDER else CARD_BG, edge)
+            val label = jumpLabel(page)
+            val tw = UiRecorder.textWidth(label, SEARCH_SIZE)
+            UiRecorder.text(label, x + (JUMP_W - tw) / 2f, y + (JUMP_H - SEARCH_SIZE) / 2f, SEARCH_SIZE, if (tint != 0) tint else ScreenTheme.TEXT_COLOR)
+            jumpRects.add(page to intArrayOf(x, y))
+        }
+    }
     private const val SEARCH_SIZE = 7f
     private const val SEARCH_PAD = 4f
 
@@ -500,11 +566,13 @@ object StorageOverlay {
 
         rect(ctx, x + 1, y + 1, CARD_W - 2, cardH - 2, CARD_BG)
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, 2f, 0, CARD_BG)
-        val edge = if (isActive) ACCENT else if (hot) CARD_BORDER_HOVER else CARD_BORDER
+        val tint = pageColor(page)
+        if (tint != 0) rect(ctx, x + 1, y + 1, CARD_W - 2, GRID_TOP - 1, (tint and 0xFFFFFF) or 0x55000000)
+        val edge = if (isActive) ACCENT else if (tint != 0) tint else if (hot) CARD_BORDER_HOVER else CARD_BORDER
         UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), CARD_W.toFloat(), cardH.toFloat(), CARD_R, if (isActive) 1.5f else 1f, 0, edge)
         val titleY = y + 2 + (GRID_TOP - 2 - TITLE_SIZE) / 2f
         if (isActive) UiRecorder.textBold(page.name, x + 5f, titleY, TITLE_SIZE, ACCENT)
-        else UiRecorder.text(page.name, x + 5f, titleY, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
+        else UiRecorder.text(page.name, x + 5f, titleY, TITLE_SIZE, if (tint != 0) tint else ScreenTheme.TEXT_COLOR)
 
         drawSlotGrid(ctx, x + 2, slotsY, rows)
 
@@ -767,8 +835,15 @@ object StorageOverlay {
             val data = visibleData(activePage, null)
             if (activePage != null) activePageSlotAt(rx, ry, activePage, data)?.let { startTweak(it, button, modifiers); dispatchSlotClick(it, button, modifiers); return true }
             layoutedForEach(data) { x, y, pw, ph, page, _ ->
-                if (inRect(rx, ry, x, y, pw, ph) && activePage != page && button == 0) page.open()
+                if (button == 1 && inRect(rx, ry, x, y, pw, GRID_TOP)) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
+                else if (inRect(rx, ry, x, y, pw, ph) && activePage != page && button == 0) page.open()
             }
+            return true
+        }
+
+        jumpRects.firstOrNull { inRect(rx, ry, it.second[0], it.second[1], JUMP_W, JUMP_H) }?.let { (page, _) ->
+            if (button == 1) cyclePageColor(page, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
+            else if (button == 0 && activePage != page) page.open()
             return true
         }
 

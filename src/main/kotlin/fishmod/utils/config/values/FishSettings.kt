@@ -609,6 +609,8 @@ object FishSettings {
     @ConfigValue @JvmField var storageMouseTweaks: Boolean = true
     @ConfigValue @JvmField var storageKeepSearch: Boolean = true
     @ConfigValue @JvmField var storageAutoFocusSearch: Boolean = false
+    @ConfigValue @JvmField var storageJumpBar: Boolean = true
+    @ConfigValue @JvmField var storagePageColors: String = ""
     @ConfigValue @JvmField var containerValueEnabled: Boolean = false
 
     @ConfigValue @JvmField var leapMenuEnabled: Boolean = false
