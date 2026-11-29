@@ -1607,7 +1607,9 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         run {
             val inv = Feature("Inventory HUD", "inventoryHudEnabled")
             inv.sub.add(ColorPickerSetting("Background Color", "", "inventoryHudBgColor"))
-            inv.sub.add(SliderIntSetting("Background Opacity %", "0% invisible - 100% solid", "inventoryHudBgAlpha", 0, 100))
+            inv.sub.add(SliderIntSetting("Border Opacity %", "0% invisible - 100% solid", "inventoryHudBgAlpha", 0, 100))
+            inv.sub.add(SliderIntSetting("Slot Opacity %", "0% invisible - 100% solid", "inventoryHudSlotAlpha", 0, 100))
+            inv.sub.add(fishmod.features.hud.InventoryHud.Preview())
             hud.features.add(inv)
             val f = Feature("Soulflow HUD", "soulflowHudEnabled")
             f.sub.add(InputIntSetting("Warning", "", "soulflowWarningThreshold"))
