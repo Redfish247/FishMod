@@ -500,7 +500,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Page Jump Bar", "Row of page buttons under the header: click to open and scroll to that page. Double-click a page title to rename it (Enter saves, Esc cancels, empty resets)", "storageJumpBar"))
             f.sub.add(DropdownSetting("Theme", "Colour preset for the overlay. Custom = pick each colour", (fishmod.features.inventory.StorageOverlay.THEMES.keys + "Custom").toTypedArray(),
                 { FishSettings.storageTheme },
-                { v -> FishSettings.storageTheme = v }))
+                { v -> FishSettings.storageTheme = v },
+                swatch = { fishmod.features.inventory.StorageOverlay.THEMES[it]?.get(1) ?: FishSettings.storageColPanelBorder }))
             val custom = { FishSettings.storageTheme == "Custom" }
             f.sub.add(ColorPickerSetting("Panel Color", "", "storageColPanel").gatedBy(custom))
             f.sub.add(ColorPickerSetting("Panel Border", "", "storageColPanelBorder").gatedBy(custom))
