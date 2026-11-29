@@ -44,6 +44,7 @@ class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Compon
 
     private var id = startId
     private var page = 0
+    private var qty = 1
     private val history = ArrayDeque<Pair<String, Int>>()
 
     private var px = 0
@@ -112,6 +113,9 @@ class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Compon
     private fun nextX() = px + W - PAD - 16
     private fun craftX() = px + PAD
     private fun craftY() = py + H - 32
+    private fun addX() = px + W - PAD - 56
+    private fun plusX() = addX() - 20
+    private fun minusX() = plusX() - 46
     private fun craftName(): String? = current()?.takeIf { it.grid }?.let { RecipeViewer.clean(RecipeViewer.displayName(it.output.id)).trim() }?.takeIf { it.isNotEmpty() }
 
     override fun extractBackground(ctx: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
@@ -204,6 +208,13 @@ class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Compon
         }
 
         craftName()?.let { button("Super Craft", craftX(), craftY(), 60, mx, my, false) }
+        if (r != null) {
+            button("-", minusX(), craftY(), 16, mx, my, false)
+            val q = qty.toString()
+            UiRecorder.textBold(q, (minusX() + 16 + 15) - UiRecorder.textWidth(q, 7f) / 2f, craftY() + 4f, 7f, ScreenTheme.TEXT_COLOR)
+            button("+", plusX(), craftY(), 16, mx, my, false)
+            button("Add to List", addX(), craftY(), 56, mx, my, false)
+        }
         val hint = if (history.isNotEmpty()) "Click an item to view it  ·  Backspace: back  ·  Esc: close" else "Click an item to view it  ·  Esc: close"
         UiRecorder.text(hint, px + W / 2f - UiRecorder.textWidth(hint, 6f) / 2f, (py + H - 14).toFloat(), 6f, DIM)
 
@@ -265,6 +276,12 @@ class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Compon
                 net.minecraft.client.Minecraft.getInstance().connection?.sendCommand("recipe $n")
                 return true
             }
+        }
+        if (current() != null) {
+            val step = if (Minecraft.getInstance().hasShiftDown()) 10 else 1
+            if (inside(mx, my, minusX(), craftY(), 16, TAB_H)) { qty = (qty - step).coerceAtLeast(1); return true }
+            if (inside(mx, my, plusX(), craftY(), 16, TAB_H)) { qty = (qty + step).coerceAtMost(9999); return true }
+            if (inside(mx, my, addX(), craftY(), 56, TAB_H)) { fishmod.features.extras.ResourceList.add(id, qty); return true }
         }
         val n = recipes().size
         val tabs = tabs()
