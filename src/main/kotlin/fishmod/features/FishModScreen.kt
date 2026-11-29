@@ -510,6 +510,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ColorPickerSetting("Slot Color", "", "storageColSlot").gatedBy(custom))
             f.sub.add(ColorPickerSetting("Slot Grid", "", "storageColSlotBorder").gatedBy(custom))
             f.sub.add(ColorPickerSetting("Selected Page", "Border colour of the open page", "storageColSelected"))
+            f.sub.add(SliderIntSetting("Opacity %", "0% see-through - 100% solid", "storageOpacity", 0, 100))
             f.sub.add(ColorPickerSetting("Search Highlight", "", "storageColSearch"))
             f.sub.add(ToggleSetting("Hide Non-Matching Pages","While searching", "storageHideNonMatching"))
             invStorage.features.add(f)

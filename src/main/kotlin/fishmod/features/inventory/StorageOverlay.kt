@@ -54,14 +54,15 @@ object StorageOverlay {
         fishmod.features.FishModScreen.ColorPickerSetting.PRESET_NAMES[i] to floatArrayOf(0.07f, 0.24f, 0.11f, 0.19f, 0.09f, 0.22f).map { shade(c, it) }.toIntArray()
     }
     private fun themeCol(i: Int, custom: Int) = THEMES[FishSettings.storageTheme]?.get(i) ?: custom
-    private val MENU_BG get() = themeCol(0, FishSettings.storageColPanel)
+    private fun alpha(c: Int) = ((((c ushr 24) * FishSettings.storageOpacity.coerceIn(0, 100)) / 100) shl 24) or (c and 0xFFFFFF)
+    private val MENU_BG get() = alpha(themeCol(0, FishSettings.storageColPanel))
     private val MENU_BORDER get() = themeCol(1, FishSettings.storageColPanelBorder)
-    private val CARD_BG get() = themeCol(2, FishSettings.storageColCard)
+    private val CARD_BG get() = alpha(themeCol(2, FishSettings.storageColCard))
     private val CARD_BORDER get() = themeCol(3, FishSettings.storageColCardBorder)
     private val SELECTED get() = FishSettings.storageColSelected
     private const val CARD_BORDER_HOVER = 0xFF4B4B4B.toInt()
     private const val SLOT_BG = 0xC8333333.toInt()
-    private val SLOT_CELL_BG get() = themeCol(4, FishSettings.storageColSlot)
+    private val SLOT_CELL_BG get() = alpha(themeCol(4, FishSettings.storageColSlot))
     private val SLOT_CELL_BORDER get() = themeCol(5, FishSettings.storageColSlotBorder)
     private const val FIELD_BG = 0xFF121215.toInt()
     private const val SCROLL_BG = 0xB41F1F1F.toInt()

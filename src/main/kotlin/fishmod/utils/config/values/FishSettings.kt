@@ -612,6 +612,7 @@ object FishSettings {
     @ConfigValue @JvmField var storageJumpBar: Boolean = true
     @ConfigValue @JvmField var storagePageNames: String = ""
     @ConfigValue @JvmField var storageTheme: String = "Gray"
+    @ConfigValue @JvmField var storageOpacity: Int = 100
     @ConfigValue @JvmField var storageColSelected: Int = 0xFF33C9C0.toInt()
     @ConfigValue @JvmField var storageColPanel: Int = 0xFF18181B.toInt()
     @ConfigValue @JvmField var storageColPanelBorder: Int = 0xFF3D3D3D.toInt()
