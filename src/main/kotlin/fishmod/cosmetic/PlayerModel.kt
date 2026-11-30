@@ -46,7 +46,7 @@ object PlayerModel {
     private val failed: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     @JvmStatic
-    fun ownKey(): String = if (valid(FishSettings.playerModel)) FishSettings.playerModel else "PLAYER"
+    fun ownKey(): String = if (FishSettings.playerSizeEnabled && valid(FishSettings.playerModel)) FishSettings.playerModel else "PLAYER"
 
     @JvmStatic
     fun uploadOwn() {
