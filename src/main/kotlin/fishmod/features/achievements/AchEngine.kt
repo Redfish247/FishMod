@@ -66,6 +66,8 @@ object AchEngine {
     fun points(): Int = AchRegistry.ALL.filter { unlocked(it) }.sumOf { it.points }
     fun maxPoints(): Int = AchRegistry.ALL.sumOf { it.points }
 
+    @Volatile var batchUntil = 0L
+
     @JvmStatic
     fun evaluate() {
         if (AchStore.version == evaluatedVersion) return
@@ -92,7 +94,7 @@ object AchEngine {
     private fun notify(fresh: List<Ach>) {
         val mc = Minecraft.getInstance()
         val pts = fresh.sumOf { it.points }
-        if (fresh.size > 3) {
+        if (fresh.size > 3 || System.currentTimeMillis() < batchUntil) {
             if (AchSettings.achChat) FishMsg.send("§6[Achievements] §eUnlocked ${fresh.size} achievements §6+$pts AP §7(${points()} AP total)")
             if (AchSettings.achToast) AchPopup.show("${fresh.size} Achievements", "Unlocked in one go", pts, "")
         } else for (a in fresh) {
