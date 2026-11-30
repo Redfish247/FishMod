@@ -1132,38 +1132,12 @@ public class HypixelApi {
             try {
                 String uuid = resolveUuidBlocking(ign);
                 if (uuid == null) { broadcast.onData(-1, null); return; }
-                Boolean blocked = getNetworthRemote(uuid, broadcast);
-                if (blocked == null) return;
-                if (blocked) { broadcast.onData(NETWORTH_BLOCKED, null); return; }
                 getNetworthLocal(uuid, broadcast);
             } catch (Throwable t) {
                 fishmod.utils.debug.FishDiag.fail("HypixelApi.40b", "networth lookup threw for " + ign, t);
                 broadcast.onData(-1, null);
             }
         }, NETWORTH_EXECUTOR);
-    }
-
-    private static Boolean getNetworthRemote(String uuid, NetworthCallback cb) {
-        try {
-            HttpRequest req = proxyGet("/networth?uuid=" + uuid, 15);
-            HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
-            if (r.statusCode() == 403) return Boolean.TRUE;
-            if (r.statusCode() != 200) return Boolean.FALSE;
-            JsonObject o = JsonParser.parseString(r.body()).getAsJsonObject();
-            if (o.has("success") && !o.get("success").getAsBoolean()) {
-                if (o.has("cause") && "blocked".equals(o.get("cause").getAsString())) return Boolean.TRUE;
-                return Boolean.FALSE;
-            }
-            if (!o.has("networth") || o.get("networth").isJsonNull()) return Boolean.FALSE;
-            double nw = o.get("networth").getAsDouble();
-            String pname = o.has("profile") && !o.get("profile").isJsonNull() ? o.get("profile").getAsString() : null;
-            fishmod.utils.debug.FishDebug.LOGGER.debug("[Networth] remote uuid={} nw={} profile={}", uuid, nw, pname);
-            cb.onData(nw, pname);
-            return null;
-        } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.41", "getNetworthRemote failed", e);
-            fishmod.utils.debug.FishDebug.LOGGER.warn("[Networth] remote endpoint: {}", e.toString());
-            return Boolean.FALSE;
-        }
     }
 
     private static void getNetworthLocal(String uuid, NetworthCallback cb) {
