@@ -258,28 +258,29 @@ public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState
             fishmod$PET_CACHE.put(entity.getId(), new Component[]{original, out});
             return out;
         }
-        boolean player = entity instanceof Player;
+        java.util.UUID owner = entity instanceof Player ? entity.getUUID() : fishmod.cosmetic.PlayerModel.ownerOf(entity);
+        boolean player = owner != null;
         boolean prestige = player && FishSettings.prestigeColorsEnabled && FishSettings.prestigeColorsNametags;
         boolean badges = player && FishSettings.badgesEnabled && FishSettings.badgesOnNametags;
         if (!NickState.isActive() && fishmod.cosmetic.RemoteNicks.isEmpty() && !prestige && !badges) return original;
         try {
-            return fishmod.cosmetic.NameDecorCache.NAMETAG.get(entity.getUUID(), original, () -> fishmod$decorate(original, entity, prestige, badges));
+            return fishmod.cosmetic.NameDecorCache.NAMETAG.get(entity.getUUID(), original, () -> fishmod$decorate(original, owner, prestige, badges));
         } catch (Throwable t) {
             fishmod.utils.debug.FishDiag.fail("FishEntityRenderMixin.cosmetic", "nametag decorate failed entity=" + entity.getType(), t);
             return original;
         }
     }
 
-    private static Component fishmod$decorate(Component original, Entity entity, boolean prestige, boolean badges) {
+    private static Component fishmod$decorate(Component original, java.util.UUID uuid, boolean prestige, boolean badges) {
         Component out = original;
         if (NickState.isActive()) {
             String real = NickState.realName();
             if (!real.isEmpty() && out.getString().contains(real))
                 out = NameRewriter.replaceName(out, real, NickState.asComponent());
         }
-        if (entity instanceof Player && entity.getUUID().version() == 4) out = fishmod.cosmetic.RemoteNicks.applyResolvedOnly(out);
+        if (uuid != null && uuid.version() == 4) out = fishmod.cosmetic.RemoteNicks.applyResolvedOnly(out);
         if (prestige) out = PrestigeLevelColors.colorizeLevelPrefix(out);
-        if (badges) out = fishmod.cosmetic.badge.BadgeRenderer.insertKnown(out, entity.getUUID().toString().replace("-", ""));
+        if (badges) out = fishmod.cosmetic.badge.BadgeRenderer.insertKnown(out, uuid.toString().replace("-", ""));
         return out;
     }
 }

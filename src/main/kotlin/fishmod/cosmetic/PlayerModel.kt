@@ -45,6 +45,8 @@ object PlayerModel {
     private val fakes: MutableMap<UUID, Pair<String, LivingEntity>> = ConcurrentHashMap()
     private val failed: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
+    @JvmStatic fun ownerOf(e: net.minecraft.world.entity.Entity): UUID? = if (fakes.isEmpty()) null else fakes.entries.firstOrNull { it.value.second === e }?.key
+
     @JvmStatic
     fun ownKey(): String = if (FishSettings.playerSizeEnabled && valid(FishSettings.playerModel)) FishSettings.playerModel else "PLAYER"
 
