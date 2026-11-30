@@ -13,7 +13,7 @@ object MissingEnchantTooltip {
     private val ARMOR = "protection growth rejuvenate respite thorns hecatomb blast_protection,fire_protection,projectile_protection strong_mana ferocious_mana mana_vampire hardened_mana"
     private val TYPES: List<Pair<String, List<List<String>>>> = listOf(
         "FISHING ROD" to "angler blessing caster charm corruption expertise frail luck_of_the_sea lure magnet piscary spiked_hook quick_bite",
-        "SWORD" to "sharpness,smite,bane_of_arthropods critical cubism dragon_hunter ender_slayer execute,prosecute experience fire_aspect first_strike,triple_strike giant_killer,titan_killer impaling knockback lethality life_steal,syphon looting luck scavenger thunderlord,thunderbolt vampirism venomous vicious cleave champion smoldering divine_gift tabasco mana_steal",
+        "SWORD" to "sharpness smite bane_of_arthropods critical cubism dragon_hunter ender_slayer execute,prosecute experience fire_aspect first_strike,triple_strike giant_killer,titan_killer impaling knockback lethality life_steal,syphon looting luck scavenger thunderlord,thunderbolt vampirism venomous vicious cleave champion smoldering divine_gift tabasco mana_steal",
         "BOW" to "power aiming chance cubism dragon_hunter flame impaling infinite_quiver overload piercing punch snipe toxophilite vicious smoldering divine_gift",
         "HELMET" to "$ARMOR respiration aqua_affinity big_brain transylvanian",
         "CHESTPLATE" to "$ARMOR true_protection counter_strike",
@@ -54,7 +54,7 @@ object MissingEnchantTooltip {
                     return@ItemTooltipCallback
                 }
                 lines.add(Component.literal("§7Missing enchants:"))
-                missing.chunked(3).forEach { lines.add(Component.literal("§c" + it.joinToString("§7, §c"))) }
+                missing.chunked(3).forEach { lines.add(Component.literal("§7" + it.joinToString(", "))) }
             } catch (e: Exception) {
                 FishDiag.fail("MissingEnchantTooltip.1", "missing enchant tooltip failed", e)
             }
