@@ -62,6 +62,7 @@ object FishChat {
         "necron's handle", "fourth master star", "fifth master star",
         // Slayer drops
         "warden heart", "overflux capacitor", "judgement core", "primordial eye", "high class archfiend dice",
+        "unfanged vampire part", "the one iv", "bubba blister", "fang-tastic chocolate chip", "guardian lucky block", "mcgrubber's burger",
         // Fishing (Lord Jawbus / Thunder) and a few other big ones
         "radioactive vial", "burnt texts", "titanoboa shed", "tiki mask", "divan alloy", "shimmering wool", "tier boost core", "ender dragon", "quick claw", "dark claymore",
     )
