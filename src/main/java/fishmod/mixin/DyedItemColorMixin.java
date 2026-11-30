@@ -1,7 +1,6 @@
 package fishmod.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import fishmod.features.hud.AnimatedDyeAnimator;
 import fishmod.features.hud.ItemCustomizationStore;
 import fishmod.utils.data.ItemTools;
@@ -15,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class DyedItemColorMixin {
 
     @ModifyReturnValue(method = "getOrDefault", at = @At("RETURN"))
-    private static int fishmod$customDyeColor(int originalColor, @Local(name = "itemStack") ItemStack stack) {
+    private static int fishmod$customDyeColor(int originalColor, ItemStack stack, int defaultColor) {
         if (!ItemCustomizationStore.hasAny()) return originalColor;
         try {
             String uuid = ItemTools.getUuid(stack);
