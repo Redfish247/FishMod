@@ -105,7 +105,7 @@ object BoardReport {
             addProperty("mc", mcVersion())
             addProperty("loc", area())
             if (kind != "auto") try { addProperty("player", Minecraft.getInstance().user.name) } catch (_: Throwable) {}
-            if (kind != "suggest") addProperty("log", scrub(FishDiag.recentLines(15).joinToString("\n")).take(4000))
+            if (kind != "suggest") addProperty("log", scrub(fullLog()).take(LOG_MAX))
         }
         val req = HttpRequest.newBuilder(URI.create(ENDPOINT))
             .timeout(Duration.ofSeconds(15))
@@ -126,6 +126,27 @@ object BoardReport {
         }
     }
 
+    private const val LOG_MAX = 60_000
+
+    private fun fullLog(): String {
+        val sb = StringBuilder()
+        sb.append("--- mods ---\n")
+        try {
+            FabricLoader.getInstance().allMods.map { it.metadata }
+                .filter { !it.id.startsWith("fabric-") && it.id !in setOf("java", "minecraft", "fabricloader", "mixinextras") }
+                .sortedBy { it.id }
+                .joinTo(sb, ", ") { "${it.id} ${it.version.friendlyString}" }
+        } catch (_: Throwable) {}
+        sb.append("\n--- fishdiag ---\n").append(FishDiag.recentLines(40).joinToString("\n"))
+        sb.append("\n--- latest.log ---\n")
+        try {
+            val f = FabricLoader.getInstance().gameDir.resolve("logs").resolve("latest.log")
+            val lines = String(Files.readAllBytes(f), Charsets.UTF_8).lines()
+            sb.append(lines.takeLast(400).joinToString("\n").takeLast((LOG_MAX - sb.length).coerceAtLeast(0)))
+        } catch (_: Throwable) {}
+        return sb.toString()
+    }
+
     private fun isOk(s: String): Boolean = try {
         JsonParser.parseString(s).asJsonObject.get("ok")?.asBoolean == true
     } catch (_: Throwable) { false }
@@ -135,6 +156,11 @@ object BoardReport {
         try {
             val name = Minecraft.getInstance().user.name
             if (name.length >= 3) out = out.replace(name, "<player>", ignoreCase = true)
+        } catch (_: Throwable) {
+        }
+        try {
+            val home = System.getProperty("user.home")
+            if (!home.isNullOrBlank()) out = out.replace(home, "~", ignoreCase = true).replace(home.replace('\\', '/'), "~", ignoreCase = true)
         } catch (_: Throwable) {
         }
         return out.replace(IP_REGEX, "<ip>")
