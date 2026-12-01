@@ -38,7 +38,7 @@ object NecronDeath {
         val tag = NecronSnapshot.nametag(mc) ?: return
         if (tag != lastTag) {
             lastTag = tag
-            FishDebug.LOGGER.info("[NecronDeath] tag '$tag' cps=${tag.codePoints().toArray().joinToString(",") { Integer.toHexString(it) }}")
+            if (FishDebug.LOGGER.isDebugEnabled) FishDebug.LOGGER.debug("[NecronDeath] tag '$tag' cps=${tag.codePoints().toArray().joinToString(",") { Integer.toHexString(it) }}")
         }
         if (tag.contains('?') || tag.contains('�') || tag.contains('□')) return fire("nametag ?")
     }
