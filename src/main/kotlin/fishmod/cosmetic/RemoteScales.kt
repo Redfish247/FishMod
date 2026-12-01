@@ -46,7 +46,7 @@ object RemoteScales {
                 x = parts[0].trim().toFloat()
                 y = x
                 z = x
-            } else if (parts.size == 3) {
+            } else if (parts.size == 3 || parts.size == 4) {
                 x = parts[0].trim().toFloat()
                 y = parts[1].trim().toFloat()
                 z = parts[2].trim().toFloat()
