@@ -57,31 +57,22 @@ object NameRewriter {
                     && full.regionMatches(blockStart, cosmetic, 0, cosmetic.length)
                 ) {
                     appendRange(out, segs, charPos, blockStart)
-                    out.append(withRealNameHover(replacement, realName, styleAt(segs, idx)))
+                    out.append(withRealNameHover(replacement, realName))
                     charPos = blockStart + cosmetic.length
                     continue
                 }
             }
             appendRange(out, segs, charPos, idx)
-            out.append(withRealNameHover(replacement, realName, styleAt(segs, idx)))
+            out.append(withRealNameHover(replacement, realName))
             charPos = idx + realName.length
         }
         appendRange(out, segs, charPos, full.length)
         return out
     }
 
-    private fun styleAt(segs: List<Segment>, at: Int): Style {
-        var pos = 0
-        for (s in segs) {
-            pos += s.text.length
-            if (at < pos) return s.style
-        }
-        return Style.EMPTY
-    }
-
-    private fun withRealNameHover(replacement: Component, realName: String, base: Style): MutableComponent {
+    private fun withRealNameHover(replacement: Component, realName: String): MutableComponent {
         val hover = HoverEvent.ShowText(Component.literal("§7Real name: §f$realName"))
-        val root = Component.empty().setStyle(base.withHoverEvent(hover))
+        val root = Component.empty().withStyle { it.withHoverEvent(hover) }
         root.append(replacement.copy())
         return root
     }
