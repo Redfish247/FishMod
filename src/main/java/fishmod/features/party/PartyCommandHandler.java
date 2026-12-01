@@ -54,7 +54,7 @@ public class PartyCommandHandler {
         FishEvents.worldChange.register(() -> { lastTickMs = -1; return false; });
 
         FishEvents.chat.register(message -> {
-            if (FishSettings.chatParty || FishSettings.chatGuild || FishSettings.chatPrivate || FishSettings.chatAll) onServerChat(fishmod.utils.HypixelApi.STRIP_COLOR.matcher(message.getString()).replaceAll(""));
+            if (FishSettings.chatParty || FishSettings.chatGuild || FishSettings.chatPrivate || FishSettings.chatAll) onServerChat(fishmod.utils.events.ChatText.plain(message));
             return false;
         });
     }

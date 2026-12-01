@@ -99,7 +99,7 @@ object CooldownOverlay {
             if (!FishSettings.cooldownOverlayEnabled) {
                 false
             } else {
-                val s = HypixelApi.STRIP_COLOR.matcher(text!!.string).replaceAll("")
+                val s = fishmod.utils.events.ChatText.plain(text!!)
                 if (debugDumpSound && s.lowercase().contains("mana")) {
                     FishUtil.addChatMessage(Component.literal("§d[fmcd] chat: §7$s"))
                 }
@@ -125,7 +125,7 @@ object CooldownOverlay {
 
         ClientReceiveMessageEvents.GAME.register { msg, overlay ->
             if (!overlay || !FishSettings.cooldownOverlayEnabled) return@register
-            val s = HypixelApi.STRIP_COLOR.matcher(msg.string).replaceAll("")
+            val s = fishmod.utils.events.ChatText.plain(msg)
             val m = MANA_BAR.matcher(s)
             if (!m.find()) return@register
             val mana: Int

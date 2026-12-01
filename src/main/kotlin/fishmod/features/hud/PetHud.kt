@@ -118,7 +118,7 @@ object PetHud {
         net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register { msg, overlay ->
             if (overlay || !tracking()) return@register
             try {
-            val s = HypixelApi.STRIP_COLOR.matcher(msg.string).replaceAll("").trim()
+            val s = fishmod.utils.events.ChatText.plain(msg).trim()
 
             val a = AUTOPET_PAT.matcher(s)
             if (a.find()) {
@@ -162,7 +162,7 @@ object PetHud {
         net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register { msg, overlay ->
             if (!FishSettings.petHudEnabled || !overlay || petName == null) return@register
             val matchSkill = PET_SKILL[petName] ?: return@register
-            val s = HypixelApi.STRIP_COLOR.matcher(msg.string).replaceAll("")
+            val s = fishmod.utils.events.ChatText.plain(msg)
             val m = SKILL_XP_BAR.matcher(s)
             while (m.find()) {
                 if (!m.group(2).equals(matchSkill, ignoreCase = true)) continue
