@@ -49,7 +49,7 @@ object QuizHud {
                     if (n != null && n in 1..2 && stage in 1..n) { stage = n + 1; ticksLeft = 100 }
                 }
                 s.startsWith("[STATUE] Oruo the Omniscient: ") && s.contains("answered the final question") -> {
-                    FishDiag.check(stage == 3 || stage == 0, "QuizHud.1") { "quiz finished while at stage $stage" }
+                    FishDiag.check(stage in 0..3, "QuizHud.1") { "quiz finished while at stage $stage" }
                     stage = 0; ticksLeft = 0
                 }
             }

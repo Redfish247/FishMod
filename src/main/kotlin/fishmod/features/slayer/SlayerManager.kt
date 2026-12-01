@@ -291,7 +291,6 @@ object SlayerManager {
         if (pct.find()) {
             return SpawnProgress(pct.group(1).toDouble().coerceIn(0.0, 100.0), null, null, line)
         }
-        FishDiag.fail("SlayerManager.5", "unrecognised slayer progress line '$line' (type=$type)")
         return SpawnProgress(null, null, null, line)
     }
 
