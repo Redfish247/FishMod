@@ -130,6 +130,11 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                 ?: FeatureMasters.map.entries.firstOrNull { looseMatch(it.key, hudName) }?.value
         }
 
+        fun editButton(hud: String) = FishModScreen.ButtonSetting("Edit HUD: $hud", "Move and resize this HUD on screen", "Edit HUD", Runnable {
+            val mc = Minecraft.getInstance()
+            mc.showScreen(FishHudEditor(mc.curScreen, hud))
+        })
+
         @JvmStatic
         fun findEntry(featureName: String): HudEntry? =
             ENTRIES.firstOrNull { norm(it.name()) == norm(featureName) && norm(featureName).length >= 4 }

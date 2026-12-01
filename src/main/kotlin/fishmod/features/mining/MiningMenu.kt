@@ -38,6 +38,7 @@ object MiningMenu {
 
         val hmap = Feature("Crystal Hollows Map", S::class.java, "hollowsMap")
         hmap.sub.add(SubcategoryHeader("Minimap HUD of the whole Hollows (drag with Edit HUD)"))
+        hmap.sub.add(fishmod.features.FishHudEditor.editButton("Hollows Map"))
         hmap.sub.add(ToggleSetting("Show Zones", "Tint the four regional zones", S::class.java, "hollowsMapZones"))
         hmap.sub.add(SliderIntSetting("Background Opacity %", "", S::class.java, "hollowsMapOpacity", 0, 100, 5))
         col.features.add(hmap)
@@ -56,6 +57,7 @@ object MiningMenu {
         col.features.add(gem)
 
         val fossil = Feature("Fossil Excavator Solver", S::class.java, "miningFossilSolver")
+        fossil.sub.add(fishmod.features.FishHudEditor.editButton("Fossil Solver"))
         fossil.sub.add(ColorPickerSetting("Highlight Color", "", S::class.java, "miningFossilColor"))
         fossil.sub.add(SliderIntSetting("Highlight Opacity %", "", S::class.java, "miningFossilOpacity", 10, 100))
         fossil.sub.add(ToggleSetting("Show Chance", "Fossil chance on the slot", S::class.java, "miningFossilPercent"))

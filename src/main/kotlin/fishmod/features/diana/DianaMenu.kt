@@ -92,8 +92,8 @@ object DianaMenu {
         receive.sub.add(ToggleSetting("Sphinx", "", S::class.java, "dianaReceiveSphinx"))
         col.features.add(receive)
 
-        col.features.add(Feature("Mythos Mob HP", S::class.java, "dianaMythosHp"))
-        col.features.add(Feature("No Shuriken Overlay", S::class.java, "dianaNoShuriken"))
+        col.features.add(Feature("Mythos Mob HP", S::class.java, "dianaMythosHp").also { it.sub.add(fishmod.features.FishHudEditor.editButton("Diana Mythos HP")) })
+        col.features.add(Feature("No Shuriken Overlay", S::class.java, "dianaNoShuriken").also { it.sub.add(fishmod.features.FishHudEditor.editButton("Diana No Shuriken")) })
 
         val tracker = Feature("Diana Tracker", S::class.java, "dianaTracker")
         tracker.sub.add(DropdownSetting("Loot Tracker", "", TRACKER_MODES, { S.dianaLootTracker }, { v -> S.dianaLootTracker = v }))
