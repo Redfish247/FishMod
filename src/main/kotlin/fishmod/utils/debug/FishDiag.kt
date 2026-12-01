@@ -89,6 +89,7 @@ object FishDiag {
             if (t != null) FishDebug.LOGGER.warn("[FishDiag {}] {}", code, message, t)
             else FishDebug.LOGGER.warn("[FishDiag {}] {}", code, message)
             writer.execute { appendToFile(entry) }
+            if (n == 1) DevReload.error(code, message, t)
             if (n == 1) notifyChat(code)
             if (n == 1) BoardReport.auto(code, message, t)
         } catch (_: Throwable) {

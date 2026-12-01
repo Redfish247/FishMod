@@ -25,17 +25,19 @@ java {
 loom {
     runConfigs.named("client") {
         setIdeConfigGenerated(true)
-        vmArg("-Dmixin.debug.export=true")
+        if (project.findProperty('export')) vmArg("-Dmixin.debug.export=true")
         vmArg("-Ddevauth.enabled=${project.findProperty('devauth') ?: 'true'}")
         vmArg("-Ddevauth.account=main")
         if (mc == '26.2') {
             vmArg("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=localhost:5005")
             // -Pworld=<save> joins that singleplayer world on launch (smoke tests)
             if (project.findProperty('world')) programArgs("--quickPlaySingleplayer", project.findProperty('world').toString())
+            if (project.findProperty('server')) programArgs("--quickPlayMultiplayer", project.findProperty('server').toString())
         }
         if (project.findProperty('jbr')) {
             vmArg("-XX:+AllowEnhancedClassRedefinition")
             vmArg("-Dmixin.hotSwap=true")
+            vmArg("-XX:TieredStopAtLevel=1")
             vmArg("-Dfishmod.dev=true")
         }
     }
@@ -100,6 +102,7 @@ processResources {
 		expand inputs.properties
 	}
 	def mixinsOff = mc == '26.3' ? ['ClassicItemModelMixin', 'ClassicHeadMixin', 'ClassicTooltipMixin', 'ClassicPackRepoMixin', 'ClassicPackPushMixin', 'ClassicColorMixin', 'PlayerModelRenderMixin', 'MobModelScaleMixin'] : ['FirstPersonItemsMixin']
+	if (!project.hasProperty('dev')) mixinsOff = mixinsOff + ['DevReloadEventMixin', 'DevReloadKeyMixin']
 	inputs.property "mixinsOff", mixinsOff
 	def overrides = rootProject.file("src/overrides/${mc}")
 	if (overrides.isDirectory()) {
@@ -283,4 +286,12 @@ publishing {
 			from components.java
 		}
 	}
+}
+
+if (!project.hasProperty('dev')) {
+    tasks.named('jar') { exclude 'fishmod/mixin/DevReloadEventMixin*', 'fishmod/mixin/DevReloadKeyMixin*' }
+}
+
+if (project.hasProperty('dev') && rootProject.file('src/dev/kotlin').isDirectory()) {
+    sourceSets.main.kotlin.srcDir(rootProject.file('src/dev/kotlin'))
 }

@@ -27,6 +27,7 @@ public class FishConnectionMixin {
             fishmod.utils.debug.FishDiag.fail("FishConnectionMixin.1", "ping rtt tracking failed", t);
         }
 
+        fishmod.utils.debug.DevReload.packet(packet);
         boolean serverTick = packet instanceof ClientboundPingPacket ping && ping.getId() != 0;
         boolean wanted = fishmod.utils.events.PacketFilter.wanted(packet);
         if (!serverTick && !wanted) return;

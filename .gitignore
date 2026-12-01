@@ -28,6 +28,7 @@ FishModNew/
 /tools/auto-build.ps1
 /tools/check-game-closed.ps1
 /tools/code-index
+/src/dev/
 /tools/board-inbox
 /tools/deploy.ps1
 /tools/fmtest.ps1
