@@ -1,6 +1,5 @@
 package fishmod.utils.dungeon
 
-import fishmod.utils.FishConstants
 import fishmod.utils.FishUtil
 import fishmod.utils.SkyblockLocation
 import fishmod.utils.config.values.DungeonSettings
@@ -53,7 +52,7 @@ enum class DungeonRole(val letter: String, private val colorSetting: () -> Int) 
         }
 
         private fun readTabRow(raw: String) {
-            val m = TAB_ROW.find(FishConstants.STRIP_COLOR_REGEX.replace(raw, "").trim()) ?: return
+            val m = TAB_ROW.find(fishmod.utils.TextStrip.plain(raw).trim()) ?: return
             val name = m.groupValues[1]
             val role = parse(m.groupValues[2]) ?: return
             if (EntityTools.isClientPlayer(name)) currentClass = role
