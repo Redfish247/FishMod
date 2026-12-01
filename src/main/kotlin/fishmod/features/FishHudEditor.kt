@@ -64,6 +64,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                 getXVal.asInt, getYVal.asInt, Math.max(1, Math.round(wVal * s).toInt()), Math.max(1, Math.round(hVal * s).toInt())
             )
         }
+        fun isOn(): Boolean = enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false
         fun isEnabledInList(): Boolean =
             (enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false) && (CONTEXT[nameVal]?.invoke() ?: isVisible())
     }
@@ -71,13 +72,15 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
     companion object {
         private val ENTRIES: MutableList<HudEntry> = ArrayList()
         private val CONTEXT = HashMap<String, () -> Boolean>()
+        private val OWNER = HashMap<String, String>()
 
         @Volatile private var liveNames: Set<String>? = null
         private var liveTick = 0
 
         private fun drawnInWorld(e: HudEntry): Boolean {
             if (fishmod.utils.rendering.FishHudLayer.drawnNamedWithin(e.name(), 2000)) return true
-            if (!e.isEnabledInList()) return false
+            if (fishmod.utils.rendering.FishHudLayer.isLinked(e.name())) return false
+            if (!e.isOn()) return false
             val s = e.scale()
             return fishmod.utils.rendering.FishHudLayer.drawnInside(e.getX().asInt, e.getY().asInt, Math.max(1, Math.round(e.w() * s).toInt()), Math.max(1, Math.round(e.h() * s).toInt()))
         }
@@ -135,6 +138,9 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private fun addEntry(e: HudEntry) {
             if (ENTRIES.any { it.name() == e.name() }) FishDiag.fail("FishHudEditor.1", "HUD '${e.name()}' registered twice (entries=${ENTRIES.size})")
             ENTRIES.add(e)
+            StackWalker.getInstance().walk { s ->
+                s.map { it.className.substringBefore('$') }.filter { !it.startsWith("fishmod.features.FishHudEditor") && it != "fishmod.features.mining.MiningHuds" && it != "fishmod.features.HudPreview" }.findFirst().orElse(null)
+            }?.takeIf { it != "fishmod.FishModInit" }?.let { OWNER[e.name()] = it }
             val pkg = StackWalker.getInstance().walk { s ->
                 s.map { it.className }.filter { c -> ISLANDS.keys.any { c.startsWith(it) } }.reduce { _, b -> b }.orElse(null)
             } ?: return
@@ -399,7 +405,11 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             val live = liveNames
             for (e in ENTRIES) if (!e.locked() && (try { if (live != null) e.name() in live else e.isEnabledInList() } catch (_: Throwable) { false })) picked += e.name()
         } else {
-            ENTRIES.firstOrNull { it.name() == focus }?.let { picked += it.name(); selected = it }
+            ENTRIES.firstOrNull { it.name() == focus }?.let { f ->
+                selected = f
+                val owner = OWNER[f.name()]
+                for (e in ENTRIES) if (e.name() == f.name() || (owner != null && OWNER[e.name()] == owner && !e.locked())) picked += e.name()
+            }
         }
     }
 

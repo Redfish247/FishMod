@@ -233,7 +233,7 @@ object SlayerMore {
             java.util.function.IntSupplier { gy() }, java.util.function.IntConsumer { sy(it) }, 130, HudPreview.TEXT_H * example.size,
             java.util.function.DoubleSupplier { gs() }, java.util.function.DoubleConsumer { ss(it) })
         HudPreview.register(name) { HudExample(130, HudPreview.TEXT_H * example.size) { ctx -> draw(ctx, example) } }
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", name.lowercase().replace(' ', '_'))) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", name.lowercase().replace(' ', '_')), name) { ctx, _ ->
             if (FishHudEditor.isOpen() || !on()) return@addLast
             val mc = Minecraft.getInstance()
             if (mc.player == null || mc.hudHidden) return@addLast

@@ -48,7 +48,7 @@ object ResourceList {
             if (S.resourceHud && ++tick % 10 == 0) try { scanSacks(mc) } catch (t: Throwable) { FishDiag.fail("ResourceList.5", "sack scan failed", t) }
             if (S.resourceHud && tick % 1200 == 100 && S.resourceItems.isNotBlank()) apiSacks(mc)
         }
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "resource_hud")) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "resource_hud"), "Resources List") { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("ResourceList.1", "resource hud render failed", t) }
         }
     }

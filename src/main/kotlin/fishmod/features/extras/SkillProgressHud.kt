@@ -31,7 +31,7 @@ object SkillProgressHud {
         fishmod.features.HudPreview.register("Skill Progress") {
             fishmod.features.HudPreview.text(listOf("§eCombat §71.2k/5k §f(24.0%)", "§7XP/h: §f180k", "§7ETA: §f21m"), 10, color = S.skillHudColor)
         }
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "skill_progress_hud")) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "skill_progress_hud"), "Skill Progress") { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("SkillProgressHud.2", "skill hud render failed", t) }
         }
     }

@@ -159,7 +159,7 @@ object FishingTrackerHud {
         FishHudEditor.register(name, gx, sx, gy, sy, w, h, gs, ss, visible)
         fishmod.features.mining.MiningHuds.registerExample(name, example)
         val hud = Hud(id, lines, visible, gx, gy, gs)
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", id)) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", id), name) { ctx, _ ->
             if (!FishHudEditor.isOpen() && hud.on() && fishmod.utils.SkyblockLocation.inSkyblock() && !fishmod.utils.SkyblockLocation.inDungeon() && FishingTrackerStore.shouldDraw(Fishing.active(), System.currentTimeMillis(), S.fishingShowWhen == "Either")) draw(ctx, hud)
         }
     }

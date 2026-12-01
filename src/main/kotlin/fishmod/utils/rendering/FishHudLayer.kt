@@ -41,8 +41,9 @@ object FishHudLayer {
     private var tabSeenMs = 0L
 
     private val added = HashSet<Identifier>()
-    @JvmStatic fun addLast(id: Identifier, el: HudElement) { if (added.add(id)) HudElementRegistry.addLast(id, wrap(id, el)) else HudElementRegistry.replaceElement(id) { wrap(id, el) } }
-    @JvmStatic fun addFirst(id: Identifier, el: HudElement) { if (added.add(id)) HudElementRegistry.addFirst(id, wrap(id, el)) else HudElementRegistry.replaceElement(id) { wrap(id, el) } }
+    @JvmStatic fun addLast(id: Identifier, name: String?, el: HudElement) { if (added.add(id)) HudElementRegistry.addLast(id, wrap(id, name, el)) else HudElementRegistry.replaceElement(id) { wrap(id, name, el) } }
+    @JvmStatic fun addLast(id: Identifier, el: HudElement) = addLast(id, null, el)
+    @JvmStatic fun addFirst(id: Identifier, el: HudElement) { if (added.add(id)) HudElementRegistry.addFirst(id, wrap(id, null, el)) else HudElementRegistry.replaceElement(id) { wrap(id, null, el) } }
 
     @JvmStatic fun onElement(r: ScreenRectangle?) {
         if (r == null) return
@@ -100,7 +101,12 @@ object FishHudLayer {
         return liveBoxes.any { it.worldMs != 0L && now - it.worldMs < 2000 && it.worldMs - it.runStartMs >= 1500 && it.hitsRect(o) }
     }
 
-    private fun wrap(id: Identifier, el: HudElement): HudElement {
+    private val linked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    @JvmStatic fun link(name: String) { linked.add(name) }
+    @JvmStatic fun isLinked(name: String) = name in linked
+
+    private fun wrap(id: Identifier, name: String?, el: HudElement): HudElement {
+        if (name != null) linked.add(name)
         val exempt = id.path in TAB_EXEMPT
         val box = Box()
         liveBoxes.add(box)
@@ -123,6 +129,7 @@ object FishHudLayer {
                     if (net.minecraft.client.Minecraft.getInstance().curScreen == null) {
                         if (now - box.worldMs > 400L) box.runStartMs = now
                         box.worldMs = now
+                        if (name != null) namedDrawn[name] = now
                     }
                 }
             }

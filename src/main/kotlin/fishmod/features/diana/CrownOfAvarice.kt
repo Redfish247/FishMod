@@ -78,7 +78,7 @@ object CrownOfAvarice {
             { DianaSettings.dianaCrownHudScale }, { DianaSettings.dianaCrownHudScale = it }, { DianaSettings.dianaCrownHud })
         FishHudEditor.onlyWhen("Crown of Avarice") { Diana.hudContext() }
         HudPreview.register("Crown of Avarice") { HudPreview.text(buildLines(250_000_000L, 4_320_000L, 50_000_000L, true), 10) }
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "crown_of_avarice")) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "crown_of_avarice"), "Crown of Avarice") { ctx, _ ->
             if (Minecraft.getInstance().curScreen !is net.minecraft.client.gui.screens.inventory.InventoryScreen) drawHud(ctx)
         }
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->

@@ -29,7 +29,7 @@ object ItemPickupLog {
                 rows.forEachIndexed { i, (s, gain) -> ctx.text(f, Component.literal(s), 0, i * 10, if (gain) S.pickupLogGainColor else S.pickupLogLossColor, true) }
             }
         }
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "item_pickup_log")) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "item_pickup_log"), "Item Pickup Log") { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("ItemPickupLog.2", "pickup log render failed", t) }
         }
     }

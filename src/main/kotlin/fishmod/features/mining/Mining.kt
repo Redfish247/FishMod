@@ -203,7 +203,7 @@ object MiningHuds {
     ) {
         FishHudEditor.register(name, gx, sx, gy, sy, w, h, gs, ss, on, enabled?.let { e -> java.util.function.BooleanSupplier { e() } })
         if (example != null) registerExample(name, example)
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", id)) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", id), name) { ctx, _ ->
             if (!FishHudEditor.isOpen() && on()) draw(ctx, lines(), gx(), gy(), gs())
         }
     }

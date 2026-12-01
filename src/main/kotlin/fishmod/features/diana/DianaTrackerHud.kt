@@ -170,7 +170,7 @@ object DianaTrackerHud {
         FishHudEditor.onlyWhen(name) { Diana.hudContext() }
         val hud = Hud(gx, gy, gs, on) { lines(live()) }
         huds[id] = hud
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", id)) { ctx, _ ->
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", id), name) { ctx, _ ->
             if (!FishHudEditor.isOpen() && Minecraft.getInstance().curScreen !is InventoryScreen && !Minecraft.getInstance().options.keyPlayerList.isDown && shown() && on())
                 draw(ctx, rows(id, hud), gx(), gy(), gs(), false)
         }
