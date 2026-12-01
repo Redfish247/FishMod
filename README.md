@@ -75,6 +75,7 @@ FishMod builds on these open-source projects. Thanks to their authors.
 | [SkyHanni](https://github.com/hannibal002/SkyHanni) | Reference for some Rift, garden and mining helpers | see project |
 | [NotEnoughUpdates repo](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) | Item data | see project |
 | [Inter](https://github.com/rsms/inter) | UI font | OFL-1.1 ([copy](LICENSE_inter-OFL.txt)) |
+| [Noamm](https://github.com/Noamm9/NoammAddons) | Dungeons Stuff | see project |
 
 ## License
 
