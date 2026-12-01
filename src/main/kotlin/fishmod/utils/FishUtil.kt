@@ -47,7 +47,7 @@ object FishUtil {
 
     @JvmStatic
     fun addChatMessage(text: Component) {
-        forceMainThread { INSTANCE.hud.chat.addClientSystemMessage(Component.literal(MiscSettings.chatPrefix).append(text)) }
+        forceMainThread { if (INSTANCE.gui == null) return@forceMainThread; INSTANCE.hud.chat.addClientSystemMessage(Component.literal(MiscSettings.chatPrefix).append(text)) }
     }
 
     @JvmStatic
