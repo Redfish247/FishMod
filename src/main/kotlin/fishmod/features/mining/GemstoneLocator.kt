@@ -15,6 +15,10 @@ object GemstoneLocator {
     private var paths: List<PathData> = emptyList()
     private var spots: List<Pair<Gem, Vec3>> = emptyList()
     private var tick = 0
+    private var cacheStart: TunnelGraph.Node? = null
+    private var cacheWant: Set<Gem> = emptySet()
+    private var cacheNodes: List<TunnelGraph.Node>? = null
+    private var cacheOut: List<PathData> = emptyList()
 
     fun wanted(): Set<Gem> = Commissions.current.filter { !it.done && it.name.contains("Gemstone") }
         .mapNotNull { c -> Gem.entries.firstOrNull { c.name.contains(it.display) } }.toSet()
@@ -100,6 +104,8 @@ object GemstoneLocator {
         if (want.isEmpty()) return emptyList()
         TunnelGraph.ensureLoaded()
         val start = TunnelGraph.closest(feet) ?: return emptyList()
+        val nodes = TunnelGraph.nodes
+        if (start === cacheStart && want == cacheWant && nodes === cacheNodes) return cacheOut
         val (dist, prev) = TunnelGraph.search(start)
         val out = ArrayList<PathData>()
         for (g in want) {
@@ -107,6 +113,7 @@ object GemstoneLocator {
             val goal = TunnelGraph.nodes.filter { it.name == label && it in dist }.minByOrNull { dist.getValue(it) } ?: continue
             out += PathData(g, TunnelGraph.path(prev, goal).map { it.pos })
         }
+        cacheStart = start; cacheWant = want; cacheNodes = nodes; cacheOut = out
         return out
     }
 }
