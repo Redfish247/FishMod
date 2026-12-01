@@ -71,6 +71,7 @@ object UpdateManager {
     private val updaterMeta = container?.metadata?.getCustomValue("fishmod:updater")?.asObject
     private val repo: String? = updaterMeta?.get("github")?.asString?.takeIf { Regex("""^[\w.-]{1,64}/[\w.-]{1,100}$""").matches(it) }
     val releasesUrl: String? = repo?.let { "https://github.com/$it/releases" }
+    val downloadUrl: String? = updaterMeta?.get("modrinth")?.asString?.takeIf { Regex("""^[\w-]{1,64}$""").matches(it) }?.let { "https://modrinth.com/mod/$it/versions" } ?: releasesUrl
     // Same owner, any repo name: GitHub's rename redirect returns URLs under the new name.
     private fun isOwnReleaseUrl(u: String, sub: String = ""): Boolean = repo != null &&
         Regex("""^https://github\.com/${Regex.escape(repo.substringBefore('/'))}/(?!\.\.?/)[\w.-]{1,100}/releases/${Regex.escape(sub)}""", RegexOption.IGNORE_CASE).containsMatchIn(u)
@@ -169,7 +170,7 @@ object UpdateManager {
 
     private fun commandDownload() {
         val release = latestRelease() ?: return say("You're on the latest version.", ChatFormatting.GRAY)
-        (release.htmlUrl.ifEmpty { null } ?: releasesUrl)?.let(::openInBrowser)
+        downloadUrl?.let(::openInBrowser)
     }
 
     fun pendingRelease(): Release? = synchronized(lock) {

@@ -44,7 +44,7 @@ class UpdateScreen(private val release: UpdateManager.Release) : Screen(Componen
     private var lines: List<String> = emptyList()
     private var scroll = 0f
     private val open = Easing.Anim(180).apply { setTarget(true) }
-    private val targetUrl = release.htmlUrl.ifEmpty { null } ?: UpdateManager.releasesUrl
+    private val targetUrl = UpdateManager.downloadUrl
 
     override fun init() {
         val vw = (this.width / UiScale.factor()).toInt()
