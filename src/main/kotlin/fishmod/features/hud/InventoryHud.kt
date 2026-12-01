@@ -1,5 +1,6 @@
 package fishmod.features.hud
 
+import fishmod.compat.curScreen
 import fishmod.features.FishHudEditor
 import fishmod.features.HudExample
 import fishmod.features.HudPreview
@@ -81,7 +82,8 @@ object InventoryHud {
     @JvmStatic
     fun renderHud(ctx: GuiGraphicsExtractor) {
         if (!FishSettings.inventoryHudEnabled) return
-        if (Minecraft.getInstance().player == null) return
+        val mc = Minecraft.getInstance()
+        if (mc.player == null || mc.curScreen != null) return
         val sc = FishSettings.inventoryHudScale.toFloat()
         ctx.pose().pushMatrix()
         try {
