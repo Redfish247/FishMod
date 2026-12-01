@@ -29,14 +29,14 @@ object HoppityEggWaypoints {
     private var tick = 0
     // eggs the player has actually had on screen with line of sight
     private val seen = HashSet<java.util.UUID>()
-    private var seenLevel: Level? = null
+    private var seenLevel: java.lang.ref.WeakReference<Level>? = null
 
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             if (++tick % 10 != 0) return@register
             val level = mc.level
             if (!S.hoppityEggWaypoints || level == null || !SkyblockLocation.inSkyblock()) { found = emptyList(); return@register }
-            if (seenLevel !== level) { seen.clear(); seenLevel = level }
+            if (seenLevel?.get() !== level) { seen.clear(); seenLevel = java.lang.ref.WeakReference(level) }
             val p = mc.player ?: return@register
             try {
                 val out = ArrayList<Pair<Vec3, String>>()
