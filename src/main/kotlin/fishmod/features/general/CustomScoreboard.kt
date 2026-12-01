@@ -24,6 +24,8 @@ import kotlin.math.roundToInt
 
 object CustomScoreboard {
 
+    private val PET_LEVEL_PREFIX = Regex("""^\[\d+] """)
+
     private const val LINE_H = 9
     private const val TITLE_H = 11
     private const val CACHE_TTL_MS = 250L
@@ -593,7 +595,7 @@ object CustomScoreboard {
 
     private fun statLines(ex: Boolean, put: (String, Component) -> Unit) {
         if (FishSettings.sbSectionPet) {
-            val pet = if (ex) "Golden Dragon" else fishmod.features.hud.PetHud.activePetName()?.replace(Regex("""^\[\d+] """), "")
+            val pet = if (ex) "Golden Dragon" else fishmod.features.hud.PetHud.activePetName()?.replace(PET_LEVEL_PREFIX, "")
             if (pet != null) {
                 val lvl = if (ex) 200 else fishmod.features.hud.PetHud.activePetLevel()
                 val rgb = if (ex) fishmod.features.hud.RarityTier.LEGENDARY.color else fishmod.features.hud.PetHud.activePetRarity().color
