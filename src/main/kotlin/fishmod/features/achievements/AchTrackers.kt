@@ -166,8 +166,11 @@ object AchTrackers {
         tick++
         val p = mc.player ?: return
         if (p.yRot != lastYaw || p.xRot != lastPitch) { lastYaw = p.yRot; lastPitch = p.xRot; lastInputMs = System.currentTimeMillis() }
-        if (tick % 20 == 0 && SkyblockLocation.inSkyblock()) playtimeSecond()
-        if (tick % 100 == 0) FishDiag.guard("AchTrackers.1", "achievement ledgers") { pollLedgers() }
+        if (tick % 20 == 0 && SkyblockLocation.inSkyblock()) FishDiag.guard("AchTrackers.4", "playtime tick") { playtimeSecond() }
+        if (tick % 100 == 0) {
+            FishDiag.guard("AchTrackers.1", "achievement ledgers") { pollLedgers() }
+            FishDiag.guard("AchTrackers.5", "diana achievements") { pollDiana() }
+        }
         if (tick % 1200 == 0) FishDiag.guard("AchTrackers.2", "playtime derived") { derivePlaytime() }
     }
 
@@ -269,7 +272,7 @@ object AchTrackers {
         }
         lastPestKills = pk
         st.max("mining.corpses", MiningProfitTracker.totalCount("Corpses"))
-        pollDiana()
+
         FishDiag.guard("AchTrackers.3", "rng feed") { pollRng() }
     }
 

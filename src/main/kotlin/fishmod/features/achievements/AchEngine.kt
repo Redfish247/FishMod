@@ -32,13 +32,14 @@ object AchEngine {
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             if (mc.player != null) FishDiag.guard("AchEngine.2", "achievement owner bind") { AchStore.bind() }
             if (!AchSettings.achEnabled) return@register
-            FishDiag.guard("AchEngine.1", "achievement tick") {
-                AchHooks.onTick()
-                AchTrackers.onTick(mc)
-                if (tick++ % 20 == 0) { evaluate(); AchStore.tick() }
-                autoSync(mc)
-                AchLeaderboard.onTick(mc)
+            FishDiag.guard("AchEngine.1", "achievement hooks") { AchHooks.onTick() }
+            FishDiag.guard("AchEngine.3", "achievement trackers") { AchTrackers.onTick(mc) }
+            if (tick++ % 20 == 0) {
+                FishDiag.guard("AchEngine.4", "achievement evaluate") { evaluate() }
+                FishDiag.guard("AchEngine.5", "achievement save") { AchStore.tick() }
             }
+            FishDiag.guard("AchEngine.6", "achievement api sync") { autoSync(mc) }
+            FishDiag.guard("AchEngine.7", "achievement leaderboard") { AchLeaderboard.onTick(mc) }
         }
         ClientLifecycleEvents.CLIENT_STOPPING.register { AchStore.saveNow() }
         fishmod.utils.events.FishEvents.worldChange.register { skyblockSinceMs = 0L; false }
