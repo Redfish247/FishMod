@@ -19,6 +19,8 @@ private val TRAILING_PUNCT_RE = Regex("[!.]+$")
 
 object CatacombsOverflowOverlay {
 
+    private val nameCache = HashMap<String, String>()
+
     private val CLASS_KEYS: Map<String, String> = mapOf(
         "healer" to "healer",
         "mage" to "mage",
@@ -101,8 +103,11 @@ object CatacombsOverflowOverlay {
         if (selfCataXp <= HypixelApi.XP_FOR_50 && selfClassXp.values.none { it > HypixelApi.XP_FOR_50 } && !debugDumpLines) return
         val raw = stack.hoverName.string
         if (raw.length > 40) return
-        val name = HypixelApi.STRIP_COLOR.matcher(raw).replaceAll("")
-            .replace("✦", "").replace(TRAILING_PUNCT_RE, "").trim()
+        if (nameCache.size > 256) nameCache.clear()
+        val name = nameCache.getOrPut(raw) {
+            HypixelApi.STRIP_COLOR.matcher(raw).replaceAll("")
+                .replace("✦", "").replace(TRAILING_PUNCT_RE, "").trim()
+        }
 
         val isCata = name.equals("Catacombs", ignoreCase = true)
         val key = if (isCata) null else CLASS_KEYS[name.lowercase()]
