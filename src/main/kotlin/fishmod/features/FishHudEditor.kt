@@ -131,10 +131,6 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         }
 
         @JvmStatic
-        fun entries(): List<HudEntry> = ENTRIES
-
-        fun matches(hudName: String, name: String): Boolean = looseMatch(hudName, name)
-
         fun findEntry(featureName: String): HudEntry? =
             ENTRIES.firstOrNull { norm(it.name()) == norm(featureName) && norm(featureName).length >= 4 }
                 ?: ENTRIES.firstOrNull { looseMatch(it.name(), featureName) }
