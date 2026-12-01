@@ -52,6 +52,8 @@ object SlayerExtras {
         }
     }
 
+    private var standTick = 0
+
     private fun onTick() {
         val now = System.currentTimeMillis()
         if (!S.cocoonTimer) { cocoons.clear(); pendingCatch.clear(); slayerCocoon = null; return }
@@ -63,7 +65,7 @@ object SlayerExtras {
         if (SlayerManager.state == SlayerManager.State.COCOONED) {
             if (slayerCocoon == null) {
                 val name = SlayerManager.type?.displayName ?: "Slayer Boss"
-                val boss = SlayerManager.bossEntity ?: findStand(level, pl.position(), name)
+                val boss = SlayerManager.bossEntity ?: (if (++standTick % 5 == 0) findStand(level, pl.position(), name) else null)
                 val latched = SlayerManager.cocoonLatchedAt.takeIf { it > 0L } ?: now
                 if (boss != null && now - latched <= COCOON_MS) {
                     val c = if (boss is LivingEntity) Cocoon(name, latched, boss.id, boss.position(), boss.bbHeight + 0.6)
