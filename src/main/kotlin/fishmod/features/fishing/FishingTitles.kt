@@ -74,10 +74,11 @@ object FishingTitles {
             }
             FishHudEditor.register(s.name, { s.x() }, { v -> s.sx(v) }, { s.y() }, { v -> s.sy(v) }, s.w, s.h,
                 { s.gs() }, { v -> s.ss(v) }, { Fishing.enabled() && slotOn(s) })
+            fishmod.utils.rendering.FishHudLayer.link(s.name)
             fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", s.id)) { ctx, _ ->
                 if (!FishHudEditor.isOpen()) {
                     val a = s.alpha(System.currentTimeMillis())
-                    if (a > 0.02f) draw(ctx, s, a)
+                    if (a > 0.02f) { draw(ctx, s, a); fishmod.utils.rendering.FishHudLayer.markDrawn(s.name) }
                 }
             }
         }

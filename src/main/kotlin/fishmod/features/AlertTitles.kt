@@ -144,6 +144,7 @@ object AlertTitles {
             }
             FishHudEditor.register(d.name, { sx(s) }, { v -> s.x = v; dirty = true }, { sy(s) }, { v -> s.y = v; dirty = true }, W, boxH(true),
                 { s.scale }, { v -> s.scale = v; dirty = true }, { true })
+            fishmod.utils.rendering.FishHudLayer.link(d.name)
         }
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "alert_titles")) { ctx, _ ->
             val mc = Minecraft.getInstance()

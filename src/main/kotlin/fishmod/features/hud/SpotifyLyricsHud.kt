@@ -408,6 +408,7 @@ object SpotifyLyricsHud {
         if (titleCard) fetchTitleArt(t)
         val shown = if (playing) t else if (FishSettings.spotifyLyricsShowPaused) "Paused" else ""
         if (shown.isEmpty()) return
+        fishmod.utils.rendering.FishHudLayer.markDrawn(NAME)
 
         val sc = FishSettings.spotifyLyricsScale.toFloat()
         val pose = ctx.pose()
