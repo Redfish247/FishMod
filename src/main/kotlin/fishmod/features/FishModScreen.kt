@@ -91,15 +91,30 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
     }
 
     private fun addEditHudButtons() {
-        for (c in columns) for (f in c.features) {
-            if (f.name == "Inventory Buttons") continue
+        val claimed = HashSet<String>()
+        val features = columns.flatMap { it.features }.filter { it.name != "Inventory Buttons" }
+        for (f in features) {
             val e = FishHudEditor.findEntry(f.name) ?: continue
+            claimed.add(e.name())
             if (f.sub.any { it is ButtonSetting && it.name == "Edit HUD" }) continue
-            f.sub.add(0, ButtonSetting("Edit HUD", "Move and resize this HUD on screen", "Edit HUD", Runnable {
-                Minecraft.getInstance().showScreen(FishHudEditor(this, e.name()))
-            }))
+            f.sub.add(0, editHudButton("Edit HUD", e.name()))
         }
+        val missing = ArrayList<String>()
+        for (e in FishHudEditor.entries()) {
+            if (e.name() in claimed) continue
+            val f = features.firstOrNull { f -> f.sub.any { it !is ButtonSetting && FishHudEditor.matches(e.name(), it.name) } }
+                ?: features.firstOrNull { FishHudEditor.matches(e.name(), it.name) }
+            if (f == null) { missing.add(e.name()); continue }
+            val label = "Edit HUD: ${e.name()}"
+            if (f.sub.any { it is ButtonSetting && it.name == label }) continue
+            f.sub.add(0, editHudButton(label, e.name()))
+        }
+        if (missing.isNotEmpty()) FishDiag.fail("FishModScreen.13", "HUDs with no settings card for an Edit HUD button: ${missing.joinToString()}")
     }
+
+    private fun editHudButton(name: String, hud: String) = ButtonSetting(name, "Move and resize this HUD on screen", "Edit HUD", Runnable {
+        Minecraft.getInstance().showScreen(FishHudEditor(this, hud))
+    })
 
     private fun saveTwitchConfig() {
         try {
