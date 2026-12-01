@@ -365,7 +365,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Sky Mall / Lottery Buff Messages", "Hides the daily Sky Mall / Lottery buff changed lines", fishmod.features.extras.ExtrasSettings::class.java, "hideBuffMessages"))
             f.sub.add(ToggleSetting("Collapse Blank Lines", "Drop repeated empty chat lines", "cfCollapseBlank"))
             f.sub.add(ToggleSetting("Custom Messages", "Hide the messages listed below", "cfCustom"))
-            f.sub.add(ButtonSetting("Edit Messages", "Add, test and import messages to hide (partial, exact or regex)", "Open",
+            f.sub.add(hudBtn("Chat Alerts"))
+            f.sub.add(ButtonSetting("Edit Messages","Add, test and import messages to hide (partial, exact or regex)", "Open",
                 Runnable { Minecraft.getInstance().showScreen(ChatCommandsScreen(ChatCommandsScreen.Tab.FILTER, Minecraft.getInstance().curScreen)) }))
             general.features.add(f)
         }
@@ -2480,6 +2481,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val ea0 = fishmod.features.slayer.EndAlertSettings::class.java
             phases.sub.add(SubcategoryHeader("Your Boss"))
             phases.sub.add(ToggleSetting("Boss Stats HUD", "HUD with only your boss: name, health, DPS and time (drag with Edit HUD)", ea0, "bossHud"))
+            phases.sub.add(hudBtn("Slayer Boss"))
             phases.sub.add(ToggleSetting("Slayer Spawn Box", "Box on your slayer boss while it lives, and on the spot where it is about to spawn (where the last slayer mob died). Only your own boss", ea0, "slayerBossBox"))
             phases.sub.add(ToggleSetting("Mark Spawn Point", "Box where the boss is about to spawn (on the mob you just killed); gone as soon as it spawns", ea0, "slayerBossBoxSpawnMark").gatedBy { fishmod.features.slayer.EndAlertSettings.slayerBossBox })
             phases.sub.add(ColorPickerSetting("Box Colour", "", { fishmod.features.slayer.EndAlertSettings.slayerBossBoxColor }, { v -> fishmod.features.slayer.EndAlertSettings.slayerBossBoxColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.slayerBossBox })

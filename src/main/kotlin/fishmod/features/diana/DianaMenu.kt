@@ -47,6 +47,7 @@ object DianaMenu {
         warp.sub.add(KeybindSetting("Guess Warp Key", "Warp to the hub warp closest to your guess", { DianaWarp.guessKey }))
         warp.sub.add(KeybindSetting("Rare Mob Warp Key", "Warp to the warp closest to the newest rare mob", { DianaWarp.rareMobKey }))
         warp.sub.add(SubcategoryHeader("Unlocked Warps"))
+        warp.sub.add(fishmod.features.FishHudEditor.editButton("Diana Warp Title"))
         warp.sub.add(ToggleSetting("Castle", "", S::class.java, "dianaWarpCastle"))
         warp.sub.add(ToggleSetting("Wizard", "", S::class.java, "dianaWarpWizard"))
         warp.sub.add(ToggleSetting("Crypt", "", S::class.java, "dianaWarpCrypt"))
@@ -63,6 +64,7 @@ object DianaMenu {
         col.features.add(warp)
 
         val rare = Feature("Rare Mobs", S::class.java, "dianaRareMobs")
+        rare.sub.add(fishmod.features.FishHudEditor.editButton("Diana Rare Mob Alert"))
         rare.sub.add(ToggleSetting("Scan World", "Waypoint rare mobs you can see", S::class.java, "dianaScanRareMobs"))
         rare.sub.add(ToggleSetting("Rare Mob Line", "Line to the newest rare mob", S::class.java, "dianaRareMobLine"))
         rare.sub.add(ToggleSetting("Highlight Rare Mobs", "Glow outline in the mob's colour", S::class.java, "dianaHighlightRareMobs"))

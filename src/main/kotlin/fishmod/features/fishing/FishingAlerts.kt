@@ -104,6 +104,7 @@ object FishingAlerts {
 
     fun addMenu(col: Column) {
         val a = Feature("Fishing Alerts", S::class.java, "fishingAlerts")
+        listOf("Fishing Creature Alert", "Fishing Rare Drop Alert", "Fishing Hotspot Alert", "Fishing Wormhole Alert", "Fishing Trophy Alert", "Fishing Deployable Alert", "Fishing Bait Alert").forEach { a.sub.add(fishmod.features.FishHudEditor.editButton(it)) }
         a.sub.add(ToggleSetting("Sea Creature", "Title and sound when you catch one", S::class.java, "alertSeaCreature"))
         a.sub.add(ToggleSetting("Rare Creatures Only", "Skip common catches", S::class.java, "alertScRareOnly").gatedBy { S.alertSeaCreature })
         a.sub.add(SoundSearchSetting("Creature Sound", "Type to search every game sound", { S.alertScSound }, { v -> S.alertScSound = v }, { S.alertScVolume }).gatedBy { S.alertSeaCreature })
