@@ -36,8 +36,8 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 @Mixin(EntityRenderer.class)
 public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState> {
 
-    @org.spongepowered.asm.mixin.Unique
     //? if <26.3 {
+    @org.spongepowered.asm.mixin.Unique
     private static final float[] IDENTITY_SCALE = {1.0f, 1.0f, 1.0f};
 
     @Inject(method = "extractRenderState", at = @At("TAIL"), order = 2000)
