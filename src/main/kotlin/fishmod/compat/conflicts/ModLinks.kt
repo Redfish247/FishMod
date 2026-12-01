@@ -60,9 +60,9 @@ object ModLinks {
                 fun q(s: String) = "\"" + s.replace("\"", "\\\"") + "\""
                 val joined = args.joinToString(" ") { q(it) }
                 fun ps(s: String) = "'" + s.replace("'", "''") + "'"
-                val script = File.createTempFile("fishmod-restart", ".ps1")
-                script.writeText("Start-Sleep -Seconds 4\nStart-Process -FilePath ${ps(exe)} -ArgumentList ${ps(joined)} -WorkingDirectory ${ps(File(".").absoluteFile.normalize().path)}\nRemove-Item -LiteralPath ${ps(script.path)} -Force\n")
-                ProcessBuilder("powershell", "-NoProfile", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File", script.path).start()
+                val script = "Start-Sleep -Seconds 4\nStart-Process -FilePath ${ps(exe)} -ArgumentList ${ps(joined)} -WorkingDirectory ${ps(File(".").absoluteFile.normalize().path)}\n"
+                val p = ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", "& ([scriptblock]::Create([Console]::In.ReadToEnd()))").start()
+                p.outputStream.bufferedWriter().use { it.write(script) }
             } else return false
         } catch (t: Throwable) {
             FishDiag.fail("ModLinks.3", "restart helper failed", t)

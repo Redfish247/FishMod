@@ -114,8 +114,8 @@ object SpotifyLyricsHud {
         nextStartMs = now + 10_000L
         val t = Thread({
             try {
-                val enc = java.util.Base64.getEncoder().encodeToString(SCRIPT.toByteArray(Charsets.UTF_16LE))
-                val p = ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc).redirectErrorStream(true).start()
+                val p = ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command", "& ([scriptblock]::Create([Console]::In.ReadToEnd()))").redirectErrorStream(true).start()
+                p.outputStream.bufferedWriter().use { it.write(SCRIPT) }
                 proc = p
                 if (!FishSettings.spotifyLyricsEnabled) p.destroy()
                 BufferedReader(InputStreamReader(p.inputStream, Charsets.UTF_8)).use { r ->

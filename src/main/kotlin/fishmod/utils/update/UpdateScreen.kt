@@ -15,7 +15,6 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import fishmod.compat.GLFW
-import fishmod.utils.update.UpdateManager.DownloadState as DS
 
 class UpdateScreen(private val release: UpdateManager.Release) : Screen(Component.literal("FishMod Update")), HasUiOverlay {
 
@@ -26,7 +25,6 @@ class UpdateScreen(private val release: UpdateManager.Release) : Screen(Componen
         private const val CARD = 0xFF1C1C1C.toInt()
         private const val CARD_HOVER = 0xFF232323.toInt()
         private const val LOG_BG = 0xFF0E0E0E.toInt()
-        private const val SUCCESS = 0xFF4FD08A.toInt()
         private const val LOG_SIZE = 6.5f
         private const val LOG_LINE = 9
     }
@@ -47,7 +45,6 @@ class UpdateScreen(private val release: UpdateManager.Release) : Screen(Componen
     private var scroll = 0f
     private val open = Easing.Anim(180).apply { setTarget(true) }
     private val targetUrl = release.htmlUrl.ifEmpty { null } ?: UpdateManager.releasesUrl
-    private val canInstall = UpdateManager.canInstall(release)
 
     override fun init() {
         val vw = (this.width / UiScale.factor()).toInt()
@@ -93,14 +90,7 @@ class UpdateScreen(private val release: UpdateManager.Release) : Screen(Componen
         return super.keyPressed(input)
     }
 
-    private fun onUpdate() {
-        if (!canInstall) { openPage(); return }
-        when (UpdateManager.downloadState) {
-            DS.IDLE, DS.FAILED -> UpdateManager.download(release)
-            DS.STAGED -> Minecraft.getInstance().stop()
-            else -> {}
-        }
-    }
+    private fun onUpdate() = openPage()
 
     private fun openPage() {
         val url = targetUrl ?: return
@@ -199,34 +189,8 @@ class UpdateScreen(private val release: UpdateManager.Release) : Screen(Componen
     }
 
     private fun drawUpdateButton(hov: Boolean, by: Int, p: Float) {
-        val state = UpdateManager.downloadState
-        when {
-            !canInstall -> {
-                ScreenTheme.nRoundedRect(updateX, by, updateW, btnH, btnH / 2, fade(if (hov) ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT, p))
-                centered("Open page", updateX + updateW / 2, by, fade(ScreenTheme.onAccent(), p))
-            }
-            state == DS.DOWNLOADING -> {
-                if (UpdateManager.downloadProgress.isNaN()) FishDiag.fail("UpdateScreen.5", "download progress is NaN")
-                ScreenTheme.nRoundedRectRing(updateX, by, updateW, btnH, btnH / 2, 1, fade(CARD, p), fade(ScreenTheme.ACCENT, p))
-                val fillW = ((updateW - 2) * UpdateManager.downloadProgress).toInt()
-                if (fillW > btnH / 2) ScreenTheme.nRoundedRect(updateX + 1, by + 1, fillW, btnH - 2, (btnH - 2) / 2, fade(0x55D6D6D6, p))
-                centered("Downloading ${(UpdateManager.downloadProgress * 100).toInt()}%", updateX + updateW / 2, by, fade(ScreenTheme.TEXT_COLOR, p))
-            }
-            state == DS.STAGED -> {
-                ScreenTheme.nRoundedRectRing(updateX, by, updateW, btnH, btnH / 2, 1, fade(if (hov) CARD_HOVER else CARD, p), fade(SUCCESS, p))
-                centered(if (hov) "Close game" else "Restart to apply", updateX + updateW / 2, by, fade(SUCCESS, p))
-            }
-            state == DS.FAILED -> {
-                ScreenTheme.nRoundedRect(updateX, by, updateW, btnH, btnH / 2, fade(if (hov) ScreenTheme.DANGER_HOVER else ScreenTheme.DANGER, p))
-                centered("Retry", updateX + updateW / 2, by, fade(0xFF2A0A0A.toInt(), p))
-                val err = UpdateManager.downloadError ?: "Download failed"
-                UiRecorder.text(err, updateX.toFloat(), (by - 10).toFloat(), 6f, fade(ScreenTheme.DANGER, p))
-            }
-            else -> {
-                ScreenTheme.nRoundedRect(updateX, by, updateW, btnH, btnH / 2, fade(if (hov) ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT, p))
-                centered("Update", updateX + updateW / 2, by, fade(ScreenTheme.onAccent(), p))
-            }
-        }
+        ScreenTheme.nRoundedRect(updateX, by, updateW, btnH, btnH / 2, fade(if (hov) ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT, p))
+        centered("Download", updateX + updateW / 2, by, fade(ScreenTheme.onAccent(), p))
     }
 
     private fun centered(s: String, cx: Int, y: Int, color: Int) {

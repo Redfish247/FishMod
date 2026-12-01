@@ -15,11 +15,9 @@ import net.minecraft.network.chat.HoverEvent
 import fishmod.utils.FishUtil
 import fishmod.utils.debug.FishDebug
 import fishmod.utils.debug.FishDiag
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.loader.api.FabricLoader
-import net.fabricmc.loader.api.metadata.ModOrigin
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.ClickEvent
@@ -31,12 +29,10 @@ import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
 import java.time.Duration
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.zip.ZipFile
 
 object UpdateManager {
 
@@ -44,7 +40,6 @@ object UpdateManager {
     private const val CHECK_INTERVAL_MS = 10 * 60 * 1000L
     private const val FAILURE_BACKOFF_MS = 30 * 60 * 1000L
     private const val JOIN_SETTLE_TICKS = 100
-    private const val MAX_JAR_BYTES = 64L * 1024 * 1024
 
     data class Release(
         val version: String = "",
@@ -66,11 +61,8 @@ object UpdateManager {
         var release: Release? = null
         var lastShownAt = 0L
         var dismissedVersion: String? = null
-        var stagedVersion: String? = null
-        var stagedFile: String? = null
     }
 
-    enum class DownloadState { IDLE, DOWNLOADING, STAGED, FAILED }
 
     private val container = FabricLoader.getInstance().getModContainer(MOD_ID).orElse(null)
     val currentVersion: String = container?.metadata?.version?.friendlyString ?: "0.0.0"
@@ -83,9 +75,6 @@ object UpdateManager {
     private fun isOwnReleaseUrl(u: String, sub: String = ""): Boolean = repo != null &&
         Regex("""^https://github\.com/${Regex.escape(repo.substringBefore('/'))}/(?!\.\.?/)[\w.-]{1,100}/releases/${Regex.escape(sub)}""", RegexOption.IGNORE_CASE).containsMatchIn(u)
 
-    private val gameDir: Path = FabricLoader.getInstance().gameDir
-    private val stateFile: Path = FabricLoader.getInstance().configDir.resolve("fishmod").resolve("updater.json")
-    private val stagingDir: Path = gameDir.resolve(".fishmod-update")
     private val gson = GsonBuilder().setPrettyPrinting().create()
     private val lock = Any()
     private var state = State()
@@ -96,9 +85,6 @@ object UpdateManager {
     }
     private val checking = AtomicBoolean(false)
 
-    @Volatile var downloadState = DownloadState.IDLE; private set
-    @Volatile var downloadProgress = 0f; private set
-    @Volatile var downloadError: String? = null; private set
 
     private var onHypixel = false
     private var shownThisLogin = false
@@ -110,14 +96,6 @@ object UpdateManager {
     fun init() {
         if (repo == null) return
         load()
-        synchronized(lock) {
-            val staged = state.stagedFile?.let(Path::of)
-            if (staged != null && Files.isRegularFile(staged) && isNewer(state.stagedVersion)) downloadState = DownloadState.STAGED
-            else if (state.stagedFile != null) {
-                staged?.let { runCatching { Files.deleteIfExists(it) }.onFailure { e -> FishDiag.fail("UpdateManager.1", "delete old staged jar $it", e) } }
-                state.stagedVersion = null; state.stagedFile = null; save()
-            }
-        }
         checkAsync(false)
         registerCommands()
 
@@ -136,7 +114,6 @@ object UpdateManager {
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             try { tick(mc) } catch (t: Throwable) { FishDiag.fail("UpdateManager.3", "updater tick", t) }
         }
-        ClientLifecycleEvents.CLIENT_STOPPING.register { launchInstaller() }
     }
 
     private fun isHypixel(mc: Minecraft): Boolean {
@@ -164,7 +141,7 @@ object UpdateManager {
         val page = release.htmlUrl.ifEmpty { null } ?: releasesUrl
         val msg = Component.literal(FishMsg.prefix()).append(Component.literal("Update available: ").withStyle(ChatFormatting.GRAY))
             .append(Component.literal("v$currentVersion → v${release.version} ").withStyle(ChatFormatting.AQUA))
-            .append(button("[Download]", ChatFormatting.GREEN, if (canInstall(release)) "Download now, installs when you close the game" else "Open the release page", ClickEvent.RunCommand("/fm update download")))
+            .append(button("[Download]", ChatFormatting.GREEN, "Open the release page", ClickEvent.RunCommand("/fm update download")))
         if (page != null) msg.append(" ").append(button("[Changelog]", ChatFormatting.YELLOW, "Open the release on GitHub", ClickEvent.RunCommand("/fm update page")))
         msg.append(" ").append(button("[Ignore]", ChatFormatting.DARK_GRAY, "Don't remind me about v${release.version}", ClickEvent.RunCommand("/fm update ignore")))
         FishUtil.addChatMessage(msg)
@@ -192,29 +169,15 @@ object UpdateManager {
 
     private fun commandDownload() {
         val release = latestRelease() ?: return say("You're on the latest version.", ChatFormatting.GRAY)
-        if (!canInstall(release)) { (release.htmlUrl.ifEmpty { null } ?: releasesUrl)?.let(::openInBrowser); return }
-        when (downloadState) {
-            DownloadState.DOWNLOADING -> say("Already downloading (${(downloadProgress * 100).toInt()}%).", ChatFormatting.GRAY)
-            DownloadState.STAGED -> say("v${release.version} is downloaded. Close the game to install it.", ChatFormatting.GREEN)
-            else -> {
-                say("Downloading v${release.version}...", ChatFormatting.GRAY)
-                download(release) { ok ->
-                    if (ok) say("Downloaded v${release.version}. Close the game to install it.", ChatFormatting.GREEN)
-                    else say("Update download failed: ${downloadError ?: "unknown error"}. Click [Download] to retry.", ChatFormatting.RED)
-                }
-            }
-        }
+        (release.htmlUrl.ifEmpty { null } ?: releasesUrl)?.let(::openInBrowser)
     }
 
     fun pendingRelease(): Release? = synchronized(lock) {
         val r = state.release ?: return null
         if (!isNewer(r.version)) return null
         if (state.dismissedVersion == r.version) return null
-        if (downloadState == DownloadState.STAGED && state.stagedVersion == r.version) return null
         r
     }
-
-    fun canInstall(release: Release): Boolean = release.assetUrl.isNotEmpty() && currentJar() != null
 
     fun dismiss(release: Release) = synchronized(lock) { state.dismissedVersion = release.version; save() }
 
@@ -311,86 +274,11 @@ object UpdateManager {
         )
     }
 
-    fun download(release: Release, onDone: ((Boolean) -> Unit)? = null) {
-        if (!canInstall(release)) return
-        if (downloadState == DownloadState.DOWNLOADING || downloadState == DownloadState.STAGED) return
-        downloadState = DownloadState.DOWNLOADING
-        downloadProgress = 0f
-        downloadError = null
-        worker.execute {
-            val part = stagingDir.resolve(release.assetName + ".part")
-            try {
-                Files.createDirectories(stagingDir)
-                val req = HttpRequest.newBuilder(URI.create(release.assetUrl))
-                    .timeout(Duration.ofMinutes(3)).header("User-Agent", userAgent).header("Accept", "application/octet-stream").GET().build()
-                val res = http.send(req, HttpResponse.BodyHandlers.ofInputStream())
-                if (res.statusCode() != 200) { res.body().close(); throw IllegalStateException("HTTP ${res.statusCode()}") }
-                val total = res.headers().firstValueAsLong("content-length").orElse(release.assetSize)
-                if (total > MAX_JAR_BYTES) { res.body().close(); throw IllegalStateException("file too large") }
-                val sha = MessageDigest.getInstance("SHA-256")
-                var read = 0L
-                res.body().use { input ->
-                    Files.newOutputStream(part).use { out ->
-                        val buf = ByteArray(32 * 1024)
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            read += n
-                            if (read > MAX_JAR_BYTES) throw IllegalStateException("file too large")
-                            sha.update(buf, 0, n)
-                            out.write(buf, 0, n)
-                            if (total > 0) downloadProgress = (read.toFloat() / total).coerceIn(0f, 1f)
-                        }
-                    }
-                }
-                if (release.assetSize > 0 && read != release.assetSize) throw IllegalStateException("size mismatch")
-                if (release.assetSha256.isNotEmpty() && hex(sha.digest()) != release.assetSha256) throw IllegalStateException("checksum mismatch")
-                verifyJar(part, release)
-
-                val staged = stagingDir.resolve(release.assetName)
-                Files.move(part, staged, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-                synchronized(lock) {
-                    state.stagedFile?.let(Path::of)?.takeIf { it != staged }?.let { runCatching { Files.deleteIfExists(it) }.onFailure { e -> FishDiag.fail("UpdateManager.14", "delete superseded staged jar $it", e) } }
-                    state.stagedVersion = release.version
-                    state.stagedFile = staged.toString()
-                    save()
-                }
-                downloadProgress = 1f
-                downloadState = DownloadState.STAGED
-            } catch (t: Throwable) {
-                runCatching { Files.deleteIfExists(part) }.onFailure { e -> FishDiag.fail("UpdateManager.15", "delete partial download $part", e) }
-                FishDebug.LOGGER.warn("[FishMod updater] download failed: {}", t.toString())
-                FishDiag.fail("UpdateManager.16", "update download failed ${release.assetName} v${release.version}", t)
-                downloadError = when {
-                    t is java.net.http.HttpTimeoutException -> "Timed out"
-                    t is java.io.IOException -> "Network error"
-                    else -> t.message ?: "Download failed"
-                }
-                downloadState = DownloadState.FAILED
-            }
-            onDone?.let { cb -> val ok = downloadState == DownloadState.STAGED; Minecraft.getInstance().execute { cb(ok) } }
-        }
-    }
-
     fun openInBrowser(url: String) {
-        Thread({
-            val ok = try {
-                val os = System.getProperty("os.name").lowercase(Locale.ROOT)
-                val cmd = when {
-                    os.contains("win") -> listOf("rundll32", "url.dll,FileProtocolHandler", url)
-                    os.contains("mac") -> listOf("open", url)
-                    else -> listOf("xdg-open", url)
-                }
-                val proc = ProcessBuilder(cmd).redirectErrorStream(true).start()
-                proc.outputStream.close()
-                !proc.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) || proc.exitValue() == 0
-            } catch (t: Throwable) {
-                FishDebug.LOGGER.warn("[FishMod updater] could not open {}: {}", url, t.toString())
-                FishDiag.fail("UpdateManager.17", "open browser failed os=${System.getProperty("os.name")}", t)
-                false
-            }
-            if (!ok) Minecraft.getInstance().execute { reportOpenFailure(url) }
-        }, "FishMod-OpenUrl").apply { isDaemon = true }.start()
+        try { fishmod.compat.GLFW.openUri(URI.create(url)) } catch (t: Throwable) {
+            FishDiag.fail("UpdateManager.17", "open browser failed", t)
+            reportOpenFailure(url)
+        }
     }
 
     private fun reportOpenFailure(url: String) {
@@ -405,52 +293,6 @@ object UpdateManager {
             Component.literal(FishMsg.prefix()).append(Component.literal("Couldn't open your browser. ").withStyle(ChatFormatting.RED))
                 .append(link).append(Component.literal(" (link copied to clipboard)").withStyle(ChatFormatting.GRAY))
         )
-    }
-
-    private fun verifyJar(file: Path, release: Release) {
-        ZipFile(file.toFile()).use { zip ->
-            val entry = zip.getEntry("fabric.mod.json") ?: throw IllegalStateException("not a Fabric mod")
-            val meta = zip.getInputStream(entry).reader().use { JsonParser.parseReader(it).asJsonObject }
-            if (meta.str("id") != MOD_ID) throw IllegalStateException("wrong mod id")
-            val v = SemVer.parse(meta.str("version"), mcVersion)
-            if (v == null || v != SemVer.parse(release.version, mcVersion)) throw IllegalStateException("version mismatch")
-        }
-    }
-
-    private fun currentJar(): Path? {
-        val origin = container?.origin ?: return null
-        if (origin.kind != ModOrigin.Kind.PATH) return null
-        val path = origin.paths.singleOrNull() ?: return null
-        return path.takeIf { Files.isRegularFile(it) && it.fileName.toString().endsWith(".jar") }
-    }
-
-    private fun javaExecutable(): String? {
-        ProcessHandle.current().info().command().orElse(null)?.takeIf { it.isNotBlank() }?.let { return it }
-        val bin = Path.of(System.getProperty("java.home") ?: return null, "bin")
-        return listOf("javaw.exe", "java.exe", "java").map(bin::resolve).firstOrNull(Files::isRegularFile)?.toString()
-    }
-
-    private fun launchInstaller() {
-        if (downloadState != DownloadState.STAGED) return
-        try {
-            val staged = FishDiag.notNull(synchronized(lock) { state.stagedFile }?.let(Path::of)?.takeIf(Files::isRegularFile), "UpdateManager.20") { "staged update file missing: ${state.stagedFile}" } ?: return
-            val oldJar = FishDiag.notNull(currentJar(), "UpdateManager.21") { "cannot locate current mod jar origin=${container?.origin?.kind}" } ?: return
-            val java = FishDiag.notNull(javaExecutable(), "UpdateManager.22") { "cannot resolve java executable for installer" } ?: return
-            val classDir = stagingDir.resolve("installer")
-            val classFile = classDir.resolve("fishmod/utils/update/UpdateInstaller.class")
-            Files.createDirectories(classFile.parent)
-            UpdateManager::class.java.getResourceAsStream("/fishmod/utils/update/UpdateInstaller.class")?.use {
-                Files.copy(it, classFile, StandardCopyOption.REPLACE_EXISTING)
-            } ?: run { FishDiag.fail("UpdateManager.23", "UpdateInstaller.class resource missing from jar"); return }
-            ProcessBuilder(
-                java, "-Xmx32m", "-cp", classDir.toString(), "fishmod.utils.update.UpdateInstaller",
-                ProcessHandle.current().pid().toString(), oldJar.toString(), staged.toString(),
-                oldJar.resolveSibling(staged.fileName.toString()).toString(),
-            ).redirectErrorStream(true).redirectOutput(stagingDir.resolve("installer.log").toFile()).start()
-        } catch (t: Throwable) {
-            FishDebug.LOGGER.warn("[FishMod updater] could not launch installer: {}", t.toString())
-            FishDiag.fail("UpdateManager.24", "launch update installer", t)
-        }
     }
 
     private fun load() {
@@ -479,5 +321,4 @@ object UpdateManager {
 
     private fun JsonObject.str(k: String): String = get(k)?.takeIf { it.isJsonPrimitive }?.asString ?: ""
     private fun JsonObject.bool(k: String): Boolean = get(k)?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false
-    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 }
