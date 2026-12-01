@@ -91,6 +91,7 @@ object MiningMenu {
         ab.sub.add(ToggleSetting("Ability Cooldown HUD", "Every pickaxe ability in your tab list, ready or cooldown", S::class.java, "miningAbilityHud"))
         ab.sub.add(ToggleSetting("Maniac Miner HUD", "Blocks broken during Maniac Miner", S::class.java, "miningManiac"))
         ab.sub.add(ToggleSetting("SkyMall HUD", "Current SkyMall perk (from chat)", S::class.java, "miningSkyMall"))
+        listOf("Ability Cooldowns", "SkyMall", "Pickobulus", "Maniac Miner").forEach { ab.sub.add(fishmod.features.FishHudEditor.editButton(it)) }
         col.features.add(ab)
 
         val comm = Feature("Commissions", S::class.java, "miningCommissions")

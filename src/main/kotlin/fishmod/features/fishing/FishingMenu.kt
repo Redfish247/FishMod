@@ -24,6 +24,8 @@ object FishingMenu {
             f.sub.add(ToggleSetting("Bobbin Time Bobbers", "HUD with the bobbers within 10 blocks (Bobbin' Time armor)", FishingWorldSettings::class.java, "bobbinHud"))
             f.sub.add(ToggleSetting("Legion Players", "HUD with the players within 30 blocks (Legion armor)", FishingWorldSettings::class.java, "legionHud"))
             f.sub.add(ToggleSetting("Only With Armor Perk", "Hide the HUDs unless your armor has the perk", FishingWorldSettings::class.java, "overlayNeedArmor"))
+            f.sub.add(fishmod.features.FishHudEditor.editButton("Bobbin Time"))
+            f.sub.add(fishmod.features.FishHudEditor.editButton("Legion"))
             col.features.add(f)
         }
         col.features.add(Feature("Lilypad Size", FishingWorldSettings::class.java, "lilypadSize"))
@@ -47,6 +49,7 @@ object FishingMenu {
         cap.sub.add(ToggleSetting("Server Count", "Also count every sea creature near you against the server cap", FishingWorldSettings::class.java, "scServerCap"))
         cap.sub.add(SliderIntSetting("Server Cap", "", { FishingWorldSettings.scServerMax }, { FishingWorldSettings.scServerMax = it }, 10, 60))
         cap.sub.add(ToggleSetting("Count HUD", "Show your alive creature count", FishingWorldSettings::class.java, "scCapHud"))
+        cap.sub.add(fishmod.features.FishHudEditor.editButton("Sea Creature Count"))
         cap.sub.add(fishmod.features.FishModScreen.SoundSearchSetting("Sound", "", { FishingWorldSettings.scCapSound }, { v -> FishingWorldSettings.scCapSound = v }, { 100 }))
         col.features.add(cap)
         col.features.add(Feature("Trophy Fish HUD", FishingWorldSettings::class.java, "trophyHud"))
@@ -75,6 +78,7 @@ object FishingMenu {
         fk.sub.add(fishmod.features.FishModScreen.KeybindSetting("Repeat Fusion", "Clicks Repeat Previous Fusion in the Fusion Box", { FusionKeys.repeat }))
         fk.sub.add(fishmod.features.FishModScreen.KeybindSetting("Confirm", "Clicks the green confirm button", { FusionKeys.confirm }))
         fk.sub.add(fishmod.features.FishModScreen.KeybindSetting("Cancel", "Clicks the red cancel button", { FusionKeys.cancel }))
+        listOf("Fusion: Repeat", "Fusion: Confirm", "Fusion: Cancel").forEach { fk.sub.add(fishmod.features.FishHudEditor.editButton(it)) }
         col.features.add(fk)
         col.features.add(Feature("Mute Phantoms", FishingWorldSettings::class.java, "mutePhantoms"))
         val cb = Feature("Cinderbat Highlight", FishingWorldSettings::class.java, "cinderbatHighlight")

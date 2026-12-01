@@ -89,6 +89,7 @@ object GardenMenu {
 
         val pt = Feature("Pest Spawn Title", S::class.java, "gardenPestTitle")
         pt.sub.add(InputSetting("Title Text", "{plot} = plot name", S::class.java, "gardenPestTitleText"))
+        pt.sub.add(fishmod.features.FishHudEditor.editButton("Garden Titles"))
         pt.sub.add(ToggleSetting("Sound", "", S::class.java, "gardenPestSound"))
         col.features.add(pt)
 
@@ -149,6 +150,7 @@ object GardenMenu {
         sens.sub.add(ToggleSetting("Squeaky Mousemat", "", S::class.java, "gardenSensMousemat"))
         sens.sub.add(ToggleSetting("Chat Message", "", S::class.java, "gardenSensMsg"))
         sens.sub.add(ToggleSetting("HUD", "Shown while lowered", S::class.java, "gardenSensHud"))
+        sens.sub.add(fishmod.features.FishHudEditor.editButton("Sensitivity"))
         sens.sub.add(ColorPickerSetting("Colour", "Nearest chat colour is used", S::class.java, "gardenSensColor"))
         col.features.add(sens)
 
