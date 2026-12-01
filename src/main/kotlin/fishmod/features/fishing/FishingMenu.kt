@@ -16,6 +16,7 @@ object FishingMenu {
         val core = Feature("Fishing", S::class.java, "fishing")
         core.sub.add(ToggleSetting("Any Area", "Detect catches in every world, not just fishing worlds", S::class.java, "fishingAnyArea"))
         core.sub.add(ToggleSetting("Debug Catch Log", "Print each detected catch or drop to chat", S::class.java, "fishingDebug"))
+        listOf("Fishing Sea Creatures", "Fishing Profit", "Fishing Efficiency", "Barn Fishing Timer", "Fishing Festival", "Fishing Area Tracker").forEach { core.sub.add(fishmod.features.FishHudEditor.editButton(it)) }
         col.features.add(core)
         col.features.add(Feature("Current Bait HUD", FishingWorldSettings::class.java, "baitHud"))
         run {

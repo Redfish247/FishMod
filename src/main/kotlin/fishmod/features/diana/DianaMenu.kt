@@ -107,6 +107,7 @@ object DianaMenu {
         tracker.sub.add(ButtonSetting("Past Events", "Also /fm dianaloot", "Open") { DianaTracker.openPastEvents() })
         tracker.sub.add(ButtonSetting("Reset Session", "Also /fm diana resetsession", "Reset") { DianaTracker.resetSession() })
         tracker.sub.add(ButtonSetting("Import From SBO", "Adds SBO's Total and past years onto FishMod's (also /fm diana importsbo)", "Import") { DianaTracker.importSbo() })
+        listOf("Diana Loot Tracker", "Diana Mob Tracker", "Diana Stats", "Diana Magic Find").forEach { tracker.sub.add(fishmod.features.FishHudEditor.editButton(it)) }
         col.features.add(tracker)
 
         val ann = Feature("Diana Announcers", S::class.java, "dianaAnnouncers")
