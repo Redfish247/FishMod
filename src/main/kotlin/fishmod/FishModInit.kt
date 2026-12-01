@@ -588,7 +588,7 @@ class FishModInit : ClientModInitializer {
         FishHudEditor.register("Section Cleared", fishmod.features.dungeon.floor7.F7Huds.sectionCompletion)
         FishHudEditor.register("Players Leaped", fishmod.features.dungeon.floor7.F7Huds.playersLeaped)
         FishHudEditor.register("Death Counter", fishmod.features.dungeon.floor7.F7Huds.deathCounter)
-        FishHudEditor.register("Goldor Splits",fishmod.utils.dungeon.GoldorSection.goldorSplitsBox)
+        FishHudEditor.register("Goldor Splits", fishmod.utils.dungeon.GoldorSection.goldorSplitsBox)
         FishHudEditor.register("Terminal Tracker", fishmod.features.dungeon.floor7.TerminalTracker.terminalTrackerHud)
         FishDiag.guard("FishModInit.105", "fishmod.utils.dungeon.DungeonRole.init() failed") { fishmod.utils.dungeon.DungeonRole.init() }
         FishDiag.guard("FishModInit.106", "fishmod.features.dungeon.ClassColoredBoots.init() failed") { fishmod.features.dungeon.ClassColoredBoots.init() }
