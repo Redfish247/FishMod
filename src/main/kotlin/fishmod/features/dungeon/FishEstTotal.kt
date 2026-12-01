@@ -156,7 +156,7 @@ object FishEstTotal {
         if (splits.isEmpty()) return null
         val client = Minecraft.getInstance()
         val s = BossPhase.runSplitsBox.scale
-        return HudExample(Math.ceil(BossPhase.SPLIT_LENGTH * s.toDouble()).toInt(), Math.ceil((FishConstants.TEXT_HEIGHT + 9) * s.toDouble()).toInt()) { ctx ->
+        return HudExample(Math.ceil(BossPhase.SPLIT_LENGTH * s.toDouble()).toInt(), Math.ceil((FishConstants.TEXT_HEIGHT * 2) * s.toDouble()).toInt()) { ctx ->
             val pose = ctx.pose()
             pose.pushMatrix()
             try { pose.scale(s, s); renderAt(ctx, client, splits, 0, 0) } finally { pose.popMatrix() }
