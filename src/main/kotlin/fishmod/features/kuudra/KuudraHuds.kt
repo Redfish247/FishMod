@@ -82,9 +82,12 @@ object KuudraHuds {
             { S.kuudraProfitX }, { S.kuudraProfitX = it }, { S.kuudraProfitY }, { S.kuudraProfitY = it },
             { S.kuudraProfitScale }, { S.kuudraProfitScale = it }, { (S.kuudraChestsMaster && S.kuudraProfit) && Kuudra.inKuudra() }, { (S.kuudraChestsMaster && S.kuudraProfit) },
             example = { profitLines(KuudraLoot.Book().apply { add(listOf(Triple("Example Item", 1, 1_200_000.0), Triple("Example Essence", 40, 340_000.0)), 1_540_000.0, 400_000.0) }) }) {
-            profitLines(if (S.kuudraProfitMode == "Total") KuudraLoot.total else KuudraLoot.session)
+            val bk = if (S.kuudraProfitMode == "Total") KuudraLoot.total else KuudraLoot.session
+            profitCache.get((System.identityHashCode(bk) * 31 + bk.chests) * 31 + S.kuudraProfitRows) { profitLines(bk) }
         }
     }
+
+    private val profitCache = ProfitTrackerKit.LineCache()
 
     private fun profitLines(bk: KuudraLoot.Book): List<String> {
         val prof = bk.value - bk.cost
