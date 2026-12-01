@@ -18,6 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class PlayerListHudMixin {
     @Shadow private Component header;
     @Shadow private Component footer;
+    private Component fishmod$hSrc;
+    private String fishmod$hStr = "";
+    private Component fishmod$fSrc;
+    private String fishmod$fStr = "";
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void fishmod$compactTab(GuiGraphicsExtractor context, int scaledWindowWidth, Scoreboard scoreboard,
@@ -25,11 +29,12 @@ public class PlayerListHudMixin {
         FishHudLayer.tabStart();
         if (!FishSettings.compactTabEnabled) return;
         if (!CompactTab.shouldRender()) return;
+        if (header != fishmod$hSrc) { fishmod$hSrc = header; fishmod$hStr = header == null ? "" : header.getString(); }
+        if (footer != fishmod$fSrc) { fishmod$fSrc = footer; fishmod$fStr = footer == null ? "" : footer.getString(); }
         try {
             fishmod.utils.debug.MixinGuard.run("PlayerListHudMixin.1", "compact tab render failed",
                     () -> CompactTab.render(context, scaledWindowWidth,
-                            header == null ? "" : header.getString(),
-                            footer == null ? "" : footer.getString()));
+                            fishmod$hStr, fishmod$fStr));
         } finally { FishHudLayer.tabEnd(); }
         ci.cancel();
     }
