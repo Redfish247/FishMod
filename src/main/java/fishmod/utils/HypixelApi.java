@@ -329,6 +329,12 @@ public class HypixelApi {
 
     public static final Pattern STRIP_COLOR    = Pattern.compile("§.");
     private static final Pattern ULTIMATE_PAT   = Pattern.compile("Ultimate ([A-Za-z ]+?) ([IVX]+)$");
+    private static final Pattern DIGITS_PAT     = Pattern.compile("\\d+");
+    private static final Pattern DIVAN_PAT      = Pattern.compile("DIVAN_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)");
+    private static final Pattern CRIMSON_PAT    = Pattern.compile("(HOT_|FIERY_|BURNING_|INFERNAL_)?(AURORA|CRIMSON|TERROR|HOLLOW|FERVOR)(_HELMET|_CHESTPLATE|_LEGGINGS|_BOOTS)");
+    private static final Pattern VS_PAT         = Pattern.compile("[\\uFE00-\\uFE0F\\u200D]");
+    private static final Pattern SCATHA_PAT     = Pattern.compile("scatha_\\d+");
+    private static final Pattern WORM_PAT       = Pattern.compile("worm_\\d+");
 
     private static void parseInventoryData(JsonObject member, DungeonData result) {
         try {
@@ -938,7 +944,7 @@ public class HypixelApi {
 
     public static int parseFloorKey(String key) {
         try {
-            if (key.matches("\\d+"))        return Integer.parseInt(key);
+            if (DIGITS_PAT.matcher(key).matches())       return Integer.parseInt(key);
             if (key.startsWith("floor_"))   return Integer.parseInt(key.substring(6));
         } catch (NumberFormatException ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.31", "parseFloorKey failed", ignored);}
         return -1;
@@ -1178,14 +1184,6 @@ public class HypixelApi {
                 fishmod.utils.debug.FishDebug.LOGGER.warn("[Networth] error: {}", ex.toString());
                 cb.onData(-1, null);
             }
-    }
-
-    private static Map<String, Double> nwPrices() {
-        long deadline = System.currentTimeMillis() + 10_000L;
-        while (!fishmod.pv.price.SkyHelperPriceCache.isReady() && System.currentTimeMillis() < deadline) {
-            try { Thread.sleep(100L); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
-        }
-        return fishmod.pv.price.SkyHelperPriceCache.snapshot();
     }
 
     private static double price(Map<String, Double> p, String key) {
@@ -1560,8 +1558,8 @@ public class HypixelApi {
         double total = 0;
 
         try {
-            boolean isDivan = id != null && id.matches("DIVAN_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)");
-            boolean isCrimson = id != null && id.matches("(HOT_|FIERY_|BURNING_|INFERNAL_)?(AURORA|CRIMSON|TERROR|HOLLOW|FERVOR)(_HELMET|_CHESTPLATE|_LEGGINGS|_BOOTS)");
+            boolean isDivan = id != null && DIVAN_PAT.matcher(id).matches();
+            boolean isCrimson = id != null && CRIMSON_PAT.matcher(id).matches();
             if ((isDivan || isCrimson) && meta != null && meta.has("gemstone_slots") && meta.get("gemstone_slots").isJsonArray()) {
                 double application = isDivan
                         ? fishmod.utils.networth.NwConstants.GEMSTONE_CHAMBERS
@@ -2099,7 +2097,7 @@ public static void fetchBadgeDefs(java.util.function.Consumer<java.util.List<fis
                             int rgb;
                             try { rgb = Integer.parseInt(color.replace("#", ""), 16); } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.133", "fetchBadgeDefs failed", e); rgb = 0xFFFFFF; }
                             String symbol = o.has("symbol") ? o.get("symbol").getAsString() : "";
-                            symbol = symbol.replaceAll("[\\uFE00-\\uFE0F\\u200D]", "");
+                            symbol = VS_PAT.matcher(symbol).replaceAll("");
                             out.add(new fishmod.cosmetic.badge.BadgeDef(
                                 o.get("id").getAsString(),
                                 o.has("name") ? o.get("name").getAsString() : o.get("id").getAsString(),
@@ -2709,8 +2707,8 @@ public static void fetchBadgeDefs(java.util.function.Consumer<java.util.List<fis
                                     int v;
                                     try { v = e.getValue().getAsInt(); } catch (Exception ex) { continue; }
                                     String k = e.getKey();
-                                    if (k.matches("scatha_\\d+"))    scatha += v;
-                                    else if (k.matches("worm_\\d+")) worm   += v;
+                                    if (SCATHA_PAT.matcher(k).matches())    scatha += v;
+                                    else if (WORM_PAT.matcher(k).matches()) worm   += v;
                                 }
                             }
                         }
