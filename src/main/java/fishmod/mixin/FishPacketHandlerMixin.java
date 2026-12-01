@@ -42,6 +42,7 @@ public class FishPacketHandlerMixin {
 
     @Inject(method = "applyPlayerInfoUpdate", at = @At(value = "TAIL"))
     private void fishmod$tabUpdated(ClientboundPlayerInfoUpdatePacket.Action action, ClientboundPlayerInfoUpdatePacket.Entry receivedEntry, PlayerInfo currentEntry, CallbackInfo ci) {
+        if (FishEvents.tabEntry.size() == 0) return;
         MixinGuard.run("FishPacketHandlerMixin.1", "player list entry event failed",
                 () -> FishEvents.tabEntry.invoke(playerListEvent -> playerListEvent.onNewPlayerEntry(receivedEntry)));
     }
@@ -59,7 +60,7 @@ public class FishPacketHandlerMixin {
 
     @Inject(method = "handleAddEntity", at = @At("TAIL"))
     private void fishmod$onEntitySpawned(net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet, CallbackInfo ci, @Local Entity entity) {
-        if (entity == null) return;
+        if (entity == null || FishEvents.entitySpawn.size() == 0) return;
         MixinGuard.run("FishPacketHandlerMixin.2", "entity spawned event failed",
                 () -> FishEvents.entitySpawn.invoke(e -> e.onEntity(entity, this.level)));
     }
@@ -115,7 +116,7 @@ public class FishPacketHandlerMixin {
 
     @Inject(method = "handleParticleEvent", at = @At("HEAD"), cancellable = true)
     private void fishmod$particlePacket(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-        if (!Minecraft.getInstance().isSameThread()) return;
+        if (FishEvents.particle.size() == 0 || !Minecraft.getInstance().isSameThread()) return;
         MixinGuard.run("FishPacketHandlerMixin.5", "particle event failed", () -> {
             if (FishEvents.particle.invoke(particleEvent -> particleEvent.onParticle(packet))) ci.cancel();
         });
