@@ -56,6 +56,12 @@ object FishConfig {
         ConfigKeyMigration.run(PATH)
     }
 
+    private val stringDefaults: Map<java.lang.reflect.Field, String> = classes.flatMap { c ->
+        c.declaredFields.filter { it.type == String::class.java && java.lang.reflect.Modifier.isStatic(it.modifiers) }
+    }.mapNotNull { f -> runCatching { f.isAccessible = true; (f.get(null) as String?)?.let { f to it } }.getOrNull() }.toMap()
+
     @JvmField
-    val manager: ConfigManager = ConfigManager(PATH, classes)
+    val manager: ConfigManager = ConfigManager(PATH, classes).also {
+        for ((f, d) in stringDefaults) if (runCatching { f.get(null) }.getOrNull() == null) runCatching { f.set(null, d) }
+    }
 }
