@@ -76,6 +76,7 @@ object UpdateManager {
     private fun isOwnReleaseUrl(u: String, sub: String = ""): Boolean = repo != null &&
         Regex("""^https://github\.com/${Regex.escape(repo.substringBefore('/'))}/(?!\.\.?/)[\w.-]{1,100}/releases/${Regex.escape(sub)}""", RegexOption.IGNORE_CASE).containsMatchIn(u)
 
+    private val stateFile: Path = FabricLoader.getInstance().configDir.resolve("fishmod").resolve("updater.json")
     private val gson = GsonBuilder().setPrettyPrinting().create()
     private val lock = Any()
     private var state = State()
