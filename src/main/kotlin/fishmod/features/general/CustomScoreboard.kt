@@ -37,6 +37,7 @@ object CustomScoreboard {
     private val POWDER = Regex("""^\s*(Mithril|Gemstone|Glacite)(?: Powder)?:\s*([\d,]+)""")
     private val GUESTS = Regex("""\(\d+/\d+\)\s*$""")
     private val PLOT = Regex("""^Plot\s*-""")
+    private val EVENT = Regex("""^(Traveling Zoo|Spooky Festival|Fishing Festival|Mining Fiesta|New Year Celebration|Season of Jerry|Election|Dark Auction|Cult of the Fallen Star|Hoppity's Hunt|Jacob's Contest)\b""", RegexOption.IGNORE_CASE)
     private val PEST_COUNT = Regex("""^\S{0,3}\s*\(\d+/\d+\)\s*$""")
     private val PARTY = Regex("""^Party \((\d+)\)""")
     private val IRL = DateTimeFormatter.ofPattern("h:mm a")
@@ -371,6 +372,10 @@ object CustomScoreboard {
             (if (ex) "12,345" else tabValue(TAB_SOULFLOW))?.let { others.add(ScoreboardSection.SOULFLOW to Raw(kv("Soulflow: $it", "§3"), "Soulflow: $it")) }
         if (FishSettings.sbSectionOther) others.sortedBy { it.first.ordinal }.forEach { put("Currencies", it.second.c) }
         statLines(ex, ::put)
+        while (true) {
+            val e = take { EVENT.containsMatchIn(core(it.s)) } ?: break
+            if (FishSettings.sbSectionOther) put("Events", e.c)
+        }
 
         val slayerIdx = raw.indices.firstOrNull { !used[it] && raw[it].s.equals("Slayer Quest", true) }
         if (slayerIdx != null) {
@@ -521,14 +526,14 @@ object CustomScoreboard {
     }
 
     const val GAP = "Gap"
-    val ITEMS = listOf("Header", "Server", "Date", "Time", "Location", "Level", "Purse", "Bank", "Bits", "Gems", "Currencies",
+    val ITEMS = listOf("Header", "Server", "Date", "Time", "Location", "Level", "Purse", "Bank", "Bits", "Gems", "Currencies", "Events",
         "Pet", "Arrows", "Accessory Power", "Slayer", "Area", "Powder", "Mayor", "Minister", "Party")
-    const val DEFAULT_LAYOUT = "Header,Server,Gap,Date,Time,Location,Area,Gap,Level,Purse,Bank,Bits,Gems,Currencies,Gap,Pet,Arrows,Accessory Power,Gap,Slayer,Gap,Powder,Gap,Mayor,Minister,Gap,Party"
+    const val DEFAULT_LAYOUT = "Header,Server,Gap,Date,Time,Location,Area,Gap,Level,Purse,Bank,Bits,Gems,Currencies,Gap,Events,Gap,Pet,Arrows,Accessory Power,Gap,Slayer,Gap,Powder,Gap,Mayor,Minister,Gap,Party"
 
     private fun on(k: String): Boolean = with(FishSettings) { when (k) {
         "Header" -> sbSectionHeader; "Server" -> sbSectionServer; "Date" -> sbSectionDate; "Time" -> sbSectionTime
         "Location" -> sbSectionLocation; "Level" -> sbSectionLevel; "Purse", "Bank" -> sbSectionPurse
-        "Bits" -> sbSectionBits || sbSectionMotes; "Gems" -> sbSectionGems; "Currencies", "Area" -> sbSectionOther
+        "Bits" -> sbSectionBits || sbSectionMotes; "Gems" -> sbSectionGems; "Currencies", "Area", "Events" -> sbSectionOther
         "Pet" -> sbSectionPet; "Arrows" -> sbSectionArrows; "Accessory Power" -> sbSectionMp; "Slayer" -> sbSectionSlayer
         "Powder" -> sbSectionPowder; "Mayor" -> sbSectionMayor; "Minister" -> sbSectionMinister; "Party" -> sbSectionParty
         else -> true
@@ -551,6 +556,7 @@ object CustomScoreboard {
             if (k.equals(GAP, true)) out.add(GAP)
             else ITEMS.firstOrNull { it.equals(k, true) }?.takeIf { it !in out }?.let { out.add(it) }
         }
+        if ("Events" !in out) out.indexOf("Currencies").takeIf { it >= 0 }?.let { out.addAll(it + 1, listOf(GAP, "Events")) }
         out.addAll(ITEMS.filter { it !in out })
         return out
     }
