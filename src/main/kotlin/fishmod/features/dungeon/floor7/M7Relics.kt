@@ -35,11 +35,11 @@ import fishmod.utils.debug.FishDiag
 object M7Relics {
 
     private enum class Relic(val itemName: String, val cauldron: Vec3, val argb: Int, val code: String) {
-        RED("Corrupted Red Relic", Vec3(51.5, 7.5, 42.5), 0xC0FF0000.toInt(), "Â§c"),
-        ORANGE("Corrupted Orange Relic", Vec3(57.5, 7.5, 42.5), 0xC0FF7200.toInt(), "Â§6"),
-        GREEN("Corrupted Green Relic", Vec3(49.5, 7.5, 44.5), 0xC000FF00.toInt(), "Â§a"),
-        BLUE("Corrupted Blue Relic", Vec3(59.5, 7.5, 44.5), 0xC0008AFF.toInt(), "Â§b"),
-        PURPLE("Corrupted Purple Relic", Vec3(54.5, 7.5, 41.5), 0xC081006F.toInt(), "Â§5");
+        RED("Corrupted Red Relic", Vec3(51.5, 7.5, 42.5), 0xC0FF0000.toInt(), "§c"),
+        ORANGE("Corrupted Orange Relic", Vec3(57.5, 7.5, 42.5), 0xC0FF7200.toInt(), "§6"),
+        GREEN("Corrupted Green Relic", Vec3(49.5, 7.5, 44.5), 0xC000FF00.toInt(), "§a"),
+        BLUE("Corrupted Blue Relic", Vec3(59.5, 7.5, 44.5), 0xC0008AFF.toInt(), "§b"),
+        PURPLE("Corrupted Purple Relic", Vec3(54.5, 7.5, 41.5), 0xC081006F.toInt(), "§5");
     }
 
     private const val NAME = "Relic Countdown"
@@ -158,7 +158,7 @@ object M7Relics {
         FishDiag.check(p5StartMs != 0L && secs >= 0, "M7Relics.5") { "relic placed with bad P5 start (start=$p5StartMs secs=$secs)" }
         val color = relic.name.lowercase().replaceFirstChar { it.uppercase() }
         PbMessages.announce(FishSettings.pbMessagesRelics, "relic:${relic.name}",
-            Component.literal("${relic.code}$color Relic Â§aplaced in"), secs)
+            Component.literal("${relic.code}$color Relic §aplaced in"), secs)
     }
 
     private fun checkAllPlaced() {
@@ -173,7 +173,7 @@ object M7Relics {
             val who = pickers[relic] ?: run { fishmod.utils.debug.FishDebug.LOGGER.debug("[M7Relics] no picker recorded for {} relic (pickers={})", relic.name, pickers.keys); "?" }
             val time = PbMessages.fmt(secs)
             if (Floor7Settings.relicTimesParty) ChatQueue.enqueue("pc $color Relic: $time ($who)")
-            else FishUtil.addChatMessage(Component.literal("${relic.code}$color RelicÂ§7: Â§e$time Â§7($who)"))
+            else FishUtil.addChatMessage(Component.literal("${relic.code}$color Relic§7: §e$time §7($who)"))
         }
     }
 
@@ -193,7 +193,7 @@ object M7Relics {
         FishDraw.renderThickOutline(matrices, vc, box, FishDraw.toFloats(relic.argb), 0.02)
     }
 
-    private fun label(leftMs: Long) = "Â§dRelic Â§f" + Fmt.f2(leftMs / 1000.0) + "s"
+    private fun label(leftMs: Long) = "§dRelic §f" + Fmt.f2(leftMs / 1000.0) + "s"
 
     @JvmStatic
     fun renderHud(ctx: GuiGraphicsExtractor, tick: DeltaTracker) {

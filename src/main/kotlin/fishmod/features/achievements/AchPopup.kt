@@ -63,6 +63,7 @@ object AchPopup {
                 c = queue.removeFirstOrNull() ?: return@guard
                 current = c; startMs = now
             }
+            fishmod.utils.rendering.FishHudLayer.markDrawn("Achievement Popup")
             val t = now - startMs
             val p: Float
             val slide: Float
