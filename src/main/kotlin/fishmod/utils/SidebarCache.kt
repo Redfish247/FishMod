@@ -9,6 +9,8 @@ import net.minecraft.world.scores.PlayerTeam
 
 object SidebarCache {
 
+    private val SERVER_RE = Regex("""\bm\d+[A-Z]+\b""")
+
     private const val SCAN_INTERVAL_TICKS = 5
     private var tickCounter = 0
 
@@ -82,7 +84,7 @@ object SidebarCache {
         if (sig == lastSig && entries.size == built.size) return
         lastSig = sig
         val objName = obj?.name
-        val server = built.firstOrNull { Regex("""\bm\d+[A-Z]+\b""").containsMatchIn(it.plain) }?.plain
+        val server = built.firstOrNull { SERVER_RE.containsMatchIn(it.plain) }?.plain
         if (objName != lastObj || server != lastServer) {
             fishmod.utils.debug.FishDebug.LOGGER.info("[Sidebar] objective=$objName server=$server lines=${built.size} level=${System.identityHashCode(mc.level)}")
             lastObj = objName
