@@ -53,9 +53,9 @@ public class PartyCommandHandler {
         });
         FishEvents.worldChange.register(() -> { lastTickMs = -1; return false; });
 
-        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
-            if (!overlay && (FishSettings.chatParty || FishSettings.chatGuild || FishSettings.chatPrivate || FishSettings.chatAll)) onServerChat(fishmod.utils.HypixelApi.STRIP_COLOR.matcher(message.getString()).replaceAll(""));
-            return true;
+        FishEvents.chat.register(message -> {
+            if (FishSettings.chatParty || FishSettings.chatGuild || FishSettings.chatPrivate || FishSettings.chatAll) onServerChat(fishmod.utils.HypixelApi.STRIP_COLOR.matcher(message.getString()).replaceAll(""));
+            return false;
         });
     }
 
