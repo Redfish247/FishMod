@@ -73,12 +73,13 @@ object VenoStackCount {
         if (stacks > 0 && System.currentTimeMillis() - lastHitMs > DURATION_MS) stacks = 0
         val mc = Minecraft.getInstance()
         val p = mc.player
-        holdingVeno = FishSettings.venoStackEnabled && p != null && isVenomous(p.mainHandItem)
         if (!FishSettings.venoStackEnabled || !SkyblockLocation.inDungeon() || !BossPhase.inP2() || BossPhase.stormDead()) {
+            holdingVeno = false
             stormBox = null
             if (BossPhase.stormDead() || !SkyblockLocation.inDungeon()) stacks = 0
             return
         }
+        holdingVeno = p != null && isVenomous(p.mainHandItem)
         if (!holdingVeno) { stormBox = null; return }
         if (tick % 5 != 0 && stormBox != null) return
         var best: WitherBoss? = null
