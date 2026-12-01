@@ -147,13 +147,13 @@ object ChatFilter {
     @Volatile private var callerAt = 0L
 
     @JvmStatic
-    fun rewrite(text: Component?): Component? {
+    fun rewrite(text: Component?, plain: String): Component? {
         if (text != null && fishmod.features.fishing.FishingAlertSettings.compactDoubleHook) {
-            val c = fishmod.features.fishing.FishingAlerts.compact(TextStrip.plain(text.string).trim())
+            val c = fishmod.features.fishing.FishingAlerts.compact(plain.trim())
             if (c != null) return c
         }
         if (!FishSettings.chatFilterEnabled || !FishSettings.cfCommonSpam || !FishSettings.cfSpamAbiphone || text == null) return null
-        val s = TextStrip.plain(text.string).trim()
+        val s = plain.trim()
         val name = caller
         if (name != null && s.startsWith("✆ RING...") && System.currentTimeMillis() - callerAt < 5000) {
             caller = null
@@ -163,9 +163,9 @@ object ChatFilter {
     }
 
     @JvmStatic
-    fun isCallerLine(text: Component?): Boolean {
+    fun isCallerLine(text: Component?, plain: String): Boolean {
         if (!FishSettings.chatFilterEnabled || !FishSettings.cfCommonSpam || !FishSettings.cfSpamAbiphone || text == null) return false
-        val m = CALLER.matcher(TextStrip.plain(text.string).trim())
+        val m = CALLER.matcher(plain.trim())
         if (!m.matches()) return false
         caller = m.group(1); callerAt = System.currentTimeMillis()
         return true
@@ -187,10 +187,9 @@ object ChatFilter {
     }
 
     @JvmStatic
-    fun shouldHide(text: Component?): Boolean {
+    fun shouldHide(text: Component?, plain: String): Boolean {
         if (!FishSettings.chatFilterEnabled || text == null) return false
-        val raw = text.string ?: return false
-        val s = TextStrip.plain(raw).trim()
+        val s = plain.trim()
 
         if (s.isEmpty()) {
             val hide = FishSettings.cfCollapseBlank && lastBlank

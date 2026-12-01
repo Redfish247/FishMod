@@ -29,10 +29,10 @@ object ChatHideState {
     }
 
     @JvmStatic
-    fun shouldSwallowBlank(message: Component?): Boolean {
+    fun shouldSwallowBlank(message: Component?, plain: String): Boolean {
         if (message == null) return false
         if (System.nanoTime() - suppressedAtNanos > 40_000_000L) return false
-        val s = message.string?.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, "")?.trim() ?: return false
+        val s = plain.trim()
         if (s.isNotEmpty()) return false
         suppressedAtNanos = System.nanoTime()
         return true

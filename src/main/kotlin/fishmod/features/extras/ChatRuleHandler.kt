@@ -55,9 +55,8 @@ object ChatRuleHandler {
     }
 
     @JvmStatic
-    fun shouldHideAtDisplay(message: Component?): Boolean {
+    fun shouldHideAtDisplay(message: Component?, raw: String): Boolean {
         if (message == null || !ChatRuleStore.isMasterEnabled()) return false
-        val raw = message.string?.let(TextStrip::plain) ?: return false
         for (rule in ChatRuleStore.rules()) {
             if (!rule.enabled || !rule.hideMessage || rule.filter.isBlank()) continue
             if (matches(rule, raw)) return true
