@@ -21,6 +21,11 @@ import net.minecraft.network.chat.Component;
 @Mixin(ChatScreen.class)
 public class FishCopyChatMixin extends Screen {
 
+    @Unique
+    private static final java.util.regex.Pattern RULE_RUN = java.util.regex.Pattern.compile("[-=_~─━▬—⎯]{4,}");
+    @Unique
+    private static final java.util.regex.Pattern SPACE_RUN = java.util.regex.Pattern.compile("\\s{2,}");
+
     protected FishCopyChatMixin(Component title) {
         super(title);
     }
@@ -57,9 +62,9 @@ public class FishCopyChatMixin extends Screen {
             if (string == null) return;
 
             if (MiscSettings.chatCopyStripColors || smart) {
-                string = string.replaceAll("§.", "");
+                string = fishmod.utils.TextStrip.plain(string);
             } else if (MiscSettings.chatCopyAmpersand) {
-                string = string.replaceAll("§", "&");
+                string = string.replace("§", "&");
             }
 
             string = cleanCopied(string);
@@ -75,8 +80,8 @@ public class FishCopyChatMixin extends Screen {
     @Unique
     private static String cleanCopied(String s) {
         if (s == null) return null;
-        s = s.replaceAll("[-=_~─━▬—⎯]{4,}", " ");
-        s = s.replaceAll("\\s{2,}", " ").trim();
+        s = RULE_RUN.matcher(s).replaceAll(" ");
+        s = SPACE_RUN.matcher(s).replaceAll(" ").trim();
         return s;
     }
 
