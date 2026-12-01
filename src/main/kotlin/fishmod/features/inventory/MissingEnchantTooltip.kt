@@ -24,7 +24,9 @@ object MissingEnchantTooltip {
         "AXE" to "efficiency absorb",
     ).map { (t, s) -> t to s.split(' ').map { it.split(',') } }
 
-    private val RARITY = Regex("\\b(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE)\\b")
+    private val TYPE_RES: Map<String, Regex> = TYPES.associate { it.first to Regex("\\b" + it.first + "\\b") }
+
+    private val RARITY =Regex("\\b(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE)\\b")
 
     private fun pretty(id: String) = id.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercaseChar) }
 
@@ -41,7 +43,7 @@ object MissingEnchantTooltip {
                 val tag = stack.fishmodCustomDataTag() ?: return@ItemTooltipCallback
                 val groups = lines.asReversed().firstNotNullOfOrNull { line ->
                     val s = line.string.trim().uppercase()
-                    if (RARITY.containsMatchIn(s)) TYPES.firstOrNull { Regex("\\b" + it.first + "\\b").containsMatchIn(s) }?.second else null
+                    if (RARITY.containsMatchIn(s)) TYPES.firstOrNull { TYPE_RES.getValue(it.first).containsMatchIn(s) }?.second else null
                 } ?: return@ItemTooltipCallback
                 if (!held()) {
                     lines.add(Component.literal("§8Hold " + FishKeys.missingEnchants!!.translatedKeyMessage.string + " for missing enchants"))
