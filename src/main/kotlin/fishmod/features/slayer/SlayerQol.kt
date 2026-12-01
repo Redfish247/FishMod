@@ -10,7 +10,6 @@ import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.entity.state.EntityRenderState
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -46,9 +45,6 @@ object SlayerQol {
             example = { listOf("§bVoidgloom Seraph IV", "§cHP\t§a12.5M§7/§a30M", "§cDPS\t§e850k", "§bTime\t§f24.1s") }, lines = { lines })
     }
 
-    // Attunement is shown as a box now (depth-tested, so never through walls); the entity outline hook stays as a no-op.
-    @JvmStatic
-    fun glowColor(e: Entity): Int = EntityRenderState.NO_OUTLINE
 
     /** True for the Inferno Demonlord boss model when the user chose to hide it. */
     @JvmStatic

@@ -9,8 +9,6 @@ import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.entity.state.EntityRenderState
-import net.minecraft.world.entity.Entity
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.phys.AABB
@@ -69,9 +67,6 @@ object TrevorHelper {
     }
 
     // No live outline: Eli wants only the last-seen line (kept for FishEntityRenderMixin)
-    @JvmStatic
-    @Suppress("UNUSED_PARAMETER")
-    fun glowColor(e: Entity): Int = EntityRenderState.NO_OUTLINE
 
     private fun reset() { questUntil = 0; area = null; areaName = null; lastSeen = null }
 

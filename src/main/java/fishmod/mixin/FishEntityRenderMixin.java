@@ -95,16 +95,9 @@ public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState
 
             int miniGlow = fishmod.features.slayer.SlayerMiniHighlight.glowColor(entity);
             if (miniGlow != EntityRenderState.NO_OUTLINE) state.outlineColor = miniGlow;
-            //? if <26.3 {
-
-            int attuneGlow = fishmod.features.slayer.SlayerQol.glowColor(entity);
-            if (attuneGlow != EntityRenderState.NO_OUTLINE) state.outlineColor = attuneGlow;
-            //?}
 
             int dgGlow = fishmod.features.dungeon.DungeonExtras.glowColor(entity);
             if (dgGlow != EntityRenderState.NO_OUTLINE) state.outlineColor = dgGlow;
-            int trevorGlow = fishmod.features.extras.TrevorHelper.glowColor(entity);
-            if (trevorGlow != EntityRenderState.NO_OUTLINE) state.outlineColor = trevorGlow;
             int jerryGlow = fishmod.features.events.JerryHighlight.glowColor(entity);
             if (jerryGlow != EntityRenderState.NO_OUTLINE) state.outlineColor = jerryGlow;
             int carnivalGlow = fishmod.features.events.CarnivalShootout.glowColor(entity);
