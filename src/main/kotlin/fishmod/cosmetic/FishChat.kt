@@ -208,15 +208,18 @@ object FishChat {
         if (!FishSettings.fishChatEnabled) return
         var name = root.get("name")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(16)?.takeIf { it.isNotBlank() } ?: return
         val fromBridge = root.get("uuid")?.takeIf { !it.isJsonNull }?.asString == "bridge"
-        if (root.get("uuid")?.takeIf { !it.isJsonNull }?.asString == "discord") name = name.replace(Regex("^\\s*\\(D\\)\\s*"), "").ifBlank { "Discord" }
+        if (root.get("uuid")?.takeIf { !it.isJsonNull }?.asString == "discord") name = name.replace(DISCORD_TAG_RE, "").ifBlank { "Discord" }
         val fromDiscord = root.get("uuid")?.takeIf { !it.isJsonNull }?.asString == "discord"
         // Discord messages can carry long signed attachment URLs after the text; don't cut them off.
         val text = root.get("text")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(if (fromDiscord) 1000 else MAX_LEN)?.takeIf { it.isNotBlank() } ?: return
         val clean = ProfanityFilter.censorIncoming(text) ?: text
-        if (!fromBridge) lastLines[name.lowercase()] = name to text.take(60)
+        if (!fromBridge) {
+            if (lastLines.size > 500) lastLines.clear()
+            lastLines[name.lowercase()] = name to text.take(60)
+        }
         val badgeParts = (root.get("badges")?.takeIf { it.isJsonArray }?.asJsonArray ?: com.google.gson.JsonArray()).mapNotNull { el ->
             val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
-            val sym = o.get("s")?.takeIf { !it.isJsonNull }?.asString?.replace(Regex("[\\uFE0E\\uFE0F\\u200D]"), "")?.take(4)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val sym = o.get("s")?.takeIf { !it.isJsonNull }?.asString?.replace(BADGE_VS_RE, "")?.take(4)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val rgb = o.get("c")?.takeIf { !it.isJsonNull }?.asString?.removePrefix("#")?.toIntOrNull(16) ?: 0xFFFFFF
             Component.literal(sym).withStyle { it.withColor(net.minecraft.network.chat.TextColor.fromRgb(rgb)) }
         }
@@ -272,6 +275,8 @@ object FishChat {
 
     @Volatile private var lastRareSeen = 0L
     private val DISCORD_EMOJI_RE = Regex("\\[([^\\]\\s]{1,32})]\\(https?://cdn\\.discordapp\\.com/emojis/[^)\\s]*\\)", RegexOption.IGNORE_CASE)
+    private val DISCORD_TAG_RE = Regex("^\\s*\\(D\\)\\s*")
+    private val BADGE_VS_RE = Regex("[\\uFE0E\\uFE0F\\u200D]")
     private val URL_RE =Regex("https?://[^\\s]+", RegexOption.IGNORE_CASE)
     /** Message text with every http(s) link made clickable; image/GIF links from trusted hosts show as [Image] and preview on hover. */
     private fun linkify(text: String): Component {
