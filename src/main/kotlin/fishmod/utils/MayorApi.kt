@@ -110,7 +110,7 @@ object MayorApi {
                 if (code !in 200..299) {
                     val snippet = resp.body().orEmpty().take(80).replace(Regex("\\s+"), " ")
                     FishDebug.LOGGER.warn("MayorApi: HTTP {} - {}", code, snippet)
-                    if (!httpErrorReported) {
+                    if (!httpErrorReported && code != 403 && code != 429 && code < 500) {
                         httpErrorReported = true
                         FishDiag.fail("MayorApi.1", "election API returned HTTP $code: $snippet")
                     }

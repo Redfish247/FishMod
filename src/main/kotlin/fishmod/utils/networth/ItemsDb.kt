@@ -144,7 +144,7 @@ object ItemsDb {
             }
         } catch (e: Exception) {
             fishmod.utils.debug.FishDebug.LOGGER.warn("[ItemsDb] fetch: {}", e.toString())
-            FishDiag.fail("ItemsDb.10", "fetch items API", e)
+            if (e !is java.io.IOException) FishDiag.fail("ItemsDb.10", "fetch items API", e)
         }
     }
 

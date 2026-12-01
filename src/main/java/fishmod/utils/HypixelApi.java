@@ -2418,7 +2418,7 @@ public static void fetchBadgeDefs(java.util.function.Consumer<java.util.List<fis
                         break;
                     }
                 }
-            } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.122", "getActivePet failed", ignored);}
+            } catch (Exception ignored) { if (!(ignored instanceof com.google.gson.JsonParseException)) fishmod.utils.debug.FishDiag.fail("HypixelApi.122", "getActivePet failed", ignored);}
             mc.execute(() -> cb.onData(info));
         }).exceptionally(t -> { fishmod.utils.debug.FishDiag.fail("HypixelApi.123", "getActivePet request future failed", t); mc.execute(() -> cb.onData(new PetInfo())); return null; });
     }
