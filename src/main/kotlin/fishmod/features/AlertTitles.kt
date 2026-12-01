@@ -159,6 +159,7 @@ object AlertTitles {
                 pose.scale(s.scale.toFloat(), s.scale.toFloat())
                 render(ctx, s.main, s.sub, color)
                 pose.popMatrix()
+                fishmod.utils.rendering.FishHudLayer.markDrawn(s.def.name)
             }
         }
         ClientTickEvents.END_CLIENT_TICK.register { if (dirty && ++saveTick % 40 == 0) save() }
