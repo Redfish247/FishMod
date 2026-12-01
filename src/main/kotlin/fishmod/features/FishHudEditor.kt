@@ -79,7 +79,6 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
         private fun drawnInWorld(e: HudEntry): Boolean {
             if (fishmod.utils.rendering.FishHudLayer.drawnNamedWithin(e.name(), 2000)) return true
-            LIST_WHEN_ON[e.name()]?.let { if (e.isOn() && it()) return true }
             if (fishmod.utils.rendering.FishHudLayer.isLinked(e.name())) return false
             if (!e.isOn()) return false
             val s = e.scale()
@@ -97,10 +96,6 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         @JvmStatic
         fun onlyWhen(name: String, cond: () -> Boolean) { CONTEXT[name] = cond }
 
-        private val LIST_WHEN_ON = HashMap<String, () -> Boolean>()
-
-        @JvmStatic
-        fun listWhenOn(name: String, where: () -> Boolean) { LIST_WHEN_ON[name] = where }
 
         private val COMPONENT_NAMES = java.util.IdentityHashMap<HUDComponent, String>()
 

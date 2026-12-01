@@ -588,10 +588,6 @@ class FishModInit : ClientModInitializer {
         FishHudEditor.register("Section Cleared", fishmod.features.dungeon.floor7.F7Huds.sectionCompletion)
         FishHudEditor.register("Players Leaped", fishmod.features.dungeon.floor7.F7Huds.playersLeaped)
         FishHudEditor.register("Death Counter", fishmod.features.dungeon.floor7.F7Huds.deathCounter)
-        for (n in listOf("Section Cleared", "Device Done", "Melody Callout", "Crystal Not Placed", "Storm Crush Banner", "Necron Drop Lava/Platform", "Pillar Blast Timer",
-                "Party Warp Timer", "Storm Over Alert", "Veno Stack Count", "Spirit Bear", "Mask & Phoenix Timer", "Dungeon Score Title", "Dungeon Milestone", "Blessings", "Secret Overlay"))
-            FishHudEditor.listWhenOn(n) { fishmod.utils.SkyblockLocation.`in`(fishmod.utils.SkyblockLocation.DUNGEON) }
-        for (n in listOf("Tac Timer", "Spring Boots")) FishHudEditor.listWhenOn(n) { true }
         FishHudEditor.register("Goldor Splits",fishmod.utils.dungeon.GoldorSection.goldorSplitsBox)
         FishHudEditor.register("Terminal Tracker", fishmod.features.dungeon.floor7.TerminalTracker.terminalTrackerHud)
         FishDiag.guard("FishModInit.105", "fishmod.utils.dungeon.DungeonRole.init() failed") { fishmod.utils.dungeon.DungeonRole.init() }

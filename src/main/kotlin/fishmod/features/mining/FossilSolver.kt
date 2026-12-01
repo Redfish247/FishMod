@@ -101,7 +101,6 @@ object FossilSolver {
         FishHudEditor.register("Fossil Solver", { S.miningFossilHudX }, { S.miningFossilHudX = it },
             { S.miningFossilHudY }, { S.miningFossilHudY = it }, 150, 60, { S.miningFossilHudScale }, { S.miningFossilHudScale = it },
             { S.miningFossilSolver })
-        FishHudEditor.listWhenOn("Fossil Solver") { true }
         MiningHuds.registerExample("Fossil Solver") { panel(placementsText(24), 18, "", FOSSILS.take(2).map { it.name }) }
         ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { _, scr, _, _ ->
             if (scr !is AbstractContainerScreen<*>) return@AfterInit

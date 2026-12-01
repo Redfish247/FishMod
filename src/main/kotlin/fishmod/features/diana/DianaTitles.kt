@@ -58,7 +58,6 @@ object DianaTitles {
             FishHudEditor.register(s.name, { s.x() }, { v -> s.sx(v) }, { s.y() }, { v -> s.sy(v) }, s.w, s.h,
                 { s.gs() }, { v -> s.ss(v) }, { if (s === warp) DianaSettings.dianaWarp && DianaSettings.dianaWarpTitle else DianaSettings.dianaRareMobs })
             FishHudEditor.onlyWhen(s.name) { Diana.hudContext() }
-            FishHudEditor.listWhenOn(s.name) { Diana.hudContext() }
             fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", s.id)) { ctx, _ ->
                 if (!FishHudEditor.isOpen()) {
                     val a = s.alpha(System.currentTimeMillis())
