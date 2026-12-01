@@ -76,6 +76,16 @@ object FishHudLayer {
     private val namedDrawn = java.util.concurrent.ConcurrentHashMap<String, Long>()
     @JvmStatic fun markDrawn(name: String) { namedDrawn[name] = System.currentTimeMillis() }
     @JvmStatic fun drawnNamed(name: String): Boolean = System.currentTimeMillis() - (namedDrawn[name] ?: 0L) < 500
+    @JvmStatic fun drawnNamedWithin(name: String, ms: Long): Boolean = System.currentTimeMillis() - (namedDrawn[name] ?: 0L) < ms
+
+    @JvmStatic fun drawnInside(x: Int, y: Int, w: Int, h: Int): Boolean {
+        val now = System.currentTimeMillis()
+        return liveBoxes.any { b ->
+            b.worldMs != 0L && now - b.worldMs < 2000 && b.worldMs - b.runStartMs >= 1500 &&
+                Math.abs(b.y0 - y) <= 6 && b.x0 >= x - 4 && b.x0 <= x + w &&
+                b.rects.any { it[0] >= x - 4 && it[1] >= y - 4 && it[2] <= x + w + 4 && it[3] <= y + h + 4 }
+        }
+    }
 
     /** True if some mod HUD drew something overlapping this screen rect within the last half second. */
     @JvmStatic fun drawnRecently(x: Int, y: Int, w: Int, h: Int): Boolean {

@@ -72,6 +72,24 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private val ENTRIES: MutableList<HudEntry> = ArrayList()
         private val CONTEXT = HashMap<String, () -> Boolean>()
 
+        @Volatile private var liveNames: Set<String>? = null
+        private var liveTick = 0
+
+        private fun drawnInWorld(e: HudEntry): Boolean {
+            if (fishmod.utils.rendering.FishHudLayer.drawnNamedWithin(e.name(), 2000)) return true
+            if (!e.isEnabledInList()) return false
+            val s = e.scale()
+            return fishmod.utils.rendering.FishHudLayer.drawnInside(e.getX().asInt, e.getY().asInt, Math.max(1, Math.round(e.w() * s).toInt()), Math.max(1, Math.round(e.h() * s).toInt()))
+        }
+
+        init {
+            net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
+                if (mc.player == null) { liveNames = null; return@register }
+                if (mc.curScreen != null || ++liveTick % 10 != 0) return@register
+                liveNames = ENTRIES.filter { !it.locked() && (try { drawnInWorld(it) } catch (_: Throwable) { false }) }.mapTo(HashSet()) { it.name() }
+            }
+        }
+
         @JvmStatic
         fun onlyWhen(name: String, cond: () -> Boolean) { CONTEXT[name] = cond }
         private val FROZEN: MutableSet<String> = HashSet()
@@ -378,7 +396,8 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
     init {
         picked.clear()
         if (focus == null) {
-            for (e in ENTRIES) if (!e.locked() && (try { e.isEnabledInList() } catch (_: Throwable) { false })) picked += e.name()
+            val live = liveNames
+            for (e in ENTRIES) if (!e.locked() && (try { if (live != null) e.name() in live else e.isEnabledInList() } catch (_: Throwable) { false })) picked += e.name()
         } else {
             ENTRIES.firstOrNull { it.name() == focus }?.let { picked += it.name(); selected = it }
         }
