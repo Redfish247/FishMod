@@ -66,7 +66,7 @@ object BoardReport {
     @JvmStatic
     fun auto(code: String, message: String, t: Throwable?) {
         try {
-            if (underTest) return
+            if (underTest || DevReload.enabled) return
             if (!FishSettings.boardReports || !FishSettings.boardAutoSend) return
             val key = dedupKey(code, t)
             loadSent()
