@@ -64,7 +64,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                 getXVal.asInt, getYVal.asInt, Math.max(1, Math.round(wVal * s).toInt()), Math.max(1, Math.round(hVal * s).toInt())
             )
         }
-        fun isOn(): Boolean = enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false
+        fun isOn(): Boolean = enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: true
         fun isEnabledInList(): Boolean =
             (enabledVal?.asBoolean ?: masterFor(nameVal)?.invoke() ?: false) && (CONTEXT[nameVal]?.invoke() ?: isVisible())
     }
@@ -79,6 +79,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
         private fun drawnInWorld(e: HudEntry): Boolean {
             if (fishmod.utils.rendering.FishHudLayer.drawnNamedWithin(e.name(), 2000)) return true
+            LIST_WHEN_ON[e.name()]?.let { if (e.isOn() && it()) return true }
             if (fishmod.utils.rendering.FishHudLayer.isLinked(e.name())) return false
             if (!e.isOn()) return false
             val s = e.scale()
@@ -95,6 +96,16 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
         @JvmStatic
         fun onlyWhen(name: String, cond: () -> Boolean) { CONTEXT[name] = cond }
+
+        private val LIST_WHEN_ON = HashMap<String, () -> Boolean>()
+
+        @JvmStatic
+        fun listWhenOn(name: String, where: () -> Boolean) { LIST_WHEN_ON[name] = where }
+
+        private val COMPONENT_NAMES = java.util.IdentityHashMap<HUDComponent, String>()
+
+        @JvmStatic
+        fun markDrawn(c: HUDComponent) { COMPONENT_NAMES[c]?.let { fishmod.utils.rendering.FishHudLayer.markDrawn(it) } }
         private val FROZEN: MutableSet<String> = HashSet()
         private const val EYE_W = 11
         private const val EYE_H = 9
@@ -247,6 +258,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
         @JvmStatic
         fun register(name: String, component: HUDComponent) {
+            COMPONENT_NAMES[component] = name
             addEntry(
                 HudEntry(
                     name,
@@ -266,6 +278,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                     false,
                     DoubleSupplier { component.scale.toDouble() },
                     DoubleConsumer { v -> component.scale = v.toFloat() },
+                    BooleanSupplier { component.editable() },
                     BooleanSupplier { component.editable() }
                 )
             )

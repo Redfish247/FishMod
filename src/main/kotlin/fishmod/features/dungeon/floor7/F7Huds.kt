@@ -239,8 +239,9 @@ object F7Huds {
         ctx: GuiGraphicsExtractor, c: HUDComponent, show: Boolean,
         render: HUDComponent.RenderSupplier, targetX: Int, targetY: Int
     ) {
-        keepOnScreen(c, targetX, targetY)
         if (!show) return
+        keepOnScreen(c, targetX, targetY)
+        fishmod.features.FishHudEditor.markDrawn(c)
         val stack = ctx.pose()
         stack.pushMatrix()
         stack.scale(c.scale, c.scale)

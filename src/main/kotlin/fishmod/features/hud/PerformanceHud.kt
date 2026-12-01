@@ -107,9 +107,11 @@ object PerformanceHud {
             ctx.pose().scale(sc, sc)
             ctx.text(mc.font, clockText(), 0, 0, -1, true)
             ctx.pose().popMatrix()
+            fishmod.utils.rendering.FishHudLayer.markDrawn(CLOCK_NAME)
         }
         val ls = lines(mc)
         if (ls.isEmpty()) return
+        fishmod.utils.rendering.FishHudLayer.markDrawn(NAME)
 
         val sc = FishSettings.perfHudScale.toFloat()
         ctx.pose().pushMatrix()

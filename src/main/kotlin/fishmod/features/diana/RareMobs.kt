@@ -99,6 +99,8 @@ object RareMobs {
     @JvmStatic
     fun init() {
         FishHudEditor.onlyWhen(HP_HUD) { Diana.hudContext() }
+        FishHudEditor.listWhenOn(HP_HUD) { Diana.hudContext() }
+        FishHudEditor.listWhenOn(SHURIKEN_HUD) { Diana.hudContext() }
         FishHudEditor.onlyWhen(SHURIKEN_HUD) { Diana.hudContext() }
         FishHudEditor.register(
             HP_HUD,
@@ -345,7 +347,7 @@ object RareMobs {
                 ctx.pose().pushMatrix()
                 ctx.pose().translate(DianaSettings.dianaHpHudX.toFloat(), DianaSettings.dianaHpHudY.toFloat())
                 ctx.pose().scale(sc, sc)
-                drawHp(ctx, lines)
+                drawHp(ctx, lines); fishmod.utils.rendering.FishHudLayer.markDrawn(HP_HUD)
                 ctx.pose().popMatrix()
             }
         }
@@ -354,7 +356,7 @@ object RareMobs {
             ctx.pose().pushMatrix()
             ctx.pose().translate(DianaSettings.dianaShurikenHudX.toFloat(), DianaSettings.dianaShurikenHudY.toFloat())
             ctx.pose().scale(sc, sc)
-            drawShuriken(ctx)
+            drawShuriken(ctx); fishmod.utils.rendering.FishHudLayer.markDrawn(SHURIKEN_HUD)
             ctx.pose().popMatrix()
         }
     }
