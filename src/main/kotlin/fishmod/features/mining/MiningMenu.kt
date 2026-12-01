@@ -38,7 +38,7 @@ object MiningMenu {
 
         val hmap = Feature("Crystal Hollows Map", S::class.java, "hollowsMap")
         hmap.sub.add(SubcategoryHeader("Minimap HUD of the whole Hollows (drag with Edit HUD)"))
-        hmap.sub.add(fishmod.features.FishHudEditor.editButton("Hollows Map"))
+        hmap.sub.add(0, fishmod.features.FishHudEditor.editButton("Hollows Map"))
         hmap.sub.add(ToggleSetting("Show Zones", "Tint the four regional zones", S::class.java, "hollowsMapZones"))
         hmap.sub.add(SliderIntSetting("Background Opacity %", "", S::class.java, "hollowsMapOpacity", 0, 100, 5))
         col.features.add(hmap)
@@ -57,7 +57,7 @@ object MiningMenu {
         col.features.add(gem)
 
         val fossil = Feature("Fossil Excavator Solver", S::class.java, "miningFossilSolver")
-        fossil.sub.add(fishmod.features.FishHudEditor.editButton("Fossil Solver"))
+        fossil.sub.add(0, fishmod.features.FishHudEditor.editButton("Fossil Solver"))
         fossil.sub.add(ColorPickerSetting("Highlight Color", "", S::class.java, "miningFossilColor"))
         fossil.sub.add(SliderIntSetting("Highlight Opacity %", "", S::class.java, "miningFossilOpacity", 10, 100))
         fossil.sub.add(ToggleSetting("Show Chance", "Fossil chance on the slot", S::class.java, "miningFossilPercent"))
@@ -91,7 +91,7 @@ object MiningMenu {
         ab.sub.add(ToggleSetting("Ability Cooldown HUD", "Every pickaxe ability in your tab list, ready or cooldown", S::class.java, "miningAbilityHud"))
         ab.sub.add(ToggleSetting("Maniac Miner HUD", "Blocks broken during Maniac Miner", S::class.java, "miningManiac"))
         ab.sub.add(ToggleSetting("SkyMall HUD", "Current SkyMall perk (from chat)", S::class.java, "miningSkyMall"))
-        listOf("Ability Cooldowns", "SkyMall", "Pickobulus", "Maniac Miner").forEach { ab.sub.add(fishmod.features.FishHudEditor.editButton(it)) }
+        ab.sub.add(0, fishmod.features.FishHudEditor.editButton("Ability Cooldowns", "SkyMall", "Pickobulus", "Maniac Miner"))
         col.features.add(ab)
 
         val comm = Feature("Commissions", S::class.java, "miningCommissions")

@@ -56,7 +56,7 @@ object GardenExtrasMenu {
         val bps = Feature("BPS Tracker", X::class.java, "gardenBps")
         bps.sub.add(ToggleSetting("Crop Speed Meter", "Crops broken per minute by crop type", X::class.java, "gardenCropSpeed"))
         bps.sub.add(ColorPickerSetting("Label Colour", "Nearest chat colour is used", X::class.java, "gardenBpsColor"))
-        bps.sub.add(fishmod.features.FishHudEditor.editButton("Farming Speed"))
+        bps.sub.add(0, fishmod.features.FishHudEditor.editButton("Farming Speed"))
         col.features.add(bps)
 
         val man = Feature("Mantid Bonus HUD", X::class.java, "gardenMantid")

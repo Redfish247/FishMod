@@ -27,7 +27,7 @@ import java.util.function.DoubleSupplier
 import java.util.function.IntConsumer
 import java.util.function.IntSupplier
 
-class FishHudEditor(private val parent: Screen?, private val focus: String? = null) : Screen(Component.literal("Edit HUD")), HasUiOverlay {
+class FishHudEditor(private val parent: Screen?, private val focus: String? = null, private val group: Set<String> = emptySet()) : Screen(Component.literal("Edit HUD")), HasUiOverlay {
 
     class HudEntry @JvmOverloads constructor(
         private val nameVal: String,
@@ -136,9 +136,9 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                 ?: FeatureMasters.map.entries.firstOrNull { looseMatch(it.key, hudName) }?.value
         }
 
-        fun editButton(hud: String) = FishModScreen.ButtonSetting("Edit HUD: $hud", "Move and resize this HUD on screen", "Edit HUD", Runnable {
+        fun editButton(vararg huds: String) = FishModScreen.ButtonSetting("Edit HUD", "Move and resize " + huds.joinToString(", "), "Edit HUD", Runnable {
             val mc = Minecraft.getInstance()
-            mc.showScreen(FishHudEditor(mc.curScreen, hud))
+            mc.showScreen(FishHudEditor(mc.curScreen, huds[0], huds.toSet()))
         })
 
         @JvmStatic
@@ -421,7 +421,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             ENTRIES.firstOrNull { it.name() == focus }?.let { f ->
                 selected = f
                 val owner = OWNER[f.name()]
-                for (e in ENTRIES) if (e.name() == f.name() || (owner != null && OWNER[e.name()] == owner && !e.locked())) picked += e.name()
+                for (e in ENTRIES) if (e.name() == f.name() || e.name() in group || (owner != null && OWNER[e.name()] == owner && !e.locked())) picked += e.name()
             }
         }
     }

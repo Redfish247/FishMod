@@ -31,7 +31,7 @@ object AchMenu {
         })
         main.sub.add(ToggleSetting("Unlock Popup", "Banner at the top of the screen on unlock (move it in the HUD editor)", S::class.java, "achToast"))
         main.sub.add(SliderDoubleSetting("Popup Scale", "", S::class.java, "achPopupScale", 0.5, 2.5).gatedBy { S.achToast })
-        main.sub.add(fishmod.features.FishHudEditor.editButton("Achievement Popup"))
+        main.sub.add(0, fishmod.features.FishHudEditor.editButton("Achievement Popup"))
         main.sub.add(ButtonSetting("Test Popup", "Preview the popup and sound, nothing is saved", "Test") { AchPopup.test() })
         main.sub.add(ToggleSetting("Chat Message", "", S::class.java, "achChat"))
         main.sub.add(ToggleSetting("Sound", "", S::class.java, "achSound"))

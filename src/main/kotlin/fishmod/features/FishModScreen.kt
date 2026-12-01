@@ -101,7 +101,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
     }
 
-    private fun hudBtn(hud: String) = FishHudEditor.editButton(hud)
+    private fun hudBtn(vararg hud: String) = FishHudEditor.editButton(*hud)
 
     private fun saveTwitchConfig() {
         try {
@@ -365,7 +365,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Sky Mall / Lottery Buff Messages", "Hides the daily Sky Mall / Lottery buff changed lines", fishmod.features.extras.ExtrasSettings::class.java, "hideBuffMessages"))
             f.sub.add(ToggleSetting("Collapse Blank Lines", "Drop repeated empty chat lines", "cfCollapseBlank"))
             f.sub.add(ToggleSetting("Custom Messages", "Hide the messages listed below", "cfCustom"))
-            f.sub.add(hudBtn("Chat Alerts"))
+            f.sub.add(0, hudBtn("Chat Alerts"))
             f.sub.add(ButtonSetting("Edit Messages","Add, test and import messages to hide (partial, exact or regex)", "Open",
                 Runnable { Minecraft.getInstance().showScreen(ChatCommandsScreen(ChatCommandsScreen.Tab.FILTER, Minecraft.getInstance().curScreen)) }))
             general.features.add(f)
@@ -403,7 +403,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Strength Gained Notification", "Show the Strength gained on screen when you cast", "ragnarockStrengthTitle"))
             f.sub.add(ToggleSetting("Strength Gained in Party Chat", "Send the Strength gained to party chat when you cast", "ragnarockStrengthParty"))
             f.sub.add(ToggleSetting("Strength Timer", "Moveable HUD countdown of the 10s Ragnarock buff (edit position in the HUD editor)", "ragnarockTimer"))
-            f.sub.add(hudBtn("Rag Timer"))
+            f.sub.add(0, hudBtn("Rag Timer"))
             f.sub.add(ToggleSetting("P5 Rag", "Title \"Rag\" when Wither King's pre-fight taunt appears", "p5RagEnabled"))
             general.features.add(f)
         }
@@ -682,7 +682,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Quiz Solver", "", "quizSolver"))
             f.sub.add(ColorPickerSetting("Quiz Color", "", "quizColor").gatedBy { FishSettings.quizSolver })
             f.sub.add(ToggleSetting("Quiz Timer HUD", "11s to the first question, then 5s after each answer (move in HUD editor)", "quizHudEnabled"))
-            f.sub.add(hudBtn("Quiz Timer"))
+            f.sub.add(0, hudBtn("Quiz Timer"))
             f.sub.add(SubcategoryHeader("Water Board"))
             f.sub.add(ToggleSetting("Water Solver", "", "waterSolver"))
             f.sub.add(ColorPickerSetting("Next Lever", "", "waterFirstColor").gatedBy { FishSettings.waterSolver })
@@ -1071,7 +1071,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 val n = fishmod.features.dungeon.PbMessages.resetSplits(floorArg(), BossPhase.splitFloors())
                 fishmod.utils.FishUtil.addChatMessage(Component.literal("§aCleared §f$n§a split PBs (${FishSettings.splitResetFloor})."))
             }))
-            f.sub.add(hudBtn("Est. Total (follows Splits)"))
+            f.sub.add(0, hudBtn("Est. Total (follows Splits)"))
             var avgArmedAt = 0L
             f.sub.add(ButtonSetting("Clear Split Averages", "Wipe the last-30-runs history used for averages and Est. Total", {
                 if (System.currentTimeMillis() - avgArmedAt < 3000) "Confirm?" else "Clear"
@@ -1566,7 +1566,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Experiment Solver", "Highlights Chronomatron, Ultrasequencer and Superpairs slots. Never clicks.", "experimentSolverEnabled"))
             f.sub.add(SubcategoryHeader("Profit Tracker"))
             f.sub.add(ToggleSetting("Profit Tracker", "Experimentation Table drops, value, Enchanting XP and XP per experiment (drag with Edit HUD)", "expProfitEnabled"))
-            f.sub.add(hudBtn("Experiment Profit"))
+            f.sub.add(0, hudBtn("Experiment Profit"))
             f.sub.add(ToggleSetting("Only On Private Island", "", "expProfitOnlyIsland"))
             f.sub.add(SliderIntSetting("Item Lines", "", "expProfitLines", 1, 30))
             f.sub.add(SliderDoubleSetting("Scale", "", "expProfitHudScale", 0.5, 3.0))
@@ -1584,7 +1584,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 { if (FishSettings.perfHudClock24h) "24 Hour" else "12 Hour" },
                 { v -> FishSettings.perfHudClock24h = v == "24 Hour" }))
             f.sub.add(ToggleSetting("Clock Seconds", "", "perfHudClockSeconds"))
-            f.sub.add(hudBtn("Clock"))
+            f.sub.add(0, hudBtn("Clock"))
             f.sub.add(ToggleSetting("Detach Clock", "Move the clock as its own HUD element", "perfHudClockDetached"))
             f.sub.add(ToggleSetting("Single Line", "Show all values side by side", "perfHudHorizontal"))
             hud.features.add(f)
@@ -1643,7 +1643,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Show Icon", "Pet head instead of its name (learned when you open /pets)", "petHudIcon"))
             f.sub.add(ToggleSetting("Show Rarity", "Colour the pet name by its rarity", "petHudShowRarity"))
             f.sub.add(ToggleSetting("Fade Idle", "", "petHudFadeIdle"))
-            f.sub.add(hudBtn("Pet"))
+            f.sub.add(0, hudBtn("Pet"))
             f.sub.add(SliderIntSetting("Fade ms", "", "petHudFadeMs", 1000, 30000).gatedBy { FishSettings.petHudFadeIdle })
             hud.features.add(f)
         }
@@ -1915,50 +1915,42 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val f = Feature("Boss Tick Clocks", Floor7Settings::class.java, "enableTickTimers")
             f.sub.add(SubcategoryHeader("Maxor"))
             f.sub.add(ToggleSetting("Maxor", "", Floor7Settings::class.java, "maxorTicksHud"))
+            f.sub.add(0, hudBtn("Storm Kill Time", "LB Release Timer", "Py Tick Timer", "Storm Crush Banner", "Pillar Blast Timer", "Necron LB Timer", "Necron Drag Timer", "Necron Drop Lava/Platform", "Terminals Open In"))
             f.sub.add(SubcategoryHeader("Storm"))
             f.sub.add(ToggleSetting("Storm", "", Floor7Settings::class.java, "stormTicksHud"))
             f.sub.add(ToggleSetting("Tick Down From 5", "", Floor7Settings::class.java, "stormTicksCountDown").gatedBy { Floor7Settings.stormTicksHud })
             f.sub.add(ColorPickerSetting("Storm Timer Color", "", Floor7Settings::class.java, "stormTicksColor").gatedBy { Floor7Settings.stormTicksHud })
             f.sub.add(ToggleSetting("Storm Kill Time", "", Floor7Settings::class.java, "stormKillTimeHud"))
-            f.sub.add(hudBtn("Storm Kill Time"))
             f.sub.add(ToggleSetting("LB Release Timer", "", Floor7Settings::class.java, "enableLbReleaseTimer"))
             f.sub.add(ColorPickerSetting("LB Release Timer Color", "", Floor7Settings::class.java, "lbReleaseTimerColor").gatedBy { Floor7Settings.enableLbReleaseTimer })
             f.sub.add(SliderIntSetting("LB Release Ping (ms)", "Fires the release cue this much earlier to offset latency", Floor7Settings::class.java, "lbReleaseTimerPingMs", 0, 500).gatedBy { Floor7Settings.enableLbReleaseTimer })
-            f.sub.add(hudBtn("LB Release Timer"))
             f.sub.add(ToggleSetting("Py Tick Timer", "Counts down 5s to 29.5s, then tells you to stand on the crusher", Floor7Settings::class.java, "enablePyTimer"))
             f.sub.add(ColorPickerSetting("Py Timer Color", "", Floor7Settings::class.java, "pyTimerColor").gatedBy { Floor7Settings.enablePyTimer })
             f.sub.add(SliderIntSetting("Py Ping (ms)", "Ends the countdown this much earlier so high ping doesn't make you late", Floor7Settings::class.java, "pyTimerPingMs", 0, 500).gatedBy { Floor7Settings.enablePyTimer })
-            f.sub.add(hudBtn("Py Tick Timer"))
             f.sub.add(ToggleSetting("Storm Crush Banner", "", Floor7Settings::class.java, "stormCrushAlert"))
-            f.sub.add(hudBtn("Storm Crush Banner"))
             f.sub.add(ToggleSetting("Pillar Blast Timer", "Counts down the second before the crushed pillar explodes", Floor7Settings::class.java, "pillarBlastTimer"))
-            f.sub.add(hudBtn("Pillar Blast Timer"))
             f.sub.add(SubcategoryHeader("Necron"))
             f.sub.add(ToggleSetting("Necron LB Timer", "Counts down to the LB shot 4s into Necron's phase, then says SHOOT LB", Floor7Settings::class.java, "enableNecronLbTimer"))
             f.sub.add(SliderIntSetting("Necron LB Ping (ms)", "Ends it this much earlier to offset latency", Floor7Settings::class.java, "necronLbPingMs", 0, 500).gatedBy { Floor7Settings.enableNecronLbTimer })
             f.sub.add(ColorPickerSetting("Necron LB Color", "", Floor7Settings::class.java, "necronLbColor").gatedBy { Floor7Settings.enableNecronLbTimer })
-            f.sub.add(hudBtn("Necron LB Timer"))
             f.sub.add(ToggleSetting("Necron Drop Prediction", "Red box where Necron's drag will drop you, from your velocity and the known drag time", Floor7Settings::class.java, "enableNecronDropPredict"))
             f.sub.add(DropdownSetting("Drop Marker Style", "", arrayOf("Box", "Beacon"),
                 { Floor7Settings.necronDropStyle },
                 { v -> Floor7Settings.necronDropStyle = v }).gatedBy { Floor7Settings.enableNecronDropPredict })
             f.sub.add(ColorPickerSetting("Drop Marker Color", "", Floor7Settings::class.java, "necronDropColor").gatedBy { Floor7Settings.enableNecronDropPredict })
             f.sub.add(ToggleSetting("Lava/Platform Popup", "Says if the predicted drop is over lava or a platform (move it in the HUD editor)", Floor7Settings::class.java, "necronDropLavaPopup").gatedBy { Floor7Settings.enableNecronDropPredict })
-            f.sub.add(hudBtn("Necron Drag Timer"))
-            f.sub.add(hudBtn("Necron Drop Lava/Platform"))
             f.sub.add(SubcategoryHeader("Goldor"))
             f.sub.add(ToggleSetting("Goldor", "", Floor7Settings::class.java, "goldorTicksHud"))
             f.sub.add(ToggleSetting("In 3s Increments", "", Floor7Settings::class.java, "goldorUseDeathTicks").gatedBy { Floor7Settings.goldorTicksHud })
             f.sub.add(ToggleSetting("Tick Up", "", Floor7Settings::class.java, "goldorTicksCountUp").gatedBy { Floor7Settings.goldorTicksHud })
             f.sub.add(ToggleSetting("Terminals Open In", "", Floor7Settings::class.java, "termOpenHud"))
-            f.sub.add(hudBtn("Terminals Open In"))
             floor7.features.add(f)
         }
         run {
             val f = Feature("Crystal Respawn", Floor7Settings::class.java, "crystalSpawnHud")
             f.sub.add(ToggleSetting("Place Reminder", "", Floor7Settings::class.java, "crystalPlaceAlert"))
             f.sub.add(ToggleSetting("Instant Reminder", "", Floor7Settings::class.java, "crystalAlertInstant").gatedBy { Floor7Settings.crystalPlaceAlert })
-            f.sub.add(hudBtn("Crystal Not Placed"))
+            f.sub.add(0, hudBtn("Crystal Not Placed"))
             floor7.features.add(f)
         }
         run {
@@ -2111,7 +2103,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
         run {
             val f = Feature("M7 Relics", Floor7Settings::class.java, "relicStartHud")
-            f.sub.add(hudBtn("Relic Countdown"))
+            f.sub.add(0, hudBtn("Relic Countdown"))
             f.sub.add(ToggleSetting("Cauldron Box", "Box + tracer the cauldron for the relic you hold", Floor7Settings::class.java, "relicHighlight"))
             floor7.features.add(f)
         }
@@ -2130,7 +2122,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val f = Feature("Wither Dragons", "witherDragonsEnabled")
             f.sub.add(ToggleSetting("Spawn Timer (World)", "In-world countdown on each dragon's hitbox", "witherDragonsTimerWorld"))
             f.sub.add(ToggleSetting("Spawn Timer (HUD)", "On-screen countdown for the priority dragon — movable in the HUD editor", "witherDragonsTimerHud"))
-            f.sub.add(hudBtn("Wither Dragon Timer"))
+            f.sub.add(0, hudBtn("Wither Dragon Timer"))
             val timerStyleOptions = arrayOf("Milliseconds", "Seconds", "Ticks")
             f.sub.add(DropdownSetting("Timer Style", "", timerStyleOptions,
                 { timerStyleOptions.getOrElse(FishSettings.witherDragonsTimerStyle) { timerStyleOptions[0] } },
@@ -2334,7 +2326,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Score Missing Msg (1min, to party)", "", fishmod.utils.config.values.DungeonMapSettings::class.java, "mapScoreMissingMsg"))
             f.sub.add(SubcategoryHeader("270 Score"))
             f.sub.add(ToggleSetting("Title", "", fishmod.utils.config.values.DungeonMapSettings::class.java, "mapScore270Title"))
-            f.sub.add(hudBtn("Dungeon Score Title"))
+            f.sub.add(0, hudBtn("Dungeon Score Title"))
             val t270t = InputSetting("Title Text", "", fishmod.utils.config.values.DungeonMapSettings::class.java, "mapScore270TitleText")
             t270t.hint = "& color codes, <time> ok"
             f.sub.add(t270t.gatedBy { fishmod.utils.config.values.DungeonMapSettings.mapScore270Title })
@@ -2391,7 +2383,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             end.features.add(endAlerts)
             end.features.add(Feature("Endstone Protector Stage", fishmod.features.slayer.EndAlertSettings::class.java, "protectorHud"))
             end.features.add(Feature("Endstone Protector Alert", fishmod.features.slayer.EndAlertSettings::class.java, "endstoneProtectorAlert"))
-            end.features.add(Feature("Zealot / Dragon Counter", fishmod.features.slayer.EndAlertSettings::class.java, "zealotHud").also { it.sub.add(hudBtn("Zealot Counter")) })
+            end.features.add(Feature("Zealot / Dragon Counter", fishmod.features.slayer.EndAlertSettings::class.java, "zealotHud").also { it.sub.add(0, hudBtn("Zealot Counter")) })
             slayer.features.add(Feature("Cocoon Overlay", fishmod.features.slayer.EndAlertSettings::class.java, "cocoonTimer"))
             slayer.features.add(Feature("Summons Recall Alert", fishmod.features.slayer.EndAlertSettings::class.java, "summonsRecallAlert"))
             slayer.features.add(Feature("Broodmother Countdown", fishmod.features.slayer.EndAlertSettings::class.java, "broodmotherHud"))
@@ -2465,7 +2457,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             slayer.features.add(profit)
 
             val timer = Feature("Boss Timer", "slayerTimerEnabled")
-            timer.sub.add(hudBtn("Slayer Boss Timer"))
+            timer.sub.add(0, hudBtn("Slayer Boss Timer"))
             timer.sub.add(SubcategoryHeader("Spawn-to-kill time + PB  ·  drag position with Edit HUD"))
             timer.sub.add(DropdownSetting("Start Mode", "When the clock starts", arrayOf("Spawned", "Fully Spawned"),
                 { FishSettings.slayerTimerStartMode },
@@ -2481,7 +2473,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val ea0 = fishmod.features.slayer.EndAlertSettings::class.java
             phases.sub.add(SubcategoryHeader("Your Boss"))
             phases.sub.add(ToggleSetting("Boss Stats HUD", "HUD with only your boss: name, health, DPS and time (drag with Edit HUD)", ea0, "bossHud"))
-            phases.sub.add(hudBtn("Slayer Boss"))
+            phases.sub.add(0, hudBtn("Slayer Boss"))
             phases.sub.add(ToggleSetting("Slayer Spawn Box", "Box on your slayer boss while it lives, and on the spot where it is about to spawn (where the last slayer mob died). Only your own boss", ea0, "slayerBossBox"))
             phases.sub.add(ToggleSetting("Mark Spawn Point", "Box where the boss is about to spawn (on the mob you just killed); gone as soon as it spawns", ea0, "slayerBossBoxSpawnMark").gatedBy { fishmod.features.slayer.EndAlertSettings.slayerBossBox })
             phases.sub.add(ColorPickerSetting("Box Colour", "", { fishmod.features.slayer.EndAlertSettings.slayerBossBoxColor }, { v -> fishmod.features.slayer.EndAlertSettings.slayerBossBoxColor = v }).gatedBy { fishmod.features.slayer.EndAlertSettings.slayerBossBox })

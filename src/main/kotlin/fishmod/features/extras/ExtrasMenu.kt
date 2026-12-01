@@ -104,7 +104,7 @@ object ExtrasMenu {
         ufps.sub.add(SliderIntSetting("FPS Cap", "Max FPS while the window is not focused", S::class.java, "unfocusedFpsLimit", 1, 60, 1))
         col.features.add(ufps)
         val todo = Feature("Custom Todos", S::class.java, "todoHud")
-        todo.sub.add(fishmod.features.FishHudEditor.editButton("Todos"))
+        todo.sub.add(0, fishmod.features.FishHudEditor.editButton("Todos"))
         todo.sub.add(ColorPickerSetting("Title Color", "", S::class.java, "todoHudTitleColor"))
         todo.sub.add(ColorPickerSetting("Text Color", "", S::class.java, "todoHudColor"))
         col.features.add(todo)
