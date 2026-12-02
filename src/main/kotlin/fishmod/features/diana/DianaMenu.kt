@@ -70,6 +70,7 @@ object DianaMenu {
         rare.sub.add(ToggleSetting("Highlight Rare Mobs", "Glow outline in the mob's colour", S::class.java, "dianaHighlightRareMobs"))
         rare.sub.add(ToggleSetting("Cocoon Title", "Title when you cocoon a rare mob", S::class.java, "dianaCocoonTitle"))
         rare.sub.add(ToggleSetting("Cocoon Party Message", "Tell party what you cocooned", S::class.java, "dianaCocoonParty"))
+        rare.sub.add(ToggleSetting("Kill Time Message", "Chat message with how long a rare mob took to kill", S::class.java, "dianaKillTime"))
         rare.sub.add(SoundSearchSetting("Alert Sound", "Type to search every game sound",
             { S.dianaRareMobSound }, { v -> S.dianaRareMobSound = v }, { S.dianaRareMobVolume }))
         rare.sub.add(SliderIntSetting("Alert Volume %", "", S::class.java, "dianaRareMobVolume", 0, 500, 5))

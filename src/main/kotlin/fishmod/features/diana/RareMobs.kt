@@ -87,6 +87,7 @@ object RareMobs {
     @Volatile var lastDianaMobDeathMs = 0L
 
     private val defeated = HashSet<Int>()
+    private val firstSeen = HashMap<Int, Long>()
     private val missingTicks = HashMap<Waypoint, Int>()
     private val glow = ConcurrentHashMap<Int, Int>()
     private val pendingSends = ArrayList<Pair<Long, String>>()
@@ -127,7 +128,7 @@ object RareMobs {
     }
 
     private fun reset() {
-        defeated.clear(); missingTicks.clear(); glow.clear(); pendingSends.clear()
+        defeated.clear(); firstSeen.clear(); missingTicks.clear(); glow.clear(); pendingSends.clear()
         hpLines = emptyList(); noShuriken = false
     }
 
@@ -188,17 +189,24 @@ object RareMobs {
             val hp = parseHp(plain) ?: continue
             val rare = RareMob.fromName(plain)
             if (hp <= 0.0) {
-                if (defeated.add(e.id)) onDeath(plain, e.position(), dist, rare)
+                if (defeated.add(e.id)) {
+                    val start = firstSeen.remove(e.id)
+                    if (rare != null && start != null && DianaSettings.dianaKillTime)
+                        fishmod.utils.FishUtil.addChatMessage(Component.literal("§b[FishMod] ${rare.label} §7killed in §a%.1fs".format((System.currentTimeMillis() - start) / 1000.0)))
+                    onDeath(plain, e.position(), dist, rare)
+                }
                 continue
             }
             lines.add(dist to comp)
             if (rare == null) continue
+            firstSeen.putIfAbsent(e.id, System.currentTimeMillis())
             rareStands.add(e.position())
             if (!plain.contains('✯') && dist < shurikenDist) shurikenDist = dist
             if (DianaSettings.dianaRareMobs && DianaSettings.dianaScanRareMobs && e is ArmorStand) scanStand(e, rare)
         }
 
         defeated.retainAll(alive)
+        firstSeen.keys.retainAll(alive)
         hpLines = lines.sortedBy { it.first }.take(6).map { it.second }
         noShuriken = shurikenDist != Double.MAX_VALUE
         glow.clear(); glow.putAll(newGlow)
