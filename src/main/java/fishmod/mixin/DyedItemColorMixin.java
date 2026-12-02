@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(DyedItemColor.class)
 public class DyedItemColorMixin {
 
-    @ModifyReturnValue(method = "getOrDefault", at = @At("RETURN"))
+    @ModifyReturnValue(method = "getOrDefault", at = @At("RETURN"), require = 0)
     private static int fishmod$customDyeColor(int originalColor, ItemStack stack, int defaultColor) {
         if (!ItemCustomizationStore.hasAny()) return originalColor;
         try {
