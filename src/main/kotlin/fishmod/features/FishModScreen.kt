@@ -3039,7 +3039,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
     // Explorer-style view modes: label, card min width, card height (0..3 = cards, 4 = List, 5 = Details)
     private val viewLabels = arrayOf("Extra large cards", "Large cards", "Medium cards", "Small cards", "List", "Details")
     private val viewMinW = intArrayOf(260, 190, 150, 110)
-    private var viewMode = 2
+    private var viewMode = FishSettings.fmViewMode.coerceIn(0, 5)
     private var viewOpen = false
     private val listView get() = viewMode >= 4
     private fun viewPopup(): IntArray { val b = cmdButtons().first { it.id == "view" }; return intArrayOf(b.x + b.w - 130, b.y + b.h + 4, 130, viewLabels.size * 18 + 8) }
@@ -3177,7 +3177,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         if (wasViewOpen) {
             viewOpen = false
             val vi = viewItemAt(mx, my)
-            if (vi >= 0) { viewMode = vi; page = null; gridScroll = 0; openedAt = System.currentTimeMillis(); return true }
+            if (vi >= 0) { viewMode = vi; FishSettings.fmViewMode = vi; page = null; gridScroll = 0; openedAt = System.currentTimeMillis(); return true }
         }
         val s = searchRect()
         searchFocused = mx in s[0]..s[0] + s[2] && my in s[1]..s[1] + s[3]
@@ -3947,7 +3947,10 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         if (ai is InputIntSetting && ai.textField != null) { ai.textField!!.keyPressed(input); return true }
         if (ai is InputDoubleSetting && ai.textField != null) { ai.textField!!.keyPressed(input); return true }
         if (ai is ColorPickerSetting && ai.hexField != null && ai.hexField!!.isFocused) { ai.hexField!!.keyPressed(input); return true }
-        if (searchFocused && searchField != null) { searchField!!.keyPressed(input); return true }
+        if (searchFocused && searchField != null) {
+            if (input.key() == GLFW.GLFW_KEY_ESCAPE) { if (searchText.isNotEmpty()) { searchField!!.value = ""; searchText = "" } else { searchFocused = false; searchField!!.setFocused(false) }; return true }
+            searchField!!.keyPressed(input); return true
+        }
         if ((page == "report" || page == "board") && reportPage.key(input)) return true
         if (page != null && input.key() == GLFW.GLFW_KEY_ESCAPE) { page = null; return true }
         return super.keyPressed(input)
