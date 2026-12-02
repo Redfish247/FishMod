@@ -329,7 +329,7 @@ object DianaTracker {
             if (hadBefore) b2b(sk, took, (if (ls) "Lootshare " else "") + d.name)
             data.stats.since[sk] = 0
         }
-        if (d.key == "CHIMERA") SoundManager.play(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishmod", "femur_breaker")))
+        if (d.key == "CHIMERA" && DianaSettings.dianaChimeraSound) SoundManager.play(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishmod", "femur_breaker")))
         if (d.loud) announce(d, mf, ls, took)
         else if (fromInventory && DianaSettings.dianaAnnouncers && DianaSettings.dianaHiltMessage) FishMsg.send("§6§lRARE DROP! §r${d.color}${d.name}§e #${event.item(d.key)}${priceSuffix(d.key)}")
     }

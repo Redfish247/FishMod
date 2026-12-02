@@ -118,6 +118,7 @@ object DianaMenu {
         ann.sub.add(ToggleSetting("Hilt Drop Message", "Hypixel sends none for Hilt of Revelations", S::class.java, "dianaHiltMessage"))
         ann.sub.add(ToggleSetting("Loot Screen Title", "Title for Chimera/Stick/Relic...", S::class.java, "dianaLootScreen"))
         ann.sub.add(ToggleSetting("Loot Party Message", "Tell party about rare drops", S::class.java, "dianaLootParty"))
+        ann.sub.add(ToggleSetting("Chimera Sound", "Femur breaker on Chimera drop", S::class.java, "dianaChimeraSound"))
         ann.sub.add(ButtonSetting("Drop Messages", "Edit rare drop messages in a popup", "Edit") { DianaMessagesScreen.open() })
         col.features.add(ann)
 

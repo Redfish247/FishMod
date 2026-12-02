@@ -88,6 +88,7 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaHiltMessage: Boolean = true
     @ConfigValue @JvmField var dianaLootScreen: Boolean = true
     @ConfigValue @JvmField var dianaLootParty: Boolean = true
+    @ConfigValue @JvmField var dianaChimeraSound: Boolean = true
     @ConfigValue @JvmField var dianaMsgChimera: String = ""
     @ConfigValue @JvmField var dianaMsgCore: String = ""
     @ConfigValue @JvmField var dianaMsgStinger: String = ""
