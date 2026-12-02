@@ -75,6 +75,7 @@
     "MenuClickFixMixin",
     "UnfocusedFpsMixin",
     "FishInventoryMixin",
+    "HideOffhandSlotMixin",
     "FishKeyMixin",
     "LightmapMixin",
     "FishClientMixin",

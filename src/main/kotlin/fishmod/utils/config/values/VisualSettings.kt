@@ -24,6 +24,7 @@ object VisualSettings {
     @ConfigValue @JvmField var roHideTentacleHead: Boolean = false
     @ConfigValue @JvmField var roHideFireOverlay: Boolean = false
     @ConfigValue @JvmField var roHideInventoryLabels: Boolean = true
+    @ConfigValue @JvmField var roHideOffhandSlot: Boolean = false
     @ConfigValue @JvmField var roHideObjective: Boolean = false
     @ConfigValue @JvmField var roRemoveDamageIndicator: Boolean = false
     @ConfigValue @JvmField var roFormatDamageIndicator: Boolean = false

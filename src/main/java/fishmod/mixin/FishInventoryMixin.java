@@ -29,6 +29,12 @@ public abstract class FishInventoryMixin extends AbstractRecipeBookScreen<Invent
         if (fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideInventoryLabels) ci.cancel();
     }
 
+    @Inject(method = "extractBackground", at = @At("TAIL"))
+    private void fishmod$coverOffhandSlot(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
+        if (fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideOffhandSlot)
+            context.fill(this.leftPos + 76, this.topPos + 61, this.leftPos + 94, this.topPos + 79, 0xFFC6C6C6);
+    }
+
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void fishmod$renderInventoryButtons(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
         if (!InvButtonSettings.enableInventoryButtons && !InvButtonSettings.showEquipment) return;
