@@ -72,6 +72,21 @@ public class FishDrawContextMixin {
         boolean fit = fishmod.utils.config.values.FishSettings.tooltipAutoFit && est > shh - 8;
         //? if >=26.3 {
         //?}
+        if (on) {
+            int tw = 0;
+            for (ClientTooltipComponent c : lines) tw = Math.max(tw, c.getWidth(font));
+            int th = (int) est - 12;
+            Vector2ic bp = positioner.positionTooltip(sww, shh, xo, yo, tw + 8, th);
+            float bx = bp.x() - 4, by = bp.y() - 6, bw = (tw + 8) * scale, bh = (th + 12) * scale;
+            float fx = xo + scale * (bx - xo + ox), fy = yo + scale * (by - yo + oy);
+            float cx = Math.max(0f, Math.min(fx, Math.max(0f, sww - bw)));
+            float cy = Math.max(0f, Math.min(fy, Math.max(0f, shh - bh)));
+            if (cx != fx || cy != fy) {
+                fishmod.utils.debug.FishDebug.LOGGER.debug("[Tooltip] clamped off-screen tooltip fx={} fy={} -> {} {} offset={},{} scale={} gui={}x{}", fx, fy, cx, cy, ox, oy, scale, sww, shh);
+                ox += (cx - fx) / scale;
+                oy += (cy - fy) / scale;
+            }
+        }
         int liftY = 0;
         if (!fit) {
             int top0 = positioner.positionTooltip(sww, shh, xo, yo, 100, (int) est - 12).y() - 6;
