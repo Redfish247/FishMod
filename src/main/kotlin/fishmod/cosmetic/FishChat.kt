@@ -86,16 +86,16 @@ object FishChat {
 
     /** True for drops worth broadcasting. [item] is the name from RareDropAnimation.dropName. */
     private fun isVeryRare(item: String): Boolean {
-        val n = item.trim().lowercase()
+        val n = item.trim().lowercase().replace('’', '\'')
         // every tier-7 enchant book (Smite VII, Sharpness VII ...) except serums
         if (!n.contains("serum") && n.endsWith(" vii")) return true
-        return n in SHARE_EXACT || n.endsWith(" dye") || n.endsWith(" scroll") || n.endsWith("locket") || n.startsWith("scatha") || n.startsWith("chimera") || n.contains("fatal tempo") || n.contains("fetal tempo") || n.contains("master star")
+        return n in SHARE_EXACT || n.endsWith(" dye") || n.endsWith(" scroll") || n.endsWith("locket") || n.startsWith("scatha") || n.startsWith("chimera") || n.contains("vampire part") || n.contains("chocolate chip") || n.contains("lucky block") || n.contains("mcgrubber") || n.contains("bubba blister") || n.startsWith("the one ") || n.contains("fatal tempo") || n.contains("fetal tempo") || n.contains("master star")
     }
 
     private fun shareDrop(plain: String) {
         val own = Minecraft.getInstance().user.name
         val item = fishmod.features.general.RareDropAnimation.dropName(plain, own)?.take(48) ?: return
-        if (!isVeryRare(item)) return
+        if (!isVeryRare(item)) { fishmod.utils.debug.FishDebug.LOGGER.debug("FishChat drop not shared: '{}' (line: {})", item, plain); return }
         val now = System.currentTimeMillis()
         lastRareSeen = now
         if (item == lastDropItem && now - lastDropAt < 10_000) return
