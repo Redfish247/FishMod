@@ -99,7 +99,7 @@ object ResourceList {
         return out
     }
 
-    private fun craft(id: String) = RecipeViewer.recipesFor(id).firstOrNull { r ->
+    fun craft(id: String) = RecipeViewer.recipesFor(id).firstOrNull { r ->
         (r.kind == "Crafting" || r.kind == "Forge") && r.inputs.filterNotNull().let { it.size != 1 || it[0].count >= r.output.count }
     }
 

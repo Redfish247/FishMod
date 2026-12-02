@@ -73,6 +73,9 @@ object ItemPriceTooltip {
                 FishDiag.check(!lowBin.isNaN(), "ItemPriceTooltip.5") { "currentLowBin NaN for $id" }
                 if (lowBin > 0.0) built.add(Component.literal("§eCurrent Low BIN: §6${abbr(lowBin)}"))
 
+                val raw = if (fishmod.features.extras.ResourceList.craft(id) != null) rawCost(id, HashSet()) else 0.0
+                if (raw > 0.0) built.add(Component.literal("§eRaw Craft Cost: §6${abbr(raw)}"))
+
                 if (FishSettings.itemTooltipNpcSell) {
                     val npc = ItemsDb.npcSellPriceFor(id)
                     FishDiag.check(!npc.isNaN(), "ItemPriceTooltip.6") { "npcSellPriceFor NaN for $id" }
@@ -90,6 +93,15 @@ object ItemPriceTooltip {
                 FishDiag.fail("ItemPriceTooltip.2", "price tooltip build failed for ${stack.hoverName.string}", e)
             }
         })
+    }
+
+    private fun rawCost(id: String, seen: MutableSet<String>): Double {
+        val r = if (seen.size < 8 && seen.add(id)) fishmod.features.extras.ResourceList.craft(id) else null
+        if (r == null) return CroesusPrices.price(id).let { if (it > 0.0) it else Double.NaN }
+        var sum = 0.0
+        for (i in r.inputs.filterNotNull()) sum += rawCost(i.id, seen) * i.count
+        seen.remove(id)
+        return if (sum.isNaN()) Double.NaN else sum / r.output.count.coerceAtLeast(1)
     }
 
 }
