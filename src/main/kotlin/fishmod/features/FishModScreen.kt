@@ -307,6 +307,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         run {
             val f = Feature("Chat", "chatFeatureEnabled")
             f.sub.add(ToggleSetting("Smart Copy Chat", "", "smartCopyChat"))
+            f.sub.add(KeybindSetting("Copy Chat Key", "Mouse button that copies a chat line", { fishmod.utils.FishKeys.copyChat }))
             f.sub.add(ToggleSetting("Compact Chat", "Collapse identical messages within the last minute into one \"(N)\" line", "chatCompact"))
             f.sub.add(SubcategoryHeader("Infinite Chat History"))
             f.sub.add(ToggleSetting("Infinite Chat History", "", "infiniteChatHistory"))

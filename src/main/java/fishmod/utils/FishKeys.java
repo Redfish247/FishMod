@@ -48,6 +48,7 @@ public class FishKeys {
     public static KeyMapping chatPeek;
 
     public static KeyMapping zoom;
+    public static KeyMapping copyChat;
 
     public static KeyMapping missingEnchants;
 
@@ -192,6 +193,13 @@ public class FishKeys {
                 GLFW.GLFW_KEY_C,
                 category));
         TRACKED.put("zoom", zoom);
+
+        copyChat = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "Copy Chat Line",
+                InputConstants.Type.MOUSE,
+                GLFW.GLFW_MOUSE_BUTTON_RIGHT,
+                category));
+        TRACKED.put("copy_chat", copyChat);
 
         missingEnchants = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Show Missing Enchants (Hold)",

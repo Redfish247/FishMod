@@ -34,7 +34,7 @@ public class FishCopyChatMixin extends Screen {
     private static void mouseClicked(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         boolean smart = fishmod.utils.config.values.FishSettings.chatFeatureEnabled
                 && fishmod.utils.config.values.FishSettings.smartCopyChat;
-        if ((!MiscSettings.chatCopy && !smart) || fishmod.compat.GLFW.btn(click) != GLFW.GLFW_MOUSE_BUTTON_RIGHT) return;
+        if ((!MiscSettings.chatCopy && !smart) || !fishmod.utils.FishKeys.copyChat.matchesMouse(click)) return;
 
         try {
             Minecraft mc = Minecraft.getInstance();
