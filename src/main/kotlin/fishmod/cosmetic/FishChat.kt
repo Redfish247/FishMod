@@ -54,6 +54,12 @@ object FishChat {
                             sendReply(StringArgumentType.getString(ctx, "name"), StringArgumentType.getString(ctx, "message")); 1
                         }))
             )
+            d.register(
+                ClientCommands.literal("fcshow").executes { shareHeld(""); 1 }
+                    .then(ClientCommands.argument("message", StringArgumentType.greedyString()).executes { ctx ->
+                        shareHeld(StringArgumentType.getString(ctx, "message")); 1
+                    })
+            )
             for (name in arrayOf("fc", "fmchat")) {
                 d.register(
                     ClientCommands.literal(name)
@@ -159,7 +165,35 @@ object FishChat {
         send(raw, last.first, last.second)
     }
 
-    private fun send(raw: String, replyName: String? = null, replyText: String? = null) {
+    private fun legacy(c: Component): String {
+        val sb = StringBuilder()
+        c.visit({ style, s ->
+            sb.append(style.color?.let { col -> ChatFormatting.getByName(col.serialize())?.let { "§${it.char}" } } ?: "§f")
+            if (style.isBold) sb.append("§l")
+            if (style.isItalic) sb.append("§o")
+            if (style.isStrikethrough) sb.append("§m")
+            if (style.isUnderlined) sb.append("§n")
+            sb.append(s)
+            java.util.Optional.empty<Unit>()
+        }, net.minecraft.network.chat.Style.EMPTY)
+        return sb.toString()
+    }
+
+    private fun shareHeld(raw: String) {
+        val mc = Minecraft.getInstance()
+        val player = mc.player ?: return
+        val stack = player.mainHandItem
+        if (stack.isEmpty) { note("Hold the item you want to show."); return }
+        val lines = stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level!!), player, net.minecraft.world.item.TooltipFlag.NORMAL)
+        val plain = stack.hoverName.string.replace('§', ' ').trim().take(48)
+        val show = JsonObject().apply {
+            addProperty("name", legacy(stack.hoverName).take(120))
+            add("lore", com.google.gson.JsonArray().apply { lines.drop(1).take(40).forEach { add(legacy(it).take(160)) } })
+        }
+        send("${raw.trim()} [$plain]".trim(), show = show)
+    }
+
+    private fun send(raw: String, replyName: String? = null, replyText: String? = null, show: JsonObject? = null) {
         if (!FishSettings.fishChatEnabled) { note("FishMod Chat is off in the General tab."); return }
         val text = fishmod.features.chat.ChatEmotes.replace(raw.replace('§', ' ').trim()).take(MAX_LEN)
         if (text.isEmpty()) return
@@ -172,6 +206,7 @@ object FishChat {
             addProperty("name", player.name.string)
             addProperty("text", text)
             if (replyName != null) add("reply", JsonObject().apply { addProperty("name", replyName); addProperty("text", (replyText ?: "").take(60)) })
+            if (show != null) add("show", show)
         }
         if (!CosmeticLive.sendText(json.toString())) { note("Not connected to FishMod live yet, try again in a moment."); return }
         lastSent = now
@@ -237,6 +272,12 @@ object FishChat {
         val replyObj = root.get("reply")?.takeIf { it.isJsonObject }?.asJsonObject
         val replyName = replyObj?.get("name")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(16)?.takeIf { it.isNotBlank() }
         val replyText = (replyObj?.get("text")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(60) ?: "").let { ProfanityFilter.censorIncoming(it) ?: it }
+        val showObj = root.get("show")?.takeIf { it.isJsonObject }?.asJsonObject
+        val showTip = showObj?.let { o ->
+            val n = o.get("name")?.takeIf { !it.isJsonNull }?.asString?.take(120) ?: return@let null
+            val lore = (o.get("lore")?.takeIf { it.isJsonArray }?.asJsonArray ?: com.google.gson.JsonArray()).take(40).mapNotNull { it.takeIf { e -> e.isJsonPrimitive }?.asString?.take(160) }
+            Component.literal((listOf(n) + lore).joinToString("\n") { ProfanityFilter.censorIncoming(it) ?: it })
+        }
         Minecraft.getInstance().execute {
             if (!FishSettings.fishChatNoticeShown) {
                 FishSettings.fishChatNoticeShown = true
@@ -274,7 +315,12 @@ object FishChat {
                 msg = msg.append(Component.literal(": ").withStyle(ChatFormatting.GOLD))
             }
             val goldGg = clean.trim().equals("gg", true) && System.currentTimeMillis() - lastRareSeen < 30_000L
-            msg = msg.append(if (goldGg) Component.literal(clean).withStyle(ChatFormatting.GOLD) else linkify(DISCORD_EMOJI_RE.replace(clean) { ":${it.groupValues[1]}:" }))
+            val itemAt = if (showTip != null && clean.endsWith("]")) clean.lastIndexOf('[') else -1
+            val body = if (itemAt >= 0) clean.substring(0, itemAt) else clean
+            msg = msg.append(if (goldGg) Component.literal(body).withStyle(ChatFormatting.GOLD) else linkify(DISCORD_EMOJI_RE.replace(body) { ":${it.groupValues[1]}:" }))
+            if (itemAt >= 0) msg = msg.append(Component.literal(clean.substring(itemAt)).withStyle {
+                it.withColor(ChatFormatting.AQUA).withHoverEvent(net.minecraft.network.chat.HoverEvent.ShowText(showTip!!))
+            })
             // Click anywhere on the line to reply to its sender (links and image previews keep their own click/hover).
             if (!fromBridge) msg.withStyle {
                 it.withClickEvent(net.minecraft.network.chat.ClickEvent.SuggestCommand("/fcr $name "))
