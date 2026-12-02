@@ -65,10 +65,17 @@ object PlayerSize {
         )
     }
 
+    @Volatile private var pushedMorph = false
+
     @JvmStatic
     fun uploadOwn() {
-        if (!FishSettings.playerSizeShared) return
-        upload(ownShareValue())
+        val shared = FishSettings.playerSizeShared
+        val xyz = if (shared) ownShareValue() else IDENTITY
+        val model = if (shared) PlayerModel.ownKey() else "PLAYER"
+        val dirty = xyz !== IDENTITY || model != "PLAYER"
+        if (!dirty && !pushedMorph) return
+        pushedMorph = dirty
+        upload(xyz, model)
     }
 
     @JvmStatic
