@@ -86,6 +86,7 @@ object DianaTracker {
         Drop("FATEFUL_STINGER", "Fateful Stinger", "§d", "MANTICORE", "Manticores", ls = true, party = true, loud = true) { DianaSettings.dianaMsgStinger },
         Drop("CHIMERA", "Chimera", "§d", "MINOS_INQUISITOR", "Inquisitors", ls = true, party = true, loud = true) { DianaSettings.dianaMsgChimera },
         Drop("BRAIN_FOOD", "Brain Food", "§5", "SPHINX", "Sphinx", ls = true, party = true, loud = true) { DianaSettings.dianaMsgFood },
+        Drop("LOOTING_7", "Looting 7", "§d", "SPHINX", "Sphinx", party = true, loud = true),
         Drop("CROWN_OF_GREED", "Crown of Greed", "§6", "KING_MINOS", "King Minos", party = true, loud = true),
         Drop("MINOS_RELIC", "Minos Relic", "§5", "MINOS_CHAMPION", "Champions", party = true, loud = true),
         Drop("DAEDALUS_STICK", "Daedalus Stick", "§6", "MINOTAUR", "Minotaurs", party = true, loud = true),
@@ -103,7 +104,7 @@ object DianaTracker {
         "Cretan Bull" to "CRETAN_BULL_SHARD", "Harpy" to "HARPY_SHARD", "Minos Hunter" to "MINOS_HUNTER_SHARD",
     )
     private val PRICE_ID = mapOf(
-        "CHIMERA" to "ENCHANTMENT_ULTIMATE_CHIMERA_1",
+        "CHIMERA" to "ENCHANTMENT_ULTIMATE_CHIMERA_1", "LOOTING_7" to "ENCHANTMENT_LOOTING_7",
         "KING_MINOS_SHARD" to "SHARD_KING_MINOS", "SPHINX_SHARD" to "SHARD_SPHINX", "MINOTAUR_SHARD" to "SHARD_MINOTAUR",
         "CRETAN_BULL_SHARD" to "SHARD_CRETAN_BULL", "HARPY_SHARD" to "SHARD_HARPY", "MINOS_HUNTER_SHARD" to "SHARD_MINOS_HUNTER",
     )
