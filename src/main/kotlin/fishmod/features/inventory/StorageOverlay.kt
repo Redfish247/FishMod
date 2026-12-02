@@ -1,5 +1,6 @@
 package fishmod.features.inventory
 import fishmod.compat.curScreen
+import fishmod.compat.hud
 
 import fishmod.features.ScreenTheme
 import fishmod.utils.config.values.FishSettings
@@ -370,6 +371,7 @@ object StorageOverlay {
         drawCarriedItem(ctx, smx, smy)
 
         ctx.pose().popMatrix()
+        runCatching { mc.hud.chat.extractRenderState(ctx, mc.font, mc.hud.guiTicks, mouseX, mouseY, net.minecraft.client.gui.components.ChatComponent.DisplayMode.BACKGROUND, false) }.onFailure { FishDiag.fail("StorageOverlay.9", "chat redraw over storage overlay failed", it) }
 
         tooltipLayer = tooltipStack?.let { Triple(it, mouseX, mouseY) }
         pendingPaint = true
