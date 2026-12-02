@@ -29,17 +29,22 @@ object PrecisionMining {
             .filter { !lvl.getBlockState(it).isAir }
             .minByOrNull { AABB(it).distanceToSqr(p) }
     }
+    private fun isOre(st: net.minecraft.world.level.block.state.BlockState): Boolean {
+        val b = st.block
+        return fishmod.features.mining.MiningBlocks.pity(st) != null || (b in MiningBlocks.CONVERT_INTO_BEDROCK && b != net.minecraft.world.level.block.Blocks.STONE && b != net.minecraft.world.level.block.Blocks.COBBLESTONE)
+    }
     @Volatile private var seen = 0L
 
     fun init() {
         FishEvents.particle.register { packet ->
             if (S.miningPrecision) fishmod.utils.debug.FishTrace.log("mining") { "particle ${packet.particle.type} at ${packet.x} ${packet.y} ${packet.z}" }
-            if (S.miningPrecision && packet.particle.type === ParticleTypes.CRIT) {
+            if (S.miningPrecision && packet.particle.type === ParticleTypes.CRIT && Mining.inMiningIsland()) {
                 val p = Vec3(packet.x, packet.y, packet.z)
                 val pp = Minecraft.getInstance().player
                 val dead = broken
                 if (pp != null && pp.position().distanceToSqr(p) < 64.0 && (dead == null || dead.distanceToSqr(p) > 0.25)) {
-                    broken = null; spot = p; block = attached(p); seen = System.currentTimeMillis()
+                    val bp = attached(p)
+                    if (bp != null && isOre(Minecraft.getInstance().level!!.getBlockState(bp))) { broken = null; spot = p; block = bp; seen = System.currentTimeMillis() }
                 }
             }
             false
