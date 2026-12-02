@@ -1176,7 +1176,9 @@ public class HypixelApi {
                 }
                 if (!fishmod.pv.price.ItemPricer.isReady()) fishmod.pv.price.ItemPricer.awaitReady(10_000L);
                 if (!fishmod.pv.price.ItemPricer.isReady()) { cb.onData(-1, null); return; }
-                double total = fishmod.pv.networth.NetworthCalculator.calculate(member, chosen, museumMember).total();
+                fishmod.pv.networth.NetworthBreakdown nwb = fishmod.pv.networth.NetworthCalculator.calculate(member, chosen, museumMember);
+                double total = nwb.total();
+                if (!(total > 0)) { fishmod.utils.debug.FishDebug.LOGGER.debug("[Networth] {} total={} note={}", pname, total, nwb.note()); cb.onData(-1, null); return; }
                 fishmod.utils.debug.FishDebug.LOGGER.debug("[Networth] {} total={}", pname, total);
 
                 cb.onData(total, pname);

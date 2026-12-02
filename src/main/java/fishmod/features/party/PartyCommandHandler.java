@@ -438,7 +438,7 @@ public class PartyCommandHandler {
                 StringBuilder sb = new StringBuilder(ign + "'s ");
                 switch (cmd) {
                     case "secrets" -> {
-                        sb.append("Secrets: ").append(String.format("%,d", data.totalSecrets));
+                        sb.append("Secrets: ").append(String.format(java.util.Locale.ROOT, "%,d", data.totalSecrets));
                         if (data.secretAverage != null) sb.append(" | SA: ").append(data.secretAverage);
                     }
                     case "sa" -> {
@@ -583,7 +583,7 @@ public class PartyCommandHandler {
                     } else {
                         runs = (xpNeeded + xpPerRun - 1) / xpPerRun;
                     }
-                    result = runs >= 1_000 ? String.format("%.1fk", runs / 1_000.0) : Long.toString(runs);
+                    result = runs >= 1_000 ? String.format(java.util.Locale.ROOT, "%.1fk", runs / 1_000.0) : Long.toString(runs);
                 }
                 sendCmd(mc, responder, ign + "'s runs to Cata " + targetLevel + ": " + result);
             } catch (Throwable t) {
@@ -800,8 +800,8 @@ public class PartyCommandHandler {
     }
 
     private static String fmtCoins(double v) {
-        if (v >= 1_000_000_000d) return String.format("%.2fB", v / 1_000_000_000d);
-        if (v >= 1_000_000d)     return String.format("%.2fM", v / 1_000_000d);
+        if (v >= 1_000_000_000d) return String.format(java.util.Locale.ROOT, "%.2fB", v / 1_000_000_000d);
+        if (v >= 1_000_000d)     return String.format(java.util.Locale.ROOT, "%.2fM", v / 1_000_000d);
         if (v >= 1_000d)         return String.format("%.1fk", v / 1_000d);
         return String.format("%,d", (long) v);
     }
