@@ -22,9 +22,9 @@ object GardenKeybinds {
 
     private fun itemAllowed(mc: Minecraft): Boolean {
         val held = mc.player?.mainHandItem ?: return false
-        if (S.gardenKeysHoe && GardenCrops.holdingFarmingTool()) return true
-        if (S.gardenKeysRod && held.`is`(net.minecraft.world.item.Items.FISHING_ROD)) return true
         val id = fishmod.utils.data.ItemTools.getId(held) ?: ""
+        if (S.gardenKeysHoe && (GardenCrops.holdingFarmingTool() || id.contains("GARDENING_"))) return true
+        if (S.gardenKeysRod && held.`is`(net.minecraft.world.item.Items.FISHING_ROD)) return true
         if (S.gardenKeysMousemat && id.contains("SQUEAKY_MOUSEMAT")) return true
         return S.gardenKeysGrasp && held.hoverName.string.contains("Sun's Grasp", true)
     }
