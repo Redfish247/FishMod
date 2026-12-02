@@ -45,7 +45,7 @@ object AchApiSync {
                 running = false
                 if (!AchStore.ownedBy(uuid)) return@execute
                 if (member == null) { if (manual) { FishMsg.send("§cAchievement sync failed (API unreachable or no profile)."); AchLeaderboard.submit(true) }; return@execute }
-                AchEngine.batchUntil = System.currentTimeMillis() + 60_000L
+                AchEngine.batchUntil = System.currentTimeMillis() + 120_000L
                 val before = AchStore.data.unlocked.size
                 try { apply(member); profile?.let { minions(it, member) } } catch (t: Throwable) { fishmod.utils.debug.FishDiag.fail("AchApiSync.1", "apply profile failed", t) }
                 AchStore.data.lastApiSync = System.currentTimeMillis()
@@ -62,6 +62,7 @@ object AchApiSync {
         fun land(f: () -> Unit) = mc.execute {
             if (!AchStore.ownedBy(uuid)) return@execute
             try { f() } catch (t: Throwable) { fishmod.utils.debug.FishDiag.fail("AchApiSync.2", "extra endpoint apply failed", t) }
+            AchEngine.batchUntil = System.currentTimeMillis() + 120_000L
             AchStore.changed(); AchEngine.evaluate()
         }
         if (pid != null) {
