@@ -3071,6 +3071,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         out.add(Btn("view", "View", right() - 10 - 64, CMD_Y + 3, 64, 16))
         return out
     }
+    private fun catToggleBtn(items: List<Feature>): Btn? = if (searchText.isEmpty() && !allMode && page == null && items.any { it.hasMaster() }) Btn("cat", "", gx1() - 70, cyTop() - HEADER_H + 8, 64, 18) else null
     private fun winButtons(): List<Btn> = listOf("min" to "–", "max" to "□", "close" to "✕").mapIndexed { i, (id, l) -> Btn(id, l, right() - 36 * (3 - i), top(), 36, 28) }
     private fun navButtons(): List<Btn> = listOf("back" to "←", "fwd" to "→", "up" to "↑").mapIndexed { i, (id, l) -> Btn(id, l, left() + 10 + i * 26, ADDR_Y + 2, 24, 22) }
     private fun searchRect(): IntArray = intArrayOf(right() - 10 - 220, ADDR_Y + 2, 220, 22)
@@ -3574,6 +3575,11 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         sst(ctx, this.font, ellipsize(title, gx1() - cx0() - 80, ts), cx0(), ty, TEXT_COLOR, ts)
         if (col != null || searchText.isNotEmpty() || allMode) sst(ctx, this.font, "${items.size} features", cx0() + Math.min(sw(this.font, title, ts), gx1() - cx0() - 80) + 8, ty + (if (hasSub) 1 else 3), SUBTEXT_COLOR, 1f)
         if (searchText.isEmpty() && !allMode) col?.sub()?.let { sst(ctx, this.font, ellipsize(it, gx1() - cx0(), 0.8f), cx0(), ht + 22, SUBTEXT_COLOR, 0.8f) }
+        catToggleBtn(items)?.let { b ->
+            val on = items.filter { it.hasMaster() }.all { it.get!!() }
+            UiRecorder.fillRoundedRect(b.x.toFloat(), b.y.toFloat(), b.w.toFloat(), b.h.toFloat(), 5f, if (hov(b, mouseX, mouseY)) ROW_HOVER else cardFill())
+            ctext(if (on) "All off" else "All on", b.x, b.y, b.w, b.h, 0.85f, TEXT_COLOR)
+        }
         gridScroll = Mth.clamp(gridScroll, 0, gridMax(items.size))
         val cw = cardW()
         val cardBg = ScreenTheme.over(cardFill(), ScreenTheme.windowBg() or 0xFF000000.toInt())
@@ -3799,6 +3805,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         val em = edgeMask(mx, my)
         if (em != 0 && btn == 0) { val b = baseRect(); resizeMask = em; resizeFrom = intArrayOf(b[0], b[1], b[2], b[3], mx, my); return true }
         if (chromeClick(mx, my)) return true
+        catToggleBtn(exItems())?.let { b -> if (hov(b, mx, my)) { val fs = exItems().filter { it.hasMaster() }; val on = !fs.all { it.get!!() }; for (f in fs) f.set!!(on); return true } }
 
         val headerTop = cyTop() - HEADER_H
 
