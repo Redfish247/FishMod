@@ -18,11 +18,22 @@ object FishChat {
     private const val DISCORD_URL = "https://discord.gg/3mSuQUB8kk"
     private const val MIN_GAP_MS = 1500L
     private var lastSent = 0L
+    private var stickyFc = false
+    private val STICKY_ALIASES = setOf("f", "fc", "fm", "fmchat", "fishmod")
 
     fun init() {
         // Chat Tabs: a message typed while the FishMod tab is selected goes to /fc instead of public chat.
         net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.ALLOW_CHAT.register { msg ->
-            if (fishmod.features.chat.ChatTabs.fishModTabSend() && msg.isNotBlank()) { send(msg); false } else true
+            if ((stickyFc || fishmod.features.chat.ChatTabs.fishModTabSend()) && msg.isNotBlank()) { send(msg); false } else true
+        }
+        net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.ALLOW_COMMAND.register { cmd ->
+            val parts = cmd.trim().lowercase().split(Regex("\\s+"))
+            if (parts[0] != "chat" || parts.size < 2) return@register true
+            if (parts[1] in STICKY_ALIASES) {
+                stickyFc = true
+                note("You are now in the §bFISHMOD§7 channel. §e/chat a§7 to go back.")
+                false
+            } else { stickyFc = false; true }
         }
         // Share own rare drops to everyone on FishChat (big message with a gg button).
         fishmod.utils.events.FishEvents.chat.register { c ->
