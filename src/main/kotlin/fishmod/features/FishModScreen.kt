@@ -3717,17 +3717,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         return true
     }
 
-    private fun exScroll(f: Feature, mx: Int, my: Int, dir: Int): Boolean {
-        var ssy = detTop() - detScroll + descH(f) + 6
-        for (s in f.sub) {
-            if (s.hiddenByGate()) continue
-            val sh = s.getHeight()
-            if (my >= ssy && my <= ssy + sh && s.onScroll(mx, my, cx1() - detW() + 8, cx1() - 8, ssy, dir)) return true
-            ssy += sh
-        }
-        return false
-    }
-
     private fun stackX0(): Int = left() + 6
     private fun ellipsize(text: String, maxW: Int, scale: Float = 1f): String {
         if (sw(this.font, text, scale) <= maxW) return text
@@ -3911,23 +3900,12 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             return true
         }
         if (page == "board" && reportPage.scroll(if (horizontalAmount != 0.0) horizontalAmount else verticalAmount, mouseY.toInt(), horizontalAmount != 0.0)) return true
-        pageFeature()?.let { pf ->
-            var ssy = cyTop() - HEADER_H + 34 - pgScroll
-            val dirP = if (verticalAmount > 0) -1 else 1
-            for (s in pf.sub) {
-                if (s.hiddenByGate()) continue
-                val sh = s.getHeight()
-                if (mouseY >= ssy && mouseY <= ssy + sh && s.onScroll(mouseX.toInt(), mouseY.toInt(), cx0(), pageX1(pf), ssy, dirP)) return true
-                ssy += sh
-            }
-            pgScroll -= scrollStep(verticalAmount, 24); return true
-        }
+        pageFeature()?.let { pgScroll -= scrollStep(verticalAmount, 24); return true }
         if (page == "credits") { creditsPage.scrollBy(verticalAmount); return true }
         if (page == "conflicts") { conflictsPage.scrollBy(verticalAmount); return true }
         val f = selected
-        val dir = if (verticalAmount > 0) -1 else 1
         if (f != null && mouseX >= cx1() - detW()) {
-            if (!exScroll(f, mouseX.toInt(), mouseY.toInt(), dir)) detScroll = Mth.clamp(detScroll - scrollStep(verticalAmount, 18), 0, detMax(f))
+            detScroll = Mth.clamp(detScroll - scrollStep(verticalAmount, 18), 0, detMax(f))
             return true
         }
         gridScroll = Mth.clamp(gridScroll - scrollStep(verticalAmount, 18), 0, gridMax(exItems().size))
@@ -4055,7 +4033,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
 
         abstract fun render(ctx: GuiGraphicsExtractor, leftX: Int, rightX: Int, settingY: Int, mouseX: Int, mouseY: Int, tr: Font)
         open fun onClick(mx: Int, my: Int, leftX: Int, rightX: Int, settingY: Int, button: Int): Boolean = false
-        open fun onScroll(mx: Int, my: Int, leftX: Int, rightX: Int, settingY: Int, dir: Int): Boolean = false
         open fun onDrag(mx: Int, sx: Int, sliderW: Int) {}
         open fun getHeight(): Int = ITEM_HEIGHT
 
@@ -4459,20 +4436,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             return if (q.isEmpty()) all.sorted()
             else all.filter { it.contains(q) }
                 .sortedWith(compareBy({ !it.substringAfter(':').startsWith(q) }, { it.length }, { it }))
-        }
-
-        override fun onScroll(mx: Int, my: Int, leftX: Int, rightX: Int, sy: Int, dir: Int): Boolean {
-            if (my > sy + 24) return false
-            val list = browseList()
-            if (list.isEmpty()) return false
-            val cur = valueGetter()
-            val idx = list.indexOf(cur).let { if (it < 0) list.indexOf("minecraft:$cur") else it }
-            val next = if (idx < 0) (if (dir > 0) 0 else list.size - 1)
-            else ((idx + dir) % list.size + list.size) % list.size
-            valueSetter(list[next])
-            if (soundPreview) fishmod.utils.sound.SoundManager.play(fishmod.utils.sound.SoundManager.preset(list[next]), 1f, 1f)
-            cacheKey = null
-            return true
         }
 
         override fun getHeight(): Int = 32 + matches().size * OPTION_H + 4
