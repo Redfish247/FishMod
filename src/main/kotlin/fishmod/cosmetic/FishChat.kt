@@ -318,9 +318,15 @@ object FishChat {
             val itemAt = if (showTip != null && clean.endsWith("]")) clean.lastIndexOf('[') else -1
             val body = if (itemAt >= 0) clean.substring(0, itemAt) else clean
             msg = msg.append(if (goldGg) Component.literal(body).withStyle(ChatFormatting.GOLD) else linkify(DISCORD_EMOJI_RE.replace(body) { ":${it.groupValues[1]}:" }))
-            if (itemAt >= 0) msg = msg.append(Component.literal(clean.substring(itemAt)).withStyle {
-                it.withColor(ChatFormatting.AQUA).withHoverEvent(net.minecraft.network.chat.HoverEvent.ShowText(showTip!!))
-            })
+            if (itemAt >= 0) {
+                val nameLine = showTip!!.string.substringBefore('\n')
+                val firstText = Regex("§.").replace(nameLine, "").firstOrNull()?.let { ch -> nameLine.indexOf(ch) } ?: 0
+                val rarity = Regex("§(.)").findAll(nameLine.substring(0, firstText)).mapNotNull { ChatFormatting.getByCode(it.groupValues[1][0])?.takeIf { f -> f.isColor } }.lastOrNull() ?: ChatFormatting.WHITE
+                val hover = net.minecraft.network.chat.HoverEvent.ShowText(showTip)
+                msg = msg.append(Component.literal("[").withStyle { it.withColor(ChatFormatting.GRAY).withHoverEvent(hover) })
+                    .append(Component.literal(clean.substring(itemAt + 1, clean.length - 1)).withStyle { it.withColor(rarity).withHoverEvent(hover) })
+                    .append(Component.literal("]").withStyle { it.withColor(ChatFormatting.GRAY).withHoverEvent(hover) })
+            }
             // Click anywhere on the line to reply to its sender (links and image previews keep their own click/hover).
             if (!fromBridge) msg.withStyle {
                 it.withClickEvent(net.minecraft.network.chat.ClickEvent.SuggestCommand("/fcr $name "))
