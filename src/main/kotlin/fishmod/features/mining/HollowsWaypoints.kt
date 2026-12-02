@@ -29,20 +29,30 @@ object HollowsWaypoints {
 
     enum class Group { STRUCTURE, ZONE, FAIRY }
 
-    private class Def(val key: String, val label: String, val group: Group, val rgb: Int)
+    private class Def(val key: String, val label: String, val group: Group, val rgb: Int, val short: String = label.substringBefore(' '))
 
     // order matters: first contains-match wins
     private val DEFS = listOf(
-        Def("Lost Precursor City", "Lost Precursor City", Group.STRUCTURE, 0x55FFFF),
-        Def("Precursor City", "Precursor City", Group.STRUCTURE, 0x55FFFF),
-        Def("Mines of Divan", "Mines of Divan", Group.STRUCTURE, 0x5555FF),
-        Def("Khazad", "Khazad-dum", Group.STRUCTURE, 0xFFAA00),
-        Def("Jungle Temple", "Jungle Temple", Group.STRUCTURE, 0x55FF55),
-        Def("Goblin Queen", "Goblin Queen's Den", Group.STRUCTURE, 0xFF5555),
-        Def("Dragon's Lair", "Dragon's Lair", Group.STRUCTURE, 0xFF55FF),
-        Def("Crystal Nucleus", "Crystal Nucleus", Group.STRUCTURE, 0xFFFFFF),
+        Def("Lost Precursor City", "Lost Precursor City", Group.STRUCTURE, 0x55FFFF, "Lost City"),
+        Def("Precursor City", "Precursor City", Group.STRUCTURE, 0x55FFFF, "Prec. City"),
+        Def("Mines of Divan", "Mines of Divan", Group.STRUCTURE, 0x5555FF, "Divan"),
+        Def("Khazad", "Khazad-dum", Group.STRUCTURE, 0xFFAA00, "Khazad"),
+        Def("Jungle Temple", "Jungle Temple", Group.STRUCTURE, 0x55FF55, "Temple"),
+        Def("Goblin Queen", "Goblin Queen's Den", Group.STRUCTURE, 0xFF5555, "Queen"),
+        Def("Dragon's Lair", "Dragon's Lair", Group.STRUCTURE, 0xFF55FF, "Dragon"),
+        Def("Crystal Nucleus", "Crystal Nucleus", Group.STRUCTURE, 0xFFFFFF, "Nucleus"),
         Def("Fairy Grotto", "Fairy Grotto", Group.FAIRY, 0xFF77DD),
     )
+
+    // idea from Skyblocker (Crystal Hollows POI list)
+    private val NPCS = listOf(
+        Regex("King Yolkar") to Def("King Yolkar", "King Yolkar", Group.STRUCTURE, 0xFFD700, "Yolkar"),
+        Regex("Odawa") to Def("Odawa", "Odawa", Group.STRUCTURE, 0x00AA00, "Odawa"),
+        Regex("Corleone") to Def("Corleone", "Corleone", Group.STRUCTURE, 0xAA0000, "Corleone"),
+        Regex("\\bBal\\b") to Def("Bal", "Bal", Group.STRUCTURE, 0xFF5500, "Bal"),
+    )
+
+    private val nucleus = Def("Crystal Nucleus", "Crystal Nucleus", Group.STRUCTURE, 0xFFFFFF, "Nucleus")
 
     class Zone(val name: String, val rgb: Int, val minX: Int, val maxX: Int, val minZ: Int, val maxZ: Int)
 
@@ -125,9 +135,21 @@ object HollowsWaypoints {
         val p = mc.player ?: return
         if (!Mining.inHollows() || (!S.hollowsWaypoints && !S.hollowsMap)) return
         val pos = p.position()
+        if (tick % 20 == 0) scanNpcs(mc)
         curZone = zoneName(pos.x, pos.z)
         val d = defFor(Mining.area) ?: return
         found.getOrPut(d.label) { Found(d) }.add(pos)
+    }
+
+    private fun scanNpcs(mc: Minecraft) {
+        val level = mc.level ?: return
+        for (e in level.entitiesForRendering()) {
+            val name = e.customName?.string ?: continue
+            if (name.isEmpty()) continue
+            val d = NPCS.firstOrNull { it.first.containsMatchIn(name) }?.second ?: continue
+            val f = found.getOrPut(d.label) { Found(d) }
+            if (f.n == 0) f.add(e.position())
+        }
     }
 
     private fun render3d() {
@@ -181,13 +203,19 @@ object HollowsWaypoints {
             ctx.text(font, short, (mx(z.minX.toDouble()) + mx(z.maxX.toDouble())) / 2 - font.width(short) / 2,
                 (mz(z.minZ.toDouble()) + mz(z.maxZ.toDouble())) / 2 - 4, z.rgb or 0xFF000000.toInt(), true)
         }
+        if (S.hollowsWpStructures && !found.containsKey(nucleus.label)) {
+            val x = mx(CENTER.toDouble())
+            val y = mz(CENTER.toDouble())
+            ctx.fill(x - 2, y - 2, x + 2, y + 2, nucleus.rgb or 0xFF000000.toInt())
+            ctx.text(font, nucleus.short, x + 4, y - 4, nucleus.rgb or 0xFF000000.toInt(), true)
+        }
         for (f in found.values) {
             if (!enabled(f.def.group)) continue
             val c = f.center()
             val x = mx(c.x)
             val y = mz(c.z)
             ctx.fill(x - 2, y - 2, x + 2, y + 2, f.def.rgb or 0xFF000000.toInt())
-            ctx.text(font, f.def.label.substringBefore(' '), x + 4, y - 4, f.def.rgb or 0xFF000000.toInt(), true)
+            ctx.text(font, f.def.short, x + 4, y - 4, f.def.rgb or 0xFF000000.toInt(), true)
         }
         val px = mx(p.x)
         val py = mz(p.z)

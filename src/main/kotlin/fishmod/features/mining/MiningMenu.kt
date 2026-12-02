@@ -29,7 +29,7 @@ object MiningMenu {
 
         val hwp = Feature("Crystal Hollows Waypoints", S::class.java, "hollowsWaypoints")
         hwp.sub.add(SubcategoryHeader("Structures are learned as you walk into them (Hollows layouts are random per lobby)"))
-        hwp.sub.add(ToggleSetting("Structures", "Precursor City, Mines of Divan, Khazad-dum, Jungle Temple, Goblin Queen's Den, Dragon's Lair, Nucleus", S::class.java, "hollowsWpStructures"))
+        hwp.sub.add(ToggleSetting("Structures", "Precursor City, Mines of Divan, Khazad-dum, Jungle Temple, Goblin Queen's Den, Dragon's Lair, Nucleus, King Yolkar, Odawa, Corleone, Bal", S::class.java, "hollowsWpStructures"))
         hwp.sub.add(ToggleSetting("Fairy Grotto", "", S::class.java, "hollowsWpFairy"))
         hwp.sub.add(ToggleSetting("Zone Labels", "Jungle, Mithril Deposits, Goblin Holdout, Precursor Remnants labels in the world", S::class.java, "hollowsWpZones"))
         hwp.sub.add(ToggleSetting("Show Distance", "", S::class.java, "hollowsWpDistance"))
