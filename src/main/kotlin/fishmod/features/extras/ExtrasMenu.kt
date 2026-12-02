@@ -78,6 +78,7 @@ object ExtrasMenu {
         lvl.sub.add(ToggleSetting("Book Level", "Single-enchant books", S::class.java, "overlayBookLevel"))
         lvl.sub.add(ToggleSetting("Pet Level", "", S::class.java, "overlayPetLevel"))
         lvl.sub.add(ToggleSetting("Hide Max Pet Level", "Skip the overlay on max-level pets", S::class.java, "overlayPetHideMax"))
+        lvl.sub.add(ToggleSetting("Pet Candy / Tier Boost", "Candy count and tier boost mark on pets", S::class.java, "overlayPetCandy"))
         lvl.sub.add(ToggleSetting("Minion Tier", "", S::class.java, "overlayMinionTier"))
         lvl.sub.add(ToggleSetting("Cake Year", "New Year Cakes", S::class.java, "overlayCakeYear"))
         lvl.sub.add(ToggleSetting("Star Count", "Dungeon stars (1-10) on starred items", S::class.java, "overlayItemStars"))
