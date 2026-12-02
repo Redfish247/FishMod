@@ -19,7 +19,8 @@ import java.util.Locale
 object ItemOverlays {
     private val PET_LVL = Regex("\\[Lvl (\\d+)]")
     private val MINION_TIER = Regex("_GENERATOR_(\\d+)$")
-    private class PetInfo(val nameC: Component, val lvl: String?, val max: Int, val tag: String?)
+    private class PetInfo(val nameC: Component, val lvl: String?, val max: Int)
+    private val candyCache = java.util.WeakHashMap<ItemStack, String>()
     private val petCache = java.util.WeakHashMap<ItemStack, PetInfo>()
     private val OLD_STAMP = SimpleDateFormat("M/d/yy h:mm a", Locale.US)
     private val OUT_DATE = SimpleDateFormat("MMM d, yyyy", Locale.US)
@@ -27,7 +28,7 @@ object ItemOverlays {
     @JvmStatic
     fun init() {
         DrawHooks.INVENTORY_SLOT_AFTER.register { ctx, stack, x, y ->
-            if (!S.overlayItemLevels || !SkyblockLocation.inSkyblock()) return@register
+            if (!(S.overlayItemLevels || S.overlayPetCandy) || !SkyblockLocation.inSkyblock()) return@register
             try { draw(ctx, stack, x, y) } catch (t: Throwable) { FishDiag.fail("ItemOverlays.1", "item overlay draw failed", t) }
         }
         ItemTooltipCallback.EVENT.register(ItemTooltipCallback { stack, _, _, lines ->
@@ -54,7 +55,7 @@ object ItemOverlays {
             var info = petCache[stack]
             if (info == null || info.nameC !== nameC) {
                 val name = nameC.string
-                info = PetInfo(nameC, PET_LVL.find(name)?.groupValues?.get(1), if (name.contains("Dragon")) 200 else 100, petTag(tag))
+                info = PetInfo(nameC, PET_LVL.find(name)?.groupValues?.get(1), if (name.contains("Dragon")) 200 else 100)
                 petCache[stack] = info
             }
             val lvl = info.lvl ?: return null
@@ -72,6 +73,9 @@ object ItemOverlays {
         return null
     }
 
+    private fun candy(stack: ItemStack): String? =
+        candyCache.getOrPut(stack) { stack.fishmodCustomDataTag()?.let(::petTag) ?: "" }.ifEmpty { null }
+
     private fun petTag(tag: net.minecraft.nbt.CompoundTag): String? {
         val raw = tag.getString("petInfo").orElse("")
         if (raw.isEmpty()) return null
@@ -85,7 +89,8 @@ object ItemOverlays {
     private fun draw(ctx: GuiGraphicsExtractor, stack: ItemStack?, x: Int, y: Int) {
         if (stack == null || stack.isEmpty || stack.count > 1) return
         val font = Minecraft.getInstance().font
-        if (S.overlayPetCandy) petCache[stack]?.tag?.let { ctx.text(font, it, x, y, -1, true) }
+        if (S.overlayPetCandy) candy(stack)?.let { ctx.text(font, it, x, y, -1, true) }
+        if (!S.overlayItemLevels) return
         val text = overlayText(stack) ?: return
         ctx.text(font, text, x + 17 - font.width(text), y + 9, S.overlayTextColor, true)
     }
