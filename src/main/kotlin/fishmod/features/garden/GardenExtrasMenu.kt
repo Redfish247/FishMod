@@ -45,6 +45,7 @@ object GardenExtrasMenu {
         pl.sub.add(ColorPickerSetting("Number Colour", "", X::class.java, "gardenPlotIconColor"))
         pl.sub.add(ToggleSetting("Plot Prices", "Cost on plot tooltips", X::class.java, "gardenPlotPrices"))
         pl.sub.add(ToggleSetting("/gp Shortcut", "/gp <plot> runs /plottp <plot> when you type it", X::class.java, "gardenPlotCommands"))
+        pl.sub.add(ToggleSetting("Plot Side Panel", "5x5 plot grid beside inventory screens on the Garden; click a plot to /plottp", X::class.java, "gardenPlotPanel"))
         col.features.add(pl)
 
         col.features.add(Feature("Farming Toolkit Icons", X::class.java, "gardenToolkitIcons"))

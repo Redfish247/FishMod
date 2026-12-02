@@ -45,6 +45,7 @@ object GardenExtraSettings {
     @ConfigValue @JvmField var gardenPlotIconColor: Int = 0xFFFFFFFF.toInt()
     @ConfigValue @JvmField var gardenPlotPrices: Boolean = false
     @ConfigValue @JvmField var gardenPlotCommands: Boolean = false
+    @ConfigValue @JvmField var gardenPlotPanel: Boolean = false
 
     @ConfigValue @JvmField var gardenToolkitIcons: Boolean = false
 
