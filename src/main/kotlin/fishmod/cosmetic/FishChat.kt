@@ -89,7 +89,7 @@ object FishChat {
         val n = item.trim().lowercase()
         // every tier-7 enchant book (Smite VII, Sharpness VII ...) except serums
         if (!n.contains("serum") && n.endsWith(" vii")) return true
-        return n in SHARE_EXACT || n.endsWith(" dye") || n.endsWith(" scroll") || n.endsWith("locket") || n.startsWith("scatha") || n.contains("fatal tempo") || n.contains("fetal tempo") || n.contains("master star")
+        return n in SHARE_EXACT || n.endsWith(" dye") || n.endsWith(" scroll") || n.endsWith("locket") || n.startsWith("scatha") || n.startsWith("chimera") || n.contains("fatal tempo") || n.contains("fetal tempo") || n.contains("master star")
     }
 
     private fun shareDrop(plain: String) {
