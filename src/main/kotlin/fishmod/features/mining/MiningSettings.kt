@@ -57,6 +57,7 @@ object MiningSettings {
     @ConfigValue @JvmField var miningFossilHudY: Int = 40
     @ConfigValue @JvmField var miningFossilHudScale: Double = 1.0
 
+    @ConfigValue @JvmField var miningHotmReminder: Boolean = false
     @ConfigValue @JvmField var miningProfit: Boolean = false
     @ConfigValue @JvmField var miningProfitMode: String = "Session"
     @ConfigValue @JvmField var miningProfitCategory: String = "Combined"

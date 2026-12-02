@@ -36,6 +36,7 @@ object AlertTitles {
         Def("LimboAlert", "Alert: Limbo", "§cYou are in Limbo"),
         Def("PartyJoinSound", "Alert: Party Join", "", "§aPlayer §7joined the party"),
         Def("Kuudra", "Alert: Kuudra", "§eCrate Priority", "§7Example"),
+        Def("HotmReminder", "Alert: HOTM Upgrade", "§6HOTM Upgrade", "§ePerk Name"),
         Def("Mining", "Alert: Mining", "§6Mining Alert", "§7Example"),
         Def("PetSwapTitle", "Alert: Pet Swap", "§aPet swapped"),
         Def("Ragnarock", "Alert: Ragnarock", "§aCasted Ragnarock", "§7Strength: 123"),

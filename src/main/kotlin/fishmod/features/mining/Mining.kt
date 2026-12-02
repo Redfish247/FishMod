@@ -74,6 +74,7 @@ object Mining {
         Corpses.init()
         FallenStar.init()
         MineshaftTimer.init()
+        HotmReminder.init()
         ScrapTracker.init()
         OrderedWaypoints.init()
         MiningForagingMisc.init()
