@@ -107,13 +107,13 @@ object DropCalc {
 
     private fun name(id: String) = names[id] ?: id
 
-    private fun label(id: String, multiLevel: Boolean): String {
+    private fun label(id: String): String {
         val base = id.substringBefore(';')
         val dn = fishmod.utils.TextStrip.plain(NeuRepoCache.get(id)?.get("displayname")?.asString ?: "").replace(Regex("[^\\p{L}\\p{N}' -]"), "").trim()
         val plain = if (dn.isEmpty() || dn == "Enchanted Book") base.split('_').joinToString(" ") { it.lowercase(Locale.ROOT).replaceFirstChar(Char::titlecase) }
-            else dn.replace(Regex(" [IVX]+$"), "")
+            else dn.replace(Regex(" (?:[IVX]+|NEW|New)(?= |$)"), "")
         val lvl = id.substringAfter(';', "").toIntOrNull()
-        return if (multiLevel && lvl != null) "$plain ${ROMAN.getOrElse(lvl - 1) { "$lvl" }}" else plain
+        return if (lvl != null) "$plain ${ROMAN.getOrElse(lvl - 1) { "$lvl" }}" else plain
     }
 
     private val ROMAN = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
@@ -148,8 +148,7 @@ object DropCalc {
                 }
             }
         }
-        val levels = out.keys.groupingBy { it.substringBefore(';') }.eachCount()
-        names = out.keys.associateWith { label(it, (levels[it.substringBefore(';')] ?: 0) > 1) }
+        names = out.keys.associateWith { label(it) }
         index = out
         indexedSize = ids.size
         return out
