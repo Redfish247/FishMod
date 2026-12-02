@@ -140,8 +140,10 @@ public class PartyCommandHandler {
 
     public static final String LOCAL = "";
 
+    private static final java.util.Set<String> DIANA_CMDS = java.util.Set.of("chim", "chimera", "chimls", "inq", "inqs", "inquis", "king", "manti", "sphinx", "core", "stinger", "wool", "food", "relic", "relics", "stick", "sticks", "hilt", "since", "burrow", "burrows", "mob", "mobs", "profit", "playtime", "mf", "diana");
+
     public static void onPartyCommand(String typer, String cmd, String rawArg1, String rawArg2, String rawArg3, String responder) {
-        if (!FishSettings.partyCommandsEnabled) return;
+        if (!FishSettings.partyCommandsEnabled && !DIANA_CMDS.contains(cmd)) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.getConnection() == null) return;
         String selfName = (mc.player != null) ? mc.player.getGameProfile().name() : null;
@@ -239,7 +241,7 @@ public class PartyCommandHandler {
     }
 
     public static boolean localEnabled(String cmd) {
-        if (!FishSettings.partyCommandsEnabled) return false;
+        if (!FishSettings.partyCommandsEnabled && !DIANA_CMDS.contains(cmd)) return false;
         return switch (cmd) {
             case "help", "?" -> FishSettings.pcHelp;
             case "rtca" -> FishSettings.pcRtca;
