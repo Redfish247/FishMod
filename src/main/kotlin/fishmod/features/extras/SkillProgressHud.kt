@@ -23,7 +23,7 @@ object SkillProgressHud {
 
     fun init() {
         ClientReceiveMessageEvents.GAME.register { msg, overlay ->
-            if (!overlay || !S.skillHud) return@register
+            if (!overlay || !(S.skillHud || S.skillBar || S.skillOverflowLevelUp)) return@register
             try { parse(msg.chatPlain) } catch (t: Throwable) { FishDiag.fail("SkillProgressHud.1", "skill popup parse failed", t) }
         }
         FishHudEditor.register("Skill Progress", { S.skillHudX }, { S.skillHudX = it }, { S.skillHudY }, { S.skillHudY = it }, 140, 30,
@@ -46,26 +46,35 @@ object SkillProgressHud {
         val name = m.groupValues[2].trim()
         val now = System.currentTimeMillis()
         if (name != skill) { skill = name; gains.clear() }
-        gains.addLast(now to num(m.groupValues[1]))
-        cur = num(m.groupValues[3]); max = num(m.groupValues[4]); lastSeen = now
+        val gain = num(m.groupValues[1])
+        gains.addLast(now to gain)
+        if (m.groupValues[5].isNotEmpty()) { cur = num(m.groupValues[5]); max = 100.0 } else { cur = num(m.groupValues[3]); max = num(m.groupValues[4]) }
+        lastSeen = now
+        SkillOverflow.addGain(name, gain)
     }
 
     private fun lines(): List<String> {
         val now = System.currentTimeMillis()
         while (gains.isNotEmpty() && now - gains.first().first > WINDOW_MS) gains.removeFirst()
-        val pct = if (max > 0) cur / max * 100 else 0.0
-        val out = mutableListOf("§e$skill §7${DianaTracker.short(cur)}/${DianaTracker.short(max)} §f(${"%.1f".format(pct)}%)")
+        val ov = SkillOverflow.shown(skill, S.skillHudOverflow)?.takeIf { it.need > 0 }
+        val c = ov?.into?.toDouble() ?: cur
+        val mx = ov?.need?.toDouble() ?: max
+        val pct = if (mx > 0) c / mx * 100 else 0.0
+        val lvl = ov?.let { "§d${it.level} " } ?: ""
+        val out = mutableListOf("§e$skill $lvl§7${DianaTracker.short(c)}/${DianaTracker.short(mx)} §f(${"%.1f".format(pct)}%)")
         if (gains.size >= 2) {
             val span = (now - gains.first().first).coerceAtLeast(1000L)
             val perH = gains.sumOf { it.second } * 3_600_000.0 / span
             out += "§7XP/h: §f${DianaTracker.short(perH)}"
-            if (perH > 0 && max > cur) {
-                val mins = ((max - cur) / perH * 60).toLong()
+            if (perH > 0 && mx > c) {
+                val mins = ((mx - c) / perH * 60).toLong()
                 out += "§7ETA: §f" + if (mins >= 60) "${mins / 60}h ${mins % 60}m" else "${mins}m"
             }
         }
         return out
     }
+
+    fun visible() = skill.isNotEmpty() && System.currentTimeMillis() - lastSeen <= S.skillHudHideSeconds * 1000L
 
     private fun render(ctx: net.minecraft.client.gui.GuiGraphicsExtractor) {
         if (!S.skillHud || !SkyblockLocation.inSkyblock() || skill.isEmpty()) return

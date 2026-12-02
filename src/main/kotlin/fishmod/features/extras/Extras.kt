@@ -39,6 +39,7 @@ object Extras {
         FishDiag.guard("Extras.44", "ResourceList.init failed") { ResourceList.init() }
         FishDiag.guard("Extras.10", "BackpackPreview.init failed") { fishmod.features.inventory.BackpackPreview.init() }
         FishDiag.guard("Extras.11", "SkillProgressHud.init failed") { SkillProgressHud.init() }
+        FishDiag.guard("Extras.99", "SkillOverflow.init failed") { SkillOverflow.init() }
         FishDiag.guard("Extras.12", "ItemPickupLog.init failed") { ItemPickupLog.init() }
         FishDiag.guard("Extras.13", "CommandTooltip.init failed") { fishmod.features.chat.CommandTooltip.init() }
         FishDiag.guard("Extras.14", "CompactBestiary.init failed") { fishmod.features.chat.CompactBestiary.init() }
