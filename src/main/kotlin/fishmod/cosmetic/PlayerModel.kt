@@ -45,6 +45,8 @@ object PlayerModel {
     private val fakes: MutableMap<UUID, Pair<String, LivingEntity>> = ConcurrentHashMap()
     private val failed: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
+    init { fishmod.utils.events.FishEvents.worldChange.register { fakes.clear(); false } }
+
     @JvmStatic fun ownerOf(e: net.minecraft.world.entity.Entity): UUID? = if (fakes.isEmpty()) null else fakes.entries.firstOrNull { it.value.second === e }?.key
 
     @JvmStatic
@@ -63,6 +65,7 @@ object PlayerModel {
     @JvmStatic
     fun retainRemote(queried: Set<String>) {
         remote.keys.retainAll(queried)
+        fakes.keys.removeIf { it.toString().replace("-", "") !in queried }
     }
 
     @JvmStatic
