@@ -28,7 +28,7 @@ object SkillOverflow {
     private val TABLE = LongArray(61)
     private val CAPS = linkedMapOf(
         "Combat" to 60, "Farming" to 60, "Fishing" to 50, "Mining" to 60, "Foraging" to 57,
-        "Enchanting" to 60, "Alchemy" to 50, "Carpentry" to 50, "Taming" to 60
+        "Enchanting" to 60, "Alchemy" to 50, "Carpentry" to 50, "Taming" to 60, "Hunting" to 50
     )
 
     init {
