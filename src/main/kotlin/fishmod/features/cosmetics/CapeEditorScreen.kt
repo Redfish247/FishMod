@@ -1,4 +1,4 @@
-﻿package fishmod.features.cosmetics
+package fishmod.features.cosmetics
 
 import fishmod.compat.showScreen
 import fishmod.features.HasUiOverlay
