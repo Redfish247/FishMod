@@ -202,9 +202,15 @@ object RouteRecorder {
     private fun checkRoomLeave() {
         if (steps.isEmpty() || !SkyblockLocation.inDungeon()) { outsideTicks = 0; return }
         val here = currentRoom() ?: return
-        val rooms = steps.mapNotNullTo(HashSet()) { it.room }
-        if (rooms.isEmpty()) return
-        if (here in rooms) { enteredRoute = true; outsideTicks = 0; return }
+        var any = false
+        var inRoute = false
+        for (s in steps) {
+            val r = s.room ?: continue
+            any = true
+            if (r == here) { inRoute = true; break }
+        }
+        if (!any) return
+        if (inRoute) { enteredRoute = true; outsideTicks = 0; return }
         if (!enteredRoute || ++outsideTicks < 10) return
         val name = routeRoom() ?: run { FishDiag.fail("RouteRecorder.7", "route has rooms but routeRoom() null"); return }
         if (dirty) save(name)
