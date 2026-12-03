@@ -36,6 +36,8 @@ object SoundManager {
         "Totem" to SoundEvents.TOTEM_USE,
     )
 
+    val presetNames: List<String> get() = PRESETS.keys.toList()
+
     val allSoundIds: List<String> by lazy {
         BuiltInRegistries.SOUND_EVENT.keySet().map { it.toString() }.sorted()
     }

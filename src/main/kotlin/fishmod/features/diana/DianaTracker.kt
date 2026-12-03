@@ -329,7 +329,7 @@ object DianaTracker {
             if (hadBefore) b2b(sk, took, (if (ls) "Lootshare " else "") + d.name)
             data.stats.since[sk] = 0
         }
-        DropSound.play()
+        DropSound.play(d.key)
         if (d.loud) announce(d, mf, ls, took)
         else if (fromInventory && DianaSettings.dianaAnnouncers && DianaSettings.dianaHiltMessage) FishMsg.send("§6§lRARE DROP! §r${d.color}${d.name}§e #${event.item(d.key)}${priceSuffix(d.key)}")
     }

@@ -2,6 +2,7 @@ package fishmod.features.diana
 
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.debug.FishDiag
+import fishmod.utils.sound.SoundManager
 import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Files
 import java.nio.file.Path
@@ -12,25 +13,46 @@ import javax.sound.sampled.FloatControl
 object DropSound {
 
     const val NONE = "No sound"
+    const val DEFAULT = "Default"
 
     val folder: Path = FabricLoader.getInstance().configDir.resolve("FishMod").resolve("dropsounds")
 
-    fun names(): List<String> {
-        val files = try {
-            Files.createDirectories(folder)
-            Files.list(folder).use { s ->
-                s.map { it.fileName.toString() }.filter { it.lowercase(Locale.ROOT).endsWith(".wav") }.sorted().toList()
-            }
-        } catch (e: Exception) {
-            FishDiag.fail("DropSound.1", "drop sound folder list failed at $folder", e)
-            emptyList()
+    private fun wavs(): List<String> = try {
+        Files.createDirectories(folder)
+        Files.list(folder).use { s ->
+            s.map { it.fileName.toString() }.filter { it.lowercase(Locale.ROOT).endsWith(".wav") }.sorted().toList()
         }
-        return listOf(NONE) + files
+    } catch (e: Exception) {
+        FishDiag.fail("DropSound.1", "drop sound folder list failed at $folder", e)
+        emptyList()
     }
 
-    fun play() {
-        val name = DianaSettings.dianaDropSound
+    fun names(): List<String> = listOf(NONE) + wavs() + SoundManager.presetNames
+
+    fun namesWithDefault(): List<String> = listOf(DEFAULT) + names()
+
+    private fun overrides(): Map<String, String> =
+        DianaSettings.dianaDropSoundByDrop.split('|').mapNotNull { e ->
+            val i = e.indexOf('=')
+            if (i <= 0) null else e.substring(0, i) to e.substring(i + 1)
+        }.toMap()
+
+    fun forDrop(key: String): String = overrides()[key] ?: DEFAULT
+
+    fun setForDrop(key: String, value: String) {
+        val m = LinkedHashMap(overrides())
+        if (value == DEFAULT) m.remove(key) else m[key] = value
+        DianaSettings.dianaDropSoundByDrop = m.entries.joinToString("|") { "${it.key}=${it.value}" }
+    }
+
+    fun play(key: String) {
+        var name = forDrop(key)
+        if (name == DEFAULT) name = DianaSettings.dianaDropSound
         if (name == NONE || name.isBlank()) return
+        if (!name.lowercase(Locale.ROOT).endsWith(".wav")) {
+            SoundManager.play(SoundManager.preset(name))
+            return
+        }
         val file = folder.resolve(name).normalize()
         if (!file.startsWith(folder) || !Files.isRegularFile(file)) return
         val vol = FishSettings.soundMasterVolume.coerceIn(0, 100) / 100f

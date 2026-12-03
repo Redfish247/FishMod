@@ -123,12 +123,22 @@ object DianaMenu {
             fishmod.compat.GLFW.openUri(DropSound.folder.toUri())
         })
         val dropSounds = DropSound.names().toTypedArray()
-        ann.sub.add(DropdownSetting("Drop Sound", "Plays on any Diana drop. WAV files only",
+        ann.sub.add(DropdownSetting("Default Drop Sound", "Plays on any Diana drop without its own sound. Your .wav files or a game sound",
             dropSounds,
             { if (S.dianaDropSound in dropSounds) S.dianaDropSound else DropSound.NONE },
             { v -> S.dianaDropSound = v }))
         ann.sub.add(ButtonSetting("Drop Messages", "Edit rare drop messages in a popup", "Edit") { DianaMessagesScreen.open() })
         col.features.add(ann)
+
+        val perDrop = Feature("Drop Sounds", null, null)
+        val perDropOptions = DropSound.namesWithDefault().toTypedArray()
+        DianaTracker.DROPS.forEach { d ->
+            perDrop.sub.add(DropdownSetting(d.name, "Sound for this drop. Default uses the Default Drop Sound",
+                perDropOptions,
+                { DropSound.forDrop(d.key).let { if (it in perDropOptions) it else DropSound.DEFAULT } },
+                { v -> DropSound.setForDrop(d.key, v) }))
+        }
+        col.features.add(perDrop)
 
         col.features.add(Feature("Diana Party Commands", S::class.java, "dianaPartyCommands"))
         run {
