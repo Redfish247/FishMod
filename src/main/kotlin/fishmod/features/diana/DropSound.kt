@@ -60,7 +60,7 @@ object DropSound {
             try {
                 AudioSystem.getAudioInputStream(file.toFile()).use { ais ->
                     val clip = AudioSystem.getClip()
-                    clip.open(ais)
+                    try { clip.open(ais) } catch (e: Exception) { clip.close(); throw e }
                     if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
                         val gain = clip.getControl(FloatControl.Type.MASTER_GAIN) as FloatControl
                         val db = if (vol <= 0.0001f) gain.minimum else (20.0 * Math.log10(vol.toDouble())).toFloat()
