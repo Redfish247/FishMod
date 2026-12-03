@@ -113,7 +113,8 @@ object DropCalc {
         val plain = if (dn.isEmpty() || dn == "Enchanted Book") base.split('_').joinToString(" ") { it.lowercase(Locale.ROOT).replaceFirstChar(Char::titlecase) }
             else dn.replace(Regex(" (?:[IVX]+|NEW|New)(?= |$)"), "")
         val lvl = id.substringAfter(';', "").toIntOrNull()
-        return if (lvl != null) "$plain ${ROMAN.getOrElse(lvl - 1) { "$lvl" }}" else plain
+        val clean = plain.replace(Regex("(?i)\\s+new$"), "")
+        return if (lvl != null) "$clean ${ROMAN.getOrElse(lvl - 1) { "$lvl" }}" else clean
     }
 
     private val ROMAN = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
