@@ -85,7 +85,11 @@ class CollectionSnapshot(
 		if (uuid == null || player == null) {
 			return
 		}
-		playerRanks[uuid.lowercase(Locale.ROOT)] = player
+		val slim = JsonObject()
+		for (k in listOf("rank", "monthlyPackageRank", "newPackageRank", "rankPlusColor", "monthlyRankColor")) {
+			player.get(k)?.let { slim.add(k, it) }
+		}
+		playerRanks[uuid.lowercase(Locale.ROOT)] = slim
 		if (player.has("displayname") && player.get("displayname").isJsonPrimitive) {
 			val display: String? = player.get("displayname").asString
 			if (!display.isNullOrBlank()) {
