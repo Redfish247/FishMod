@@ -201,9 +201,11 @@ object DungeonPlayers {
     private val KNOWN_CLASS_NAMES = setOf("ARCHER", "BERSERK", "BERSERKER", "MAGE", "TANK", "HEALER")
 
     private fun resolveClass(player: DungeonPlayer): DungeonRole? =
-        runCatching { DungeonRole.valueOf(player.clazz.uppercase()) }.onFailure {
-            if (player.clazz.uppercase() in KNOWN_CLASS_NAMES) FishDiag.fail("DungeonPlayers.3", "unknown dungeon class '${player.clazz}' for ${player.name}", it)
-        }.getOrNull() ?: DungeonRole.getClass(player.name)
+        DungeonRole.entries.firstOrNull { it.name.equals(player.clazz, ignoreCase = true) }
+            ?: run {
+                if (player.clazz.uppercase() in KNOWN_CLASS_NAMES) FishDiag.fail("DungeonPlayers.3", "unknown dungeon class '${player.clazz}' for ${player.name}", IllegalArgumentException(player.clazz))
+                DungeonRole.getClass(player.name)
+            }
 
     private fun renderHead(g: GuiGraphicsExtractor, matrices: org.joml.Matrix3x2fStack, mc: Minecraft, player: DungeonPlayer, renderNames: Boolean, self: Boolean) {
         if (player.isDead()) return
