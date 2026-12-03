@@ -64,7 +64,15 @@ object AchEngine {
 
     fun unlocked(a: Ach): Boolean = AchStore.data.unlocked.containsKey(a.id)
 
-    fun points(): Int = AchRegistry.ALL.filter { unlocked(it) }.sumOf { it.points }
+    private var pointsData: Any? = null
+    private var pointsSize = -1
+    private var pointsCache = 0
+
+    fun points(): Int {
+        val n = AchStore.data.unlocked.size
+        if (n != pointsSize || AchStore.data !== pointsData) { pointsData = AchStore.data; pointsCache = AchRegistry.ALL.filter { unlocked(it) }.sumOf { it.points }; pointsSize = n }
+        return pointsCache
+    }
     fun maxPoints(): Int = AchRegistry.ALL.sumOf { it.points }
 
     @Volatile var batchUntil = 0L
