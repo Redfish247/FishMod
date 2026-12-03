@@ -219,7 +219,7 @@ object DianaTracker {
         }
         RARE_DROP.find(s)?.let { m ->
             if (dup) return false
-            val body = m.groupValues[1]
+            val body = m.groupValues[1].replace("Looting VII", "Looting 7")
             val mf = MF.find(body)?.groupValues?.get(1)?.replace(",", "")?.toIntOrNull() ?: 0
             val d = DROPS.firstOrNull { body.contains(it.name, true) }
             if (d == null && body.contains("Mythological Dye", true)) track("MYTHOLOGICAL_DYE", 1)
