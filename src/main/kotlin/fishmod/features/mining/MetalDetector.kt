@@ -96,7 +96,12 @@ object MetalDetector {
         if (spots.isEmpty()) fresh = true
     }
 
+    private var lastFind = 0L
+
     private fun findCenter() {
+        val now = System.currentTimeMillis()
+        if (now - lastFind < 2000L) return
+        lastFind = now
         val mc = Minecraft.getInstance()
         val pl = mc.player ?: return
         val level = mc.level ?: return
