@@ -73,7 +73,7 @@ object ForagingHotfData {
 	}
 
 	@JvmStatic
-	fun displayName(apiId: String?): String = perk(apiId)?.name ?: titleCase(apiId ?: "")
+	fun displayName(apiId: String?): String = perk(apiId)?.name ?: AttributeShardsData.titleCase(apiId ?: "")
 
 	@JvmStatic
 	fun maxLevel(apiId: String?): Int {
@@ -124,7 +124,7 @@ object ForagingHotfData {
 						continue
 					}
 					val o = value.asJsonObject
-					val name = str(o, "name").ifBlank { titleCase(id) }
+					val name = str(o, "name").ifBlank { AttributeShardsData.titleCase(id) }
 					val x = num(o, "x").toInt()
 					val y = num(o, "y").toInt()
 					val max = maxOf(1, num(o, "maxLevel").toInt())
@@ -180,25 +180,4 @@ object ForagingHotfData {
 		false
 	}
 
-	private fun num(o: JsonObject?, key: String): Float = Leveling.num(o?.get(key)) ?: 0f
-
-	private fun titleCase(raw: String?): String {
-		if (raw.isNullOrBlank()) {
-			return ""
-		}
-		val sb = StringBuilder()
-		for (part in raw.lowercase(Locale.ROOT).replace('-', '_').split("_")) {
-			if (part.isBlank()) {
-				continue
-			}
-			if (sb.isNotEmpty()) {
-				sb.append(' ')
-			}
-			sb.append(part[0].uppercaseChar())
-			if (part.length > 1) {
-				sb.append(part.substring(1))
-			}
-		}
-		return sb.toString()
-	}
 }

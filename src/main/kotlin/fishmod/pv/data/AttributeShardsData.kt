@@ -257,7 +257,7 @@ object AttributeShardsData {
 		}
 	}
 
-	private fun titleCase(raw: String?): String {
+	fun titleCase(raw: String?): String {
 		if (raw.isNullOrBlank()) {
 			return ""
 		}
