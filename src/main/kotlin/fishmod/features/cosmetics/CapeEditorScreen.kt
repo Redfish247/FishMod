@@ -1,4 +1,4 @@
-package fishmod.features.cosmetics
+﻿package fishmod.features.cosmetics
 
 import fishmod.compat.showScreen
 import fishmod.features.HasUiOverlay
@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
-import org.lwjgl.glfw.GLFW
+import fishmod.compat.GLFW
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -280,7 +280,7 @@ class CapeEditorScreen(
         ScreenTheme.nPanel(panelX, panelY, panelX + panelW, panelY + panelH, 10, BG, BORDER)
         UiRecorder.fillRect((panelX + 10).toFloat(), panelY.toFloat(), (panelW - 20).toFloat(), 2f, ScreenTheme.ACCENT)
         UiRecorder.textBold("Draw Cape", (panelX + pad).toFloat(), (panelY + pad).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
-        UiRecorder.text("Pick a side · Left colour · Right erase · Drag the preview to spin", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
+        UiRecorder.text("Pick a side Â· Left colour Â· Right erase Â· Drag the preview to spin", (panelX + pad).toFloat(), (panelY + pad + 12).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
         val hover = cellAt(mx, my)
         UiRecorder.fillRect(viewX.toFloat(), viewY.toFloat(), viewW.toFloat(), viewH.toFloat(), 0xFF1B1B1B.toInt())
         val cz = cell
