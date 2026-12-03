@@ -152,7 +152,13 @@ object RenderOptimizer {
     fun filterBossBars(bars: Collection<LerpingBossEvent>): Collection<LerpingBossEvent> {
         if (!VisualSettings.renderOptimizer || !VisualSettings.roHideObjective) return bars
         return FishDiag.guard("RenderOptimizer.4", "boss bar filter failed") {
-            bars.filterNot { it.name.string.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, "").trimStart().startsWith("Objective:") }
+            bars.filterNot { bar ->
+                objectiveNames.getOrPut(bar.name) {
+                    bar.name.string.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, "").trimStart().startsWith("Objective:")
+                }
+            }
         } ?: bars
     }
+
+    private val objectiveNames = java.util.WeakHashMap<net.minecraft.network.chat.Component, Boolean>()
 }
