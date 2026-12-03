@@ -79,7 +79,8 @@ object BoardReport {
             }
             sentKeys.add(key)
             val text = if (t == null) message else "$message\n${t.javaClass.name}: ${scrub(t.message ?: "")}\n" +
-                t.stackTrace.take(8).joinToString("\n") { "  at $it" }
+                t.stackTrace.take(40).joinToString("\n") { "  at $it" } +
+                (t.cause?.let { c -> "\nCaused by: ${c.javaClass.name}: ${scrub(c.message ?: "")}\n" + c.stackTrace.take(20).joinToString("\n") { "  at $it" } } ?: "")
             val title = if (t == null) "[$code] $message" else "[$code] ${t.javaClass.simpleName}: $message"
             send("auto", title.take(120), text, key) { ok, _ ->
                 if (ok) saveSent() else sentKeys.remove(key)
@@ -99,7 +100,7 @@ object BoardReport {
         val body = JsonObject().apply {
             addProperty("kind", kind)
             addProperty("title", scrub(title))
-            addProperty("text", scrub(text).take(2000))
+            addProperty("text", scrub(text).take(6000))
             if (key != null) addProperty("key", key)
             addProperty("mod", modVersion())
             addProperty("mc", mcVersion())
@@ -130,6 +131,7 @@ object BoardReport {
 
     private fun fullLog(): String {
         val sb = StringBuilder()
+        sb.append("--- setup ---\n").append(setup()).append('\n')
         sb.append("--- mods ---\n")
         try {
             FabricLoader.getInstance().allMods.map { it.metadata }
@@ -142,9 +144,30 @@ object BoardReport {
         try {
             val f = FabricLoader.getInstance().gameDir.resolve("logs").resolve("latest.log")
             val lines = String(Files.readAllBytes(f), Charsets.UTF_8).lines()
+            if (lines.size > 460) sb.append(lines.take(60).joinToString("\n")).append("\n... (${lines.size - 460} lines skipped) ...\n")
             sb.append(lines.takeLast(400).joinToString("\n").takeLast((LOG_MAX - sb.length).coerceAtLeast(0)))
         } catch (_: Throwable) {}
         return sb.toString()
+    }
+
+    private fun setup(): String {
+        val p = mutableListOf<String>()
+        fun add(k: String, v: () -> Any?) { p += "$k: " + (try { v()?.toString() } catch (_: Throwable) { null } ?: "?") }
+        val fl = FabricLoader.getInstance()
+        fun ver(id: String) = fl.getModContainer(id).map { it.metadata.version.friendlyString }.orElse("none")
+        add("mod") { modVersion() }
+        add("mc") { mcVersion() }
+        add("loader") { ver("fabricloader") }
+        add("fabric-api") { ver("fabric-api") }
+        add("java") { System.getProperty("java.version") + " " + System.getProperty("java.vendor") }
+        add("os") { System.getProperty("os.name") + " " + System.getProperty("os.version") + " " + System.getProperty("os.arch") }
+        add("ram") { "${Runtime.getRuntime().maxMemory() / 1_048_576} MB max" }
+        add("cpus") { Runtime.getRuntime().availableProcessors() }
+        add("launcher") { System.getProperty("minecraft.launcher.brand") ?: System.getProperty("java.class.path")?.let { cp -> listOf("lunar", "feather", "badlion", "prism", "multimc", "curseforge", "modrinth", "atlauncher").firstOrNull { cp.contains(it, true) } } }
+        add("window") { Minecraft.getInstance().window.let { "${it.width}x${it.height} gui ${it.guiScale}" } }
+        add("lang") { Minecraft.getInstance().options.languageCode }
+        add("mod count") { fl.allMods.size }
+        return p.joinToString("\n")
     }
 
     private fun isOk(s: String): Boolean = try {
