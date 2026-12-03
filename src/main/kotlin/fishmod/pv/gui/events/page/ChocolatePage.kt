@@ -27,7 +27,7 @@ import fishmod.pv.gui.events.EventsUi.Companion.SEP_GAP
 import fishmod.pv.gui.events.EventsUi.Companion.SLOT_BORDER
 import fishmod.pv.gui.events.EventsUi.Companion.STAT_ROW
 import fishmod.pv.gui.events.EventsUi.Companion.easeInOutCubic
-import fishmod.pv.gui.events.EventsUi.Companion.formatAgo
+import fishmod.pv.data.FormatUtil.formatAgo
 import fishmod.pv.gui.events.EventsUi.Companion.prettyModifier
 import fishmod.pv.gui.events.EventsUi.Companion.sectionSeparator
 import fishmod.pv.gui.events.EventsUi.Companion.tipTitle

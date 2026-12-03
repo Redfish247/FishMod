@@ -7,7 +7,6 @@
  */
 package fishmod.pv.gui.events
 
-import fishmod.pv.data.FormatUtil
 import fishmod.pv.gui.PvDraw
 import fishmod.pv.gui.PvTooltip
 import java.util.Locale
@@ -132,16 +131,6 @@ class EventsUi {
 		fun easeInOutCubic(t: Float): Float =
 			if (t < 0.5f) 4f * t * t * t else 1f - Math.pow((-2f * t + 2f).toDouble(), 3.0).toFloat() / 2f
 
-		@JvmStatic
-		fun formatAgo(epochMs: Long): String {
-			if (epochMs <= 0L) {
-				return "-"
-			}
-			val age = maxOf(0L, System.currentTimeMillis() - epochMs)
-			return FormatUtil.prettySpan(age) + " ago"
-		}
-
-		@JvmStatic
 		fun prettyModifier(raw: String?): String {
 			if (raw.isNullOrBlank()) {
 				return ""

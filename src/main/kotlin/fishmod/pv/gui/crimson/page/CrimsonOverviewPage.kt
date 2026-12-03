@@ -23,7 +23,7 @@ import fishmod.pv.gui.crimson.CrimsonUi.MAGE_COLOR
 import fishmod.pv.gui.crimson.CrimsonUi.PAD
 import fishmod.pv.gui.crimson.CrimsonUi.STAT_ROW
 import fishmod.pv.gui.crimson.CrimsonUi.drawItemIcon
-import fishmod.pv.gui.crimson.CrimsonUi.formatAgo
+import fishmod.pv.data.FormatUtil.formatAgo
 import fishmod.pv.gui.crimson.CrimsonUi.sectionSeparator
 import fishmod.pv.gui.crimson.CrimsonUi.statLine
 import java.util.EnumMap

@@ -8,6 +8,7 @@
 package fishmod.pv.gui.home.page
 
 import fishmod.pv.data.FormatUtil
+import fishmod.pv.data.FormatUtil.formatAgo
 import fishmod.pv.data.GuildStatus
 import fishmod.pv.data.MiscStatsSnapshot
 import fishmod.pv.gui.PvDraw
@@ -763,13 +764,6 @@ class MiscStatsPage {
 				PvDraw.fill(g, panelX + lineInset, lineY, lineW, 1, 0x33FFFFFF)
 			}
 			return y + SEP_GAP
-		}
-
-		fun formatAgo(ms: Long): String {
-			if (ms <= 0L) {
-				return "-"
-			}
-			return FormatUtil.prettySpan(maxOf(0L, System.currentTimeMillis() - ms)) + " ago"
 		}
 
 		fun trim(font: Font, text: String?, maxW: Int): String {

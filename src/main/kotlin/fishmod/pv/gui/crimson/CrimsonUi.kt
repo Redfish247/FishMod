@@ -7,7 +7,6 @@
  */
 package fishmod.pv.gui.crimson
 
-import fishmod.pv.data.FormatUtil
 import fishmod.pv.gui.PvDraw
 import fishmod.pv.gui.PvTooltip
 import java.util.Locale
@@ -88,15 +87,6 @@ object CrimsonUi {
 
 	@JvmStatic
 	fun easeInOutCubic(t: Float): Float = if (t < 0.5f) 4f * t * t * t else 1f - (-2f * t + 2f).toDouble().pow(3).toFloat() / 2f
-
-	@JvmStatic
-	fun formatAgo(ms: Long): String {
-		if (ms <= 0L) {
-			return "-"
-		}
-		val ago = maxOf(0L, System.currentTimeMillis() - ms)
-		return FormatUtil.prettySpan(ago) + " ago"
-	}
 
 	@JvmStatic
 	fun prettyRingtone(raw: String?): String {

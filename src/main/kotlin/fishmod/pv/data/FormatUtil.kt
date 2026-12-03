@@ -75,6 +75,14 @@ object FormatUtil {
 	}
 
 	@JvmStatic
+	fun formatAgo(epochMs: Long): String {
+		if (epochMs <= 0L) {
+			return "-"
+		}
+		return prettySpan(maxOf(0L, System.currentTimeMillis() - epochMs)) + " ago"
+	}
+
+	@JvmStatic
 	fun prettySpan(ms: Long): String {
 		var totalSec = maxOf(0L, ms / 1000L)
 		if (totalSec < 1L) {
