@@ -312,6 +312,16 @@ object DianaTracker {
         if (!data.stats.b2b.add(k)) FishMsg.send("§cb2b2b $label!") else FishMsg.send("§cb2b $label!")
     }
 
+    fun testDrop(key: String): Boolean {
+        val d = DROP_BY_KEY[key.uppercase()] ?: return false
+        onDrop(d, 0)
+        return true
+    }
+
+    fun testChat(line: String) {
+        onChat(line)
+    }
+
     private fun onDrop(d: Drop, mf: Int, fromInventory: Boolean = false) {
         val now = System.currentTimeMillis()
         if (d.key == "HILT_OF_REVELATIONS") {

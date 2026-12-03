@@ -104,5 +104,17 @@ object Diana {
         return ClientCommands.literal("diana")
             .then(ClientCommands.literal("clear").executes(run { DianaWaypoints.clearAll(); FishMsg.send("§aDiana waypoints cleared.") }))
             .then(ClientCommands.literal("resetsession").executes(run { DianaTracker.resetSession() }))
+            .then(ClientCommands.literal("testdrop")
+                .executes(run { DianaTracker.testDrop("LOOTING_7") })
+                .then(ClientCommands.argument("key", com.mojang.brigadier.arguments.StringArgumentType.word()).executes { c ->
+                    val k = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "key")
+                    if (!DianaTracker.testDrop(k)) FishMsg.send("§cUnknown drop key $k")
+                    1
+                }))
+            .then(ClientCommands.literal("testchat")
+                .then(ClientCommands.argument("line", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes { c ->
+                    DianaTracker.testChat(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "line"))
+                    1
+                }))
     }
 }
