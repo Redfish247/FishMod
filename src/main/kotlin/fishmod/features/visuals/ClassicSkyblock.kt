@@ -117,7 +117,7 @@ object ClassicSkyblock {
         return remember(id, Resolved(null, null))
     }
 
-    private fun remember(id: String, r: Resolved): Resolved { resolved[id] = r; return r }
+    private fun remember(id: String, r: Resolved): Resolved { resolved[id] = r; firstSeen.remove(id); return r }
 
     /** Vanilla model to show instead of [current], or null to leave it alone. */
     @JvmStatic
