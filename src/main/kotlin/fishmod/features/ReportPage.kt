@@ -166,7 +166,6 @@ class ReportPage(private val font: Font) {
         focused = -1
     }
 
-    private fun statusName(s: String) = when (s) { "testing" -> "Testing"; "in_progress" -> "In progress"; else -> "Planned" }
 
     private fun fit(s: String, maxW: Int, size: Float): String {
         if (UiRecorder.textWidth(s, size) <= maxW) return s

@@ -4434,14 +4434,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             return out
         }
 
-        private fun browseList(): List<String> {
-            val q = query.trim().lowercase().replace(' ', '_')
-            val all = ids()
-            return if (q.isEmpty()) all.sorted()
-            else all.filter { it.contains(q) }
-                .sortedWith(compareBy({ !it.substringAfter(':').startsWith(q) }, { it.length }, { it }))
-        }
-
         override fun getHeight(): Int = 32 + matches().size * OPTION_H + 4
 
         override fun render(ctx: GuiGraphicsExtractor, leftX: Int, rightX: Int, sy: Int, mx: Int, my: Int, tr: Font) {
@@ -5095,7 +5087,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         private const val INPUT_TEXT_SIZE = 8f
         private const val WRAP_LINE_H = 10
 
-        private const val SUBCAT_TEXT_SIZE = NVG_BASE_TEXT_SIZE * 1.15f
         private const val DESC_SIZE = NVG_BASE_TEXT_SIZE * 0.82f
         private val wrapCache = HashMap<String, List<String>>()
         fun wrapText(s: String, maxW: Int, size: Float): List<String> {

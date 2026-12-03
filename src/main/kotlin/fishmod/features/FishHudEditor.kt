@@ -356,17 +356,13 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private val ACCENT get() = ScreenTheme.ACCENT
         private val ACCENT_HOVER get() = ScreenTheme.ACCENT_HOVER
         private val TEXT get() = ScreenTheme.TEXT_COLOR
-        private val SUBTEXT get() = ScreenTheme.SUBTEXT_COLOR
         private val GUIDE = 0xFFFF4FB0.toInt()
         private val GRID_LINE = 0x14FFFFFF
-        private val ROW_HOV = 0x1AFFFFFF
-        private val ROW_PICKED = 0x26D6D6D6
         private val HOVER_OUTLINE = 0xB3FFFFFF.toInt()
         private val PILL_BG = 0xFF111111.toInt()
         private val PILL_BORDER = 0xFF323232.toInt()
         private val PILL_TEXT = 0xFFFFFFFF.toInt()
         private val LABEL = 0xFFAEB8C2.toInt()
-        private val FAINT = 0xFF616161.toInt()
         private val CAP_BG = 0xFF1F1F1F.toInt()
         private val CAP_BORDER = 0xFF3F3F3F.toInt()
 
@@ -428,9 +424,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
     override fun isPauseScreen(): Boolean = false
 
-    private fun available(): List<HudEntry> = ENTRIES
-
-    private fun shown(): List<HudEntry> = available().filter { e ->
+    private fun shown(): List<HudEntry> = ENTRIES.filter { e ->
         if (e.locked()) FOLLOWS.find(e.name())?.groupValues?.get(1)?.let { it in picked } == true
         else e.name() in picked
     }
