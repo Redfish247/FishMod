@@ -1170,7 +1170,8 @@ public class HypixelApi {
                     try {
                         HttpResponse<String> mr = HTTP.send(proxyGet("/skyblock/museum?profile=" + chosen.get("profile_id").getAsString(), 12), HttpResponse.BodyHandlers.ofString());
                         JsonObject mroot = JsonParser.parseString(mr.body()).getAsJsonObject();
-                        museumMember = fishmod.pv.api.ProfileMuseumLookup.findMuseumMember(mroot, chosen.get("profile_id").getAsString(), uuid.replace("-", ""));
+                        if (mroot.has("members") && mroot.getAsJsonObject("members").has(uuid))
+                            museumMember = mroot.getAsJsonObject("members").getAsJsonObject(uuid);
                     } catch (Exception me) { fishmod.utils.debug.FishDiag.fail("HypixelApi.92", "museumValueNw failed", me); }
                 }
                 if (!fishmod.pv.price.ItemPricer.isReady()) fishmod.pv.price.ItemPricer.awaitReady(10_000L);
