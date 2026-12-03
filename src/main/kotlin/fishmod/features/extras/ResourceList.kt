@@ -15,7 +15,7 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
-import org.lwjgl.glfw.GLFW
+import fishmod.compat.GLFW
 import fishmod.features.extras.ExtrasSettings as S
 
 object ResourceList {

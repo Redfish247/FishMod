@@ -165,7 +165,7 @@ class InventoryButtonEditScreen(private val b: InvButton, private val parent: Sc
         val keyLabel = when {
             binding -> "Press a key..."
             b.key == com.mojang.blaze3d.platform.InputConstants.UNKNOWN.value -> "Keybind: none"
-            else -> "Keybind: " + com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(b.key).displayName.string
+            else -> "Keybind: " + fishmod.compat.GLFW.KEYSYM.getOrCreate(b.key).displayName.string
         }
         btn("key", keyLabel, px + pad, ry + fh + 6, iw, fh, mx, my)
         if (inside("key", mx, my)) tip = "Runs the command in game or in your inventory\nClick, then press a key (Esc or Backspace clears)"

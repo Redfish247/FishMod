@@ -33,6 +33,8 @@ public final class GLFW {
     public static final int GLFW_KEY_KP_3 = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_3;
     public static final int GLFW_KEY_KP_4 = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_4;
     public static final int GLFW_KEY_KP_ENTER = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER;
+    public static final int GLFW_KEY_KP_0 = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_0;
+    public static final int GLFW_KEY_KP_9 = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_9;
     public static final int GLFW_KEY_L = org.lwjgl.glfw.GLFW.GLFW_KEY_L;
     public static final int GLFW_KEY_LEFT = org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT;
     public static final int GLFW_KEY_LEFT_ALT = org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT;
@@ -84,6 +86,8 @@ public final class GLFW {
     public static final int GLFW_KEY_KP_3 = InputConstants.KEY_NUMPAD3;
     public static final int GLFW_KEY_KP_4 = InputConstants.KEY_NUMPAD4;
     public static final int GLFW_KEY_KP_ENTER = InputConstants.KEY_NUMPADENTER;
+    public static final int GLFW_KEY_KP_0 = InputConstants.KEY_NUMPAD0;
+    public static final int GLFW_KEY_KP_9 = InputConstants.KEY_NUMPAD9;
     public static final int GLFW_KEY_L = InputConstants.KEY_L;
     public static final int GLFW_KEY_LEFT = InputConstants.KEY_LEFT;
     public static final int GLFW_KEY_LEFT_ALT = InputConstants.KEY_LALT;
