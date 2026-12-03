@@ -177,6 +177,12 @@ object SkillOverflow {
 
     private fun tooltip(lines: MutableList<Component>) {
         if (lines.isEmpty()) return
+        val avgIdx = lines.indexOfFirst { it.string.contains("Skill Avg.") }
+        if (avgIdx >= 0) {
+            val lv = CAPS.keys.filter { it != "Carpentry" }.mapNotNull { s -> totals[s]?.let { levelOf(it).level } }
+            if (lv.isNotEmpty()) lines.add(avgIdx + 1, Component.literal("§b${"%.1f".format(lv.average())} Overflow Skill Avg."))
+            return
+        }
         val idx = lines.indexOfFirst { it.string.contains("Max Skill level reached!") }
         if (idx < 0) return
         val skill = HypixelApi.STRIP_COLOR.matcher(lines[0].string).replaceAll("").trim().substringBefore(' ')
