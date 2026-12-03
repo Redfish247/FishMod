@@ -2517,14 +2517,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             slayer.features.add(Feature("Summonings Display", ea, "summonsHud"))
             end.features.add(Feature("Dragon Profit Tracker", ea, "dragonTracker").also { it.sub.add(ButtonSetting("Reset", "", "Reset", Runnable { fishmod.features.end.DragonProfitTracker.reset() })) })
 
-            val bt = fishmod.features.slayer.BossToolsSettings::class.java
-            val bossInd = Feature("Boss Damage Indicator", bt, "bossIndicator")
-            bossInd.sub.add(SubcategoryHeader("Boss Phases-style HP label on non-slayer bosses"))
-            bossInd.sub.add(ToggleSetting("Dungeon Floor Bosses", "Bonzo, Scarf, Professor, Thorn, Livid, Sadan + giants", bt, "bossIndicatorDungeon"))
-            bossInd.sub.add(ToggleSetting("Crimson Isle Bosses", "Bladesoul, Magma Boss, Ashfang, Duke, Outlaw", bt, "bossIndicatorNether"))
-            bossInd.sub.add(ToggleSetting("Other Bosses", "Endstone Protector, Horseman, Diana, Jawbus/Thunder, Rift bosses", bt, "bossIndicatorOther"))
-            bossInd.sub.add(ToggleSetting("Time Label", "Time since the boss was first seen", bt, "bossIndicatorTime"))
-            slayer.features.add(bossInd)
         }
 
         val extrasCol = fishmod.features.extras.ExtrasMenu.column()
@@ -5404,7 +5396,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "End Node Finder" -> "Highlight Ender Node blocks in The End"
                 "Boss Phases" -> "Attack and phase cues on slayer bosses"
                 "Secret Waypoints" -> "Labelled through-wall boxes on every known dungeon secret (chests, items, bats, wither essence, keys)"
-                "Boss Damage Indicator" -> "HP label on non-slayer bosses"
                 "Dragon Profit Tracker" -> "Dragon kills, your eyes, essence and loot picked up after each dragon, with profit"
                 "Summonings Display" -> "Lists your summons and their HP"
                 "Anita Medal Profit" -> "In Anita's shop: coins per bronze medal for each item, best one highlighted"
