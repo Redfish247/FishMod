@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Matrix3x2fStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -29,10 +30,32 @@ public abstract class FishInventoryMixin extends AbstractRecipeBookScreen<Invent
         if (fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideInventoryLabels) ci.cancel();
     }
 
+    @Unique private static Integer fishmod$panel;
+
+    @Inject(method = "init", at = @At("HEAD"))
+    private void fishmod$resetPanel(CallbackInfo ci) {
+        fishmod$panel = null;
+    }
+
+    @Unique
+    private static int fishmod$panelColor() {
+        if (fishmod$panel != null) return fishmod$panel;
+        int c = 0xFFC6C6C6;
+        try (java.io.InputStream in = net.minecraft.client.Minecraft.getInstance().getResourceManager()
+                .getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/gui/container/inventory.png")).orElseThrow().open();
+             com.mojang.blaze3d.platform.NativeImage img = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+            int sx = img.getWidth() * 50 / 256, sy = img.getHeight() * 81 / 256;
+            c = img.getPixel(sx, sy) | 0xFF000000;
+        } catch (Throwable ignored) {
+        }
+        fishmod$panel = c;
+        return c;
+    }
+
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void fishmod$coverOffhandSlot(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
         if (fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideOffhandSlot)
-            context.fill(this.leftPos + 76, this.topPos + 61, this.leftPos + 94, this.topPos + 79, 0xFFC6C6C6);
+            context.fill(this.leftPos + 76, this.topPos + 61, this.leftPos + 94, this.topPos + 79, fishmod$panelColor());
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
