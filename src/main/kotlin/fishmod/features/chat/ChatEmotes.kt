@@ -96,10 +96,17 @@ object ChatEmotes {
         }
     }
 
+    private var seenMvpPlusPlus = false
+
     private fun hasMvpPlusPlus(): Boolean {
+        if (seenMvpPlusPlus) return true
         val mc = Minecraft.getInstance()
-        val info = mc.connection?.getPlayerInfo(mc.player?.uuid ?: return false) ?: return false
-        return info.tabListDisplayName?.string?.contains("[MVP++]") == true
+        val player = mc.player ?: return false
+        val info = mc.connection?.getPlayerInfo(player.uuid)
+        val found = info?.tabListDisplayName?.string?.contains("MVP++") == true ||
+            player.displayName?.string?.contains("MVP++") == true
+        if (found) seenMvpPlusPlus = true
+        return found
     }
 
     @JvmStatic
