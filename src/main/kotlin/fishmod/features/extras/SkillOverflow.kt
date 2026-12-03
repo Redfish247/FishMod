@@ -186,7 +186,7 @@ object SkillOverflow {
         val idx = lines.indexOfFirst { it.string.contains("Max Skill level reached!") }
         if (idx < 0) return
         val skill = HypixelApi.STRIP_COLOR.matcher(lines[0].string).replaceAll("").trim().substringBefore(' ')
-        if (skill == "Runecrafting") { val x = (rcTotal ?: return) - 94_450L; if (x > 0) lines.add(idx + 1, Component.literal("§b§lOVERFLOW XP: §7${"%,d".format(x)}")); return }
+        if (skill == "Runecrafting") { val x = (rcTotal ?: return) - 94_450L; if (x > 0) lines.add(minOf(idx + 2, lines.size), Component.literal("§b§lOVERFLOW XP: §7${"%,d".format(x)}")); return }
         val l = shown(skill, true) ?: return
         if (l.level < cap(skill)) return
         lines[0] = Component.literal("§a$skill ${l.level}")
