@@ -46,7 +46,6 @@ object FishSettings {
     @ConfigValue @JvmField var fmFoldedColumns: String = ""
     @ConfigValue @JvmField var fmTabs: String = ""
     @ConfigValue @JvmField var fmTabIndex: Int = 0
-    @ConfigValue @JvmField var fmSidebarFolders: String = ""
     @ConfigValue @JvmField var fmPinned: String = "General"
     @ConfigValue @JvmField var fmWindowMax: Boolean = false
     @ConfigValue @JvmField var fmViewMode: Int = 2
@@ -57,9 +56,7 @@ object FishSettings {
     @ConfigValue @JvmField var fmCardColor: Int = 0xFFFFFFFF.toInt()
     @ConfigValue @JvmField var fmCardAlpha: Int = 7
 
-    @ConfigValue @JvmField var fmAnimations: Boolean = true
 
-    @ConfigValue @JvmField var fmCompact: Boolean = false
 
     @ConfigValue @JvmField var fmBgPreset: String = "Graphite"
     @ConfigValue @JvmField var fmBgCustomColor: Int = 0xFF14181D.toInt()
@@ -67,9 +64,6 @@ object FishSettings {
     @ConfigValue @JvmField var fmSwitchColorMode: String = "Accent"
     @ConfigValue @JvmField var fmSwitchOnColor: Int = 0xFF3DDC84.toInt()
     @ConfigValue @JvmField var fmSwitchOffColor: Int = 0xFF6B6B6B.toInt()
-    @ConfigValue @JvmField var fmDropDurationMs: Int = 450
-    @ConfigValue @JvmField var fmStaggerDelayMs: Int = 60
-    @ConfigValue @JvmField var fmExitStyle: String = "Floor Fall"
     @ConfigValue @JvmField var fmButtonColor: Int = 0xFFD6D6D6.toInt()
     @ConfigValue @JvmField var fmButtonAlpha: Int = 100
     @ConfigValue @JvmField var fmRowColor: Int = 0xFFD6D6D6.toInt()
@@ -79,7 +73,6 @@ object FishSettings {
     @ConfigValue @JvmField var debugChatNotices: Boolean = false
     @ConfigValue @JvmField var updateNotice: Boolean = true
     @ConfigValue @JvmField var updateNoticeStyle: String = "Chat Message"
-    @ConfigValue @JvmField var dashboardMessagesEnabled: Boolean = true
     @ConfigValue @JvmField var fishChatEnabled: Boolean = true
     @ConfigValue @JvmField var profanityFilter: Boolean = true
     @ConfigValue @JvmField var chatEmotes: Boolean = true
@@ -99,7 +92,6 @@ object FishSettings {
     @ConfigValue @JvmField var guiScaleStorage: Int = 100
     @ConfigValue @JvmField var guiScaleAuction: Int = 100
     @ConfigValue @JvmField var guiScaleWaypoint: Int = 100
-    @ConfigValue @JvmField var guiScaleCredits: Int = 100
     @ConfigValue @JvmField var guiScaleProfileViewer: Int = 100
     @ConfigValue @JvmField var guiScaleDianaProfit: Int = 100
     @ConfigValue @JvmField var guiScaleDianaMessages: Int = 100
