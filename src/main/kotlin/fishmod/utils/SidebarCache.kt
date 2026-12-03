@@ -70,19 +70,24 @@ object SidebarCache {
         val scores = if (obj == null) emptyList() else sb.listPlayerScores(obj).sortedByDescending { it.value() }
         val newTitle = obj?.displayName
         var sig = scores.size * 31 + (newTitle?.string?.hashCode() ?: 0)
-        val built = ArrayList<Entry>(scores.size)
-        for (e in scores) {
+        val raws = arrayOfNulls<String>(scores.size)
+        val teams = arrayOfNulls<net.minecraft.world.scores.PlayerTeam>(scores.size)
+        for ((i, e) in scores.withIndex()) {
             val owner = e.owner()
             val team = sb.getPlayersTeam(owner)
             val raw = if (team != null) team.playerPrefix.string + team.playerSuffix.string else owner
-            val hidden = e.isHidden
-            val display = e.display()
-            sig = ((sig * 31 + raw.hashCode()) * 31 + e.value()) * 31 + (if (hidden) 1 else 0) + (display?.string?.hashCode() ?: 0)
-            built.add(Entry(owner, team, e.value(), raw, TextStrip.plain(raw), hidden, display))
+            raws[i] = raw
+            teams[i] = team
+            sig = ((sig * 31 + raw.hashCode()) * 31 + e.value()) * 31 + (if (e.isHidden) 1 else 0) + (e.display()?.string?.hashCode() ?: 0)
         }
         title = newTitle
-        if (sig == lastSig && entries.size == built.size) return
+        if (sig == lastSig && entries.size == scores.size) return
         lastSig = sig
+        val built = ArrayList<Entry>(scores.size)
+        for ((i, e) in scores.withIndex()) {
+            val raw = raws[i]!!
+            built.add(Entry(e.owner(), teams[i], e.value(), raw, TextStrip.plain(raw), e.isHidden, e.display()))
+        }
         val objName = obj?.name
         val server = built.firstOrNull { SERVER_RE.containsMatchIn(it.plain) }?.plain
         if (objName != lastObj || server != lastServer) {
