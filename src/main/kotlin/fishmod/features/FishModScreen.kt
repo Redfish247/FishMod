@@ -4845,7 +4845,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         override fun render(ctx: GuiGraphicsExtractor, leftX: Int, rightX: Int, sy: Int, mx: Int, my: Int, tr: Font) {
             drag?.let { d ->
                 val mc = Minecraft.getInstance()
-                if (org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.window.handle(), 0) != org.lwjgl.glfw.GLFW.GLFW_PRESS) {
+                if (fishmod.compat.GLFW.glfwGetMouseButton(mc.window.handle(), com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) != fishmod.compat.GLFW.GLFW_PRESS) {
                     setter(d); drag = null; dragIdx = -1
                 } else {
                     val to = ((my - sy - ITEM_HEIGHT) / ROW).coerceIn(0, d.size - 1)
