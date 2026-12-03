@@ -64,6 +64,9 @@ object CustomCape {
     }
 
     @JvmStatic
+    fun hasOthers(): Boolean = hashByUuid.isNotEmpty()
+
+    @JvmStatic
     fun textureFor(uuidNoDashes: String): Identifier? {
         if (!FishSettings.showOthersCapes) return null
         val hash = hashByUuid[uuidNoDashes] ?: return null
