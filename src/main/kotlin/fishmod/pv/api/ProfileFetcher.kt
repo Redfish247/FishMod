@@ -67,7 +67,7 @@ object ProfileFetcher {
     private const val CACHE_TTL_MS = 5L * 60L * 1000L
     private val CACHE = ConcurrentHashMap<String, CacheEntry>()
 
-    init { fishmod.utils.events.FishEvents.worldChange.register { CACHE.clear(); false } }
+    init { fishmod.utils.events.FishEvents.worldChange.register { val now = System.currentTimeMillis(); CACHE.values.removeIf { it.expiresAtMs <= now }; false } }
     private val MINECRAFT_NAME = Regex("[A-Za-z0-9_]{1,16}")
     private val CORRELATION_ID = Regex("[A-Za-z0-9._:-]{1,80}")
 
