@@ -33,7 +33,7 @@ object ChatQueue {
     fun enqueue(command: String) {
         val cmd = command.trim().removePrefix("/").trim()
         if (cmd.isEmpty()) return
-        if (cmd.startsWith("pc ") && net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment) { fishmod.utils.FishUtil.addChatMessage(net.minecraft.network.chat.Component.literal("§7[dev] not sent: /$cmd")); return }
+        if (cmd.startsWith("pc ") && runCatching { net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment }.getOrDefault(false)) { fishmod.utils.FishUtil.addChatMessage(net.minecraft.network.chat.Component.literal("§7[dev] not sent: /$cmd")); return }
         synchronized(pending) {
             if (pending.contains(cmd)) return
             if (cmd == lastSentText && System.currentTimeMillis() - lastSentAt < DEDUP_MS) return
