@@ -179,4 +179,5 @@ object ForagingHotfData {
 		false
 	}
 
+	private fun num(o: JsonObject?, key: String): Float = Leveling.num(o?.get(key)) ?: 0f
 }
