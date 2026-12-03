@@ -68,7 +68,6 @@ object SkillOverflow {
     }
 
     private val totals = HashMap<String, Long>()
-    private var rcTotal: Long? = null
     private var lastFetchAt = 0L
     private var fetchInFlight = false
     var active = ""
@@ -105,7 +104,6 @@ object SkillOverflow {
 
     private fun apply(member: JsonObject?) {
         val exp = member?.getAsJsonObject("player_data")?.getAsJsonObject("experience") ?: return
-        if (exp.has("SKILL_RUNECRAFTING")) rcTotal = exp.get("SKILL_RUNECRAFTING").asDouble.toLong()
         for (skill in CAPS.keys) {
             val key = "SKILL_" + skill.uppercase()
             if (!exp.has(key)) continue
@@ -186,7 +184,6 @@ object SkillOverflow {
         val idx = lines.indexOfFirst { it.string.contains("Max Skill level reached!") }
         if (idx < 0) return
         val skill = HypixelApi.STRIP_COLOR.matcher(lines[0].string).replaceAll("").trim().substringBefore(' ')
-        if (skill == "Runecrafting") { val x = (rcTotal ?: return) - 94_450L; if (x > 0) lines.add(minOf(idx + 2, lines.size), Component.literal("§b§lOVERFLOW XP: §7${"%,d".format(x)}")); return }
         val l = shown(skill, true) ?: return
         if (l.level < cap(skill)) return
         lines[0] = Component.literal("§a$skill ${l.level}")
