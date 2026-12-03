@@ -49,6 +49,7 @@ object DungeonExtras {
     private var sbVersion = -1
 
     fun init() {
+        fishmod.utils.events.FishEvents.worldChange.register { lastAlert.clear(); false }
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             try { onTick(mc) } catch (t: Throwable) { FishDiag.fail("DungeonExtras.1", "dungeon extras tick failed", t) }
         }
