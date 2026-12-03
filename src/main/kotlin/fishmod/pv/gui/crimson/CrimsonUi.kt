@@ -40,9 +40,6 @@ object CrimsonUi {
 	const val ENABLED = 0xFF55FF55.toInt()
 	const val DISABLED = 0xFF555555.toInt()
 
-	private val SECTION_CODE = Regex("§.")
-	private val AMP_CODE = Regex("&[0-9a-fk-or]")
-
 	@JvmStatic
 	fun drawItemIcon(g: GuiGraphicsExtractor, icon: ItemStack?, x: Int, y: Int, size: Int) {
 		if (icon == null || icon.isEmpty) {
@@ -129,14 +126,6 @@ object CrimsonUi {
 			sb.append(c)
 		}
 		return "$sb$ellipsis"
-	}
-
-	@JvmStatic
-	fun stripFormatting(text: String?): String {
-		if (text.isNullOrEmpty()) {
-			return ""
-		}
-		return text.replace(SECTION_CODE, "").replace(AMP_CODE, "")
 	}
 
 	@JvmStatic

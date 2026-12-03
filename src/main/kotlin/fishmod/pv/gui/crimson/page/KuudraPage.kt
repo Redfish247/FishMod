@@ -28,7 +28,7 @@ import fishmod.pv.gui.crimson.CrimsonUi.STAT_ROW
 import fishmod.pv.gui.crimson.CrimsonUi.drawHover
 import fishmod.pv.gui.crimson.CrimsonUi.sectionSeparator
 import fishmod.pv.gui.crimson.CrimsonUi.statLine
-import fishmod.pv.gui.crimson.CrimsonUi.stripFormatting
+import fishmod.pv.gui.inventories.ItemTextFormat.stripFormatting
 import fishmod.pv.gui.crimson.CrimsonUi.trim
 import fishmod.pv.gui.crimson.CrimsonUi.visible
 import fishmod.pv.gui.inventories.SkyBlockItemFactory
