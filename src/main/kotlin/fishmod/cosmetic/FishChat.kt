@@ -168,7 +168,7 @@ object FishChat {
     private fun legacy(c: Component): String {
         val sb = StringBuilder()
         c.visit({ style, s ->
-            sb.append(style.color?.let { col -> ChatFormatting.getByName(col.serialize())?.let { "§${it.char}" } } ?: "§f")
+            sb.append(style.color?.let { col -> runCatching { ChatFormatting.valueOf(col.serialize().uppercase()).toString() }.getOrNull() } ?: "§f")
             if (style.isBold) sb.append("§l")
             if (style.isItalic) sb.append("§o")
             if (style.isStrikethrough) sb.append("§m")
@@ -321,7 +321,7 @@ object FishChat {
             if (itemAt >= 0) {
                 val nameLine = showTip!!.string.substringBefore('\n')
                 val firstText = Regex("§.").replace(nameLine, "").firstOrNull()?.let { ch -> nameLine.indexOf(ch) } ?: 0
-                val rarity = Regex("§(.)").findAll(nameLine.substring(0, firstText)).mapNotNull { ChatFormatting.getByCode(it.groupValues[1][0])?.takeIf { f -> f.isColor } }.lastOrNull() ?: ChatFormatting.WHITE
+                val rarity = Regex("§(.)").findAll(nameLine.substring(0, firstText)).mapNotNull { ChatFormatting.getByCode(it.groupValues[1][0])?.takeIf { f -> f.ordinal < 16 } }.lastOrNull() ?: ChatFormatting.WHITE
                 val hover = net.minecraft.network.chat.HoverEvent.ShowText(showTip)
                 msg = msg.append(Component.literal("[").withStyle { it.withColor(ChatFormatting.GRAY).withHoverEvent(hover) })
                     .append(Component.literal(clean.substring(itemAt + 1, clean.length - 1)).withStyle { it.withColor(rarity).withHoverEvent(hover) })
