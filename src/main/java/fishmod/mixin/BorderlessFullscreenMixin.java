@@ -1,5 +1,7 @@
 package fishmod.mixin;
 
+// idea from BorderlessFullscreen (b100)
+//? if <26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
@@ -9,7 +11,6 @@ import org.lwjgl.glfw.GLFWVidMode;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-// idea from BorderlessFullscreen (b100)
 @Mixin(Window.class)
 public class BorderlessFullscreenMixin {
 
@@ -32,3 +33,7 @@ public class BorderlessFullscreenMixin {
         original.call(window, 0L, mx[0], my[0], mode != null ? mode.width() : w, mode != null ? mode.height() : h, GLFW.GLFW_DONT_CARE);
     }
 }
+//?} else {
+/*public class BorderlessFullscreenMixin {
+}
+*///?}

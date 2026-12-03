@@ -101,7 +101,7 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand inputs.properties
 	}
-	def mixinsOff = mc == '26.3' ? ['ClassicItemModelMixin', 'ClassicHeadMixin', 'ClassicTooltipMixin', 'ClassicPackRepoMixin', 'ClassicPackPushMixin', 'ClassicColorMixin', 'PlayerModelRenderMixin', 'MobModelScaleMixin'] : ['FirstPersonItemsMixin']
+	def mixinsOff = mc == '26.3' ? ['ClassicItemModelMixin', 'ClassicHeadMixin', 'ClassicTooltipMixin', 'ClassicPackRepoMixin', 'ClassicPackPushMixin', 'ClassicColorMixin', 'PlayerModelRenderMixin', 'MobModelScaleMixin', 'BorderlessFullscreenMixin'] : ['FirstPersonItemsMixin']
 	if (!project.hasProperty('dev')) mixinsOff = mixinsOff + ['DevReloadEventMixin', 'DevReloadKeyMixin']
 	inputs.property "mixinsOff", mixinsOff
 	def overrides = rootProject.file("src/overrides/${mc}")
