@@ -116,17 +116,13 @@ object ExtrasMenu {
         val skill = Feature("Skill Progress HUD", S::class.java, "skillHud")
         skill.sub.add(SliderIntSetting("Hide After (s)", "Hide when no skill XP for this long", S::class.java, "skillHudHideSeconds", 10, 600, 10))
         skill.sub.add(ColorPickerSetting("Text Color", "", S::class.java, "skillHudColor"))
-        skill.sub.add(ToggleSetting("Overflow Levels", "Show levels past the max level", S::class.java, "skillHudOverflow"))
         col.features.add(skill)
         val bar = Feature("Skill Progress Bar", S::class.java, "skillBar")
-        bar.sub.add(ToggleSetting("Overflow Levels", "Fill toward the next overflow level when maxed", S::class.java, "skillBarOverflow"))
         bar.sub.add(ColorPickerSetting("Bar Color", "", S::class.java, "skillBarColor"))
         col.features.add(bar)
         val all = Feature("All Skills HUD", S::class.java, "allSkillsHud")
-        all.sub.add(ToggleSetting("Overflow Levels", "Show levels past the max level", S::class.java, "allSkillsOverflow"))
         col.features.add(all)
-        col.features.add(Feature("Overflow Skill Tooltip", S::class.java, "skillOverflowTooltip"))
-        col.features.add(Feature("Overflow Level Up Message", S::class.java, "skillOverflowLevelUp"))
+        col.features.add(Feature("Skill Overflow", S::class.java, "skillOverflow"))
         val pick = Feature("Item Pickup Log", S::class.java, "pickupLog")
         pick.sub.add(SliderIntSetting("Show For (s)", "", S::class.java, "pickupLogSeconds", 1, 30, 1))
         pick.sub.add(ColorPickerSetting("Gain Color", "", S::class.java, "pickupLogGainColor"))
@@ -203,6 +199,7 @@ object ExtrasMenu {
         "Vanquisher Party Share" -> "Sends your coords to party chat when a Vanquisher spawns nearby"
         "Fix Double Clicks" -> "SkyBlock menus: a double click counts as a normal click, not collect-all"
         "Middle Click GUI" -> "SkyBlock menus: every click on a menu item is sent as a middle click"
+        "Skill Overflow" -> "Levels past the max in the skill HUD, bar and all-skills HUD, the skill tooltip and the level-up message"
         "Item Level Overlay" -> "Book level, pet level, minion tier, cake year and dungeon stars in the slot corner"
         "Fairy Soul Waypoints" -> "Boxes uncollected fairy souls on this island"
         "Hoppity Hunt Summary" -> "Chat tally of eggs, new rabbits and duplicates this session"

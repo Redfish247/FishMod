@@ -23,7 +23,7 @@ object SkillProgressHud {
 
     fun init() {
         ClientReceiveMessageEvents.GAME.register { msg, overlay ->
-            if (!overlay || !(S.skillHud || S.skillBar || S.skillOverflowLevelUp)) return@register
+            if (!overlay || !(S.skillHud || S.skillBar || S.skillOverflow)) return@register
             try { parse(msg.chatPlain) } catch (t: Throwable) { FishDiag.fail("SkillProgressHud.1", "skill popup parse failed", t) }
         }
         FishHudEditor.register("Skill Progress", { S.skillHudX }, { S.skillHudX = it }, { S.skillHudY }, { S.skillHudY = it }, 140, 30,
@@ -56,7 +56,7 @@ object SkillProgressHud {
     private fun lines(): List<String> {
         val now = System.currentTimeMillis()
         while (gains.isNotEmpty() && now - gains.first().first > WINDOW_MS) gains.removeFirst()
-        val ov = SkillOverflow.shown(skill, S.skillHudOverflow)?.takeIf { it.need > 0 }
+        val ov = SkillOverflow.shown(skill, S.skillOverflow)?.takeIf { it.need > 0 }
         val c = ov?.into?.toDouble() ?: cur
         val mx = ov?.need?.toDouble() ?: max
         val pct = if (mx > 0) c / mx * 100 else 0.0

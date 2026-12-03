@@ -87,7 +87,7 @@ object SkillOverflow {
             }
         }
         ItemTooltipCallback.EVENT.register(ItemTooltipCallback { stack, _, _, lines ->
-            if (S.skillOverflowTooltip && !stack.isEmpty) FishDiag.guard("SkillOverflow.2", "skill tooltip threw") { tooltip(lines) }
+            if (S.skillOverflow && !stack.isEmpty) FishDiag.guard("SkillOverflow.2", "skill tooltip threw") { tooltip(lines) }
         })
         FishHudEditor.register("Skill Progress Bar", { S.skillBarX }, { S.skillBarX = it }, { S.skillBarY }, { S.skillBarY = it }, BAR_W, BAR_H,
             { S.skillBarScale }, { S.skillBarScale = it })
@@ -100,7 +100,7 @@ object SkillOverflow {
         }
     }
 
-    private fun anyOn() = S.skillHud || S.skillBar || S.allSkillsHud || S.skillOverflowTooltip || S.skillOverflowLevelUp
+    private fun anyOn() = S.skillHud || S.skillBar || S.allSkillsHud || S.skillOverflow
 
     private fun apply(member: JsonObject?) {
         val exp = member?.getAsJsonObject("player_data")?.getAsJsonObject("experience") ?: return
@@ -119,7 +119,7 @@ object SkillOverflow {
         val now = old + gain.toLong()
         totals[skill] = now
         val after = levelOf(now).level
-        if (S.skillOverflowLevelUp && after > before && after > cap(skill)) levelUp(skill, before, after)
+        if (S.skillOverflow && after > before && after > cap(skill)) levelUp(skill, before, after)
     }
 
     private fun levelUp(skill: String, from: Int, to: Int) {
@@ -130,7 +130,7 @@ object SkillOverflow {
     }
 
     private fun allLines(): List<String> = CAPS.keys.mapNotNull { skill ->
-        val l = shown(skill, S.allSkillsOverflow) ?: return@mapNotNull null
+        val l = shown(skill, S.skillOverflow) ?: return@mapNotNull null
         val color = if (skill == active) "§2" else "§a"
         val prog = if (l.need > 0) "§b${DianaTracker.short(l.into.toDouble())}§6/§b${DianaTracker.short(l.need.toDouble())}" else "§6MAX"
         "$color$skill ${l.level} §7($prog§7)"
@@ -141,7 +141,7 @@ object SkillOverflow {
     private const val BAR_W = 182
     private const val BAR_H = 5
 
-    private fun barFrac(): Double? = if (active.isEmpty()) null else shown(active, S.skillBarOverflow)?.frac
+    private fun barFrac(): Double? = if (active.isEmpty()) null else shown(active, S.skillOverflow)?.frac
 
     private fun drawBar(ctx: GuiGraphicsExtractor, frac: Double) {
         ctx.fill(0, 0, BAR_W, BAR_H, 0xC0000000.toInt())
