@@ -72,7 +72,10 @@ object HuntingHelpers {
             // from NoFrills (HP above 4.8M) and SkyHanni MobFilter (5M max HP): Cinderbat
             if (crimson && e is Bat && (e.health > 4_800_000f || e.maxHealth >= 4_800_000f)) b += e
             if (e !is ArmorStand) continue
-            val name = e.customName?.let { TextStrip.plain(it.string) } ?: continue
+            if (!W.lassoAlert) continue
+            val raw = e.customName?.string ?: continue
+            if (!raw.contains("REEL")) continue
+            val name = TextStrip.plain(raw)
             // from NoFrills: lasso stand reads REEL when you can pull
             if (name == "REEL" && leashed.any { l -> val dx = l.x - e.x; val dz = l.z - e.z; dx * dx + dz * dz <= 4.0 }) reel()
         }
