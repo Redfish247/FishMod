@@ -131,6 +131,7 @@ class EventsUi {
 		fun easeInOutCubic(t: Float): Float =
 			if (t < 0.5f) 4f * t * t * t else 1f - Math.pow((-2f * t + 2f).toDouble(), 3.0).toFloat() / 2f
 
+		@JvmStatic
 		fun prettyModifier(raw: String?): String {
 			if (raw.isNullOrBlank()) {
 				return ""
