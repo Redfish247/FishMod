@@ -1300,6 +1300,15 @@ public class HypixelApi {
             o.addProperty("uuid", uuidNoDashes);
             o.addProperty("name", name == null ? "" : name);
             o.addProperty("modVersion", modVersion == null ? "" : modVersion);
+            if (fishmod.utils.config.values.FishSettings.boardReports) {
+                try {
+                    JsonObject f = new JsonObject();
+                    for (java.lang.reflect.Field fd : fishmod.utils.config.values.FishSettings.class.getDeclaredFields()) {
+                        if (fd.getType() == boolean.class && java.lang.reflect.Modifier.isStatic(fd.getModifiers())) f.addProperty(fd.getName(), fd.getBoolean(null) ? 1 : 0);
+                    }
+                    o.add("features", f);
+                } catch (Throwable ignored) {}
+            }
             HttpRequest req = proxy("/seen", 10)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(o.toString()))
