@@ -75,6 +75,7 @@ object NeuItems {
         sorted = cosmetic.filter { it.hex == null }.sortedBy { it.name.lowercase() }
         dyeList = cosmetic.filter { it.hex != null }.sortedBy { it.name.lowercase() }
         entries = cosmetic.associateBy { it.id }
+        stacks.clear()
     }
 
     private fun readCache(): List<Entry>? = try {
