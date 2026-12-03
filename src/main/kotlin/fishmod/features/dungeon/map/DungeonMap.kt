@@ -53,7 +53,7 @@ object DungeonMap {
     @JvmStatic
     fun init() {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { retryPending() }
-        registerPacket(ClientboundMapItemDataPacket::class.java) { packet ->
+        registerPacket(ClientboundMapItemDataPacket::class.java, gate = { anyFeatureEnabled() }) { packet ->
             if (packet is ClientboundMapItemDataPacket) {
                 val mc = Minecraft.getInstance()
                 mc.execute {
