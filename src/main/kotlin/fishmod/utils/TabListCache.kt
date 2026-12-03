@@ -56,16 +56,17 @@ object TabListCache {
     }
 
     private fun scan(mc: Minecraft) {
-        val online = mc.connection!!.onlinePlayers.sortedWith(
+        val raw = mc.connection!!.onlinePlayers
+        var identity = raw.size
+        for (info in raw) {
+            identity += (System.identityHashCode(info) * 31 + System.identityHashCode(info.tabListDisplayName)) * 31 +
+                info.tabListOrder * 17 + (info.team?.name?.hashCode() ?: 0)
+        }
+        if (identity == lastIdentity && entries.size == raw.size) return
+        lastIdentity = identity
+        val online = raw.sortedWith(
             compareBy<PlayerInfo> { -it.tabListOrder }.thenBy { it.team?.name ?: "" }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.profile.name })
-        var identity = online.size
-        for (info in online) {
-            identity = identity * 31 + System.identityHashCode(info)
-            identity = identity * 31 + System.identityHashCode(info.tabListDisplayName)
-        }
-        if (identity == lastIdentity && entries.size == online.size) return
-        lastIdentity = identity
         var sig = online.size
         val built = ArrayList<Entry>(online.size)
         for (info in online) {
