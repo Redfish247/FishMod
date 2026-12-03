@@ -221,7 +221,7 @@ class HomeSkillSlayerBars {
 			if (quest != null && quest.present()) {
 				lines.add(PvTooltip.Line.blank())
 				lines.add(PvTooltip.Line.title("Active Quest", accent))
-				lines.add(PvTooltip.Line.row("Tier", PvDraw.COLOR_MUTED, roman(quest.tier), PvDraw.COLOR_TEXT))
+				lines.add(PvTooltip.Line.row("Tier", PvDraw.COLOR_MUTED, fishmod.pv.data.FarmingToolFortune.roman(quest.tier), PvDraw.COLOR_TEXT))
 				lines.add(PvTooltip.Line.row(
 					"Boss", PvDraw.COLOR_MUTED, if (quest.spawned) "Spawned" else "Not spawned", PvDraw.COLOR_TEXT
 				))
@@ -254,20 +254,6 @@ class HomeSkillSlayerBars {
 			}
 			val rgb = LegacyChatFormatting.rgb(fmt)
 			return if (rgb == null) PvDraw.COLOR_ACCENT else 0xFF000000.toInt() or rgb
-		}
-
-		fun roman(value: Int): String = when (value) {
-			1 -> "I"
-			2 -> "II"
-			3 -> "III"
-			4 -> "IV"
-			5 -> "V"
-			6 -> "VI"
-			7 -> "VII"
-			8 -> "VIII"
-			9 -> "IX"
-			10 -> "X"
-			else -> value.toString()
 		}
 	}
 }

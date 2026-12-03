@@ -171,7 +171,7 @@ data class DungeonChestHistory(val runs: List<Run>) {
 				val level = id.substring(us + 1).toInt()
 				bookLoreName(bookDef(id, neu), level)?.let { return it }
 				val core = enchantCore(id.substring(0, us))
-				val name = InventoryDecoder.prettyWords(core) + " " + roman(level)
+				val name = InventoryDecoder.prettyWords(core) + " " + FarmingToolFortune.roman(level)
 				return if (core in NAMED_ULTIMATES) "Ultimate $name" else name
 			}
 			return InventoryDecoder.prettyWords(id)
@@ -201,7 +201,7 @@ data class DungeonChestHistory(val runs: List<Run>) {
 			if (def == null || !def.has("lore") || !def.get("lore").isJsonArray) {
 				return null
 			}
-			val suffix = " " + roman(level)
+			val suffix = " " + FarmingToolFortune.roman(level)
 			for (line in def.getAsJsonArray("lore")) {
 				val text = TextStrip.plain(str(line)).trim()
 				if (text.endsWith(suffix)) {
@@ -328,20 +328,6 @@ data class DungeonChestHistory(val runs: List<Run>) {
 
 		@JvmStatic
 		fun isKuudra(floor: String?): Boolean = floor != null && floor.startsWith("Kuudra")
-
-		private fun roman(n: Int): String = when (n) {
-			1 -> "I"
-			2 -> "II"
-			3 -> "III"
-			4 -> "IV"
-			5 -> "V"
-			6 -> "VI"
-			7 -> "VII"
-			8 -> "VIII"
-			9 -> "IX"
-			10 -> "X"
-			else -> n.toString()
-		}
 
 		private fun str(el: JsonElement?): String {
 			if (el == null || !el.isJsonPrimitive) {
