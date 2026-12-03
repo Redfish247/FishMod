@@ -1744,6 +1744,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(SubcategoryHeader("Extra lines on SkyBlock item tooltips"))
             f.sub.add(ToggleSetting("Prices", "Value = base + modifiers (enchants, HPB, recomb, gems, reforge…)", "itemTooltipPrices"))
             f.sub.add(ToggleSetting("NPC Sell Price", "", "itemTooltipNpcSell"))
+            f.sub.add(ToggleSetting("Raw Craft Cost", "", "itemTooltipRawCraft"))
             f.sub.add(ToggleSetting("Dungeon Quality", "Stat-boost % + floor", "itemQualityTooltip"))
             f.sub.add(ToggleSetting("Exotic Armor", "Tags crystal/fairy/exotic dyed armor + hex", "exoticTooltip"))
             f.sub.add(ToggleSetting("Seymour Quality", "Seymour pieces: closest dye/armor colour, ΔE and tier", "seymourTooltip"))
