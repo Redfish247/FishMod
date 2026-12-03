@@ -380,11 +380,11 @@ class HomePage(private var snapshot: ProfileSnapshot?) {
 				this.uiScale, this.uiOffsetX, this.uiOffsetY, zones
 			)
 			if (leftMask > 0.01F) {
-				PvDraw.fill(g, leftX, y, layout.leftW, contentH, withAlpha(HomeSbXpOverlay.SB_XP_MASK, leftMask))
+				PvDraw.fill(g, leftX, y, layout.leftW, contentH, PvDraw.withAlpha(HomeSbXpOverlay.SB_XP_MASK, leftMask))
 			}
 			snapshot?.let { bars.draw(g, font, barsX, y, layout.barsW, contentH, layout.rowH, it, zones) }
 			if (barsMask > 0.01F) {
-				PvDraw.fill(g, barsX, y, layout.barsW, contentH, withAlpha(HomeSbXpOverlay.SB_XP_MASK, barsMask))
+				PvDraw.fill(g, barsX, y, layout.barsW, contentH, PvDraw.withAlpha(HomeSbXpOverlay.SB_XP_MASK, barsMask))
 			}
 		}
 
@@ -541,11 +541,6 @@ class HomePage(private var snapshot: ProfileSnapshot?) {
 		fun emptyArmor(): Array<ItemStack> = arrayOf(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)
 
 		fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
-
-		fun withAlpha(argb: Int, alpha: Float): Int {
-			val a = Math.round(((argb ushr 24) and 0xFF) * alpha).coerceIn(0, 255)
-			return (a shl 24) or (argb and 0x00FFFFFF)
-		}
 
 		fun leftShiftDown(): Boolean {
 			val mc = Minecraft.getInstance() ?: return false

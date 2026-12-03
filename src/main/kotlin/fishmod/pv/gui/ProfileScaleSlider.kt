@@ -34,9 +34,9 @@ class ProfileScaleSlider {
 		val blend = if (elapsed <= 0L) 1.0f else minOf(1.0f, elapsed / FADE_NANOS.toFloat())
 		opacity += (target - opacity) * blend
 
-		val track = withAlpha(0xFF363646.toInt(), opacity)
-		val fill = withAlpha(fishmod.features.ScreenTheme.ACCENT or 0xFF000000.toInt(), opacity)
-		val knob = withAlpha(0xFFE8E8F0.toInt(), opacity)
+		val track = PvDraw.withAlpha(0xFF363646.toInt(), opacity)
+		val fill = PvDraw.withAlpha(fishmod.features.ScreenTheme.ACCENT or 0xFF000000.toInt(), opacity)
+		val knob = PvDraw.withAlpha(0xFFE8E8F0.toInt(), opacity)
 		val centerY = y + HEIGHT / 2
 		PvDraw.fill(graphics, x, centerY - 1, WIDTH, 3, track)
 		val knobCenter = x + Math.round((WIDTH - 1) * progress())
@@ -44,7 +44,7 @@ class ProfileScaleSlider {
 		PvDraw.fill(graphics, knobCenter - 2, y - 1, 5, HEIGHT + 2, knob)
 		if (hovered || dragging) {
 			val label = PvConfig.profileViewerScalePercent().toString() + "%  RMB reset"
-			PvDraw.textRight(graphics, font, label, x + WIDTH, y - font.lineHeight - 3, withAlpha(PvDraw.COLOR_TEXT, opacity))
+			PvDraw.textRight(graphics, font, label, x + WIDTH, y - font.lineHeight - 3, PvDraw.withAlpha(PvDraw.COLOR_TEXT, opacity))
 		}
 	}
 
@@ -123,12 +123,6 @@ class ProfileScaleSlider {
 		fun percentAt(mouseX: Double, trackX: Int): Int {
 			val raw = ((mouseX - trackX) / WIDTH).toFloat()
 			return 75 + Math.round(maxOf(0.0f, minOf(1.0f, raw)) * 15.0f) * 5
-		}
-
-		private fun withAlpha(argb: Int, opacity: Float): Int {
-			val sourceAlpha = (argb ushr 24) and 0xFF
-			val alpha = maxOf(0, minOf(255, Math.round(sourceAlpha * opacity)))
-			return (alpha shl 24) or (argb and 0x00FFFFFF)
 		}
 	}
 }

@@ -457,6 +457,12 @@ object PvDraw {
 		val remainder = value % modulus
 		return if (remainder < 0.0f) remainder + modulus else remainder
 	}
+	fun withAlpha(argb: Int, opacity: Float): Int {
+		val sourceAlpha = (argb ushr 24) and 0xFF
+		val alpha = maxOf(0, minOf(255, Math.round(sourceAlpha * opacity)))
+		return (alpha shl 24) or (argb and 0x00FFFFFF)
+	}
+
 
 	private fun lerpArgb(from: Int, to: Int, amount: Float): Int {
 		val t = maxOf(0f, minOf(1f, amount))
