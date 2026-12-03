@@ -15,6 +15,7 @@ object BossBarFeature {
     private var lastName: Component? = null
     private var lastPercent = Float.NaN
     private var lastOut: Component? = null
+    private var missName: Component? = null
 
     @JvmStatic
     fun appendHealth(instance: LerpingBossEvent, name: Component): Component {
@@ -22,7 +23,8 @@ object BossBarFeature {
         val accessor = instance as? LerpingBossEventAccessor ?: run { FishDiag.fail("BossBarFeature.1", "LerpingBossEventAccessor mixin not applied"); return name }
         val percent = accessor.targetPercent
         if (name === lastName && percent == lastPercent) lastOut?.let { return it }
-        val maxHealth = getMaxHealth(name) ?: return name
+        if (name === missName) return name
+        val maxHealth = getMaxHealth(name) ?: run { missName = name; return name }
         val currentHealth = (percent * maxHealth).roundToInt().toFloat()
 
         val out = name.copy().append(
