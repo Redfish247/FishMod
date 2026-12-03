@@ -41,6 +41,7 @@ object PartyFinderPanel {
 
     @JvmStatic
     fun init() {
+        fishmod.utils.events.FishEvents.worldChange.register { cacheScreen = null; parties = emptyList(); false }
         registerPreview()
         fishmod.features.FishHudEditor.register(
             "Party Finder List",
