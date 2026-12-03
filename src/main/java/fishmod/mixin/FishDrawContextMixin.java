@@ -81,7 +81,7 @@ public class FishDrawContextMixin {
             float fx = xo + scale * (bx - xo + ox), fy = yo + scale * (by - yo + oy);
             float cx = Math.max(0f, Math.min(fx, Math.max(0f, sww - bw)));
             float cy = Math.max(0f, Math.min(fy, Math.max(0f, shh - bh)));
-            if (cx != fx || cy != fy) {
+            if ((cx != fx || cy != fy) && ox == 0f && oy == 0f) {
                 fishmod.utils.debug.FishDebug.LOGGER.debug("[Tooltip] clamped off-screen tooltip fx={} fy={} -> {} {} offset={},{} scale={} gui={}x{}", fx, fy, cx, cy, ox, oy, scale, sww, shh);
                 ox += (cx - fx) / scale;
                 oy += (cy - fy) / scale;
