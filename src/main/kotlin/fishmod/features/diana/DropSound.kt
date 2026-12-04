@@ -7,6 +7,14 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale
 import javax.sound.sampled.AudioSystem
+import javax.sound.sampled.AudioFormat
+import javax.sound.sampled.AudioInputStream
+import java.io.ByteArrayInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import org.lwjgl.stb.STBVorbis
+import org.lwjgl.system.MemoryStack
+import org.lwjgl.system.libc.LibCStdlib
 import javax.sound.sampled.FloatControl
 
 object DropSound {
@@ -19,11 +27,30 @@ object DropSound {
     private fun wavs(): List<String> = try {
         Files.createDirectories(folder)
         Files.list(folder).use { s ->
-            s.map { it.fileName.toString() }.filter { it.lowercase(Locale.ROOT).endsWith(".wav") }.sorted().toList()
+            s.map { it.fileName.toString() }.filter { isAudio(it) }.sorted().toList()
         }
     } catch (e: Exception) {
         FishDiag.fail("DropSound.1", "drop sound folder list failed at $folder", e)
         emptyList()
+    }
+
+    private fun isAudio(n: String): Boolean = n.lowercase(Locale.ROOT).let { it.endsWith(".wav") || it.endsWith(".ogg") }
+
+    private fun stream(file: Path): AudioInputStream {
+        if (!file.toString().lowercase(Locale.ROOT).endsWith(".ogg")) return AudioSystem.getAudioInputStream(file.toFile())
+        MemoryStack.stackPush().use { st ->
+            val ch = st.mallocInt(1)
+            val rate = st.mallocInt(1)
+            val pcm = STBVorbis.stb_vorbis_decode_filename(file.toString(), ch, rate) ?: throw IllegalStateException("bad ogg")
+            try {
+                val bytes = ByteArray(pcm.remaining() * 2)
+                ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(pcm)
+                val fmt = AudioFormat(rate[0].toFloat(), 16, ch[0], true, false)
+                return AudioInputStream(ByteArrayInputStream(bytes), fmt, (bytes.size / (2 * ch[0])).toLong())
+            } finally {
+                LibCStdlib.free(pcm)
+            }
+        }
     }
 
     fun names(): List<String> = listOf(NONE) + wavs()
@@ -48,13 +75,13 @@ object DropSound {
         var name = forDrop(key)
         if (name == DEFAULT) name = DianaSettings.dianaDropSound
         if (name == NONE || name.isBlank()) return
-        if (!name.lowercase(Locale.ROOT).endsWith(".wav")) return
+        if (!isAudio(name)) return
         val file = folder.resolve(name).normalize()
         if (!file.startsWith(folder) || !Files.isRegularFile(file)) return
         val vol = FishSettings.soundMasterVolume.coerceIn(0, 100) / 100f * DianaSettings.dianaDropSoundVolume.coerceIn(0, 100) / 100f
         Thread({
             try {
-                AudioSystem.getAudioInputStream(file.toFile()).use { ais ->
+                stream(file).use { ais ->
                     val clip = AudioSystem.getClip()
                     try { clip.open(ais) } catch (e: Exception) { clip.close(); throw e }
                     if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
