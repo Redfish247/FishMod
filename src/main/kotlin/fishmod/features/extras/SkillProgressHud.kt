@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier
 import fishmod.features.extras.ExtrasSettings as S
 
 object SkillProgressHud {
-    private val POPUP = Regex("\\+([\\d,.]+) ([A-Za-z ]+?) \\(([\\d,.]+[kMB]?)/([\\d,.]+[kMB]?)\\)")
+    private val POPUP = Regex("\\+([\\d,.]+) ([A-Za-z ]+?) \\((?:([\\d,.]+[kMB]?)/([\\d,.]+[kMB]?)|([\\d.]+)%)\\)")
     private const val WINDOW_MS = 5 * 60_000L
 
     private var skill = ""
