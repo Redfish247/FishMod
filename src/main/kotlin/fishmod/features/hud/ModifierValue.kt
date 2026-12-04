@@ -25,6 +25,7 @@ object ModifierValue {
                     else -> enchPrice(name, lvl)
                 }
                 v += priced * NwConstants.ENCHANTMENTS
+                fishmod.utils.debug.FishTrace.log("net") { "ench $k=$lvl -> ${priced.toLong()}" }
             }
         }
 
@@ -61,6 +62,7 @@ object ModifierValue {
             }
         }
 
+        fishmod.utils.debug.FishTrace.log("net") { "keys ${tag.keySet()} runes=${tag.get("runes")} gems=${tag.get("gems")}" }
         tag.getCompound("runes").ifPresent { runes ->
             runes.keySet().firstOrNull()?.let { type ->
                 v += CroesusPrices.cachedPrice("RUNE_${type.uppercase()}_${runes.getIntOr(type, 1)}") * NwConstants.RUNES
