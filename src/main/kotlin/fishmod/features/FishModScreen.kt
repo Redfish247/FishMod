@@ -21,6 +21,7 @@ import fishmod.utils.Easing
 import fishmod.utils.config.ConfigRoot
 import fishmod.utils.config.FishConfig
 import fishmod.utils.config.UserColorStore
+import fishmod.utils.config.values.MiscSettings
 import fishmod.utils.config.values.InvButtonSettings
 import fishmod.utils.config.values.DungeonSettings
 import fishmod.cosmetic.NickState
@@ -1827,6 +1828,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Hide Fire Overlay", "The first-person fire overlay", VisualSettings::class.java, "roHideFireOverlay"))
             f.sub.add(ToggleSetting("Hide Inventory Labels", "The \"Crafting\" text in your inventory", VisualSettings::class.java, "roHideInventoryLabels"))
             f.sub.add(ToggleSetting("Hide Offhand Slot", "Removes the offhand slot from your inventory", VisualSettings::class.java, "roHideOffhandSlot"))
+            f.sub.add(ToggleSetting("Hide Recipe Book", "Removes the recipe book button from your inventory", MiscSettings::class.java, "hideRecipeBook"))
             f.sub.add(ToggleSetting("Hide Objective", "The \"Objective:\" boss bar (e.g. Rift races)", VisualSettings::class.java, "roHideObjective"))
             f.sub.add(ToggleSetting("Remove Damage Indicator", "Hide the floating damage numbers",
                 { VisualSettings.roRemoveDamageIndicator }, { v -> VisualSettings.roRemoveDamageIndicator = v; if (v) VisualSettings.roFormatDamageIndicator = false }))
