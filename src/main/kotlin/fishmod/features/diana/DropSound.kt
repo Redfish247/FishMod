@@ -2,7 +2,6 @@ package fishmod.features.diana
 
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.debug.FishDiag
-import fishmod.utils.sound.SoundManager
 import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Files
 import java.nio.file.Path
@@ -27,7 +26,7 @@ object DropSound {
         emptyList()
     }
 
-    fun names(): List<String> = listOf(NONE) + wavs() + SoundManager.presetNames
+    fun names(): List<String> = listOf(NONE) + wavs()
 
     fun namesWithDefault(): List<String> = listOf(DEFAULT) + names()
 
@@ -49,10 +48,7 @@ object DropSound {
         var name = forDrop(key)
         if (name == DEFAULT) name = DianaSettings.dianaDropSound
         if (name == NONE || name.isBlank()) return
-        if (!name.lowercase(Locale.ROOT).endsWith(".wav")) {
-            SoundManager.play(SoundManager.preset(name))
-            return
-        }
+        if (!name.lowercase(Locale.ROOT).endsWith(".wav")) return
         val file = folder.resolve(name).normalize()
         if (!file.startsWith(folder) || !Files.isRegularFile(file)) return
         val vol = FishSettings.soundMasterVolume.coerceIn(0, 100) / 100f
