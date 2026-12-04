@@ -87,7 +87,7 @@ object DianaTracker {
         Drop("FATEFUL_STINGER", "Fateful Stinger", "§d", "MANTICORE", "Manticores", ls = true, party = true, loud = true) { DianaSettings.dianaMsgStinger },
         Drop("CHIMERA", "Chimera", "§d", "MINOS_INQUISITOR", "Inquisitors", ls = true, party = true, loud = true) { DianaSettings.dianaMsgChimera },
         Drop("BRAIN_FOOD", "Brain Food", "§5", "SPHINX", "Sphinx", ls = true, party = true, loud = true) { DianaSettings.dianaMsgFood },
-        Drop("LOOTING_7", "Looting 7", "§d", "SPHINX", "Sphinx", party = true, loud = true),
+        Drop("LOOTING_7", "Looting 7", "§d", "SPHINX", "Sphinx", ls = true, party = true, loud = true),
         Drop("CROWN_OF_GREED", "Crown of Greed", "§6", "KING_MINOS", "King Minos", party = true, loud = true),
         Drop("MINOS_RELIC", "Minos Relic", "§5", "MINOS_CHAMPION", "Champions", party = true, loud = true),
         Drop("DAEDALUS_STICK", "Daedalus Stick", "§6", "MINOTAUR", "Minotaurs", party = true, loud = true),
