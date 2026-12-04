@@ -73,6 +73,7 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaStatsTracker: Boolean = true
     @ConfigValue @JvmField var dianaMfTracker: Boolean = false
     @ConfigValue @JvmField var dianaHideUnobtained: Boolean = true
+    @ConfigValue @JvmField var dianaLsOwnLine: Boolean = false
     @ConfigValue @JvmField var dianaAfkTimeout: Int = 30
     @ConfigValue @JvmField var dianaPriceMode: String = "Sell Offer"
     @ConfigValue @JvmField var dianaStatsMessage: Boolean = true

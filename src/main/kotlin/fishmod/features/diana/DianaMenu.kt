@@ -104,6 +104,7 @@ object DianaMenu {
         tracker.sub.add(ToggleSetting("Stats Tracker", "Mobs since Inquisitor, Inquisitors since Chimera, ...", S::class.java, "dianaStatsTracker"))
         tracker.sub.add(ToggleSetting("Magic Find Tracker", "Highest MF you've dropped each rare with", S::class.java, "dianaMfTracker"))
         tracker.sub.add(ToggleSetting("Hide Unobtained", "Hide lines still at 0", S::class.java, "dianaHideUnobtained"))
+        tracker.sub.add(ToggleSetting("Loot Share Own Line", "Show loot share drops on their own line under the main drop", S::class.java, "dianaLsOwnLine"))
         tracker.sub.add(SliderIntSetting("AFK Timeout (s)", "Pause playtime after this long idle and take the idle time back", S::class.java, "dianaAfkTimeout", 15, 900, 5))
         tracker.sub.add(DropdownSetting("Bazaar Price", "", arrayOf("Sell Offer", "Insta Sell", "NPC"), { S.dianaPriceMode }, { v -> S.dianaPriceMode = v }))
         tracker.sub.add(ToggleSetting("Stats Message", "\"Took 120 Mobs to get an Inquis!\"", S::class.java, "dianaStatsMessage"))
