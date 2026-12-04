@@ -127,6 +127,7 @@ object DianaMenu {
             dropSounds,
             { if (S.dianaDropSound in dropSounds) S.dianaDropSound else DropSound.NONE },
             { v -> S.dianaDropSound = v }))
+        ann.sub.add(ButtonSetting("Test Default Drop Sound", "Play the Default Drop Sound", "Test") { DropSound.play("") })
         ann.sub.add(ButtonSetting("Drop Messages", "Edit rare drop messages in a popup", "Edit") { DianaMessagesScreen.open() })
         col.features.add(ann)
 
@@ -137,6 +138,7 @@ object DianaMenu {
                 perDropOptions,
                 { DropSound.forDrop(d.key).let { if (it in perDropOptions) it else DropSound.DEFAULT } },
                 { v -> DropSound.setForDrop(d.key, v) }))
+            perDrop.sub.add(ButtonSetting("Test ${d.name}", "Play this drop's sound", "Test") { DropSound.play(d.key) })
         }
         col.features.add(perDrop)
 
