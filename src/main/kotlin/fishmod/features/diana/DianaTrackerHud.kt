@@ -18,7 +18,7 @@ object DianaTrackerHud {
 
     private val LOOT_ORDER = listOf(
         "SHIMMERING_WOOL" to "§cShimmering Wool", "MANTI_CORE" to "§cManti-core", "KING_MINOS_SHARD" to "§cKing Minos Shard",
-        "FATEFUL_STINGER" to "§dFateful Stinger", "CHIMERA" to "§dChimera", "BRAIN_FOOD" to "§5Brain Food",
+        "FATEFUL_STINGER" to "§dFateful Stinger", "CHIMERA" to "§dChimera", "BRAIN_FOOD" to "§5Brain Food", "LOOTING_7" to "§5Looting 7",
         "MINOS_RELIC" to "§5Minos Relic", "SPHINX_SHARD" to "§5Sphinx Shard", "BRAIDED_GRIFFIN_FEATHER" to "§5Braided Griffin Feather",
         "DAEDALUS_STICK" to "§6Daedalus Stick", "MINOTAUR_SHARD" to "§6Minotaur Shard", "GRIFFIN_FEATHER" to "§6Griffin Feather",
         "MYTHOS_FRAGMENT" to "§6Mythos Fragment", "WASHED_UP_SOUVENIR" to "§6Washed-up Souvenir", "CRETAN_URN" to "§2Cretan Urn",
