@@ -115,6 +115,7 @@ object ExtrasMenu {
         col.features.add(res)
         val skill = Feature("Skill Progress HUD", S::class.java, "skillHud")
         skill.sub.add(SliderIntSetting("Hide After (s)", "Hide when no skill XP for this long", S::class.java, "skillHudHideSeconds", 10, 600, 10))
+        skill.sub.add(ToggleSetting("Show ETA", "Time left until the next level", S::class.java, "skillHudEta"))
         skill.sub.add(ColorPickerSetting("Text Color", "", S::class.java, "skillHudColor"))
         col.features.add(skill)
         val bar = Feature("Skill Progress Bar", S::class.java, "skillBar")

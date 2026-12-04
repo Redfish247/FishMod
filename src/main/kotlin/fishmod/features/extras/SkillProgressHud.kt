@@ -29,7 +29,7 @@ object SkillProgressHud {
         FishHudEditor.register("Skill Progress", { S.skillHudX }, { S.skillHudX = it }, { S.skillHudY }, { S.skillHudY = it }, 140, 30,
             { S.skillHudScale }, { S.skillHudScale = it })
         fishmod.features.HudPreview.register("Skill Progress") {
-            fishmod.features.HudPreview.text(listOf("§eCombat §71.2k/5k §f(24.0%)", "§7XP/h: §f180k", "§7ETA: §f21m"), 10, color = S.skillHudColor)
+            fishmod.features.HudPreview.text(listOf("§eCombat §71.2k/5k §f(24.0%)", "§7XP/h: §f180k") + if (S.skillHudEta) listOf("§7ETA: §f21m") else emptyList(), 10, color = S.skillHudColor)
         }
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "skill_progress_hud"), "Skill Progress") { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("SkillProgressHud.2", "skill hud render failed", t) }
@@ -66,7 +66,7 @@ object SkillProgressHud {
             val span = (now - gains.first().first).coerceAtLeast(1000L)
             val perH = gains.sumOf { it.second } * 3_600_000.0 / span
             out += "§7XP/h: §f${DianaTracker.short(perH)}"
-            if (perH > 0 && mx > c) {
+            if (S.skillHudEta && perH > 0 && mx > c) {
                 val mins = ((mx - c) / perH * 60).toLong()
                 out += "§7ETA: §f" + if (mins >= 60) "${mins / 60}h ${mins % 60}m" else "${mins}m"
             }

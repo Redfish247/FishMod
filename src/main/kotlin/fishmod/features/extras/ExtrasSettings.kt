@@ -124,6 +124,7 @@ object ExtrasSettings {
     @ConfigValue @JvmField var skillHudScale: Double = 1.0
     @ConfigValue @JvmField var skillHudHideSeconds: Int = 60
     @ConfigValue @JvmField var skillHudColor: Int = 0xFFFFFFFF.toInt()
+    @ConfigValue @JvmField var skillHudEta: Boolean = true
     @ConfigValue @JvmField var skillOverflow: Boolean = true
     @ConfigValue @JvmField var skillBar: Boolean = false
     @ConfigValue @JvmField var skillBarX: Int = 10
