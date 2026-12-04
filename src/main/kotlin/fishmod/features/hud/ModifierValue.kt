@@ -57,6 +57,12 @@ object ModifierValue {
             }
         }
 
+        tag.getCompound("runes").ifPresent { runes ->
+            runes.keySet().firstOrNull()?.let { type ->
+                v += CroesusPrices.cachedPrice("RUNE_${type.uppercase()}_${runes.getIntOr(type, 1)}") * NwConstants.RUNES
+            }
+        }
+
         NwConstants.REFORGES[tag.getStringOr("modifier", "")]?.let { v += CroesusPrices.cachedPrice(it) }
 
         if (tag.getIntOr("art_of_war_count", 0) > 0) v += CroesusPrices.cachedPrice("THE_ART_OF_WAR") * NwConstants.ART_OF_WAR
