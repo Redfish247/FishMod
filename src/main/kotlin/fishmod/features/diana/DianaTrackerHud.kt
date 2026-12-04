@@ -261,7 +261,19 @@ object DianaTrackerHud {
         if (k !in PCT_DROPS || n <= 0) return ""
         val src = DianaTracker.drop(k).source ?: return ""
         val kills = t.mob(src + suffix)
-        return if (kills > 0) " §7(${"%.2f".format(n * 100.0 / kills)}%)" else ""
+        if (kills <= 0) return ""
+        val rate = n * 100.0 / kills
+        return " §7(${"%.2f".format(rate)}%)" + oddsDiff(k, src, rate, suffix)
+    }
+
+    private val NEU_ID = mapOf("CHIMERA" to "ULTIMATE_CHIMERA;1", "LOOTING_7" to "LOOTING;7")
+
+    private fun oddsDiff(k: String, mob: String, rate: Double, suffix: String): String {
+        if (suffix.isNotEmpty()) return ""
+        val mf = DianaTracker.lastMf(k).takeIf { it > 0 } ?: return ""
+        val base = fishmod.features.extras.DropCalc.baseChance(NEU_ID[k] ?: k, mob) ?: return ""
+        val diff = rate - fishmod.features.extras.DropCalc.withMf(base, mf.toDouble()) * 100
+        return if (diff >= 0) " §a+${"%.2f".format(diff)}%" else " §c${"%.2f".format(diff)}%"
     }
 
     private fun mobRows(src: Src): List<Row> {

@@ -55,6 +55,7 @@ object DianaTracker {
         var b2b: MutableSet<String> = HashSet()
         var lastAt: MutableMap<String, Long> = HashMap()
         var highestMf: MutableMap<String, Int> = HashMap()
+        var lastMf: MutableMap<String, Int> = HashMap()
     }
 
     private class Persisted {
@@ -336,6 +337,7 @@ object DianaTracker {
         val hadBefore = (data.total.items[sk]?.toLong() ?: 0L) > 0
         track(sk, 1)
         if (!ls && mf > 0 && mf > (data.stats.highestMf[d.key] ?: 0)) data.stats.highestMf[d.key] = mf
+        if (!ls && mf > 0) data.stats.lastMf[d.key] = mf
         if (d.source != null) {
             if (DianaSettings.dianaStatsMessage) FishMsg.send("§eTook §c$took §e${d.plural} to ${if (ls) "lootshare" else "get"} ${d.name}!")
             if (hadBefore) b2b(sk, took, (if (ls) "Lootshare " else "") + d.name)
@@ -457,6 +459,7 @@ object DianaTracker {
 
     fun sinceCount(k: String): Int = data.stats.since[k] ?: 0
     fun highestMf(k: String): Int = data.stats.highestMf[k] ?: 0
+    fun lastMf(k: String): Int = data.stats.lastMf[k] ?: 0
 
     fun electedYear(): Int {
         val s = System.currentTimeMillis() / 1000 - SB_EPOCH

@@ -101,6 +101,12 @@ object DropCalc {
         }
     }
 
+    fun baseChance(itemId: String, mob: String): Double? {
+        if (!NeuRepoCache.isFullyLoaded()) return null
+        val m = mob.replace('_', ' ')
+        return drops()[itemId]?.filter { it.mob.contains(m, true) }?.maxOfOrNull { it.chance }
+    }
+
     fun withMf(base: Double, mf: Double): Double = (base * (1 + mf / 100)).coerceAtMost(1.0)
     fun kills(p: Double): Double = if (p > 0) 1 / p else Double.POSITIVE_INFINITY
     fun parseChance(s: String?): Double? = s?.trim()?.removeSuffix("%")?.toDoubleOrNull()?.div(100)
