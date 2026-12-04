@@ -240,8 +240,9 @@ object DianaTrackerHud {
             val value = if (coins > 0) "§6${DianaTracker.short(coins)}" else ""
             val lsText = if (ls > 0) "§f+$ls LS" + pct(t, k, ls, "_LS") else ""
             if (DianaSettings.dianaLsOwnLine) {
-                items += ItemLine("loot:$k", value, "§7| $label §f$n" + pct(t, k, n, ""))
-                if (lsText.isNotEmpty()) items += ItemLine("loot:${k}_LS", "", "§7| $label $lsText")
+                val p = src.price(k)
+                items += ItemLine("loot:$k", if (p * n > 0) "§6${DianaTracker.short(p * n)}" else "", "§7| $label §f$n" + pct(t, k, n, ""))
+                if (lsText.isNotEmpty()) items += ItemLine("loot:${k}_LS", if (p * ls > 0) "§6${DianaTracker.short(p * ls)}" else "", "§7| $label $lsText")
             } else {
                 items += ItemLine("loot:$k", value, "§7| $label §f$n" + pct(t, k, n, "") + (if (lsText.isNotEmpty()) " $lsText" else ""))
             }
