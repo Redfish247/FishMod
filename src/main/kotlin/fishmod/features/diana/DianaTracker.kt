@@ -181,6 +181,8 @@ object DianaTracker {
             if (DianaSettings.dianaTracker && s.startsWith("[Sacks]")) onSacks(text)
             if (DianaSettings.dianaTracker) onChat(s) else hideOnly(s)
         }
+        fishmod.features.ProfitTrackerKit.registerEdit("dianatracker", "Diana", EditCat.DIANA, EditCat.entries.toTypedArray(),
+            { (DROPS.map { it.key } + data.total.items.keys + data.event.items.keys).filter { it !in NO_PRICE && !it.endsWith("_LS") }.map { "DIANA|" + displayName(it) } }) { _, n, v -> editItem(key(n), v) }
         RareMobs.deathListeners.add(::onRareMobDeath)
         RareMobs.sinceProvider = ::since
         DianaTrackerHud.init()
@@ -423,6 +425,15 @@ object DianaTracker {
     }
 
     private fun changed() { dirty = true; version++ }
+
+    enum class EditCat(override val color: String, override val short: String) : fishmod.features.ProfitTrackerKit.Cat { DIANA("§6", "Diana") }
+
+    private fun displayName(k: String) = DROP_BY_KEY[k]?.name ?: k.lowercase().split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+
+    private fun editItem(k: String, n: Long) {
+        for (t in listOf(data.event, data.session, data.total)) t.items[k] = ((t.items[k] ?: 0L) + n).coerceAtLeast(0L)
+        changed()
+    }
 
     @JvmStatic
     fun since(mob: String): Pair<Int, Double> {
