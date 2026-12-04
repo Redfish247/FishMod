@@ -19,8 +19,12 @@ object ModifierValue {
                 FishDiag.check(lvl in 0..20, "ModifierValue.4") { "enchant $name level out of range: $lvl" }
                 if (lvl <= 0) continue
                 if (NwConstants.IGNORED_ENCHANTMENTS[name] == lvl) continue
-                if (name in NwConstants.STACKING_ENCHANTMENTS) continue
-                v += enchPrice(name, lvl) * NwConstants.ENCHANTMENTS
+                val priced = when {
+                    name in NwConstants.STACKING_ENCHANTMENTS -> enchPrice(name, 1)
+                    name == "LOOTING" && lvl >= 6 -> enchPrice("LOOTING_NEW", lvl)
+                    else -> enchPrice(name, lvl)
+                }
+                v += priced * NwConstants.ENCHANTMENTS
             }
         }
 
