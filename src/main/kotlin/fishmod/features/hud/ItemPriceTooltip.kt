@@ -73,7 +73,7 @@ object ItemPriceTooltip {
                 FishDiag.check(!lowBin.isNaN(), "ItemPriceTooltip.5") { "currentLowBin NaN for $id" }
                 if (lowBin > 0.0) built.add(Component.literal("§eCurrent Low BIN: §6${abbr(lowBin)}"))
 
-                val raw = if (FishSettings.itemTooltipRawCraft && fishmod.features.extras.ResourceList.craft(id) != null) rawCost(id, HashSet()) else 0.0
+                val raw = if (FishSettings.itemTooltipRawCraft && fishmod.features.extras.ResourceList.craft(id) != null) rawCost(id, HashSet()) + ModifierValue.calc(stack) else 0.0
                 if (raw > 0.0) built.add(Component.literal("§eRaw Craft Cost: §6${abbr(raw)}"))
 
                 if (FishSettings.itemTooltipNpcSell) {
