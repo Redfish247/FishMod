@@ -37,7 +37,7 @@ loom {
         if (project.findProperty('jbr')) {
             vmArg("-XX:+AllowEnhancedClassRedefinition")
             vmArg("-Dmixin.hotSwap=true")
-            vmArg("-XX:TieredStopAtLevel=1")
+            if (!project.hasProperty('c2')) vmArg("-XX:TieredStopAtLevel=1")
             vmArg("-Dfishmod.dev=true")
         }
     }
