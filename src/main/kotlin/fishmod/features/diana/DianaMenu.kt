@@ -127,6 +127,7 @@ object DianaMenu {
             dropSounds,
             { if (S.dianaDropSound in dropSounds) S.dianaDropSound else DropSound.NONE },
             { v -> S.dianaDropSound = v }))
+        ann.sub.add(SliderIntSetting("Drop Sound Volume", "Volume of Diana drop sounds", S::class.java, "dianaDropSoundVolume", 0, 100))
         ann.sub.add(ButtonSetting("Test Default Drop Sound", "Play the Default Drop Sound", "Test") { DropSound.play("") })
         ann.sub.add(ButtonSetting("Drop Messages", "Edit rare drop messages in a popup", "Edit") { DianaMessagesScreen.open() })
         col.features.add(ann)

@@ -51,7 +51,7 @@ object DropSound {
         if (!name.lowercase(Locale.ROOT).endsWith(".wav")) return
         val file = folder.resolve(name).normalize()
         if (!file.startsWith(folder) || !Files.isRegularFile(file)) return
-        val vol = FishSettings.soundMasterVolume.coerceIn(0, 100) / 100f
+        val vol = FishSettings.soundMasterVolume.coerceIn(0, 100) / 100f * DianaSettings.dianaDropSoundVolume.coerceIn(0, 100) / 100f
         Thread({
             try {
                 AudioSystem.getAudioInputStream(file.toFile()).use { ais ->
