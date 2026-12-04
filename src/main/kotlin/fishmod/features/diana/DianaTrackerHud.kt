@@ -255,7 +255,7 @@ object DianaTrackerHud {
         return out
     }
 
-    private val PCT_DROPS = setOf("CHIMERA", "FATEFUL_STINGER", "SHIMMERING_WOOL", "MANTI_CORE", "MINOS_RELIC", "BRAIN_FOOD")
+    private val PCT_DROPS = setOf("CHIMERA", "FATEFUL_STINGER", "SHIMMERING_WOOL", "MANTI_CORE", "MINOS_RELIC", "BRAIN_FOOD", "LOOTING_7")
 
     private fun pct(t: DianaTracker.Tracker, k: String, n: Long, suffix: String): String {
         if (k !in PCT_DROPS || n <= 0) return ""
