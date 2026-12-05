@@ -106,7 +106,7 @@ object SpotifyLyricsHud {
             net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register { _, ctx, mx, my, _ -> drawControls(ctx, mx, my) }
             net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(screen).register { _, click ->
                 if (fishmod.compat.GLFW.btn(click) != 0 || ctlY < 0) return@register true
-                val i = CTL_CMDS.indices.firstOrNull { click.x() >= ctlX[it] && click.x() < ctlX[it] + CTL_W && click.y() >= ctlY && click.y() < ctlY + CTL_H } ?: return@register true
+                val i = CTL_CMDS.indices.firstOrNull { click.x() >= ctlX[it] && click.x() < ctlX[it] + ctlW && click.y() >= ctlY && click.y() < ctlY + CTL_H } ?: return@register true
                 sendCmd(CTL_CMDS[i])
                 false
             }
@@ -114,11 +114,13 @@ object SpotifyLyricsHud {
     }
 
     private val CTL_CMDS = arrayOf("prev", "toggle", "next")
-    private const val CTL_W = 20
     private const val CTL_H = 14
     private val ctlX = IntArray(3)
     private var ctlY = -1
     @Volatile private var hudBottom = -1
+    private var lastW = 0
+    @Volatile private var hudW = 0
+    private var ctlW = 0
 
     private fun sendCmd(c: String) = try {
         java.io.File(System.getenv("TEMP") ?: System.getProperty("java.io.tmpdir"), "fishmod_spotify_cmd.txt").writeText(c)
@@ -132,19 +134,35 @@ object SpotifyLyricsHud {
         val mc = Minecraft.getInstance()
         val time = if (m != null && m.song.isNotEmpty()) timeText(m, m.playing, System.nanoTime()) else ""
         val playing = m?.playing ?: !isIdle(title)
-        val gap = 4
-        var x = FishSettings.spotifyLyricsX
+        val x0 = FishSettings.spotifyLyricsX
         val y = hudBottom.takeIf { it >= 0 } ?: return
+        val timeW = if (time.isEmpty()) 0 else mc.font.width(time) + 8
+        val w = maxOf(hudW, 60 + timeW)
         ctlY = y
-        val labels = arrayOf("<<", if (playing) "||" else ">", ">>")
+        ctlW = (w - timeW) / 3
+        pill(ctx, x0, y, w, CTL_H, FishSettings.spotifyLyricsBgColor)
+        val col = FishSettings.spotifyLyricsTextColor
         for (i in 0 until 3) {
+            val x = x0 + i * ctlW
             ctlX[i] = x
-            val hover = mx >= x && mx < x + CTL_W && my >= y && my < y + CTL_H
-            ctx.fill(x, y, x + CTL_W, y + CTL_H, if (hover) 0xC0404040.toInt() else 0xA0000000.toInt())
-            ctx.text(mc.font, labels[i], x + (CTL_W - mc.font.width(labels[i])) / 2, y + 3, -1, true)
-            x += CTL_W + gap
+            val hover = mx >= x && mx < x + ctlW && my >= y && my < y + CTL_H
+            val c = if (hover) col else (col and 0xFFFFFF) or 0xB0000000.toInt()
+            val cx = x + ctlW / 2
+            val cy = y + CTL_H / 2
+            when (i) {
+                0 -> { ctx.fill(cx - 4, cy - 3, cx - 3, cy + 4, c); tri(ctx, cx + 3, cy, -1, c) }
+                1 -> if (playing) { ctx.fill(cx - 3, cy - 3, cx - 1, cy + 4, c); ctx.fill(cx + 1, cy - 3, cx + 3, cy + 4, c) } else tri(ctx, cx - 2, cy, 1, c)
+                else -> { tri(ctx, cx - 3, cy, 1, c); ctx.fill(cx + 3, cy - 3, cx + 4, cy + 4, c) }
+            }
         }
-        ctx.text(mc.font, time, x, y + 3, -1, true)
+        if (time.isNotEmpty()) ctx.text(mc.font, time, x0 + w - timeW + 2, y + 3, col, false)
+    }
+
+    private fun tri(ctx: GuiGraphicsExtractor, x: Int, cy: Int, dir: Int, c: Int) {
+        for (k in 0 until 4) {
+            val cx = x + k * dir
+            ctx.fill(minOf(cx, cx + dir), cy - 3 + k, maxOf(cx, cx + dir), cy + 4 - k, c)
+        }
     }
 
     @Volatile private var running = false
@@ -341,6 +359,7 @@ object SpotifyLyricsHud {
         val bgc = FishSettings.spotifyLyricsBgColor
         val conn = FishSettings.spotifyLyricsConnected
         val w = boxW(tm, lm, hasLyric)
+        lastW = w
         if (bg) {
             if (hasLyric && conn) pill(ctx, 0, 0, w, boxH(true), bgc)
             else {
@@ -377,6 +396,7 @@ object SpotifyLyricsHud {
         val col = FishSettings.spotifyLyricsTextColor
         val conn = FishSettings.spotifyLyricsConnected
         val w = cardW(mc, tm, am, lm, time, hasLyric)
+        lastW = w
         val top = cardTop()
         if (FishSettings.spotifyLyricsBackground) {
             val bgc = FishSettings.spotifyLyricsBgColor
@@ -470,7 +490,8 @@ object SpotifyLyricsHud {
         }
         else body(ctx, mc, titleMarq, lyricMarq, shown, lyric, playing)
         pose.popMatrix()
-        hudBottom = FishSettings.spotifyLyricsY + ((if (useCard || titleCard) cardH(lyric.isNotEmpty()) else boxH(lyric.isNotEmpty())) * sc).toInt() + 2
+        hudBottom = FishSettings.spotifyLyricsY + ((if (useCard || titleCard) cardH(lyric.isNotEmpty()) else boxH(lyric.isNotEmpty())) * sc).toInt() + 1
+        hudW = (lastW * sc).toInt()
     }
 
 }
