@@ -10,7 +10,7 @@ object DianaSoundMute {
         if (!Diana.inHub()) return false
         val path = event.location().path
         if (DianaSettings.dianaMuteSpadeSounds && Diana.holdingSpade && path == "block.note_block.harp") return true
-        if (DianaSettings.dianaMuteGaiaSounds && path == "entity.zombie.infect" && abs(pitch - 1.968f) < 0.02f) return true
+        if (DianaSettings.dianaMuteGaiaSounds && path == "block.anvil.land") return true
         if (DianaSettings.dianaMuteBurrowSounds) {
             if (path == "entity.zombie.infect" && abs(pitch - 1.968f) < 0.02f) return true
             if (path == "block.note_block.pling" &&
