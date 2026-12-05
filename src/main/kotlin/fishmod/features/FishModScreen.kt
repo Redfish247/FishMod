@@ -297,6 +297,12 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
         general.features.add(Feature("Borderless Fullscreen", "borderlessFullscreen"))
         run {
+            val f = Feature("Screenshots", "screenshotsEnabled")
+            f.sub.add(ToggleSetting("Screenshot Popup", "After F2, show a preview with Copy, Favourite, Delete and View (open chat to click)", "screenshotToast"))
+            f.sub.add(ButtonSetting("Screenshot Manager", "Browse, favourite and delete screenshots (also /screenshots)", { "Open" }, Runnable { Minecraft.getInstance().showScreen(fishmod.features.general.ScreenshotScreen()) }))
+            general.features.add(f)
+        }
+        run {
             val f = Feature("Zoom", "zoomEnabled")
             f.sub.add(KeybindSetting("Zoom Key (hold)", "", { fishmod.utils.FishKeys.zoom }))
             f.sub.add(SliderDoubleSetting("Zoom Amount", "How far the key zooms in (x times)", { FishSettings.zoomFactor }, { FishSettings.zoomFactor = it }, 1.5, 10.0))

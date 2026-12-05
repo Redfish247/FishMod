@@ -211,6 +211,8 @@ object FishSettings {
 
     @ConfigValue @JvmField var borderlessFullscreen: Boolean = false
 
+    @ConfigValue @JvmField var screenshotsEnabled: Boolean = true
+    @ConfigValue @JvmField var screenshotToast: Boolean = true
     @ConfigValue @JvmField var zoomEnabled: Boolean = false
     @ConfigValue @JvmField var zoomFactor: Double = 4.0
     @ConfigValue @JvmField var zoomScroll: Boolean = true

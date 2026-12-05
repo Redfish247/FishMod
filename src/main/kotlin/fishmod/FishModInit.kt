@@ -464,6 +464,7 @@ class FishModInit : ClientModInitializer {
         FishDiag.guard("FishModInit.26", "fishmod.features.general.CollectionsProgress.init() failed") { fishmod.features.general.CollectionsProgress.init() }
         FishDiag.guard("FishModInit.27", "fishmod.features.general.FireSaleInfo.init() failed") { fishmod.features.general.FireSaleInfo.init() }
         FishDiag.guard("FishModInit.28", "fishmod.features.general.CommandKeys.init() failed") { fishmod.features.general.CommandKeys.init() }
+        FishDiag.guard("FishModInit.28s", "fishmod.features.general.Screenshots.init() failed") { fishmod.features.general.Screenshots.init() }
         FishDiag.guard("FishModInit.28w", "fishmod.features.general.CommandWheel.init() failed") { fishmod.features.general.CommandWheel.init() }
         FishDiag.guard("FishModInit.29", "fishmod.features.inventory.WardrobeHotkeys.init() failed") { fishmod.features.inventory.WardrobeHotkeys.init() }
         FishDiag.guard("FishModInit.30", "ItemRarityHotbar.init() failed") { ItemRarityHotbar.init() }

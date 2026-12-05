@@ -23,6 +23,7 @@ public class ChatHudMixin {
             at = @At("HEAD"), cancellable = true)
     private void onAddMessage(Component message, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
         try {
+            if (fishmod.features.general.Screenshots.onChat(message)) { ci.cancel(); return; }
             String messageText = message.getString();
             String plain = fishmod.utils.TextStrip.plain(messageText);
             fishmod.features.general.Ragnarock.checkP5Taunt(messageText);
