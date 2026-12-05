@@ -7,6 +7,7 @@ import fishmod.features.HudPreview
 import com.google.gson.JsonParser
 import com.mojang.blaze3d.platform.NativeImage
 import fishmod.compat.hudHidden
+import fishmod.compat.curScreen
 import fishmod.utils.config.values.FishSettings
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -103,7 +104,7 @@ object SpotifyLyricsHud {
         Runtime.getRuntime().addShutdownHook(Thread { stop() })
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
             if (screen !is net.minecraft.client.gui.screens.inventory.InventoryScreen) return@register
-            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register { _, ctx, mx, my, _ -> drawControls(ctx, mx, my) }
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register { _, _, mx, my, _ -> ctlMx = mx; ctlMy = my }
             net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(screen).register { _, click ->
                 if (fishmod.compat.GLFW.btn(click) != 0 || ctlY < 0) return@register true
                 val i = CTL_CMDS.indices.firstOrNull { click.x() >= ctlX[it] && click.x() < ctlX[it] + ctlW && click.y() >= ctlY && click.y() < ctlY + CTL_H } ?: return@register true
@@ -117,6 +118,8 @@ object SpotifyLyricsHud {
     private const val CTL_H = 14
     private val ctlX = IntArray(3)
     private var ctlY = -1
+    private var ctlMx = 0
+    private var ctlMy = 0
     @Volatile private var hudBottom = -1
     private var lastW = 0
     @Volatile private var hudW = 0
@@ -450,6 +453,7 @@ object SpotifyLyricsHud {
 
     private fun draw(ctx: GuiGraphicsExtractor) {
         hudBottom = -1
+        ctlY = -1
         if (!FishSettings.spotifyLyricsEnabled) { if (running) stop(); return }
         if (proc == null) { start(); return }
         val mc = Minecraft.getInstance()
@@ -492,6 +496,7 @@ object SpotifyLyricsHud {
         pose.popMatrix()
         hudBottom = FishSettings.spotifyLyricsY + ((if (useCard || titleCard) cardH(lyric.isNotEmpty()) else boxH(lyric.isNotEmpty())) * sc).toInt() + 1
         hudW = (lastW * sc).toInt()
+        if (mc.curScreen is net.minecraft.client.gui.screens.inventory.InventoryScreen) drawControls(ctx, ctlMx, ctlMy)
     }
 
 }
