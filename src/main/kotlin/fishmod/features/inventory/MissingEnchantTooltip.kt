@@ -55,8 +55,8 @@ object MissingEnchantTooltip {
                     lines.add(Component.literal("§aNo missing enchants"))
                     return@ItemTooltipCallback
                 }
-                lines.add(Component.literal("§7Missing enchants:"))
-                missing.chunked(3).forEach { lines.add(Component.literal("§7" + it.joinToString(", "))) }
+                lines.add(Component.literal("§cMissing enchants:"))
+                missing.chunked(3).forEach { lines.add(Component.literal("§c  " +it.joinToString(", "))) }
             } catch (e: Exception) {
                 FishDiag.fail("MissingEnchantTooltip.1", "missing enchant tooltip failed", e)
             }
