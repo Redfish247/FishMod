@@ -174,6 +174,7 @@ object ExtrasMenu {
     }
 
     fun describe(name: String): String? = when (name) {
+        "Resources List" -> "HUD of items you plan to craft, with the raw materials still needed (counts inventory and sacks)"
         "Arrow HUD" -> "Selected arrow + quiver count, low/out warnings"
         "Quiver Warning" -> "Title + sound when the quiver runs low, without the Arrow HUD"
         "Calendar Real Times" -> "Real date + time next to every countdown in the /calendar menu"
