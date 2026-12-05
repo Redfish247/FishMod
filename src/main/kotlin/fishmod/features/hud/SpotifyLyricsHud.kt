@@ -121,7 +121,7 @@ object SpotifyLyricsHud {
     @Volatile private var hudBottom = -1
 
     private fun sendCmd(c: String) = try {
-        java.io.File(System.getProperty("java.io.tmpdir"), "fishmod_spotify_cmd.txt").writeText(c)
+        java.io.File(System.getenv("TEMP") ?: System.getProperty("java.io.tmpdir"), "fishmod_spotify_cmd.txt").writeText(c)
     } catch (_: Throwable) {}
 
     private fun drawControls(ctx: GuiGraphicsExtractor, mx: Int, my: Int) {

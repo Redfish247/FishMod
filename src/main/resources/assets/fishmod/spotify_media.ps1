@@ -61,10 +61,11 @@ while ($true) {
                     }
                 } catch {}
             } else {
-                $vk = switch -Regex ($c) { 'toggle' { 0xB3 } 'next' { 0xB0 } 'prev' { 0xB1 } default { 0 } }
-                if ($vk) {
-                    if (-not ('FishKey' -as [type])) { Add-Type -Name FishKey -Namespace '' -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, System.UIntPtr e);' }
-                    [FishKey]::keybd_event($vk, 0, 0, [UIntPtr]::Zero); [FishKey]::keybd_event($vk, 0, 2, [UIntPtr]::Zero)
+                $ac = switch -Regex ($c) { 'toggle' { 14 } 'next' { 11 } 'prev' { 12 } default { 0 } }
+                $h = (Get-Process Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).MainWindowHandle
+                if ($ac -and $h) {
+                    if (-not ('FishWin' -as [type])) { Add-Type -Name FishWin -Namespace '' -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr SendMessage(System.IntPtr h, uint m, System.IntPtr w, System.IntPtr l);' }
+                    $null = [FishWin]::SendMessage($h, 0x319, $h, [IntPtr]($ac -shl 16))
                 }
             }
             break
