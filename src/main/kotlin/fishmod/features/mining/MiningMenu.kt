@@ -173,6 +173,7 @@ object MiningMenu {
         "Corpse Announcer" -> "Party chat once per corpse you see in a mineshaft"
         "HOTM Upgrade Reminder" -> "Chat and title once when you can afford a HOTM perk upgrade (open the HOTM menu to refresh costs)"
         "Mineshaft Timer" -> "HUD with time spent in the current mineshaft"
+        "Scrap Tracker" -> "HUD counting Suspicious Scraps found in the current mineshaft"
         "Waypoint Routes" -> "Your own route of points, walked in order (works anywhere)"
         "Metal Detector Solver" -> "Mines of Divan: stand still with the detector to narrow down the treasure spot"
         "Ghost Counter" -> "The Mist HUD: ghost kills (needs Bestiary tab widget), kills/h, sorrows, bags of cash, MF drops"
