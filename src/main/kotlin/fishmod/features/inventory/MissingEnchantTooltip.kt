@@ -39,6 +39,7 @@ object MissingEnchantTooltip {
     fun init() {
         ItemTooltipCallback.EVENT.register(ItemTooltipCallback { stack, _, _, lines ->
             if (!S.missingEnchantTooltip) return@ItemTooltipCallback
+            if (lines.any { it.string.let { s -> s.startsWith("Missing enchants:") || s == "No missing enchants" || s.endsWith(" for missing enchants") } }) return@ItemTooltipCallback
             try {
                 val tag = stack.fishmodCustomDataTag() ?: return@ItemTooltipCallback
                 val groups = lines.asReversed().firstNotNullOfOrNull { line ->
