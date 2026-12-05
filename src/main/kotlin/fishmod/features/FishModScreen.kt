@@ -5201,6 +5201,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "Chat" -> "Smart Copy, Compact Chat, Infinite History, Search, Filter"
                 "Chat Emotes" -> "Type :shrug:, :tableflip:, <3, o/ and more in chat; they turn into emotes when sent"
                 "Borderless Fullscreen" -> "Fullscreen as a borderless window, so alt-tab is instant"
+                "Drop Sounds" -> "Pick a custom sound for each rare Diana drop"
                 "Screenshots" -> "Preview popup after F2 and a manager to browse, favourite and delete screenshots"
                 "Custom Cape" -> "Draw or pick your own cape; other FishMod users see it"
                 "Stonks Auction" -> "Price per Stonk next to each Minimum Bid in Richard's Stonks Auction"
