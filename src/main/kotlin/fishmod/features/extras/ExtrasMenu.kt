@@ -114,6 +114,7 @@ object ExtrasMenu {
         res.sub.add(ColorPickerSetting("Text Color", "", S::class.java, "resourceHudColor"))
         col.features.add(res)
         val skill = Feature("Skills QOL", null, null)
+        skill.sub.add(fishmod.features.FishHudEditor.editButton("Skill Progress", "Skill Progress Bar", "All Skills"))
         skill.sub.add(ToggleSetting("Skill Progress HUD", "Last skill XP popup: progress to next level, XP/h and ETA", S::class.java, "skillHud"))
         skill.sub.add(SliderIntSetting("Hide After (s)", "Hide when no skill XP for this long", S::class.java, "skillHudHideSeconds", 10, 600, 10))
         skill.sub.add(ToggleSetting("Show ETA", "Time left until the next level", S::class.java, "skillHudEta"))
@@ -187,7 +188,7 @@ object ExtrasMenu {
         "Command Tab Complete" -> "Tab suggests /warp names, lobby players for /p, /msg, /ah etc., bazaar items for /bz, item names for /ahs, and /viewrecipe ids"
         "Unfocused FPS Saver" -> "Caps FPS while Minecraft is not the focused window"
         "Custom Todos" -> "Todo list HUD; /fmtodo add <text>, /fmtodo done <n>, /fmtodo clear"
-        "Skills QOL" -> "Skill progress HUD, XP bar, all-skills HUD and overflow levels; move the HUDs in the HUD editor"
+        "Skills QOL" -> "Skill progress HUD, XP bar, all-skills HUD and overflow levels"
         "Item Pickup Log" -> "HUD of items gained or lost in your inventory over the last few seconds"
         "Command Tooltip in Chat" -> "Hovering clickable chat shows the command it runs or suggests"
         "Compact Bestiary" -> "Folds the multi-line BESTIARY level-up message into one line"
