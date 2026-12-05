@@ -90,10 +90,10 @@ object SkillOverflow {
             if (S.skillOverflow && !stack.isEmpty) FishDiag.guard("SkillOverflow.2", "skill tooltip threw") { tooltip(lines) }
         })
         FishHudEditor.register("Skill Progress Bar", { S.skillBarX }, { S.skillBarX = it }, { S.skillBarY }, { S.skillBarY = it }, BAR_W, BAR_H,
-            { S.skillBarScale }, { S.skillBarScale = it })
+            { S.skillBarScale }, { S.skillBarScale = it }, { true }, { S.skillBar })
         HudPreview.register("Skill Progress Bar") { HudExample(BAR_W, BAR_H) { ctx -> drawBar(ctx, barFrac() ?: 0.6) } }
         FishHudEditor.register("All Skills", { S.allSkillsHudX }, { S.allSkillsHudX = it }, { S.allSkillsHudY }, { S.allSkillsHudY = it }, 150, 90,
-            { S.allSkillsHudScale }, { S.allSkillsHudScale = it })
+            { S.allSkillsHudScale }, { S.allSkillsHudScale = it }, { true }, { S.allSkillsHud })
         HudPreview.register("All Skills") { HudPreview.text(allLines().ifEmpty { sampleAll() }) }
         FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "skill_overflow_huds"), "All Skills") { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("SkillOverflow.3", "skill overflow hud render failed", t) }

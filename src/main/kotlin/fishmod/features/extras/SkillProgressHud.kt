@@ -27,7 +27,7 @@ object SkillProgressHud {
             try { parse(msg.chatPlain) } catch (t: Throwable) { FishDiag.fail("SkillProgressHud.1", "skill popup parse failed", t) }
         }
         FishHudEditor.register("Skill Progress", { S.skillHudX }, { S.skillHudX = it }, { S.skillHudY }, { S.skillHudY = it }, 140, 30,
-            { S.skillHudScale }, { S.skillHudScale = it })
+            { S.skillHudScale }, { S.skillHudScale = it }, { true }, { S.skillHud })
         fishmod.features.HudPreview.register("Skill Progress") {
             fishmod.features.HudPreview.text(listOf("§eCombat §71.2k/5k §f(24.0%)", "§7XP/h: §f180k") + if (S.skillHudEta) listOf("§7ETA: §f21m") else emptyList(), 10, color = S.skillHudColor)
         }

@@ -113,17 +113,16 @@ object ExtrasMenu {
         res.sub.add(ColorPickerSetting("Title Color", "", S::class.java, "resourceHudTitleColor"))
         res.sub.add(ColorPickerSetting("Text Color", "", S::class.java, "resourceHudColor"))
         col.features.add(res)
-        val skill = Feature("Skill Progress HUD", S::class.java, "skillHud")
+        val skill = Feature("Skills QOL", null, null)
+        skill.sub.add(ToggleSetting("Skill Progress HUD", "Last skill XP popup: progress to next level, XP/h and ETA", S::class.java, "skillHud"))
         skill.sub.add(SliderIntSetting("Hide After (s)", "Hide when no skill XP for this long", S::class.java, "skillHudHideSeconds", 10, 600, 10))
         skill.sub.add(ToggleSetting("Show ETA", "Time left until the next level", S::class.java, "skillHudEta"))
         skill.sub.add(ColorPickerSetting("Text Color", "", S::class.java, "skillHudColor"))
+        skill.sub.add(ToggleSetting("Skill Progress Bar", "XP bar for the last skill", S::class.java, "skillBar"))
+        skill.sub.add(ColorPickerSetting("Bar Color", "", S::class.java, "skillBarColor"))
+        skill.sub.add(ToggleSetting("All Skills HUD", "Every skill's level and progress", S::class.java, "allSkillsHud"))
+        skill.sub.add(ToggleSetting("Skill Overflow", "Levels past the max in the skill HUDs, tooltip and level-up message", S::class.java, "skillOverflow"))
         col.features.add(skill)
-        val bar = Feature("Skill Progress Bar", S::class.java, "skillBar")
-        bar.sub.add(ColorPickerSetting("Bar Color", "", S::class.java, "skillBarColor"))
-        col.features.add(bar)
-        val all = Feature("All Skills HUD", S::class.java, "allSkillsHud")
-        col.features.add(all)
-        col.features.add(Feature("Skill Overflow", S::class.java, "skillOverflow"))
         val pick = Feature("Item Pickup Log", S::class.java, "pickupLog")
         pick.sub.add(SliderIntSetting("Show For (s)", "", S::class.java, "pickupLogSeconds", 1, 30, 1))
         pick.sub.add(ColorPickerSetting("Gain Color", "", S::class.java, "pickupLogGainColor"))
@@ -188,7 +187,7 @@ object ExtrasMenu {
         "Command Tab Complete" -> "Tab suggests /warp names, lobby players for /p, /msg, /ah etc., bazaar items for /bz, item names for /ahs, and /viewrecipe ids"
         "Unfocused FPS Saver" -> "Caps FPS while Minecraft is not the focused window"
         "Custom Todos" -> "Todo list HUD; /fmtodo add <text>, /fmtodo done <n>, /fmtodo clear"
-        "Skill Progress HUD" -> "Last skill XP popup: progress to next level, XP/h and ETA; move in the HUD editor"
+        "Skills QOL" -> "Skill progress HUD, XP bar, all-skills HUD and overflow levels; move the HUDs in the HUD editor"
         "Item Pickup Log" -> "HUD of items gained or lost in your inventory over the last few seconds"
         "Command Tooltip in Chat" -> "Hovering clickable chat shows the command it runs or suggests"
         "Compact Bestiary" -> "Folds the multi-line BESTIARY level-up message into one line"
@@ -200,7 +199,6 @@ object ExtrasMenu {
         "Vanquisher Party Share" -> "Sends your coords to party chat when a Vanquisher spawns nearby"
         "Fix Double Clicks" -> "SkyBlock menus: a double click counts as a normal click, not collect-all"
         "Middle Click GUI" -> "SkyBlock menus: every click on a menu item is sent as a middle click"
-        "Skill Overflow" -> "Levels past the max in the skill HUD, bar and all-skills HUD, the skill tooltip and the level-up message"
         "Item Level Overlay" -> "Book level, pet level, minion tier, cake year and dungeon stars in the slot corner"
         "Fairy Soul Waypoints" -> "Boxes uncollected fairy souls on this island"
         "Hoppity Hunt Summary" -> "Chat tally of eggs, new rabbits and duplicates this session"
