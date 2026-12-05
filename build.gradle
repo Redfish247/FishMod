@@ -37,7 +37,6 @@ loom {
         if (project.findProperty('jbr')) {
             vmArg("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=localhost:5005")
             vmArg("-XX:+AllowEnhancedClassRedefinition")
-            vmArg("-XX:ReservedCodeCacheSize=512m")
             vmArg("-Dmixin.hotSwap=true")
             if (!project.hasProperty('c2')) vmArg("-XX:TieredStopAtLevel=1")
             vmArg("-Dfishmod.dev=true")
