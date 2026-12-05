@@ -26,6 +26,7 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaMuteHypixelDug: Boolean = true
     @ConfigValue @JvmField var dianaMuteBurrowSounds: Boolean = false
     @ConfigValue @JvmField var dianaMuteSpadeSounds: Boolean = false
+    @ConfigValue @JvmField var dianaMuteGaiaSounds: Boolean = false
 
     @ConfigValue @JvmField var dianaWarpCastle: Boolean = true
     @ConfigValue @JvmField var dianaWarpWizard: Boolean = true

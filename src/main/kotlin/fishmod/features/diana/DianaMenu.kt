@@ -40,6 +40,7 @@ object DianaMenu {
         guess.sub.add(ToggleSetting("Mute Hypixel Dig Ding", "Mute the sound Hypixel plays when you dig a burrow", S::class.java, "dianaMuteHypixelDug"))
         guess.sub.add(ToggleSetting("Mute Burrow Sounds", "Mute the digging noise and burrow pings", S::class.java, "dianaMuteBurrowSounds"))
         guess.sub.add(ToggleSetting("Mute Spade Sounds", "Mute the note-block harp echo when you use your spade", S::class.java, "dianaMuteSpadeSounds"))
+        guess.sub.add(ToggleSetting("Mute Gaia Sounds", "Mute the high-pitched zombie noise Gaia Constructs make", S::class.java, "dianaMuteGaiaSounds"))
         guess.sub.add(ButtonSetting("Clear Waypoints", "Also /fm diana clear", "Clear") { DianaWaypoints.clearAll() })
         col.features.add(guess)
 
