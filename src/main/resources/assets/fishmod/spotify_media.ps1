@@ -12,6 +12,8 @@ try {
     $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
 } catch { $mgr = $null }
 $img = Join-Path $env:TEMP 'fishmod_spotify_art.png'
+$cmdFile = Join-Path $env:TEMP 'fishmod_spotify_cmd.txt'
+Remove-Item $cmdFile -ErrorAction SilentlyContinue
 $last = $null; $got = $false; $tries = 0; $ver = 0
 while ($true) {
     $o = ''
@@ -47,5 +49,20 @@ while ($true) {
         } else { $o = "T`t" + (WinTitle) }
     } catch { $o = "T`t" + (WinTitle) }
     [Console]::Out.WriteLine($o); [Console]::Out.Flush()
-    Start-Sleep -Milliseconds 1000
+    for ($i = 0; $i -lt 10; $i++) {
+        if (Test-Path $cmdFile) {
+            $c = (Get-Content $cmdFile -Raw -ErrorAction SilentlyContinue); Remove-Item $cmdFile -ErrorAction SilentlyContinue
+            if ($s) {
+                try {
+                    switch -Regex ($c) {
+                        'toggle' { $null = Await ($s.TryTogglePlayPauseAsync()) ([bool]) }
+                        'next' { $null = Await ($s.TrySkipNextAsync()) ([bool]) }
+                        'prev' { $null = Await ($s.TrySkipPreviousAsync()) ([bool]) }
+                    }
+                } catch {}
+            }
+            break
+        }
+        Start-Sleep -Milliseconds 100
+    }
 }

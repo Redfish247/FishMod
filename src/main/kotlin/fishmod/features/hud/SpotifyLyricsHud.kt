@@ -101,6 +101,48 @@ object SpotifyLyricsHud {
         HudPreview.register(NAME) { val s = previewSize(); HudExample(s[0], s[1]) { drawPreview(it) } }
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "spotify_lyrics_hud")) { ctx, _ -> draw(ctx) }
         Runtime.getRuntime().addShutdownHook(Thread { stop() })
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
+            if (screen !is net.minecraft.client.gui.screens.inventory.InventoryScreen) return@register
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register { _, ctx, mx, my, _ -> drawControls(ctx, mx, my) }
+            net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(screen).register { _, click ->
+                if (fishmod.compat.GLFW.btn(click) != 0 || ctlY < 0) return@register true
+                val i = CTL_CMDS.indices.firstOrNull { click.x() >= ctlX[it] && click.x() < ctlX[it] + CTL_W && click.y() >= ctlY && click.y() < ctlY + CTL_H } ?: return@register true
+                sendCmd(CTL_CMDS[i])
+                false
+            }
+        }
+    }
+
+    private val CTL_CMDS = arrayOf("prev", "toggle", "next")
+    private const val CTL_W = 20
+    private const val CTL_H = 14
+    private val ctlX = IntArray(3)
+    private var ctlY = -1
+
+    private fun sendCmd(c: String) = try {
+        java.io.File(System.getProperty("java.io.tmpdir"), "fishmod_spotify_cmd.txt").writeText(c)
+    } catch (_: Throwable) {}
+
+    private fun drawControls(ctx: GuiGraphicsExtractor, mx: Int, my: Int) {
+        ctlY = -1
+        val m = media
+        if (!FishSettings.spotifyLyricsEnabled || proc == null || m == null || m.song.isEmpty()) return
+        val mc = Minecraft.getInstance()
+        val time = timeText(m, m.playing, System.nanoTime())
+        val gap = 4
+        val total = CTL_W * 3 + gap * 3 + mc.font.width(time)
+        var x = (ctx.guiWidth() - total) / 2
+        val y = 4
+        ctlY = y
+        val labels = arrayOf("<<", if (m.playing) "||" else ">", ">>")
+        for (i in 0 until 3) {
+            ctlX[i] = x
+            val hover = mx >= x && mx < x + CTL_W && my >= y && my < y + CTL_H
+            ctx.fill(x, y, x + CTL_W, y + CTL_H, if (hover) 0xC0404040.toInt() else 0xA0000000.toInt())
+            ctx.text(mc.font, labels[i], x + (CTL_W - mc.font.width(labels[i])) / 2, y + 3, -1, true)
+            x += CTL_W + gap
+        }
+        ctx.text(mc.font, time, x, y + 3, -1, true)
     }
 
     @Volatile private var running = false
