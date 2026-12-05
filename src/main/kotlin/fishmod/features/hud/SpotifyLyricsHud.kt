@@ -118,6 +118,7 @@ object SpotifyLyricsHud {
     private const val CTL_H = 14
     private val ctlX = IntArray(3)
     private var ctlY = -1
+    @Volatile private var hudBottom = -1
 
     private fun sendCmd(c: String) = try {
         java.io.File(System.getProperty("java.io.tmpdir"), "fishmod_spotify_cmd.txt").writeText(c)
@@ -132,9 +133,8 @@ object SpotifyLyricsHud {
         val time = if (m != null && m.song.isNotEmpty()) timeText(m, m.playing, System.nanoTime()) else ""
         val playing = m?.playing ?: !isIdle(title)
         val gap = 4
-        val total = CTL_W * 3 + gap * 3 + mc.font.width(time)
-        var x = (ctx.guiWidth() - total) / 2
-        val y = 4
+        var x = FishSettings.spotifyLyricsX
+        val y = hudBottom.takeIf { it >= 0 } ?: return
         ctlY = y
         val labels = arrayOf("<<", if (playing) "||" else ">", ">>")
         for (i in 0 until 3) {
@@ -429,6 +429,7 @@ object SpotifyLyricsHud {
     }
 
     private fun draw(ctx: GuiGraphicsExtractor) {
+        hudBottom = -1
         if (!FishSettings.spotifyLyricsEnabled) { if (running) stop(); return }
         if (proc == null) { start(); return }
         val mc = Minecraft.getInstance()
@@ -469,6 +470,7 @@ object SpotifyLyricsHud {
         }
         else body(ctx, mc, titleMarq, lyricMarq, shown, lyric, playing)
         pose.popMatrix()
+        hudBottom = FishSettings.spotifyLyricsY + ((if (useCard || titleCard) cardH(lyric.isNotEmpty()) else boxH(lyric.isNotEmpty())) * sc).toInt() + 2
     }
 
 }
