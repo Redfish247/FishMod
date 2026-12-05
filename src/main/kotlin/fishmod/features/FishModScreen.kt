@@ -2631,8 +2631,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             for (f in c.features) {
                 val toggles = f.sub.filterIsInstance<ToggleSetting>()
                 if (toggles.size < 8 || f.pageId != null) continue
-                f.sub.add(0, ButtonSetting("All Toggles", "Turn every toggle in this feature on or off", "All On", Runnable { toggles.forEach { t -> try { t.setter(true) } catch (_: Throwable) {} } }))
-                f.sub.add(1, ButtonSetting("All Toggles Off", "", "All Off", Runnable { toggles.forEach { t -> try { t.setter(false) } catch (_: Throwable) {} } }))
+                f.sub.add(0, ButtonSetting("All Toggles", "Turn every toggle in this feature on or off", "Flip All", Runnable { val on = !toggles.all { t -> try { t.getter() } catch (_: Throwable) { false } }; toggles.forEach { t -> try { t.setter(on) } catch (_: Throwable) {} } }))
             }
         }
     }
