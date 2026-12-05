@@ -60,6 +60,12 @@ while ($true) {
                         'prev' { $null = Await ($s.TrySkipPreviousAsync()) ([bool]) }
                     }
                 } catch {}
+            } else {
+                $vk = switch -Regex ($c) { 'toggle' { 0xB3 } 'next' { 0xB0 } 'prev' { 0xB1 } default { 0 } }
+                if ($vk) {
+                    if (-not ('FishKey' -as [type])) { Add-Type -Name FishKey -Namespace '' -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, System.UIntPtr e);' }
+                    [FishKey]::keybd_event($vk, 0, 0, [UIntPtr]::Zero); [FishKey]::keybd_event($vk, 0, 2, [UIntPtr]::Zero)
+                }
             }
             break
         }

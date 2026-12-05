@@ -126,15 +126,17 @@ object SpotifyLyricsHud {
     private fun drawControls(ctx: GuiGraphicsExtractor, mx: Int, my: Int) {
         ctlY = -1
         val m = media
-        if (!FishSettings.spotifyLyricsEnabled || proc == null || m == null || m.song.isEmpty()) return
+        if (!FishSettings.spotifyLyricsEnabled || proc == null) return
+        if ((m == null || m.song.isEmpty()) && title.isEmpty()) return
         val mc = Minecraft.getInstance()
-        val time = timeText(m, m.playing, System.nanoTime())
+        val time = if (m != null && m.song.isNotEmpty()) timeText(m, m.playing, System.nanoTime()) else ""
+        val playing = m?.playing ?: !isIdle(title)
         val gap = 4
         val total = CTL_W * 3 + gap * 3 + mc.font.width(time)
         var x = (ctx.guiWidth() - total) / 2
         val y = 4
         ctlY = y
-        val labels = arrayOf("<<", if (m.playing) "||" else ">", ">>")
+        val labels = arrayOf("<<", if (playing) "||" else ">", ">>")
         for (i in 0 until 3) {
             ctlX[i] = x
             val hover = mx >= x && mx < x + CTL_W && my >= y && my < y + CTL_H
