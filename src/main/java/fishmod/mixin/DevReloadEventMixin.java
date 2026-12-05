@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(targets = "net.fabricmc.fabric.impl.base.event.ArrayBackedEvent", remap = false)
 public class DevReloadEventMixin {
-    @ModifyVariable(method = "register", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
+    @ModifyVariable(method = "register*", at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
     private Object fishmod$wrapListener(Object listener) {
         return DevReload.wrap(this, listener);
     }
