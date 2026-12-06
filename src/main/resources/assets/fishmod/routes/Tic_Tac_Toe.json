@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Tic Tac Toe",
+  "local": [
+   9,
+   69,
+   25
+  ],
+  "world": [
+   9,
+   69,
+   25
+  ]
+ }
+]

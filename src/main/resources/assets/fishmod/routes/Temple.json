@@ -1,0 +1,44 @@
+[
+ {
+  "type": "BAT",
+  "room": "Temple",
+  "local": [
+   2,
+   65,
+   25
+  ],
+  "world": [
+   2,
+   65,
+   25
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Temple",
+  "local": [
+   16,
+   54,
+   15
+  ],
+  "world": [
+   16,
+   54,
+   15
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Temple",
+  "local": [
+   20,
+   78,
+   28
+  ],
+  "world": [
+   20,
+   78,
+   28
+  ]
+ }
+]

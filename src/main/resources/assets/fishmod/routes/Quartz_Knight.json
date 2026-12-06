@@ -1,0 +1,100 @@
+[
+ {
+  "type": "BAT",
+  "room": "Quartz Knight",
+  "local": [
+   27,
+   61,
+   15
+  ],
+  "world": [
+   27,
+   61,
+   15
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Quartz Knight",
+  "local": [
+   6,
+   63,
+   27
+  ],
+  "world": [
+   6,
+   63,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Quartz Knight",
+  "local": [
+   18,
+   90,
+   24
+  ],
+  "world": [
+   18,
+   90,
+   24
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Quartz Knight",
+  "local": [
+   21,
+   89,
+   24
+  ],
+  "world": [
+   21,
+   89,
+   24
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Quartz Knight",
+  "local": [
+   66,
+   84,
+   5
+  ],
+  "world": [
+   66,
+   84,
+   5
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Quartz Knight",
+  "local": [
+   95,
+   79,
+   26
+  ],
+  "world": [
+   95,
+   79,
+   26
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Quartz Knight",
+  "local": [
+   111,
+   88,
+   2
+  ],
+  "world": [
+   111,
+   88,
+   2
+  ]
+ }
+]

@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Multi Colored",
+  "local": [
+   25,
+   70,
+   4
+  ],
+  "world": [
+   25,
+   70,
+   4
+  ]
+ }
+]

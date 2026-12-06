@@ -1,0 +1,86 @@
+[
+ {
+  "type": "BAT",
+  "room": "Atlas",
+  "local": [
+   5,
+   72,
+   57
+  ],
+  "world": [
+   5,
+   72,
+   57
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Atlas",
+  "local": [
+   31,
+   78,
+   52
+  ],
+  "world": [
+   31,
+   78,
+   52
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Atlas",
+  "local": [
+   11,
+   82,
+   31
+  ],
+  "world": [
+   11,
+   82,
+   31
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Atlas",
+  "local": [
+   38,
+   78,
+   4
+  ],
+  "world": [
+   38,
+   78,
+   4
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Atlas",
+  "local": [
+   36,
+   57,
+   15
+  ],
+  "world": [
+   36,
+   57,
+   15
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Atlas",
+  "local": [
+   55,
+   76,
+   28
+  ],
+  "world": [
+   55,
+   76,
+   28
+  ]
+ }
+]

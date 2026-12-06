@@ -1,0 +1,58 @@
+[
+ {
+  "type": "BAT",
+  "room": "Diagonal",
+  "local": [
+   32,
+   72,
+   5
+  ],
+  "world": [
+   32,
+   72,
+   5
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Diagonal",
+  "local": [
+   11,
+   60,
+   9
+  ],
+  "world": [
+   11,
+   60,
+   9
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Diagonal",
+  "local": [
+   69,
+   60,
+   29
+  ],
+  "world": [
+   69,
+   60,
+   29
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Diagonal",
+  "local": [
+   90,
+   77,
+   14
+  ],
+  "world": [
+   90,
+   77,
+   14
+  ]
+ }
+]

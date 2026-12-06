@@ -1,0 +1,72 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Purple Flags",
+  "local": [
+   32,
+   67,
+   7
+  ],
+  "world": [
+   32,
+   67,
+   7
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Purple Flags",
+  "local": [
+   27,
+   49,
+   28
+  ],
+  "world": [
+   27,
+   49,
+   28
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Purple Flags",
+  "local": [
+   39,
+   49,
+   29
+  ],
+  "world": [
+   39,
+   49,
+   29
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Purple Flags",
+  "local": [
+   59,
+   49,
+   24
+  ],
+  "world": [
+   59,
+   49,
+   24
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Purple Flags",
+  "local": [
+   6,
+   57,
+   28
+  ],
+  "world": [
+   6,
+   57,
+   28
+  ]
+ }
+]

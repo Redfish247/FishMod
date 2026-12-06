@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Locked Away",
+  "local": [
+   26,
+   75,
+   29
+  ],
+  "world": [
+   26,
+   75,
+   29
+  ]
+ }
+]

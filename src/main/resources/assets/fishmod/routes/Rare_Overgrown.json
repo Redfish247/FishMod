@@ -1,0 +1,44 @@
+[
+ {
+  "type": "BAT",
+  "room": "Rare Overgrown",
+  "local": [
+   6,
+   74,
+   7
+  ],
+  "world": [
+   6,
+   74,
+   7
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Rare Overgrown",
+  "local": [
+   5,
+   69,
+   7
+  ],
+  "world": [
+   5,
+   69,
+   7
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Rare Overgrown",
+  "local": [
+   19,
+   84,
+   28
+  ],
+  "world": [
+   19,
+   84,
+   28
+  ]
+ }
+]

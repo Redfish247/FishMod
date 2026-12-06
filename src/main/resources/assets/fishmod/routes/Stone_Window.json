@@ -1,0 +1,30 @@
+[
+ {
+  "type": "BAT",
+  "room": "Stone Window",
+  "local": [
+   4,
+   71,
+   16
+  ],
+  "world": [
+   4,
+   71,
+   16
+  ]
+ },
+ {
+  "type": "BAT",
+  "room": "Stone Window",
+  "local": [
+   23,
+   80,
+   7
+  ],
+  "world": [
+   23,
+   80,
+   7
+  ]
+ }
+]

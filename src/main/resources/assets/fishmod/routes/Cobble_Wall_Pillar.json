@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Cobble Wall Pillar",
+  "local": [
+   28,
+   60,
+   12
+  ],
+  "world": [
+   28,
+   60,
+   12
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Cobble Wall Pillar",
+  "local": [
+   12,
+   61,
+   17
+  ],
+  "world": [
+   12,
+   61,
+   17
+  ]
+ }
+]

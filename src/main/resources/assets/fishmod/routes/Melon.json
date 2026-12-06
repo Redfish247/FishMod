@@ -1,0 +1,100 @@
+[
+ {
+  "type": "BAT",
+  "room": "Melon",
+  "local": [
+   7,
+   76,
+   27
+  ],
+  "world": [
+   7,
+   76,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Melon",
+  "local": [
+   15,
+   69,
+   35
+  ],
+  "world": [
+   15,
+   69,
+   35
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Melon",
+  "local": [
+   33,
+   80,
+   53
+  ],
+  "world": [
+   33,
+   80,
+   53
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Melon",
+  "local": [
+   41,
+   85,
+   56
+  ],
+  "world": [
+   41,
+   85,
+   56
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Melon",
+  "local": [
+   59,
+   69,
+   58
+  ],
+  "world": [
+   59,
+   69,
+   58
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Melon",
+  "local": [
+   26,
+   79,
+   1
+  ],
+  "world": [
+   26,
+   79,
+   1
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Melon",
+  "local": [
+   5,
+   82,
+   4
+  ],
+  "world": [
+   5,
+   82,
+   4
+  ]
+ }
+]

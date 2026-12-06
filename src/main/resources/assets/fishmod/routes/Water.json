@@ -1,0 +1,30 @@
+[
+ {
+  "type": "BAT",
+  "room": "Water",
+  "local": [
+   12,
+   67,
+   5
+  ],
+  "world": [
+   12,
+   67,
+   5
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Water",
+  "local": [
+   2,
+   69,
+   5
+  ],
+  "world": [
+   2,
+   69,
+   5
+  ]
+ }
+]

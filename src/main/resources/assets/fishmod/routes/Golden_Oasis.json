@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Golden Oasis",
+  "local": [
+   12,
+   63,
+   23
+  ],
+  "world": [
+   12,
+   63,
+   23
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Golden Oasis",
+  "local": [
+   13,
+   63,
+   25
+  ],
+  "world": [
+   13,
+   63,
+   25
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Golden Oasis",
+  "local": [
+   12,
+   71,
+   8
+  ],
+  "world": [
+   12,
+   71,
+   8
+  ]
+ }
+]

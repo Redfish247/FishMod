@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Lava Pit",
+  "local": [
+   15,
+   63,
+   13
+  ],
+  "world": [
+   15,
+   63,
+   13
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Lava Pit",
+  "local": [
+   3,
+   88,
+   15
+  ],
+  "world": [
+   3,
+   88,
+   15
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Lava Pit",
+  "local": [
+   23,
+   92,
+   3
+  ],
+  "world": [
+   23,
+   92,
+   3
+  ]
+ }
+]

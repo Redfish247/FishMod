@@ -1,0 +1,72 @@
+[
+ {
+  "type": "BAT",
+  "room": "Chambers",
+  "local": [
+   33,
+   84,
+   57
+  ],
+  "world": [
+   33,
+   84,
+   57
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Chambers",
+  "local": [
+   4,
+   69,
+   57
+  ],
+  "world": [
+   4,
+   69,
+   57
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Chambers",
+  "local": [
+   7,
+   69,
+   40
+  ],
+  "world": [
+   7,
+   69,
+   40
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Chambers",
+  "local": [
+   15,
+   83,
+   2
+  ],
+  "world": [
+   15,
+   83,
+   2
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Chambers",
+  "local": [
+   53,
+   57,
+   47
+  ],
+  "world": [
+   53,
+   57,
+   47
+  ]
+ }
+]

@@ -1,0 +1,16 @@
+[
+ {
+  "type": "ITEM",
+  "room": "Blue Skulls",
+  "local": [
+   27,
+   77,
+   29
+  ],
+  "world": [
+   27,
+   77,
+   29
+  ]
+ }
+]

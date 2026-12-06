@@ -1,0 +1,72 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Pedestal",
+  "local": [
+   31,
+   70,
+   15
+  ],
+  "world": [
+   31,
+   70,
+   15
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pedestal",
+  "local": [
+   32,
+   60,
+   23
+  ],
+  "world": [
+   32,
+   60,
+   23
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Pedestal",
+  "local": [
+   50,
+   61,
+   18
+  ],
+  "world": [
+   50,
+   61,
+   18
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Pedestal",
+  "local": [
+   53,
+   61,
+   22
+  ],
+  "world": [
+   53,
+   61,
+   22
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pedestal",
+  "local": [
+   7,
+   94,
+   21
+  ],
+  "world": [
+   7,
+   94,
+   21
+  ]
+ }
+]

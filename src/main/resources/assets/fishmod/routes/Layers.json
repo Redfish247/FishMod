@@ -1,0 +1,114 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Layers",
+  "local": [
+   5,
+   69,
+   2
+  ],
+  "world": [
+   5,
+   69,
+   2
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Layers",
+  "local": [
+   13,
+   69,
+   26
+  ],
+  "world": [
+   13,
+   69,
+   26
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Layers",
+  "local": [
+   25,
+   70,
+   28
+  ],
+  "world": [
+   25,
+   70,
+   28
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Layers",
+  "local": [
+   47,
+   79,
+   34
+  ],
+  "world": [
+   47,
+   79,
+   34
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Layers",
+  "local": [
+   47,
+   69,
+   47
+  ],
+  "world": [
+   47,
+   69,
+   47
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Layers",
+  "local": [
+   54,
+   78,
+   56
+  ],
+  "world": [
+   54,
+   78,
+   56
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Layers",
+  "local": [
+   35,
+   59,
+   51
+  ],
+  "world": [
+   35,
+   59,
+   51
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Layers",
+  "local": [
+   7,
+   96,
+   56
+  ],
+  "world": [
+   7,
+   96,
+   56
+  ]
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Redstone Warrior",
+  "local": [
+   24,
+   58,
+   15
+  ],
+  "world": [
+   24,
+   58,
+   15
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Redstone Warrior",
+  "local": [
+   30,
+   83,
+   27
+  ],
+  "world": [
+   30,
+   83,
+   27
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Redstone Warrior",
+  "local": [
+   58,
+   78,
+   29
+  ],
+  "world": [
+   58,
+   78,
+   29
+  ]
+ }
+]

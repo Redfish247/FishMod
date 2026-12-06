@@ -1,0 +1,44 @@
+[
+ {
+  "type": "BAT",
+  "room": "Rail Track",
+  "local": [
+   5,
+   77,
+   23
+  ],
+  "world": [
+   5,
+   77,
+   23
+  ]
+ },
+ {
+  "type": "BAT",
+  "room": "Rail Track",
+  "local": [
+   20,
+   70,
+   9
+  ],
+  "world": [
+   20,
+   70,
+   9
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Rail Track",
+  "local": [
+   28,
+   63,
+   7
+  ],
+  "world": [
+   28,
+   63,
+   7
+  ]
+ }
+]

@@ -1,0 +1,16 @@
+[
+ {
+  "type": "SECRET",
+  "room": "Basement",
+  "local": [
+   5,
+   66,
+   25
+  ],
+  "world": [
+   5,
+   66,
+   25
+  ]
+ }
+]

@@ -1,0 +1,128 @@
+[
+ {
+  "type": "BAT",
+  "room": "Rails",
+  "local": [
+   55,
+   51,
+   10
+  ],
+  "world": [
+   55,
+   51,
+   10
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Rails",
+  "local": [
+   56,
+   66,
+   6
+  ],
+  "world": [
+   56,
+   66,
+   6
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Rails",
+  "local": [
+   30,
+   64,
+   29
+  ],
+  "world": [
+   30,
+   64,
+   29
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Rails",
+  "local": [
+   27,
+   70,
+   29
+  ],
+  "world": [
+   27,
+   70,
+   29
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Rails",
+  "local": [
+   25,
+   70,
+   28
+  ],
+  "world": [
+   25,
+   70,
+   28
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Rails",
+  "local": [
+   30,
+   72,
+   34
+  ],
+  "world": [
+   30,
+   72,
+   34
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Rails",
+  "local": [
+   6,
+   49,
+   10
+  ],
+  "world": [
+   6,
+   49,
+   10
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Rails",
+  "local": [
+   3,
+   49,
+   10
+  ],
+  "world": [
+   3,
+   49,
+   10
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Rails",
+  "local": [
+   8,
+   49,
+   60
+  ],
+  "world": [
+   8,
+   49,
+   60
+  ]
+ }
+]

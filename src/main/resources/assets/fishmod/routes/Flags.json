@@ -1,0 +1,100 @@
+[
+ {
+  "type": "BAT",
+  "room": "Flags",
+  "local": [
+   52,
+   75,
+   38
+  ],
+  "world": [
+   52,
+   75,
+   38
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Flags",
+  "local": [
+   59,
+   87,
+   41
+  ],
+  "world": [
+   59,
+   87,
+   41
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Flags",
+  "local": [
+   53,
+   69,
+   23
+  ],
+  "world": [
+   53,
+   69,
+   23
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Flags",
+  "local": [
+   37,
+   67,
+   58
+  ],
+  "world": [
+   37,
+   67,
+   58
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Flags",
+  "local": [
+   14,
+   108,
+   41
+  ],
+  "world": [
+   14,
+   108,
+   41
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Flags",
+  "local": [
+   14,
+   108,
+   27
+  ],
+  "world": [
+   14,
+   108,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Flags",
+  "local": [
+   11,
+   97,
+   7
+  ],
+  "world": [
+   11,
+   97,
+   7
+  ]
+ }
+]

@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Perch",
+  "local": [
+   15,
+   74,
+   1
+  ],
+  "world": [
+   15,
+   74,
+   1
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Perch",
+  "local": [
+   20,
+   76,
+   20
+  ],
+  "world": [
+   20,
+   76,
+   20
+  ]
+ }
+]

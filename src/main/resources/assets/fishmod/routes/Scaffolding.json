@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Scaffolding",
+  "local": [
+   5,
+   82,
+   28
+  ],
+  "world": [
+   5,
+   82,
+   28
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Scaffolding",
+  "local": [
+   18,
+   82,
+   8
+  ],
+  "world": [
+   18,
+   82,
+   8
+  ]
+ }
+]

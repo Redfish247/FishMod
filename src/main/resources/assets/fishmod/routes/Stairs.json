@@ -1,0 +1,58 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Stairs",
+  "local": [
+   44,
+   88,
+   28
+  ],
+  "world": [
+   44,
+   88,
+   28
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Stairs",
+  "local": [
+   37,
+   86,
+   36
+  ],
+  "world": [
+   37,
+   86,
+   36
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Stairs",
+  "local": [
+   31,
+   88,
+   22
+  ],
+  "world": [
+   31,
+   88,
+   22
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Stairs",
+  "local": [
+   8,
+   70,
+   9
+  ],
+  "world": [
+   8,
+   70,
+   9
+  ]
+ }
+]

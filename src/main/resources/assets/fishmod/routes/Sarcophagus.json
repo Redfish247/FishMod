@@ -1,0 +1,44 @@
+[
+ {
+  "type": "BAT",
+  "room": "Sarcophagus",
+  "local": [
+   20,
+   70,
+   25
+  ],
+  "world": [
+   20,
+   70,
+   25
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Sarcophagus",
+  "local": [
+   18,
+   68,
+   27
+  ],
+  "world": [
+   18,
+   68,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Sarcophagus",
+  "local": [
+   15,
+   69,
+   4
+  ],
+  "world": [
+   15,
+   69,
+   4
+  ]
+ }
+]

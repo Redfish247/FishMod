@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Rare Carpets",
+  "local": [
+   15,
+   85,
+   15
+  ],
+  "world": [
+   15,
+   85,
+   15
+  ]
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Pressure Plates",
+  "local": [
+   20,
+   70,
+   15
+  ],
+  "world": [
+   20,
+   70,
+   15
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pressure Plates",
+  "local": [
+   23,
+   59,
+   7
+  ],
+  "world": [
+   23,
+   59,
+   7
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Pressure Plates",
+  "local": [
+   4,
+   70,
+   23
+  ],
+  "world": [
+   4,
+   70,
+   23
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Pressure Plates",
+  "local": [
+   58,
+   69,
+   7
+  ],
+  "world": [
+   58,
+   69,
+   7
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pressure Plates",
+  "local": [
+   60,
+   94,
+   7
+  ],
+  "world": [
+   60,
+   94,
+   7
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pressure Plates",
+  "local": [
+   59,
+   94,
+   15
+  ],
+  "world": [
+   59,
+   94,
+   15
+  ]
+ }
+]

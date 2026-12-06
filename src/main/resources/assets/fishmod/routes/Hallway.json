@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Hallway",
+  "local": [
+   28,
+   69,
+   3
+  ],
+  "world": [
+   28,
+   69,
+   3
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Hallway",
+  "local": [
+   54,
+   69,
+   5
+  ],
+  "world": [
+   54,
+   69,
+   5
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Hallway",
+  "local": [
+   85,
+   85,
+   6
+  ],
+  "world": [
+   85,
+   85,
+   6
+  ]
+ }
+]

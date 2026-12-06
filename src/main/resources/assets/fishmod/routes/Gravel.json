@@ -1,0 +1,86 @@
+[
+ {
+  "type": "BAT",
+  "room": "Gravel",
+  "local": [
+   35,
+   91,
+   13
+  ],
+  "world": [
+   35,
+   91,
+   13
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Gravel",
+  "local": [
+   35,
+   69,
+   11
+  ],
+  "world": [
+   35,
+   69,
+   11
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Gravel",
+  "local": [
+   66,
+   87,
+   14
+  ],
+  "world": [
+   66,
+   87,
+   14
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Gravel",
+  "local": [
+   67,
+   87,
+   12
+  ],
+  "world": [
+   67,
+   87,
+   12
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Gravel",
+  "local": [
+   87,
+   69,
+   8
+  ],
+  "world": [
+   87,
+   69,
+   8
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Gravel",
+  "local": [
+   92,
+   69,
+   3
+  ],
+  "world": [
+   92,
+   69,
+   3
+  ]
+ }
+]

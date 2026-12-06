@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Higher Blaze",
+  "local": [
+   2,
+   118,
+   27
+  ],
+  "world": [
+   2,
+   118,
+   27
+  ]
+ }
+]

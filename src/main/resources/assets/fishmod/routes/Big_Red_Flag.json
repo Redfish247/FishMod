@@ -1,0 +1,30 @@
+[
+ {
+  "type": "ITEM",
+  "room": "Big Red Flag",
+  "local": [
+   26,
+   75,
+   25
+  ],
+  "world": [
+   26,
+   75,
+   25
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Big Red Flag",
+  "local": [
+   20,
+   75,
+   23
+  ],
+  "world": [
+   20,
+   75,
+   23
+  ]
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Catwalk",
+  "local": [
+   24,
+   63,
+   27
+  ],
+  "world": [
+   24,
+   63,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Catwalk",
+  "local": [
+   24,
+   50,
+   15
+  ],
+  "world": [
+   24,
+   50,
+   15
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Catwalk",
+  "local": [
+   80,
+   50,
+   8
+  ],
+  "world": [
+   80,
+   50,
+   8
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Catwalk",
+  "local": [
+   80,
+   50,
+   6
+  ],
+  "world": [
+   80,
+   50,
+   6
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Catwalk",
+  "local": [
+   89,
+   49,
+   18
+  ],
+  "world": [
+   89,
+   49,
+   18
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Catwalk",
+  "local": [
+   84,
+   63,
+   14
+  ],
+  "world": [
+   84,
+   63,
+   14
+  ]
+ }
+]

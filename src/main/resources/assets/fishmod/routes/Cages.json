@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Cages",
+  "local": [
+   7,
+   58,
+   11
+  ],
+  "world": [
+   7,
+   58,
+   11
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Cages",
+  "local": [
+   28,
+   98,
+   5
+  ],
+  "world": [
+   28,
+   98,
+   5
+  ]
+ }
+]

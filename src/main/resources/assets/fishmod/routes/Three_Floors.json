@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Three Floors",
+  "local": [
+   12,
+   89,
+   13
+  ],
+  "world": [
+   12,
+   89,
+   13
+  ]
+ }
+]

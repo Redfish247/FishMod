@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Slabs",
+  "local": [
+   22,
+   85,
+   3
+  ],
+  "world": [
+   22,
+   85,
+   3
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Slabs",
+  "local": [
+   23,
+   85,
+   3
+  ],
+  "world": [
+   23,
+   85,
+   3
+  ]
+ }
+]

@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Silver Sword",
+  "local": [
+   18,
+   69,
+   13
+  ],
+  "world": [
+   18,
+   69,
+   13
+  ]
+ }
+]

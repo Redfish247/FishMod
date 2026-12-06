@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Rare Pillars",
+  "local": [
+   24,
+   69,
+   19
+  ],
+  "world": [
+   24,
+   69,
+   19
+  ]
+ }
+]

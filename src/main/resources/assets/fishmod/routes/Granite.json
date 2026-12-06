@@ -1,0 +1,30 @@
+[
+ {
+  "type": "ITEM",
+  "room": "Granite",
+  "local": [
+   14,
+   61,
+   24
+  ],
+  "world": [
+   14,
+   61,
+   24
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Granite",
+  "local": [
+   13,
+   61,
+   29
+  ],
+  "world": [
+   13,
+   61,
+   29
+  ]
+ }
+]

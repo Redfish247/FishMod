@@ -1,0 +1,58 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Raccoon",
+  "local": [
+   6,
+   77,
+   24
+  ],
+  "world": [
+   6,
+   77,
+   24
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Raccoon",
+  "local": [
+   21,
+   69,
+   24
+  ],
+  "world": [
+   21,
+   69,
+   24
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Raccoon",
+  "local": [
+   27,
+   69,
+   24
+  ],
+  "world": [
+   27,
+   69,
+   24
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Raccoon",
+  "local": [
+   26,
+   84,
+   8
+  ],
+  "world": [
+   26,
+   84,
+   8
+  ]
+ }
+]

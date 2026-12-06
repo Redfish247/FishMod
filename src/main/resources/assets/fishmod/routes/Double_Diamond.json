@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Double Diamond",
+  "local": [
+   11,
+   82,
+   19
+  ],
+  "world": [
+   11,
+   82,
+   19
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Double Diamond",
+  "local": [
+   6,
+   69,
+   6
+  ],
+  "world": [
+   6,
+   69,
+   6
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Double Diamond",
+  "local": [
+   24,
+   65,
+   21
+  ],
+  "world": [
+   24,
+   65,
+   21
+  ]
+ }
+]

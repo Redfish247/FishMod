@@ -1,0 +1,58 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Redstone Key",
+  "local": [
+   28,
+   62,
+   23
+  ],
+  "world": [
+   28,
+   62,
+   23
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Redstone Key",
+  "local": [
+   19,
+   66,
+   7
+  ],
+  "world": [
+   19,
+   66,
+   7
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Redstone Key",
+  "local": [
+   26,
+   69,
+   5
+  ],
+  "world": [
+   26,
+   69,
+   5
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Redstone Key",
+  "local": [
+   10,
+   70,
+   26
+  ],
+  "world": [
+   10,
+   70,
+   26
+  ]
+ }
+]

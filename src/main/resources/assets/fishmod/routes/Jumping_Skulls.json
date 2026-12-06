@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Jumping Skulls",
+  "local": [
+   26,
+   62,
+   23
+  ],
+  "world": [
+   26,
+   62,
+   23
+  ]
+ }
+]

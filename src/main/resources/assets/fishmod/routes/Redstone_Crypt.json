@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Redstone Crypt",
+  "local": [
+   9,
+   69,
+   3
+  ],
+  "world": [
+   9,
+   69,
+   3
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Redstone Crypt",
+  "local": [
+   4,
+   71,
+   4
+  ],
+  "world": [
+   4,
+   71,
+   4
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Redstone Crypt",
+  "local": [
+   29,
+   70,
+   15
+  ],
+  "world": [
+   29,
+   70,
+   15
+  ]
+ }
+]

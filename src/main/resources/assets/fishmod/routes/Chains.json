@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Chains",
+  "local": [
+   27,
+   69,
+   10
+  ],
+  "world": [
+   27,
+   69,
+   10
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Chains",
+  "local": [
+   17,
+   86,
+   14
+  ],
+  "world": [
+   17,
+   86,
+   14
+  ]
+ }
+]

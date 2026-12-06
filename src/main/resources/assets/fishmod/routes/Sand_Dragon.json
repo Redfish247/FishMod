@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Sand Dragon",
+  "local": [
+   15,
+   86,
+   26
+  ],
+  "world": [
+   15,
+   86,
+   26
+  ]
+ }
+]

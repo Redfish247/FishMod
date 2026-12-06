@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Skull",
+  "local": [
+   2,
+   88,
+   15
+  ],
+  "world": [
+   2,
+   88,
+   15
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Skull",
+  "local": [
+   52,
+   91,
+   7
+  ],
+  "world": [
+   52,
+   91,
+   7
+  ]
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Lots Of Floors",
+  "local": [
+   25,
+   84,
+   7
+  ],
+  "world": [
+   25,
+   84,
+   7
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Lots Of Floors",
+  "local": [
+   1,
+   76,
+   5
+  ],
+  "world": [
+   1,
+   76,
+   5
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Lots Of Floors",
+  "local": [
+   5,
+   69,
+   28
+  ],
+  "world": [
+   5,
+   69,
+   28
+  ]
+ }
+]

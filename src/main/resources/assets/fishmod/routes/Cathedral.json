@@ -1,0 +1,114 @@
+[
+ {
+  "type": "BAT",
+  "room": "Cathedral",
+  "local": [
+   59,
+   86,
+   3
+  ],
+  "world": [
+   59,
+   86,
+   3
+  ]
+ },
+ {
+  "type": "BAT",
+  "room": "Cathedral",
+  "local": [
+   42,
+   77,
+   13
+  ],
+  "world": [
+   42,
+   77,
+   13
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Cathedral",
+  "local": [
+   28,
+   82,
+   3
+  ],
+  "world": [
+   28,
+   82,
+   3
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Cathedral",
+  "local": [
+   19,
+   60,
+   7
+  ],
+  "world": [
+   19,
+   60,
+   7
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Cathedral",
+  "local": [
+   49,
+   59,
+   23
+  ],
+  "world": [
+   49,
+   59,
+   23
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Cathedral",
+  "local": [
+   38,
+   59,
+   36
+  ],
+  "world": [
+   38,
+   59,
+   36
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Cathedral",
+  "local": [
+   33,
+   93,
+   47
+  ],
+  "world": [
+   33,
+   93,
+   47
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Cathedral",
+  "local": [
+   20,
+   90,
+   44
+  ],
+  "world": [
+   20,
+   90,
+   44
+  ]
+ }
+]

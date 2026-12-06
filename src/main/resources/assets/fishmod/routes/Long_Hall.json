@@ -1,0 +1,44 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Long Hall",
+  "local": [
+   18,
+   62,
+   23
+  ],
+  "world": [
+   18,
+   62,
+   23
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Long Hall",
+  "local": [
+   28,
+   81,
+   25
+  ],
+  "world": [
+   28,
+   81,
+   25
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Long Hall",
+  "local": [
+   28,
+   82,
+   15
+  ],
+  "world": [
+   28,
+   82,
+   15
+  ]
+ }
+]

@@ -1,0 +1,114 @@
+[
+ {
+  "type": "BAT",
+  "room": "Waterfall",
+  "local": [
+   70,
+   61,
+   3
+  ],
+  "world": [
+   70,
+   61,
+   3
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Waterfall",
+  "local": [
+   82,
+   78,
+   3
+  ],
+  "world": [
+   82,
+   78,
+   3
+  ]
+ },
+ {
+  "type": "BAT",
+  "room": "Waterfall",
+  "local": [
+   88,
+   46,
+   27
+  ],
+  "world": [
+   88,
+   46,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Waterfall",
+  "local": [
+   53,
+   44,
+   27
+  ],
+  "world": [
+   53,
+   44,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Waterfall",
+  "local": [
+   42,
+   82,
+   21
+  ],
+  "world": [
+   42,
+   82,
+   21
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Waterfall",
+  "local": [
+   34,
+   84,
+   23
+  ],
+  "world": [
+   34,
+   84,
+   23
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Waterfall",
+  "local": [
+   8,
+   44,
+   28
+  ],
+  "world": [
+   8,
+   44,
+   28
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Waterfall",
+  "local": [
+   121,
+   81,
+   15
+  ],
+  "world": [
+   121,
+   81,
+   15
+  ]
+ }
+]

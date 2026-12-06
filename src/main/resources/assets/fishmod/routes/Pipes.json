@@ -1,0 +1,100 @@
+[
+ {
+  "type": "BAT",
+  "room": "Pipes",
+  "local": [
+   122,
+   57,
+   19
+  ],
+  "world": [
+   122,
+   57,
+   19
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pipes",
+  "local": [
+   117,
+   62,
+   26
+  ],
+  "world": [
+   117,
+   62,
+   26
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pipes",
+  "local": [
+   119,
+   54,
+   5
+  ],
+  "world": [
+   119,
+   54,
+   5
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pipes",
+  "local": [
+   107,
+   45,
+   15
+  ],
+  "world": [
+   107,
+   45,
+   15
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pipes",
+  "local": [
+   63,
+   55,
+   26
+  ],
+  "world": [
+   63,
+   55,
+   26
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Pipes",
+  "local": [
+   49,
+   32,
+   6
+  ],
+  "world": [
+   49,
+   32,
+   6
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Pipes",
+  "local": [
+   7,
+   42,
+   3
+  ],
+  "world": [
+   7,
+   42,
+   3
+  ]
+ }
+]

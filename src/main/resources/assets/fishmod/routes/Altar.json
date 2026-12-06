@@ -1,0 +1,86 @@
+[
+ {
+  "type": "BAT",
+  "room": "Altar",
+  "local": [
+   36,
+   55,
+   35
+  ],
+  "world": [
+   36,
+   55,
+   35
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Altar",
+  "local": [
+   11,
+   44,
+   39
+  ],
+  "world": [
+   11,
+   44,
+   39
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Altar",
+  "local": [
+   14,
+   71,
+   48
+  ],
+  "world": [
+   14,
+   71,
+   48
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Altar",
+  "local": [
+   19,
+   83,
+   43
+  ],
+  "world": [
+   19,
+   83,
+   43
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Altar",
+  "local": [
+   17,
+   93,
+   27
+  ],
+  "world": [
+   17,
+   93,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Altar",
+  "local": [
+   51,
+   88,
+   45
+  ],
+  "world": [
+   51,
+   88,
+   45
+  ]
+ }
+]

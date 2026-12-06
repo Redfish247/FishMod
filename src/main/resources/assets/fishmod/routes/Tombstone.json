@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Tombstone",
+  "local": [
+   15,
+   70,
+   26
+  ],
+  "world": [
+   15,
+   70,
+   26
+  ]
+ },
+ {
+  "type": "SECRET",
+  "room": "Tombstone",
+  "local": [
+   27,
+   76,
+   16
+  ],
+  "world": [
+   27,
+   76,
+   16
+  ]
+ }
+]

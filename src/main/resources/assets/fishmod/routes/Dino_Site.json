@@ -1,0 +1,58 @@
+[
+ {
+  "type": "BAT",
+  "room": "Dino Site",
+  "local": [
+   9,
+   48,
+   34
+  ],
+  "world": [
+   9,
+   48,
+   34
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Dino Site",
+  "local": [
+   47,
+   57,
+   36
+  ],
+  "world": [
+   47,
+   57,
+   36
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Dino Site",
+  "local": [
+   54,
+   52,
+   51
+  ],
+  "world": [
+   54,
+   52,
+   51
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Dino Site",
+  "local": [
+   24,
+   92,
+   29
+  ],
+  "world": [
+   24,
+   92,
+   29
+  ]
+ }
+]

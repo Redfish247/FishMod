@@ -1,0 +1,58 @@
+[
+ {
+  "type": "BAT",
+  "room": "Trinity",
+  "local": [
+   2,
+   94,
+   26
+  ],
+  "world": [
+   2,
+   94,
+   26
+  ]
+ },
+ {
+  "type": "BAT",
+  "room": "Trinity",
+  "local": [
+   8,
+   87,
+   18
+  ],
+  "world": [
+   8,
+   87,
+   18
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Trinity",
+  "local": [
+   7,
+   74,
+   27
+  ],
+  "world": [
+   7,
+   74,
+   27
+  ]
+ },
+ {
+  "type": "CHEST",
+  "room": "Trinity",
+  "local": [
+   14,
+   75,
+   27
+  ],
+  "world": [
+   14,
+   75,
+   27
+  ]
+ }
+]

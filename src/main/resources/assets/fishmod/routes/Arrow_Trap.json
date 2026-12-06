@@ -1,0 +1,16 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Arrow Trap",
+  "local": [
+   14,
+   69,
+   4
+  ],
+  "world": [
+   14,
+   69,
+   4
+  ]
+ }
+]

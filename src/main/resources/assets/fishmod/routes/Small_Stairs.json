@@ -1,0 +1,30 @@
+[
+ {
+  "type": "CHEST",
+  "room": "Small Stairs",
+  "local": [
+   3,
+   82,
+   6
+  ],
+  "world": [
+   3,
+   82,
+   6
+  ]
+ },
+ {
+  "type": "ITEM",
+  "room": "Small Stairs",
+  "local": [
+   24,
+   63,
+   3
+  ],
+  "world": [
+   24,
+   63,
+   3
+  ]
+ }
+]
