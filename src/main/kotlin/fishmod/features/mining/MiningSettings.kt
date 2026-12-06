@@ -145,5 +145,6 @@ object MiningSettings {
     @ConfigValue @JvmField var routePoints: String = ""
     @ConfigValue @JvmField var routeRadius: Int = 3
     @ConfigValue @JvmField var routeShowNext: Boolean = true
+    @ConfigValue @JvmField var routeShowNames: Boolean = true
     @ConfigValue @JvmField var routeColor: Int = 0xFF55FFFF.toInt()
 }

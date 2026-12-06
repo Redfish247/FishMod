@@ -242,7 +242,7 @@ object OrderedWaypoints {
             val pts = points()
             if (pts.isEmpty()) return@register
             val col = Mining.alpha(S.routeColor, 100)
-            fun label(i: Int) = FishDraw.renderText(ctx, ps, Component.literal(r.label(i)), pts[i].x + 0.5, pts[i].y + 1.6, pts[i].z + 0.5, 1.0f)
+            fun label(i: Int) = if (S.routeShowNames) FishDraw.renderText(ctx, ps, Component.literal(r.label(i)), pts[i].x + 0.5, pts[i].y + 1.6, pts[i].z + 0.5, 1.0f) else Unit
             if (!r.ordered) {
                 pts.forEachIndexed { n, p -> Mining.outline(ps, vc, AABB(p), col, 2f); FishDraw.fillBox(ps, vc, AABB(p), Mining.alpha(S.routeColor, 30)); label(n) }
                 return@register

@@ -157,6 +157,7 @@ object MiningMenu {
         route.sub.add(ButtonSetting("Clear Route", "", "Clear") { OrderedWaypoints.clear() })
         route.sub.add(SliderIntSetting("Reach Radius", "", S::class.java, "routeRadius", 1, 10))
         route.sub.add(ToggleSetting("Show Next Point", "", S::class.java, "routeShowNext"))
+        route.sub.add(ToggleSetting("Point Names", "Name or number above each waypoint", S::class.java, "routeShowNames"))
         route.sub.add(ColorPickerSetting("Color", "", S::class.java, "routeColor"))
         col.features.add(route)
 
