@@ -14,7 +14,9 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.gui.screens.ChatScreen
+import net.minecraft.client.gui.screens.PauseScreen
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.network.chat.ClickEvent
@@ -65,7 +67,10 @@ object Screenshots {
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "screenshot_toast")) { ctx, _ ->
             try { drawToast(ctx) } catch (t: Throwable) { FishDiag.fail("Screenshots.1", "screenshot toast draw failed", t) }
         }
-        ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { _, screen, _, _ ->
+        ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { mc, screen, _, _ ->
+            if (screen is PauseScreen && FishSettings.screenshotsEnabled) try { addPauseButton(mc, screen) } catch (t: Throwable) {
+                FishDiag.fail("Screenshots.5", "pause screenshot button failed", t)
+            }
             if (screen !is ChatScreen) return@AfterInit
             ScreenMouseEvents.allowMouseClick(screen).register(ScreenMouseEvents.AllowMouseClick { _, click ->
                 try { !(click.button() == 0 && toastClick(click.x(), click.y())) } catch (t: Throwable) {
@@ -79,6 +84,31 @@ object Screenshots {
         ClientCommandRegistrationCallback.EVENT.register { d, _ ->
             d.register(ClientCommands.literal("screenshots").executes { openManager = 2; 1 })
         }
+    }
+
+    private fun addPauseButton(mc: Minecraft, screen: PauseScreen) {
+        val icons = Screens.getWidgets(screen).filter { it.width == it.height && it.width in 16..24 }
+        val last = icons.maxByOrNull { it.x }
+        val s = last?.width ?: 20
+        val bx = last?.let { it.x + it.width + 4 } ?: 4
+        val by = last?.y ?: 4
+        ScreenEvents.afterExtract(screen).register(ScreenEvents.AfterExtract { _, ctx, mx, my, _ ->
+            val hover = mx in bx until bx + s && my in by until by + s
+            ctx.fill(bx, by, bx + s, by + s, if (hover) 0xFF3A3A3A.toInt() else 0xFF202020.toInt())
+            ctx.outline(bx, by, s, s, if (hover) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
+            val cx = bx + s / 2; val cy = by + s / 2
+            ctx.fill(cx - 6, cy - 3, cx + 6, cy + 5, 0xFFD0D0D0.toInt())
+            ctx.fill(cx - 3, cy - 5, cx + 2, cy - 3, 0xFFD0D0D0.toInt())
+            ctx.fill(cx - 3, cy - 2, cx + 3, cy + 4, 0xFF202020.toInt())
+            ctx.fill(cx - 2, cy - 1, cx + 2, cy + 3, 0xFF4DA3FF.toInt())
+            if (hover) ctx.setTooltipForNextFrame(mc.font, Component.literal("Screenshots"), mx, my)
+            if (hover) ctx.extractDeferredElements(mx, my, 0f)
+        })
+        ScreenMouseEvents.allowMouseClick(screen).register(ScreenMouseEvents.AllowMouseClick { _, click ->
+            val hit = click.button() == 0 && click.x() >= bx && click.x() < bx + s && click.y() >= by && click.y() < by + s
+            if (hit) mc.showScreen(ScreenshotScreen())
+            !hit
+        })
     }
 
     fun dir(): File = File(Minecraft.getInstance().gameDirectory, "screenshots")
