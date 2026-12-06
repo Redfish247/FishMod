@@ -375,8 +375,17 @@ object CustomScoreboard {
         if (FishSettings.sbSectionOther) others.sortedBy { it.first.ordinal }.forEach { put("Currencies", it.second.c) }
         statLines(ex, ::put)
         while (true) {
-            val e = take { EVENT.containsMatchIn(core(it.s)) } ?: break
-            if (FishSettings.sbSectionOther) put("Events", e.c)
+            val ei = raw.indices.firstOrNull { !used[it] && EVENT.containsMatchIn(core(raw[it].s)) } ?: break
+            used[ei] = true
+            if (FishSettings.sbSectionOther) put("Events", raw[ei].c)
+            if (core(raw[ei].s).startsWith("Jacob's Contest", true)) {
+                var j = ei + 1
+                while (j < raw.size && j <= ei + 3 && !used[j] && raw[j].s.isNotEmpty() && !EVENT.containsMatchIn(core(raw[j].s))) {
+                    used[j] = true
+                    if (FishSettings.sbSectionOther) put("Events", raw[j].c)
+                    j++
+                }
+            }
         }
 
         val slayerIdx = raw.indices.firstOrNull { !used[it] && raw[it].s.equals("Slayer Quest", true) }
