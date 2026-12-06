@@ -23,14 +23,14 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
         const val CARD = 0xFF1C1C1C.toInt()
         const val CARD_HOVER = 0xFF232323.toInt()
         const val DEL_HOVER = 0xFFFF5555.toInt()
-        const val PANEL_W = 500
-        const val PANEL_H = 380
+        const val PANEL_W = 560
+        const val PANEL_H = 420
         const val PAD = 12
-        const val LIST_W = 190
-        const val ROW_H = 20
-        const val PROW_H = 16
-        const val BTN_H = 18
-        const val DEL_W = 26
+        const val LIST_W = 210
+        const val ROW_H = 24
+        const val PROW_H = 22
+        const val BTN_H = 22
+        const val DEL_W = 34
     }
 
     private class Btn(val label: String, val x: Int, val y: Int, val w: Int, val accent: Boolean = false, val action: () -> Unit)
@@ -47,12 +47,12 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
     private var buttons = listOf<Btn>()
 
     private fun filtered() = OrderedWaypoints.routes.filter { search.value.isBlank() || it.name.contains(search.value, true) || it.area.contains(search.value, true) }
-    private fun listTop() = py + 64
-    private fun visibleRows() = (PANEL_H - 64 - PAD - BTN_H - 6) / ROW_H
+    private fun listTop() = py + 70
+    private fun visibleRows() = (PANEL_H - 70 - PAD - BTN_H - 6) / ROW_H
     private fun rx() = px + PAD * 2 + LIST_W
     private fun rw() = PANEL_W - PAD * 3 - LIST_W
     private fun bottomY() = py + PANEL_H - PAD - BTN_H
-    private fun pTop() = py + 186
+    private fun pTop() = py + 208
     private fun pRows() = (bottomY() - 28 - pTop()) / PROW_H
     private fun boxes() = listOf(search, nameBox, pointBox)
     private fun focused() = boxes().firstOrNull { it.isFocused } ?: search
@@ -63,12 +63,12 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
         px = (vw - PANEL_W) / 2
         py = maxOf(8, (vh - PANEL_H) / 2)
         val oldSearch = if (::search.isInitialized) search.value else ""
-        search = EditBox(font, px + PAD, py + 42, LIST_W, 16, Component.literal("Search"))
+        search = EditBox(font, px + PAD, py + 44, LIST_W, 20, Component.literal("Search"))
         search.value = oldSearch
         search.isFocused = true
-        nameBox = EditBox(font, rx(), py + 62, rw(), 16, Component.literal("Name"))
+        nameBox = EditBox(font, rx(), py + 62, rw(), 20, Component.literal("Name"))
         nameBox.setMaxLength(48)
-        pointBox = EditBox(font, rx(), bottomY() - 24, rw(), 16, Component.literal("Point name"))
+        pointBox = EditBox(font, rx(), bottomY() - 28, rw(), 20, Component.literal("Point name"))
         pointBox.setMaxLength(48)
         sync()
     }
@@ -81,7 +81,7 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
             else Btn("Record", px + PAD + (LIST_W - 6) / 2 + 6, bottomY(), (LIST_W - 6) / 2) { onClose(); OrderedWaypoints.startRecording(null) },
         )
         selected?.let { r ->
-            val y0 = py + 98
+            val y0 = py + 104
             list += Btn(if (r === OrderedWaypoints.active) "Loaded" else "Load", rx(), y0, half, accent = true) { OrderedWaypoints.select(r.name) }
             list += Btn("Export", rx() + half + 6, y0, half) { OrderedWaypoints.select(r.name); OrderedWaypoints.export() }
             list += Btn(if (r.ordered) "Mode: Ordered" else "Mode: Free", rx(), y0 + BTN_H + 6, half) { OrderedWaypoints.toggleFree(r) }
@@ -179,7 +179,7 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
 
     private fun field(b: EditBox, hint: String) {
         ScreenTheme.nTextField(b, b.isFocused, b.x, b.y, b.width, b.height)
-        if (b.value.isEmpty()) UiRecorder.text(hint, (b.x + 3).toFloat(), b.y + 4.5f, 7f, 0xFF626262.toInt())
+        if (b.value.isEmpty()) UiRecorder.text(hint, (b.x + 3).toFloat(), b.y + 6f, 8.5f, 0xFF626262.toInt())
     }
 
     private fun renderPanel(mx: Int, my: Int) {
@@ -190,22 +190,22 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
         UiRecorder.dropShadow(px.toFloat(), py.toFloat(), PANEL_W.toFloat(), PANEL_H.toFloat(), 10f, 16f, 0x70000000)
         ScreenTheme.nPanel(px, py, px + PANEL_W, py + PANEL_H, 10, BG, BORDER)
         UiRecorder.fillRect((px + 10).toFloat(), py.toFloat(), (PANEL_W - 20).toFloat(), 2f, ScreenTheme.ACCENT)
-        UiRecorder.textBold("Waypoint Routes", (px + PAD).toFloat(), (py + 12).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
-        UiRecorder.text("Double-click a route to load it, a point to go to it · Import reads your clipboard", (px + PAD).toFloat(), (py + 25).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
+        UiRecorder.textBold("Waypoint Routes", (px + PAD).toFloat(), (py + 12).toFloat(), 11f, ScreenTheme.TEXT_COLOR)
+        UiRecorder.text("Double-click a route to load it, a point to go to it · Import reads your clipboard", (px + PAD).toFloat(), (py + 27).toFloat(), 8f, ScreenTheme.SUBTEXT_COLOR)
 
         field(search, "Search routes or areas")
 
         val rows = filtered()
         scroll = scroll.coerceIn(0, maxOf(0, rows.size - visibleRows()))
-        if (rows.isEmpty()) UiRecorder.text(if (OrderedWaypoints.routes.isEmpty()) "No routes yet" else "No matches", (px + PAD + 4).toFloat(), (listTop() + 5).toFloat(), 7f, ScreenTheme.SUBTEXT_COLOR)
+        if (rows.isEmpty()) UiRecorder.text(if (OrderedWaypoints.routes.isEmpty()) "No routes yet" else "No matches", (px + PAD + 4).toFloat(), (listTop() + 6).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
         rows.drop(scroll).take(visibleRows()).forEachIndexed { n, r ->
             val y = listTop() + n * ROW_H
             val hov = ScreenTheme.inside(mx, my, px + PAD, y, LIST_W, ROW_H - 2)
             ScreenTheme.nRoundedRect(px + PAD, y, LIST_W, ROW_H - 2, 4, if (r === selected) 0x40FFFFFF else if (hov) CARD_HOVER else CARD)
-            if (r === OrderedWaypoints.active) UiRecorder.disc((px + PAD + 6).toFloat(), (y + 9).toFloat(), 2.5f, ScreenTheme.ACCENT)
-            UiRecorder.text(fit(r.name, LIST_W - 40, 7f), (px + PAD + 12).toFloat(), y + 5.5f, 7f, ScreenTheme.TEXT_COLOR)
+            if (r === OrderedWaypoints.active) UiRecorder.disc((px + PAD + 6).toFloat(), (y + 11).toFloat(), 3f, ScreenTheme.ACCENT)
+            UiRecorder.text(fit(r.name, LIST_W - 40, 9f), (px + PAD + 12).toFloat(), y + 7f, 9f, ScreenTheme.TEXT_COLOR)
             val c = "${r.points.size}"
-            UiRecorder.text(c, px + PAD + LIST_W - 5 - UiRecorder.textWidth(c, 6.5f), y + 6f, 6.5f, ScreenTheme.SUBTEXT_COLOR)
+            UiRecorder.text(c, px + PAD + LIST_W - 5 - UiRecorder.textWidth(c, 8f), y + 7.5f, 8f, ScreenTheme.SUBTEXT_COLOR)
         }
 
         val rx = rx()
@@ -213,16 +213,16 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
         ScreenTheme.nRect(rx - PAD / 2, py + 42, 1, PANEL_H - 42 - PAD, BORDER)
         val r = selected
         if (r == null) {
-            UiRecorder.text("Select a route", rx.toFloat(), (py + 46).toFloat(), 7.5f, ScreenTheme.SUBTEXT_COLOR)
+            UiRecorder.text("Select a route", rx.toFloat(), (py + 50).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
         } else {
-            UiRecorder.text("Name", rx.toFloat(), (py + 50).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
+            UiRecorder.text("Name", rx.toFloat(), (py + 50).toFloat(), 8f, ScreenTheme.SUBTEXT_COLOR)
             field(nameBox, "Route name")
             val info = "${r.points.size} points · ${r.area.ifBlank { "Anywhere" }} · ${if (r.ordered) "Ordered" else "Free"} · ${if (r.noLoop) "One-way" else "Loop"}${if (r === OrderedWaypoints.active && OrderedWaypoints.finished) " · Finished" else ""}"
-            UiRecorder.text(fit(info, rw, 7f), rx.toFloat(), (py + 84).toFloat(), 7f, ScreenTheme.SUBTEXT_COLOR)
+            UiRecorder.text(fit(info, rw, 8.5f), rx.toFloat(), (py + 88).toFloat(), 8.5f, ScreenTheme.SUBTEXT_COLOR)
 
-            UiRecorder.textBold("Points", rx.toFloat(), (pTop() - 12).toFloat(), 7f, ScreenTheme.TEXT_COLOR)
+            UiRecorder.textBold("Points", rx.toFloat(), (pTop() - 14).toFloat(), 9f, ScreenTheme.TEXT_COLOR)
             pScroll = pScroll.coerceIn(0, maxOf(0, r.points.size - pRows()))
-            if (r.points.isEmpty()) UiRecorder.text("No points", (rx + 4).toFloat(), (pTop() + 4).toFloat(), 7f, ScreenTheme.SUBTEXT_COLOR)
+            if (r.points.isEmpty()) UiRecorder.text("No points", (rx + 4).toFloat(), (pTop() + 6).toFloat(), 9f, ScreenTheme.SUBTEXT_COLOR)
             val current = if (r === OrderedWaypoints.active && r.ordered) OrderedWaypoints.index else -1
             for (i in pScroll until minOf(r.points.size, pScroll + pRows())) {
                 val y = pTop() + (i - pScroll) * PROW_H
@@ -230,16 +230,16 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
                 val hov = ScreenTheme.inside(mx, my, rx, y, rw - DEL_W, PROW_H - 2)
                 ScreenTheme.nRoundedRect(rx, y, rw, PROW_H - 2, 3, if (i == point) 0x40FFFFFF else if (hov) CARD_HOVER else CARD)
                 val numCol = if (i == current) ScreenTheme.ACCENT else ScreenTheme.SUBTEXT_COLOR
-                UiRecorder.textBold("${i + 1}", (rx + 4).toFloat(), y + 3.5f, 6.5f, numCol)
+                UiRecorder.textBold("${i + 1}", (rx + 4).toFloat(), y + 6.5f, 8.5f, numCol)
                 val coords = "${p[0]}, ${p[1]}, ${p[2]}"
-                UiRecorder.text(coords, (rx + 24).toFloat(), y + 3.5f, 6.5f, ScreenTheme.TEXT_COLOR)
+                UiRecorder.text(coords, (rx + 26).toFloat(), y + 6.5f, 8.5f, ScreenTheme.TEXT_COLOR)
                 val nm = r.nameAt(i)
-                if (nm.isNotEmpty()) UiRecorder.text(fit(nm, rw - DEL_W - 118, 6.5f), (rx + 110).toFloat(), y + 3.5f, 6.5f, ScreenTheme.SUBTEXT_COLOR)
+                if (nm.isNotEmpty()) UiRecorder.text(fit(nm, rw - DEL_W - 138, 8.5f), (rx + 130).toFloat(), y + 6.5f, 8.5f, ScreenTheme.SUBTEXT_COLOR)
                 val dHov = ScreenTheme.inside(mx, my, rx + rw - DEL_W, y, DEL_W, PROW_H - 2)
-                UiRecorder.textBold("Del", rx + rw - DEL_W / 2f - UiRecorder.textWidth("Del", 6.5f) / 2f, y + 3.5f, 6.5f, if (dHov) DEL_HOVER else ScreenTheme.SUBTEXT_COLOR)
+                UiRecorder.textBold("Del", rx + rw - DEL_W / 2f - UiRecorder.textWidth("Del", 8.5f) / 2f, y + 6.5f, 8.5f, if (dHov) DEL_HOVER else ScreenTheme.SUBTEXT_COLOR)
             }
             if (point in r.points.indices) field(pointBox, "Name for point ${point + 1} (shown above it)")
-            else UiRecorder.text("Click a point to name it", rx.toFloat(), pointBox.y + 4.5f, 7f, 0xFF626262.toInt())
+            else UiRecorder.text("Click a point to name it", rx.toFloat(), pointBox.y + 6f, 8.5f, 0xFF626262.toInt())
         }
 
         for (b in buttons) {
@@ -247,7 +247,7 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
             if (b.accent) ScreenTheme.nRoundedRect(b.x, b.y, b.w, BTN_H, BTN_H / 2, if (hov) ScreenTheme.ACCENT_HOVER else ScreenTheme.ACCENT)
             else ScreenTheme.nRoundedRectRing(b.x, b.y, b.w, BTN_H, BTN_H / 2, 1, if (hov) CARD_HOVER else CARD, BORDER)
             val col = if (b.accent) ScreenTheme.onAccent() else if (hov) ScreenTheme.TEXT_COLOR else ScreenTheme.SUBTEXT_COLOR
-            UiRecorder.textBold(b.label, b.x + b.w / 2f - UiRecorder.textWidth(b.label, 7f) / 2f, b.y + (BTN_H - 7f) / 2f, 7f, col)
+            UiRecorder.textBold(b.label, b.x + b.w / 2f - UiRecorder.textWidth(b.label, 8.5f) / 2f, b.y + (BTN_H - 8.5f) / 2f, 8.5f, col)
         }
     }
 

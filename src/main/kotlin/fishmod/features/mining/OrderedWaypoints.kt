@@ -58,6 +58,8 @@ object OrderedWaypoints {
         routes = try {
             if (Files.exists(file)) gson.fromJson(Files.readString(file), object : TypeToken<MutableList<Route>>() {}.type) ?: mutableListOf() else mutableListOf()
         } catch (_: Exception) { mutableListOf() }
+        val ago = Regex("""\s*\(\S+s ago\)$""")
+        routes.forEach { it.area = it.area.replace(ago, ""); it.name = it.name.replace(ago, "") }
         if (S.routePoints.isNotBlank() && !Files.exists(file)) {
             val old = S.routePoints.split(';').mapNotNull { p -> p.split(',').mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 3 }?.toIntArray() }
             if (old.isNotEmpty()) routes.add(Route(unique("Old Route"), points = old.toMutableList()))
@@ -70,7 +72,7 @@ object OrderedWaypoints {
         Files.createDirectories(file.parent); Files.writeString(file, gson.toJson(routes))
     } catch (e: Exception) { msg("§cSave failed: ${e.message}") }
 
-    private fun area(): String = try { fishmod.utils.SkyblockLocation.getCurrentLocation().toString() } catch (_: Throwable) { "" }
+    private fun area(): String = try { fishmod.utils.SkyblockLocation.getCurrentLocation().label } catch (_: Throwable) { "" }
     private fun unique(base: String): String { var n = base; var i = 2; while (routes.any { it.name.equals(n, true) }) n = "$base ${i++}"; return n }
     private fun find(name: String) = routes.firstOrNull { it.name.equals(name, true) }
 
