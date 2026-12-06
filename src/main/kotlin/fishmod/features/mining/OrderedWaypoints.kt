@@ -74,6 +74,7 @@ object OrderedWaypoints {
     } catch (e: Exception) { msg("§cSave failed: ${e.message}") }
 
     private fun area(): String = try { fishmod.utils.SkyblockLocation.getCurrentLocation().label } catch (_: Throwable) { "" }
+    private fun here(r: Route) = r.area.isBlank() || r.area == lastArea
     private fun unique(base: String): String { var n = base; var i = 2; while (routes.any { it.name.equals(n, true) }) n = "$base ${i++}"; return n }
     private fun find(name: String) = routes.firstOrNull { it.name.equals(name, true) }
 
@@ -231,7 +232,7 @@ object OrderedWaypoints {
             if (!S.route) return@register
             val p = mc.player ?: return@register
             val r = active ?: return@register
-            if (!r.ordered || finished) return@register
+            if (!r.ordered || finished || !here(r)) return@register
             val pts = points()
             if (pts.isEmpty()) return@register
             if (index >= pts.size) index = 0
@@ -249,6 +250,7 @@ object OrderedWaypoints {
         RenderHooks.NO_DEPTH_FILLED.register { ctx, ps, vc ->
             if (!S.route) return@register
             val r = active ?: return@register
+            if (!here(r)) return@register
             val pts = points()
             if (pts.isEmpty()) return@register
             val col = Mining.alpha(S.routeColor, 100)
