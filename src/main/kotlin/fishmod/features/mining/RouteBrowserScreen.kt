@@ -52,7 +52,7 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
     private fun rx() = px + PAD * 2 + LIST_W
     private fun rw() = PANEL_W - PAD * 3 - LIST_W
     private fun bottomY() = py + PANEL_H - PAD - BTN_H
-    private fun pTop() = py + 162
+    private fun pTop() = py + 186
     private fun pRows() = (bottomY() - 28 - pTop()) / PROW_H
     private fun boxes() = listOf(search, nameBox, pointBox)
     private fun focused() = boxes().firstOrNull { it.isFocused } ?: search
@@ -77,7 +77,8 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
         val half = (rw() - 6) / 2
         val list = mutableListOf(
             Btn("Import", px + PAD, bottomY(), (LIST_W - 6) / 2) { OrderedWaypoints.import(null); selected = OrderedWaypoints.active; point = -1; sync() },
-            Btn("Record", px + PAD + (LIST_W - 6) / 2 + 6, bottomY(), (LIST_W - 6) / 2) { onClose(); OrderedWaypoints.startRecording(null) },
+            if (OrderedWaypoints.recording) Btn("Stop Recording", px + PAD + (LIST_W - 6) / 2 + 6, bottomY(), (LIST_W - 6) / 2, accent = true) { OrderedWaypoints.stopRecording(); selected = OrderedWaypoints.active; sync() }
+            else Btn("Record", px + PAD + (LIST_W - 6) / 2 + 6, bottomY(), (LIST_W - 6) / 2) { onClose(); OrderedWaypoints.startRecording(null) },
         )
         selected?.let { r ->
             val y0 = py + 98
@@ -85,6 +86,8 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
             list += Btn("Export", rx() + half + 6, y0, half) { OrderedWaypoints.select(r.name); OrderedWaypoints.export() }
             list += Btn(if (r.ordered) "Mode: Ordered" else "Mode: Free", rx(), y0 + BTN_H + 6, half) { OrderedWaypoints.toggleFree(r) }
             list += Btn(if (r.area.isBlank()) "Tie To Area" else "Untie Area", rx() + half + 6, y0 + BTN_H + 6, half) { OrderedWaypoints.toggleArea(r) }
+            list += Btn(if (r.noLoop) "End: One-way" else "End: Loops", rx(), y0 + (BTN_H + 6) * 2, half) { OrderedWaypoints.toggleLoop(r) }
+            list += Btn("Restart", rx() + half + 6, y0 + (BTN_H + 6) * 2, half) { if (r === OrderedWaypoints.active) OrderedWaypoints.index = 0 }
             list += Btn("Delete Route", rx(), bottomY(), rw()) { OrderedWaypoints.delete(r.name); selected = null; point = -1; sync() }
         }
         buttons = list
@@ -214,7 +217,7 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
         } else {
             UiRecorder.text("Name", rx.toFloat(), (py + 50).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
             field(nameBox, "Route name")
-            val info = "${r.points.size} points · ${r.area.ifBlank { "Anywhere" }} · ${if (r.ordered) "Ordered" else "Free"}"
+            val info = "${r.points.size} points · ${r.area.ifBlank { "Anywhere" }} · ${if (r.ordered) "Ordered" else "Free"} · ${if (r.noLoop) "One-way" else "Loop"}${if (r === OrderedWaypoints.active && OrderedWaypoints.finished) " · Finished" else ""}"
             UiRecorder.text(fit(info, rw, 7f), rx.toFloat(), (py + 84).toFloat(), 7f, ScreenTheme.SUBTEXT_COLOR)
 
             UiRecorder.textBold("Points", rx.toFloat(), (pTop() - 12).toFloat(), 7f, ScreenTheme.TEXT_COLOR)

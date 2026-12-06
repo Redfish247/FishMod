@@ -22,7 +22,7 @@ import java.nio.file.Files
 import fishmod.features.mining.MiningSettings as S
 
 object OrderedWaypoints {
-    class Route(var name: String, var area: String = "", var ordered: Boolean = true, var points: MutableList<IntArray> = mutableListOf(), var names: MutableList<String>? = null) {
+    class Route(var name: String, var area: String = "", var ordered: Boolean = true, var points: MutableList<IntArray> = mutableListOf(), var names: MutableList<String>? = null, var noLoop: Boolean = false) {
         fun nameAt(i: Int) = names?.getOrNull(i).orEmpty()
         fun label(i: Int) = nameAt(i).ifBlank { "#${i + 1}" }
     }
@@ -45,6 +45,7 @@ object OrderedWaypoints {
     fun goTo(r: Route, i: Int) { if (r === active && i in r.points.indices) index = i }
 
     var index = 0
+        set(v) { field = v; finished = false }
     private val gson = GsonBuilder().setPrettyPrinting().create()
     private val file get() = FabricLoader.getInstance().configDir.resolve("FishMod").resolve("waypoint-routes.json")
     var routes: MutableList<Route> = mutableListOf()
@@ -91,33 +92,38 @@ object OrderedWaypoints {
     }
 
     private const val RECORD_STEP = 4.0
-    private const val CLOSE_RADIUS = 2.5
-    private var recording = false
-    private var leftStart = false
+    private const val CLOSE_RADIUS = 5.0
+    var recording = false
+        private set
+    var finished = false
+        private set
 
     fun startRecording(name: String?) {
         val r = Route(unique(name ?: area().ifBlank { "Route" }), area())
         routes.add(r); active = r; index = 0
-        recording = true; leftStart = false
+        recording = true
         addHere(true)
-        msg("Recording ${r.name}. Walk the route; it stops when you return to the start, or /fm routes stop")
+        msg("Recording ${r.name}. Stop with /fm routes stop or the route browser. End near the start to make it a loop.")
     }
 
     fun stopRecording() {
         if (!recording) { msg("Not recording"); return }
         recording = false
-        msg("Recorded ${points().size} points")
+        val r = active ?: return
+        val pts = points()
+        val closed = pts.size >= 4 && Vec3.atCenterOf(pts.last()).distanceTo(Vec3.atCenterOf(pts.first())) <= CLOSE_RADIUS
+        if (closed) r.points.removeAt(r.points.size - 1)
+        r.noLoop = !closed
+        index = 0; save()
+        msg("Recorded ${r.points.size} points as ${if (closed) "a loop" else "a one-way route"}")
     }
+
+    fun toggleLoop(r: Route) { r.noLoop = !r.noLoop; if (r === active) index = index; save() }
 
     private fun recordTick(p: net.minecraft.world.entity.player.Player) {
         if (!p.onGround()) return
-        val pts = points()
-        val first = pts.firstOrNull() ?: run { addHere(true); return }
-        val here = Vec3.atCenterOf(p.blockPosition().below())
-        val dStart = here.distanceTo(Vec3.atCenterOf(first))
-        if (dStart > RECORD_STEP * 2) leftStart = true
-        if (leftStart && pts.size >= 3 && dStart <= CLOSE_RADIUS) { stopRecording(); return }
-        if (here.distanceTo(Vec3.atCenterOf(pts.last())) >= RECORD_STEP) addHere(true)
+        val last = points().lastOrNull() ?: run { addHere(true); return }
+        if (Vec3.atCenterOf(p.blockPosition().below()).distanceTo(Vec3.atCenterOf(last)) >= RECORD_STEP) addHere(true)
     }
 
     fun removeLast() { active?.let { removePoint(it, it.points.size - 1) }; index = 0 }
@@ -197,6 +203,7 @@ object OrderedWaypoints {
             .then(c("restart").executes(run { index = 0 }))
             .then(c("clear").executes(run(::clear)))
             .then(c("gui").executes(run { Minecraft.getInstance().let { mc -> mc.schedule { mc.showScreen(RouteBrowserScreen()) } } }))
+            .then(c("loop").executes(run { active?.let { toggleLoop(it); msg(if (it.noLoop) "${it.name}: one-way" else "${it.name}: loops") } }))
             .then(c("free").executes(run { active?.let(::toggleFree) }))
             .then(c("area").executes(run { active?.let(::toggleArea) }))
             .then(c("toggle").executes(run { S.route = !S.route; msg(if (S.route) "On" else "Off") }))
@@ -214,13 +221,19 @@ object OrderedWaypoints {
             if (!S.route) return@register
             val p = mc.player ?: return@register
             val r = active ?: return@register
-            if (!r.ordered) return@register
+            if (!r.ordered || finished) return@register
             val pts = points()
             if (pts.isEmpty()) return@register
             if (index >= pts.size) index = 0
             if (p.position().distanceToSqr(Vec3.atCenterOf(pts[index])) <= S.routeRadius * S.routeRadius) {
-                index = (index + 1) % pts.size
-                FishUtil.sendSound2D(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1f, 1.5f)
+                if (r.noLoop && index == pts.size - 1) {
+                    finished = true
+                    msg("${r.name} finished. /fm routes restart to run it again")
+                    FishUtil.sendSound2D(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1f, 1.2f)
+                } else {
+                    index = (index + 1) % pts.size
+                    FishUtil.sendSound2D(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1f, 1.5f)
+                }
             }
         }
         RenderHooks.NO_DEPTH_FILLED.register { ctx, ps, vc ->
@@ -234,13 +247,14 @@ object OrderedWaypoints {
                 pts.forEachIndexed { n, p -> Mining.outline(ps, vc, AABB(p), col, 2f); FishDraw.fillBox(ps, vc, AABB(p), Mining.alpha(S.routeColor, 30)); label(n) }
                 return@register
             }
+            if (finished) return@register
             val i = index.coerceIn(0, pts.size - 1)
             val cur = pts[i]
             Mining.outline(ps, vc, AABB(cur), col, 3f)
             FishDraw.fillBox(ps, vc, AABB(cur), Mining.alpha(S.routeColor, 30))
             FishDraw.screenLine(ps, vc, Mining.lineStart(), Vec3.atCenterOf(cur), col, 2f)
             label(i)
-            if (S.routeShowNext && pts.size > 1) {
+            if (S.routeShowNext && pts.size > 1 && !(r.noLoop && i == pts.size - 1)) {
                 val nx = (i + 1) % pts.size
                 Mining.outline(ps, vc, AABB(pts[nx]), Mining.alpha(S.routeColor, 40), 1.5f)
                 label(nx)
