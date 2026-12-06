@@ -36,7 +36,7 @@ object DungeonMap {
     fun anyFeatureEnabled(): Boolean {
         val s = DungeonMapSettings
         val f = fishmod.utils.config.values.FishSettings
-        return s.mapEnabled || s.mapInfoEnabled == true || s.mapScoreMessages || f.puzzleSolversEnabled || f.roomTimerEnabled || f.routeRecorderEnabled
+        return s.mapEnabled || s.mapInfoEnabled == true || s.mapScoreMessages || f.puzzleSolversEnabled || f.roomTimerEnabled
     }
 
     @JvmStatic

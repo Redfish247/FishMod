@@ -536,7 +536,6 @@ class FishModInit : ClientModInitializer {
         FishDiag.guard("FishModInit.81", "fishmod.features.dungeon.InvincibilityTracker.init() failed") { fishmod.features.dungeon.InvincibilityTracker.init() }
         FishDiag.guard("FishModInit.82b", "fishmod.features.dungeon.SecretWaypoints.init() failed") { fishmod.features.dungeon.SecretWaypoints.init() }
         FishDiag.guard("FishModInit.82", "fishmod.features.dungeon.SecretClicked.init() failed") { fishmod.features.dungeon.SecretClicked.init() }
-        FishDiag.guard("FishModInit.83", "fishmod.features.dungeon.RouteRecorder.init() failed") { fishmod.features.dungeon.RouteRecorder.init() }
         FishDiag.guard("FishModInit.84", "fishmod.features.dungeon.floor7.terminal.TerminalSolver.init() failed") { fishmod.features.dungeon.floor7.terminal.TerminalSolver.init() }
         FishDiag.guard("FishModInit.85", "fishmod.features.dungeon.floor7.ArrowAlign.init() failed") { fishmod.features.dungeon.floor7.ArrowAlign.init() }
         FishDiag.guard("FishModInit.86", "fishmod.features.dungeon.floor7.ArrowsDevice.init() failed") { fishmod.features.dungeon.floor7.ArrowsDevice.init() }
@@ -695,7 +694,6 @@ class FishModInit : ClientModInitializer {
                             })))
                     .then(waypointSubcommand("waypoint"))
                     .then(waypointSubcommand("waypoints"))
-                    .then(fishmod.features.dungeon.RouteRecorder.command())
                     .then(fishmod.features.mining.OrderedWaypoints.command())
                     .then(fishmod.features.dungeon.floor7.StormLbWaypoint.command())
                     .then(fishmod.features.dungeon.floor7.NecronDropPredict.command())

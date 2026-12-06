@@ -950,34 +950,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             dungeon.features.add(f)
         }
         run {
-            val f = Feature("Dungeon Routes", "routeRecorderEnabled")
-            f.sub.add(LabelSetting("/fm dungeonroute record · stop · play", "skip · back · undo · clear · save/load <name> · list"))
-            f.sub.add(ToggleSetting("Auto Load Per Room", "Saved route plays when you enter its room", "routeAutoLoad"))
-            f.sub.add(ToggleSetting("Waypoints Through Walls", "Etherwarp, pearl, break, superboom", "routeThroughWalls"))
-            f.sub.add(ToggleSetting("Secrets Through Walls", "Chest, lever/skull, item, bat", "routeSecretsThroughWalls"))
-            f.sub.add(DropdownSetting("Box Style", "", arrayOf("Filled", "Outline", "Filled Outline"),
-                { FishSettings.routeBoxStyle }, { v -> FishSettings.routeBoxStyle = v }))
-            f.sub.add(SliderIntSetting("Fill Opacity %", "", "routeFillOpacity", 0, 100, 5).gatedBy { FishSettings.routeBoxStyle != "Outline" })
-            f.sub.add(SliderIntSetting("Outline Opacity %", "", "routeOutlineOpacity", 0, 100, 5).gatedBy { FishSettings.routeBoxStyle != "Filled" })
-            f.sub.add(SliderDoubleSetting("Outline Width", "", "routeOutlineWidth", 0.5, 10.0).gatedBy { FishSettings.routeBoxStyle != "Filled" })
-            f.sub.add(ToggleSetting("Highlight Next Step", "Brighter box on the step you're on", "routeHighlightCurrent"))
-            f.sub.add(ToggleSetting("Route Lines", "Line from each step to the next", "routeShowLines"))
-            f.sub.add(SliderDoubleSetting("Line Width", "", "routeLineWidth", 0.5, 10.0).gatedBy { FishSettings.routeShowLines })
-            f.sub.add(SliderIntSetting("Line Opacity %", "", "routeLineOpacity", 0, 100, 5).gatedBy { FishSettings.routeShowLines })
-            f.sub.add(ToggleSetting("Line To Next Step", "Tracer from you while playing", "routeLineToNext"))
-            f.sub.add(ToggleSetting("Labels", "", "routeShowLabels"))
-            f.sub.add(SliderDoubleSetting("Label Scale", "", "routeLabelScale", 0.5, 3.0).gatedBy { FishSettings.routeShowLabels })
-            f.sub.add(ColorPickerSetting("Etherwarp", "", "routeColorEtherwarp"))
-            f.sub.add(ColorPickerSetting("Ender Pearl", "", "routeColorPearl"))
-            f.sub.add(ColorPickerSetting("Dungeonbreaker", "", "routeColorBreak"))
-            f.sub.add(ColorPickerSetting("Superboom", "", "routeColorSuperboom"))
-            f.sub.add(ColorPickerSetting("Chest", "", "routeColorChest"))
-            f.sub.add(ColorPickerSetting("Lever / Skull", "", "routeColorSecret"))
-            f.sub.add(ColorPickerSetting("Item Pickup", "", "routeColorItem"))
-            f.sub.add(ColorPickerSetting("Bat", "", "routeColorBat"))
-            dungeon.features.add(f)
-        }
-        run {
             val f = Feature("Secret Waypoints", "secretWaypointsEnabled")
             f.sub.add(ToggleSetting("Chests", "", "secretWpChest"))
             f.sub.add(ColorPickerSetting("Chest Color", "", "secretWpColorChest").gatedBy { FishSettings.secretWpChest })
@@ -2591,7 +2563,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         order(itemsCol, "Item Tooltip", "Item List", "Auto BIN Price", "Recipe Viewer", "AH Buy Price Check", "Bazaar Search + Price Graph", "Sign Calculator")
         order(petsCol, "Pet HUD", "Pet Swap Title", "Pet Keybinds", "Hide Pet Nametag Level")
         order(party, "Party Commands", "Command Access List", "Chat Channels", "Kick List", "Party Finder Menu", "Party Finder Join Stats", "Party Finder List", "Party Finder Auto Kick")
-        order(dungeon, "Puzzle Solvers", "Puzzle Overlay", "Secret Overlay", "Dungeon Routes", "Waypoints", "Player Highlight", "Starred Mob Highlight", "Key & Room Timer", "Run Splits", "Boss Health Numbers", "Leap", "Dungeon Breaker", "Extra Stats", "Mimic", "Death Counter", "Party HP HUD", "Teammate Low HP Alert", "Auto Requeue", "Blessing Display", "Secret Clicked", "Positional Messages", "Livid Solver")
+        order(dungeon, "Puzzle Solvers", "Puzzle Overlay", "Secret Overlay", "Waypoints", "Player Highlight", "Starred Mob Highlight", "Key & Room Timer", "Run Splits", "Boss Health Numbers", "Leap", "Dungeon Breaker", "Extra Stats", "Mimic", "Death Counter", "Party HP HUD", "Teammate Low HP Alert", "Auto Requeue", "Blessing Display", "Secret Clicked", "Positional Messages", "Livid Solver")
         order(dungeonTrackers, "Session Stats", "Loot Tracker", "Croesus Profit", "PB Pace", "Croesus Highlights")
         order(dungeonMap, "Dungeon Map", "Info HUD", "Door Highlight", "Score Messages")
         order(floor7, "Terminal Solver", "Simon Says", "Arrow Align", "Arrows Device", "Terminal Tracker", "Hide Terminal Titles", "Goldor Splits", "Gate Display", "Section Count", "Storm Over Alert", "Wither Highlight", "M7 Relics", "Relic Times", "Players Leaped", "Boss Tick Clocks", "Crystal Respawn", "Blood Solver", "Storm LB Waypoint", "M7 Lever Waypoints", "Veno Stack Count", "Relic Slot 9 Scroll Lock", "Wither Dragons")
@@ -5309,7 +5281,6 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "Architect Draft Refill" -> "Gets a new Architect's First Draft after a puzzle fail"
                 "Dungeon Abilities" -> "Keys for your class ultimate and mini ultimate"
                 "Secret Overlay" -> "Secrets found in your current room"
-                "Dungeon Routes" -> "Record and replay routes through dungeon rooms"
                 "Croesus Profit" -> "Values each Croesus chest and highlights the best"
                 "Croesus Highlights" -> "Colours Croesus runs by what is still unclaimed"
                 "Class Colored Glow" -> "Teammates glow in their class colour"
