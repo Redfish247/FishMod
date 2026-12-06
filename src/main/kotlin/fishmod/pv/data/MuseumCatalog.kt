@@ -231,7 +231,8 @@ object MuseumCatalog {
         if (rawId.isNullOrBlank()) return ""
         val key = rawId.uppercase()
         val base = VARIANT_TO_BASE[key]
-        return if (base.isNullOrBlank()) key else base
+        val id = if (base.isNullOrBlank()) key else base
+        return PIECE_TO_SET[id] ?: id
     }
 
     private fun descendants(donorId: String?): List<String> {
