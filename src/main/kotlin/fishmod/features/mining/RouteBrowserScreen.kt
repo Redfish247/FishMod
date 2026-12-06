@@ -203,7 +203,7 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
             val hov = ScreenTheme.inside(mx, my, px + PAD, y, LIST_W, ROW_H - 2)
             ScreenTheme.nRoundedRect(px + PAD, y, LIST_W, ROW_H - 2, 4, if (r === selected) 0x40FFFFFF else if (hov) CARD_HOVER else CARD)
             if (r === OrderedWaypoints.active) UiRecorder.disc((px + PAD + 6).toFloat(), (y + 11).toFloat(), 3f, ScreenTheme.ACCENT)
-            UiRecorder.text(fit(r.name, LIST_W - 40, 9f), (px + PAD + 12).toFloat(), y + 7f, 9f, ScreenTheme.TEXT_COLOR)
+            UiRecorder.text(fit(r.name, LIST_W - 40, 9f), (px + PAD + if (r === OrderedWaypoints.active) 14 else 6).toFloat(), y + 7f, 9f, ScreenTheme.TEXT_COLOR)
             val c = "${r.points.size}"
             UiRecorder.text(c, px + PAD + LIST_W - 5 - UiRecorder.textWidth(c, 8f), y + 7.5f, 8f, ScreenTheme.SUBTEXT_COLOR)
         }
