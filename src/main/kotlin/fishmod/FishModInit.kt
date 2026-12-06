@@ -474,6 +474,7 @@ class FishModInit : ClientModInitializer {
         FishDiag.guard("FishModInit.31e", "fishmod.features.hud.StonksAuctionTooltip.init() failed") { fishmod.features.hud.StonksAuctionTooltip.init() }
         FishDiag.guard("FishModInit.31d", "fishmod.features.inventory.ItemOverlays.init() failed") { fishmod.features.inventory.ItemOverlays.init() }
         FishDiag.guard("FishModInit.32", "fishmod.features.hud.ItemPriceTooltip.init() failed") { fishmod.features.hud.ItemPriceTooltip.init() }
+        FishDiag.guard("FishModInit.32b", "fishmod.features.hud.MuseumTooltip.init() failed") { fishmod.features.hud.MuseumTooltip.init() }
         FishDiag.guard("FishModInit.32b", "fishmod.features.hud.RecipeViewer.init() failed") { fishmod.features.hud.RecipeViewer.init() }
         FishDiag.guard("FishModInit.32c", "fishmod.features.hud.SkyItemList.init() failed") { fishmod.features.hud.SkyItemList.init() }
         FishDiag.guard("FishModInit.32d", "fishmod.features.hud.TooltipPinBottom.init() failed") { fishmod.features.hud.TooltipPinBottom.init() }
