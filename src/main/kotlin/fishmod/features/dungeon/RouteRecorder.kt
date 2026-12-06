@@ -225,6 +225,7 @@ object RouteRecorder {
         if (here == lastAutoRoom) return
         lastAutoRoom = here
         if (here in doneRooms || DungeonMap.roomPlayerIn()?.owner?.state == Room.State.GREEN) return
+        if (!Files.exists(dir.resolve(clean(here) + ".json"))) return
         if (load(here, quiet = true)) {
             FishDiag.check(steps.isNotEmpty(), "RouteRecorder.8") { "auto-loaded route for $here has no steps" }
             progress = 0; mode = Mode.PLAYING; enteredRoute = true
@@ -549,10 +550,8 @@ object RouteRecorder {
     private fun load(name: String, quiet: Boolean): Boolean {
         try {
             val f = dir.resolve(clean(name) + ".json")
-            val text = if (Files.exists(f)) Files.readString(f)
-                else RouteRecorder::class.java.getResourceAsStream("/assets/fishmod/routes/${f.fileName}")?.use { String(it.readAllBytes()) }
-            if (text == null) { if (!quiet) msg("§cNo route named ${clean(name)}"); return false }
-            val list: List<Step>? = gson.fromJson(text, object : TypeToken<List<Step>>() {}.type)
+            if (!Files.exists(f)) { if (!quiet) msg("§cNo route named ${clean(name)}"); return false }
+            val list: List<Step>? = gson.fromJson(Files.readString(f), object : TypeToken<List<Step>>() {}.type)
             if (list == null) { FishDiag.fail("RouteRecorder.10", "route file ${f.fileName} parsed to null"); if (!quiet) msg("§cLoad failed: empty file"); return false }
             FishDiag.check(list.all { (it.world as IntArray?)?.size == 3 && (it.local?.size ?: 3) == 3 }, "RouteRecorder.11") { "route ${f.fileName} has malformed coords" }
             steps.clear(); steps.addAll(list); progress = 0; mode = Mode.IDLE; liveWorld = false; dirty = false; enteredRoute = false
