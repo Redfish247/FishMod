@@ -22,11 +22,11 @@ class RouteBrowserScreen : Screen(Component.literal("Waypoint Routes")), HasUiOv
         const val BORDER = 0xFF2D2D2D.toInt()
         const val CARD = 0xFF1C1C1C.toInt()
         const val CARD_HOVER = 0xFF232323.toInt()
-        const val PANEL_W = 340
-        const val PANEL_H = 230
+        const val PANEL_W = 460
+        const val PANEL_H = 300
         const val PAD = 12
-        const val LIST_W = 140
-        const val ROW_H = 18
+        const val LIST_W = 200
+        const val ROW_H = 20
         const val BTN_H = 18
     }
 
