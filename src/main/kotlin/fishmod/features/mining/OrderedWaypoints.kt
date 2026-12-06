@@ -7,6 +7,7 @@ import com.google.gson.reflect.TypeToken
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import fishmod.utils.FishUtil
+import fishmod.utils.debug.FishDiag
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
@@ -220,6 +221,7 @@ object OrderedWaypoints {
     fun init() {
         load()
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
+            active?.let { a -> if (routes.none { it === a }) { FishDiag.check(false, "OrderedWaypoints.1") { "loaded route '${a.name}' is not in the route list" }; active = null; recording = false } }
             if (recording) { mc.player?.let(::recordTick); return@register }
             val a = area()
             if (a != lastArea) {
