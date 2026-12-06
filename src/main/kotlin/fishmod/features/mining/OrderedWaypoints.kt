@@ -97,13 +97,14 @@ object OrderedWaypoints {
         private set
     var finished = false
         private set
+    private var leftStart = false
 
     fun startRecording(name: String?) {
         val r = Route(unique(name ?: area().ifBlank { "Route" }), area())
         routes.add(r); active = r; index = 0
-        recording = true
+        recording = true; leftStart = false
         addHere(true)
-        msg("Recording ${r.name}. Stop with /fm routes stop or the route browser. End near the start to make it a loop.")
+        msg("Recording ${r.name}. Come back to the start to finish a loop, or /fm routes stop (or the route browser) for a one-way route.")
     }
 
     fun stopRecording() {
@@ -122,8 +123,13 @@ object OrderedWaypoints {
 
     private fun recordTick(p: net.minecraft.world.entity.player.Player) {
         if (!p.onGround()) return
-        val last = points().lastOrNull() ?: run { addHere(true); return }
-        if (Vec3.atCenterOf(p.blockPosition().below()).distanceTo(Vec3.atCenterOf(last)) >= RECORD_STEP) addHere(true)
+        val pts = points()
+        val last = pts.lastOrNull() ?: run { addHere(true); return }
+        val here = Vec3.atCenterOf(p.blockPosition().below())
+        val dStart = here.distanceTo(Vec3.atCenterOf(pts.first()))
+        if (dStart > RECORD_STEP * 2) leftStart = true
+        if (leftStart && pts.size >= 3 && dStart <= 2.0) { addHere(true); stopRecording(); return }
+        if (here.distanceTo(Vec3.atCenterOf(last)) >= RECORD_STEP) addHere(true)
     }
 
     fun removeLast() { active?.let { removePoint(it, it.points.size - 1) }; index = 0 }
@@ -243,7 +249,7 @@ object OrderedWaypoints {
             if (pts.isEmpty()) return@register
             val col = Mining.alpha(S.routeColor, 100)
             fun label(i: Int) = if (S.routeShowNames) FishDraw.renderText(ctx, ps, Component.literal(r.label(i)), pts[i].x + 0.5, pts[i].y + 1.6, pts[i].z + 0.5, 1.0f) else Unit
-            if (!r.ordered) {
+            if (!r.ordered || recording) {
                 pts.forEachIndexed { n, p -> Mining.outline(ps, vc, AABB(p), col, 2f); FishDraw.fillBox(ps, vc, AABB(p), Mining.alpha(S.routeColor, 30)); label(n) }
                 return@register
             }
