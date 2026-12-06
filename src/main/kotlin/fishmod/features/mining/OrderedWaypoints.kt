@@ -74,7 +74,7 @@ object OrderedWaypoints {
     } catch (e: Exception) { msg("§cSave failed: ${e.message}") }
 
     private fun area(): String = try { fishmod.utils.SkyblockLocation.getCurrentLocation().label } catch (_: Throwable) { "" }
-    private fun here(r: Route) = r.area.isBlank() || r.area == lastArea
+    private fun here(r: Route) = r.area.isBlank() || r.area == area()
     private fun unique(base: String): String { var n = base; var i = 2; while (routes.any { it.name.equals(n, true) }) n = "$base ${i++}"; return n }
     private fun find(name: String) = routes.firstOrNull { it.name.equals(name, true) }
 
