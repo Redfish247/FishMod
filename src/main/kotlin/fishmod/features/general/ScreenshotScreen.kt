@@ -2,6 +2,7 @@ package fishmod.features.general
 
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
@@ -16,6 +17,7 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
     private var favOnly = false
     private var scroll = 0.0
     private var confirmDelete = false
+    private var renaming: String? = null
     private val buttons = ArrayList<Pair<IntArray, () -> Unit>>()
     private val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm")
 
@@ -78,15 +80,42 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
     private fun drawViewer(ctx: GuiGraphicsExtractor, f: File, mx: Int, my: Int) {
         val list = shown()
         val idx = list.indexOf(f)
-        ctx.text(font, f.name + if (idx >= 0) "  (${idx + 1}/${list.size})" else "", 10, 10, 0xFFFFFFFF.toInt(), true)
-        Screenshots.drawFitted(ctx, f, 10, 28, width - 20, height - 56, false)
+        val r = renaming
+        if (r != null) {
+            val blink = if (System.currentTimeMillis() / 500 % 2 == 0L) "_" else " "
+            ctx.fill(8, 6, 12 + maxOf(160, font.width(r + "_.png")), 20, 0xFF1C2230.toInt())
+            ctx.outline(8, 6, 4 + maxOf(160, font.width(r + "_.png")), 14, 0xFF4DA3FF.toInt())
+            ctx.text(font, r + blink + ".png", 10, 9, 0xFFFFFFFF.toInt(), false)
+        } else ctx.text(font, f.name + if (idx >= 0) "  (${idx + 1}/${list.size})" else "", 10, 10, 0xFFFFFFFF.toInt(), true)
+        val peek = 34
+        val iy = 28; val ih = height - 56
+        val ix = peek + 8; val iw = width - (peek + 8) * 2
+        val many = list.size > 1 && idx >= 0
+        if (many) {
+            val prev = list[(idx - 1 + list.size) % list.size]
+            val next = list[(idx + 1) % list.size]
+            ctx.enableScissor(0, iy, peek, iy + ih)
+            Screenshots.drawFitted(ctx, prev, peek - iw, iy + ih / 8, iw, ih * 3 / 4, true)
+            ctx.disableScissor()
+            ctx.enableScissor(width - peek, iy, width, iy + ih)
+            Screenshots.drawFitted(ctx, next, width - peek, iy + ih / 8, iw, ih * 3 / 4, true)
+            ctx.disableScissor()
+            ctx.fill(0, iy, peek, iy + ih, 0x99000000.toInt())
+            ctx.fill(width - peek, iy, width, iy + ih, 0x99000000.toInt())
+        }
+        Screenshots.drawFitted(ctx, f, ix, iy, iw, ih, false)
+        if (many) {
+            arrow(ctx, "<", 0, iy, peek, ih, mx, my) { step(-1) }
+            arrow(ctx, ">", width - peek, iy, peek, ih, mx, my) { step(1) }
+        }
         var bx = 10
         val by = height - 22
-        bx = button(ctx, "< Back", bx, by, mx, my) { viewing = null }
-        bx = button(ctx, "<", bx, by, mx, my) { step(-1) }
-        bx = button(ctx, ">", bx, by, mx, my) { step(1) }
+        bx = button(ctx, "< Back", bx, by, mx, my) { viewing = null; renaming = null }
         bx = button(ctx, "Copy", bx, by, mx, my) { Screenshots.copy(f) }
         bx = button(ctx, if (Screenshots.isFav(f)) "Unfavourite" else "Favourite", bx, by, mx, my) { Screenshots.toggleFav(f) }
+        bx = button(ctx, if (r != null) "Save name" else "Rename", bx, by, mx, my, if (r != null) 0xFF4DA3FF.toInt() else 0xFFE0E0E0.toInt()) {
+            if (r == null) renaming = f.name.removeSuffix(".png").removeSuffix(".PNG") else commitRename()
+        }
         bx = button(ctx, "Open", bx, by, mx, my) { Screenshots.open(f) }
         button(ctx, if (confirmDelete) "Sure? Delete" else "Delete", bx, by, mx, my, if (confirmDelete) 0xFFFF5555.toInt() else 0xFFE0E0E0.toInt()) {
             if (!confirmDelete) confirmDelete = true else {
@@ -99,12 +128,38 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
         }
     }
 
+    private fun arrow(ctx: GuiGraphicsExtractor, label: String, x: Int, y: Int, w: Int, h: Int, mx: Int, my: Int, action: () -> Unit) {
+        val hover = mx in x until x + w && my in y until y + h
+        val cy = y + h / 2
+        ctx.fill(x + w / 2 - 10, cy - 14, x + w / 2 + 10, cy + 14, if (hover) 0xE02E3A50.toInt() else 0xB01C2230.toInt())
+        if (hover) ctx.outline(x + w / 2 - 10, cy - 14, 20, 28, 0xFF4DA3FF.toInt())
+        ctx.text(font, label, x + (w - font.width(label)) / 2, cy - 4, if (hover) 0xFFFFFFFF.toInt() else 0xFFB0B6C0.toInt(), false)
+        buttons.add(intArrayOf(x, y, w, h) to action)
+    }
+
+    private fun commitRename() {
+        val f = viewing ?: return
+        val name = renaming?.trim() ?: return
+        renaming = null
+        val renamed = Screenshots.rename(f, name) ?: return
+        all = Screenshots.list()
+        viewing = renamed
+    }
+
+    override fun charTyped(input: CharacterEvent): Boolean {
+        val r = renaming ?: return super.charTyped(input)
+        val ch = input.codepointAsString()
+        if (r.length < 64 && ch.none { it in "\/:*?\"<>|" || it.isISOControl() }) renaming = r + ch
+        return true
+    }
+
     private fun step(d: Int) {
         val list = shown()
         if (list.isEmpty()) return
         val i = list.indexOf(viewing)
         viewing = list[((if (i < 0) 0 else i + d) % list.size + list.size) % list.size]
         confirmDelete = false
+        renaming = null
     }
 
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
@@ -124,6 +179,15 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
 
     override fun keyPressed(input: KeyEvent): Boolean {
         val k = input.key()
+        val r = renaming
+        if (r != null) {
+            when (k) {
+                GLFW.GLFW_KEY_ESCAPE -> renaming = null
+                GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> commitRename()
+                GLFW.GLFW_KEY_BACKSPACE -> renaming = r.dropLast(1)
+            }
+            return true
+        }
         if (viewing != null) {
             when (k) {
                 GLFW.GLFW_KEY_ESCAPE -> { viewing = null; return true }

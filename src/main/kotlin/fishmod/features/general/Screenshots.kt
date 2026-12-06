@@ -52,6 +52,8 @@ object Screenshots {
     private var openManager = 0
 
     private const val TOAST_MS = 6000L
+    private const val FLASH_MS = 250L
+    private const val SLIDE_MS = 300L
     private const val TW = 150
     private const val TH = 84
     private const val BH = 14
@@ -116,7 +118,11 @@ object Screenshots {
         if (!toastAlive()) return
         val f = toastFile ?: return
         val mc = Minecraft.getInstance()
-        val (x, y, w, h) = toastBox(ctx.guiWidth(), ctx.guiHeight()).let { arrayOf(it[0], it[1], it[2], it[3]) }
+        val age = System.currentTimeMillis() - toastAt
+        if (age < FLASH_MS) ctx.fill(0, 0, ctx.guiWidth(), ctx.guiHeight(), ((1f - age / FLASH_MS.toFloat()) * 0xA0).toInt() shl 24 or 0xFFFFFF)
+        val (x0, y, w, h) = toastBox(ctx.guiWidth(), ctx.guiHeight()).let { arrayOf(it[0], it[1], it[2], it[3]) }
+        val t = (age / SLIDE_MS.toFloat()).coerceIn(0f, 1f)
+        val x = x0 + ((1f - (1f - (1f - t) * (1f - t) * (1f - t))) * (w + 12)).toInt()
         ctx.fill(x, y, x + w, y + h, 0xE0101218.toInt())
         ctx.outline(x, y, w, h, 0xFF4DA3FF.toInt())
         ctx.text(mc.font, "Screenshot saved", x + PAD, y + PAD, 0xFFFFFFFF.toInt(), true)
@@ -252,6 +258,16 @@ object Screenshots {
     fun delete(f: File) {
         if (!f.delete()) { FishUtil.addChatMessage(Component.literal("§cCouldn't delete ${f.name}")); return }
         if (favSet().remove(f.name)) saveFavs()
+    }
+
+    fun rename(f: File, name: String): File? {
+        if (name.isEmpty() || name.any { it in "\/:*?\"<>|" }) return null
+        val target = File(f.parentFile, "$name.png")
+        if (target == f) return f
+        if (target.exists() || !f.renameTo(target)) { FishUtil.addChatMessage(Component.literal("§cCouldn't rename to ${target.name}")); return null }
+        if (favSet().remove(f.name)) { favSet().add(target.name); saveFavs() }
+        if (toastFile == f) toastFile = target
+        return target
     }
 
     fun open(f: File) = Util.getPlatform().openFile(f)
