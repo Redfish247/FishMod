@@ -32,7 +32,11 @@ object MuseumTooltip {
                 return@register
             }
             val m = member
-            if (donated == null && m != null) donated = MuseumCatalog.resolveDonations(InventoryDecoder.parseMuseumById(m)).keys
+            if (donated == null && m != null) {
+                val set = MuseumCatalog.resolveDonations(InventoryDecoder.parseMuseumById(m)).keys
+                donated = set
+                fishmod.utils.debug.FishDebug.LOGGER.info("[MuseumTooltip] donated={} catalog={} items={}", set.size, MuseumCatalog.donationIds(fishmod.pv.gui.nav.MuseumSort.ALL).size, HypixelItemsCache.allItems().size)
+            }
             if (fetching) return@register
             val now = System.currentTimeMillis()
             if (now < nextFetch) return@register
