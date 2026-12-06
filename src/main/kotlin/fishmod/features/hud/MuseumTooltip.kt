@@ -39,10 +39,15 @@ object MuseumTooltip {
             val uuid = mc.player?.uuid ?: return@register
             nextFetch = now + REFRESH_MS
             fetching = true
-            HypixelApiClient.skyblockMuseum(uuid).whenComplete { opt, error ->
+            HypixelApiClient.skyblockProfiles(uuid).thenCompose { profiles ->
+                val list = profiles.orElse(null)?.getAsJsonArray("profiles")
+                val pid = list?.map { it.asJsonObject }?.firstOrNull { it.get("selected")?.asBoolean == true }?.get("profile_id")?.asString
+                if (pid == null) java.util.concurrent.CompletableFuture.completedFuture(java.util.Optional.empty<Pair<com.google.gson.JsonObject, String>>())
+                else HypixelApiClient.skyblockMuseum(uuid, pid).thenApply { o -> o.map { it to pid } }
+            }.whenComplete { opt, error ->
                 try {
                     if (error == null && opt != null && opt.isPresent) {
-                        val found = ProfileFetcher.findMuseumMember(opt.get(), null, HypixelApiClient.undashed(uuid))
+                        val found = ProfileFetcher.findMuseumMember(opt.get().first, opt.get().second, HypixelApiClient.undashed(uuid))
                         if (found != null) {
                             member = found
                             donated = null
