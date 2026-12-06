@@ -25,7 +25,7 @@ public abstract class MenuClickFixMixin {
         if (slot.container instanceof Inventory && !(((Object) this) instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen)) return;
         try {
             boolean dbl = ExtrasSettings.fixDoubleClicks && input == ContainerInput.PICKUP_ALL;
-            boolean mid = ExtrasSettings.middleClickFix && (input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE || input == ContainerInput.PICKUP_ALL) && slot.hasItem();
+            boolean mid = ExtrasSettings.middleClickFix && ((Object) this) instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen && (input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE || input == ContainerInput.PICKUP_ALL) && slot.hasItem();
             if (!dbl && !mid) return;
             if (!fishmod.utils.SkyblockLocation.inSkyblock()) return;
             String title = ((AbstractContainerScreen<?>) (Object) this).getTitle().getString().toLowerCase();
