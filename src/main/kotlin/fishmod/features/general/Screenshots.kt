@@ -261,7 +261,7 @@ object Screenshots {
     }
 
     fun rename(f: File, name: String): File? {
-        if (name.isEmpty() || name.any { it in "\/:*?\"<>|" }) return null
+        if (name.isEmpty() || name.any { it in "\\/:*?\"<>|" }) return null
         val target = File(f.parentFile, "$name.png")
         if (target == f) return f
         if (target.exists() || !f.renameTo(target)) { FishUtil.addChatMessage(Component.literal("§cCouldn't rename to ${target.name}")); return null }

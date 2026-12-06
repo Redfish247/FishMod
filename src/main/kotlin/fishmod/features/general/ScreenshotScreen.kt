@@ -149,7 +149,7 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
     override fun charTyped(input: CharacterEvent): Boolean {
         val r = renaming ?: return super.charTyped(input)
         val ch = input.codepointAsString()
-        if (r.length < 64 && ch.none { it in "\/:*?\"<>|" || it.isISOControl() }) renaming = r + ch
+        if (r.length < 64 && ch.none { it in "\\/:*?\"<>|" || it.isISOControl() }) renaming = r + ch
         return true
     }
 
