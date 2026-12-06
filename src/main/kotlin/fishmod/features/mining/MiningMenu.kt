@@ -1,5 +1,6 @@
 package fishmod.features.mining
 
+import fishmod.compat.showScreen
 import fishmod.features.FishModScreen.ButtonSetting
 import fishmod.features.FishModScreen.ColorPickerSetting
 import fishmod.features.FishModScreen.Column
