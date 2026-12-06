@@ -5,6 +5,8 @@ import fishmod.pv.api.HypixelApiClient
 import fishmod.pv.api.ProfileFetcher
 import fishmod.pv.data.MuseumCatalog
 import fishmod.pv.networth.InventoryDecoder
+import fishmod.pv.price.HypixelItemsCache
+import com.google.gson.JsonObject
 import fishmod.utils.SkyblockLocation
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.debug.FishDiag
@@ -16,6 +18,7 @@ object MuseumTooltip {
 
     private const val REFRESH_MS = 30L * 60L * 1000L
 
+    @Volatile private var member: JsonObject? = null
     @Volatile private var donated: Set<String>? = null
     @Volatile private var fetching = false
     private var nextFetch = 0L
@@ -23,7 +26,14 @@ object MuseumTooltip {
     @JvmStatic
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
-            if (!FishSettings.itemTooltipMuseum || !SkyblockLocation.inSkyblock() || fetching) return@register
+            if (!FishSettings.itemTooltipMuseum || !SkyblockLocation.inSkyblock()) return@register
+            if (HypixelItemsCache.allItems().isEmpty()) {
+                HypixelItemsCache.requestIfEmpty()
+                return@register
+            }
+            val m = member
+            if (donated == null && m != null) donated = MuseumCatalog.resolveDonations(InventoryDecoder.parseMuseumById(m)).keys
+            if (fetching) return@register
             val now = System.currentTimeMillis()
             if (now < nextFetch) return@register
             val uuid = mc.player?.uuid ?: return@register
@@ -32,9 +42,15 @@ object MuseumTooltip {
             HypixelApiClient.skyblockMuseum(uuid).whenComplete { opt, error ->
                 try {
                     if (error == null && opt != null && opt.isPresent) {
-                        val member = ProfileFetcher.findMuseumMember(opt.get(), null, HypixelApiClient.undashed(uuid))
-                        if (member != null) donated = MuseumCatalog.resolveDonations(InventoryDecoder.parseMuseumById(member)).keys
+                        val found = ProfileFetcher.findMuseumMember(opt.get(), null, HypixelApiClient.undashed(uuid))
+                        if (found != null) {
+                            member = found
+                            donated = null
+                        } else {
+                            FishDiag.fail("MuseumTooltip.2", "no museum member for own uuid", null)
+                        }
                     } else {
+                        FishDiag.fail("MuseumTooltip.3", "museum fetch failed", error)
                         nextFetch = System.currentTimeMillis() + 60_000L
                     }
                 } catch (e: Exception) {
