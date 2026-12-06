@@ -18,6 +18,8 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
     private var scroll = 0.0
     private var confirmDelete = false
     private var renaming: String? = null
+    private var slideAt = 0L
+    private var slideDir = 0
     private val buttons = ArrayList<Pair<IntArray, () -> Unit>>()
     private val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm")
 
@@ -47,7 +49,8 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
     private fun drawGrid(ctx: GuiGraphicsExtractor, mx: Int, my: Int) {
         val list = shown()
         ctx.text(font, "Screenshots (${list.size})", 10, 10, 0xFFFFFFFF.toInt(), true)
-        var bx = width - 10 - font.width("All") - font.width("Favourites") - font.width("Folder") - 44
+        closeButton(ctx, mx, my)
+        var bx = width - 30 - font.width("All") - font.width("Favourites") - font.width("Folder") - 44
         bx = button(ctx, "All", bx, 6, mx, my, if (!favOnly) 0xFF4DA3FF.toInt() else 0xFFE0E0E0.toInt()) { favOnly = false; scroll = 0.0 }
         bx = button(ctx, "Favourites", bx, 6, mx, my, if (favOnly) 0xFF4DA3FF.toInt() else 0xFFE0E0E0.toInt()) { favOnly = true; scroll = 0.0 }
         button(ctx, "Folder", bx, 6, mx, my) { Screenshots.dir().mkdirs(); Screenshots.open(Screenshots.dir()) }
@@ -103,14 +106,19 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
             ctx.fill(0, iy, peek, iy + ih, 0x99000000.toInt())
             ctx.fill(width - peek, iy, width, iy + ih, 0x99000000.toInt())
         }
-        Screenshots.drawFitted(ctx, f, ix, iy, iw, ih, false)
+        val sa = ((System.currentTimeMillis() - slideAt) / 180f).coerceIn(0f, 1f)
+        val off = ((1f - sa) * (1f - sa) * 50 * slideDir).toInt()
+        ctx.enableScissor(ix, iy, ix + iw, iy + ih)
+        Screenshots.drawFitted(ctx, f, ix + off, iy, iw, ih, false)
+        ctx.disableScissor()
+        closeButton(ctx, mx, my)
+        button(ctx, "< Back", width - 30 - font.width("< Back") - 12, 6, mx, my) { viewing = null; renaming = null }
         if (many) {
             arrow(ctx, "<", 0, iy, peek, ih, mx, my) { step(-1) }
             arrow(ctx, ">", width - peek, iy, peek, ih, mx, my) { step(1) }
         }
         var bx = 10
         val by = height - 22
-        bx = button(ctx, "< Back", bx, by, mx, my) { viewing = null; renaming = null }
         bx = button(ctx, "Copy", bx, by, mx, my) { Screenshots.copy(f) }
         bx = button(ctx, if (Screenshots.isFav(f)) "Unfavourite" else "Favourite", bx, by, mx, my) { Screenshots.toggleFav(f) }
         bx = button(ctx, if (r != null) "Save name" else "Rename", bx, by, mx, my, if (r != null) 0xFF4DA3FF.toInt() else 0xFFE0E0E0.toInt()) {
@@ -127,6 +135,9 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
             }
         }
     }
+
+    private fun closeButton(ctx: GuiGraphicsExtractor, mx: Int, my: Int) =
+        button(ctx, "X", width - 10 - font.width("X") - 12, 6, mx, my, 0xFFFF7070.toInt()) { onClose() }
 
     private fun arrow(ctx: GuiGraphicsExtractor, label: String, x: Int, y: Int, w: Int, h: Int, mx: Int, my: Int, action: () -> Unit) {
         val hover = mx in x until x + w && my in y until y + h
@@ -158,6 +169,8 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
         if (list.isEmpty()) return
         val i = list.indexOf(viewing)
         viewing = list[((if (i < 0) 0 else i + d) % list.size + list.size) % list.size]
+        slideAt = System.currentTimeMillis()
+        slideDir = d
         confirmDelete = false
         renaming = null
     }
