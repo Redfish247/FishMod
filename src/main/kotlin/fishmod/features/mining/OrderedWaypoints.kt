@@ -112,7 +112,7 @@ object OrderedWaypoints {
 
     fun delete(name: String) {
         val r = find(name) ?: run { msg("§cNo route '$name'"); return }
-        routes.remove(r); if (active === r) active = null; save(); msg("Deleted ${r.name}")
+        routes.remove(r); if (active === r) { active = null; recording = false }; save(); msg("Deleted ${r.name}")
     }
 
     fun toggleFree(r: Route) { r.ordered = !r.ordered; save(); msg(if (r.ordered) "${r.name}: ordered" else "${r.name}: free (all points shown)") }
