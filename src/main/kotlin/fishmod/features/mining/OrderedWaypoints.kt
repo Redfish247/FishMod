@@ -37,7 +37,7 @@ object OrderedWaypoints {
         routes = try {
             if (Files.exists(file)) gson.fromJson(Files.readString(file), object : TypeToken<MutableList<Route>>() {}.type) ?: mutableListOf() else mutableListOf()
         } catch (_: Exception) { mutableListOf() }
-        if (S.routePoints.isNotBlank()) {
+        if (S.routePoints.isNotBlank() && !Files.exists(file)) {
             val old = S.routePoints.split(';').mapNotNull { p -> p.split(',').mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 3 }?.toIntArray() }
             if (old.isNotEmpty()) routes.add(Route(unique("Old Route"), points = old.toMutableList()))
             S.routePoints = ""
