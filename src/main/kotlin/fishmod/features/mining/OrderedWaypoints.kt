@@ -26,8 +26,10 @@ object OrderedWaypoints {
     var index = 0
     private val gson = GsonBuilder().setPrettyPrinting().create()
     private val file get() = FabricLoader.getInstance().configDir.resolve("FishMod").resolve("waypoint-routes.json")
-    private var routes: MutableList<Route> = mutableListOf()
-    private var active: Route? = null
+    var routes: MutableList<Route> = mutableListOf()
+        private set
+    var active: Route? = null
+        private set
     private var lastArea = ""
 
     private fun load() {
@@ -112,6 +114,10 @@ object OrderedWaypoints {
         routes.remove(r); if (active === r) active = null; save(); msg("Deleted ${r.name}")
     }
 
+    fun toggleFree(r: Route) { r.ordered = !r.ordered; save(); msg(if (r.ordered) "${r.name}: ordered" else "${r.name}: free (all points shown)") }
+    fun toggleArea(r: Route) { r.area = if (r.area.isBlank()) area() else ""; save(); msg(if (r.area.isBlank()) "${r.name}: not tied to an area" else "${r.name}: auto-loads in ${r.area}") }
+    fun rename(r: Route, name: String) { if (name.isNotBlank() && find(name) == null) { r.name = name; save() } }
+
     fun list() {
         if (routes.isEmpty()) { msg("No routes. /fm routes record <name> or /fm routes import <name>"); return }
         routes.forEach { msg("${if (it === active) "§a▶ " else "§7- "}§f${it.name} §7${it.points.size} pts${if (it.area.isNotBlank()) " · ${it.area}" else ""}${if (!it.ordered) " · free" else ""}") }
@@ -169,8 +175,9 @@ object OrderedWaypoints {
             .then(c("back").executes(run { skip(-1) }))
             .then(c("restart").executes(run { index = 0 }))
             .then(c("clear").executes(run(::clear)))
-            .then(c("free").executes(run { active?.let { it.ordered = !it.ordered; save(); msg(if (it.ordered) "Ordered" else "Free (all points shown)") } }))
-            .then(c("area").executes(run { active?.let { it.area = if (it.area.isBlank()) area() else ""; save(); msg(if (it.area.isBlank()) "Not tied to an area" else "Auto-loads in ${it.area}") } }))
+            .then(c("gui").executes(run { Minecraft.getInstance().let { mc -> mc.schedule { mc.showScreen(RouteBrowserScreen()) } } }))
+            .then(c("free").executes(run { active?.let(::toggleFree) }))
+            .then(c("area").executes(run { active?.let(::toggleArea) }))
             .then(c("toggle").executes(run { S.route = !S.route; msg(if (S.route) "On" else "Off") }))
     }
 

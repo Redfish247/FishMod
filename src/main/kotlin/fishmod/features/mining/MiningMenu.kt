@@ -146,6 +146,7 @@ object MiningMenu {
 
         val route = Feature("Waypoint Routes", S::class.java, "route")
         route.sub.add(SubcategoryHeader("Named routes, auto-load per area. /fm routes list|load|record|import|export|skip|back|free|area|delete"))
+        route.sub.add(ButtonSetting("Route Browser", "Browse, load, rename, import and export routes (/fm routes gui)", "Open") { net.minecraft.client.Minecraft.getInstance().let { mc -> mc.schedule { mc.showScreen(RouteBrowserScreen()) } } })
         route.sub.add(ButtonSetting("Import From Clipboard", "ColeWeight/Skytils JSON or x y z lines; becomes a new route", "Import") { OrderedWaypoints.import(null) })
         route.sub.add(ButtonSetting("Export To Clipboard", "Loaded route as ColeWeight JSON", "Export") { OrderedWaypoints.export() })
         route.sub.add(ButtonSetting("List Routes", "", "List") { OrderedWaypoints.list() })
