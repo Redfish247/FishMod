@@ -1,41 +1,83 @@
 package fishmod.features.mining
 
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
+import com.mojang.brigadier.arguments.StringArgumentType
+import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import fishmod.utils.FishUtil
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
+import java.nio.file.Files
 import fishmod.features.mining.MiningSettings as S
 
 object OrderedWaypoints {
-    var index = 0
+    class Route(var name: String, var area: String = "", var ordered: Boolean = true, var points: MutableList<IntArray> = mutableListOf())
 
-    fun points(): List<BlockPos> = S.routePoints.split(';').mapNotNull { p ->
-        val c = p.split(',').mapNotNull { it.trim().toIntOrNull() }
-        if (c.size == 3) BlockPos(c[0], c[1], c[2]) else null
+    var index = 0
+    private val gson = GsonBuilder().setPrettyPrinting().create()
+    private val file get() = FabricLoader.getInstance().configDir.resolve("FishMod").resolve("waypoint-routes.json")
+    private var routes: MutableList<Route> = mutableListOf()
+    private var active: Route? = null
+    private var lastArea = ""
+
+    private fun load() {
+        routes = try {
+            if (Files.exists(file)) gson.fromJson(Files.readString(file), object : TypeToken<MutableList<Route>>() {}.type) ?: mutableListOf() else mutableListOf()
+        } catch (_: Exception) { mutableListOf() }
+        if (S.routePoints.isNotBlank()) {
+            val old = S.routePoints.split(';').mapNotNull { p -> p.split(',').mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 3 }?.toIntArray() }
+            if (old.isNotEmpty()) routes.add(Route(unique("Old Route"), points = old.toMutableList()))
+            S.routePoints = ""
+            save()
+        }
+    }
+
+    private fun save() = try {
+        Files.createDirectories(file.parent); Files.writeString(file, gson.toJson(routes))
+    } catch (e: Exception) { msg("§cSave failed: ${e.message}") }
+
+    private fun area(): String = try { fishmod.utils.SkyblockLocation.getCurrentLocation().toString() } catch (_: Throwable) { "" }
+    private fun unique(base: String): String { var n = base; var i = 2; while (routes.any { it.name.equals(n, true) }) n = "$base ${i++}"; return n }
+    private fun find(name: String) = routes.firstOrNull { it.name.equals(name, true) }
+
+    fun points(): List<BlockPos> = active?.points?.map { BlockPos(it[0], it[1], it[2]) } ?: emptyList()
+
+    private fun editable(): Route {
+        active?.let { return it }
+        val r = Route(unique(area().ifBlank { "Route" }), area())
+        routes.add(r); active = r; index = 0
+        return r
     }
 
     fun addHere(quiet: Boolean = false) {
         val p = Minecraft.getInstance().player ?: return
         val b = p.blockPosition().below()
-        S.routePoints = (points() + b).joinToString(";") { "${it.x},${it.y},${it.z}" }
-        if (!quiet) msg("Added point ${points().size}: ${b.x} ${b.y} ${b.z}")
+        val r = editable()
+        r.points.add(intArrayOf(b.x, b.y, b.z)); save()
+        if (!quiet) msg("Added point ${r.points.size} to ${r.name}: ${b.x} ${b.y} ${b.z}")
     }
 
-    // Recording: drops a point every RECORD_STEP blocks walked, stops when back at the first point
     private const val RECORD_STEP = 4.0
     private const val CLOSE_RADIUS = 2.5
     private var recording = false
     private var leftStart = false
 
-    fun startRecording() {
-        clear(); recording = true; leftStart = false
-        addHere()
-        msg("Recording. Walk the route; it stops when you return to the start, or /fm routes stop")
+    fun startRecording(name: String?) {
+        val r = Route(unique(name ?: area().ifBlank { "Route" }), area())
+        routes.add(r); active = r; index = 0
+        recording = true; leftStart = false
+        addHere(true)
+        msg("Recording ${r.name}. Walk the route; it stops when you return to the start, or /fm routes stop")
     }
 
     fun stopRecording() {
@@ -55,29 +97,96 @@ object OrderedWaypoints {
         if (here.distanceTo(Vec3.atCenterOf(pts.last())) >= RECORD_STEP) addHere(true)
     }
 
-    fun removeLast() { S.routePoints = points().dropLast(1).joinToString(";") { "${it.x},${it.y},${it.z}" }; index = 0 }
-    fun clear() { S.routePoints = ""; index = 0 }
+    fun removeLast() { active?.let { it.points.removeLastOrNull(); save() }; index = 0 }
+    fun clear() { active?.let { it.points.clear(); save() }; index = 0 }
+    fun skip(n: Int) { val s = points().size; if (s > 0) index = Math.floorMod(index + n, s) }
+
+    fun select(name: String) {
+        val r = find(name) ?: run { msg("§cNo route '$name'"); return }
+        active = r; index = 0; S.route = true
+        msg("Loaded ${r.name} (${r.points.size} points${if (r.area.isNotBlank()) ", ${r.area}" else ""})")
+    }
+
+    fun delete(name: String) {
+        val r = find(name) ?: run { msg("§cNo route '$name'"); return }
+        routes.remove(r); if (active === r) active = null; save(); msg("Deleted ${r.name}")
+    }
+
+    fun list() {
+        if (routes.isEmpty()) { msg("No routes. /fm routes record <name> or /fm routes import <name>"); return }
+        routes.forEach { msg("${if (it === active) "§a▶ " else "§7- "}§f${it.name} §7${it.points.size} pts${if (it.area.isNotBlank()) " · ${it.area}" else ""}${if (!it.ordered) " · free" else ""}") }
+    }
+
+    fun parse(text: String): List<IntArray> {
+        val t = text.trim()
+        if (t.startsWith("[")) return try {
+            JsonParser.parseString(t).asJsonArray.mapNotNull { e ->
+                val o = e.asJsonObject
+                val label = o.getAsJsonObject("options")?.get("name")?.asString?.toIntOrNull()
+                Triple(label, intArrayOf(o["x"].asDouble.toInt(), o["y"].asDouble.toInt(), o["z"].asDouble.toInt()), 0)
+            }.sortedBy { it.first ?: Int.MAX_VALUE }.map { it.second }
+        } catch (_: Exception) { emptyList() }
+        return t.lines().mapNotNull { l ->
+            Regex("-?\\d+").findAll(l).map { it.value.toInt() }.toList().takeIf { it.size >= 3 }?.let { intArrayOf(it[0], it[1], it[2]) }
+        }
+    }
+
+    fun import(name: String?) {
+        val pts = parse(Minecraft.getInstance().keyboardHandler.clipboard)
+        if (pts.isEmpty()) { msg("§cClipboard has no waypoints (ColeWeight/Skytils JSON or x y z lines)"); return }
+        val r = Route(unique(name ?: area().ifBlank { "Imported" }), area(), points = pts.toMutableList())
+        routes.add(r); save(); select(r.name)
+    }
+
+    fun export() {
+        val r = active ?: run { msg("§cNo route loaded"); return }
+        val c = S.routeColor
+        val arr = r.points.mapIndexed { i, p ->
+            mapOf("x" to p[0], "y" to p[1], "z" to p[2], "r" to ((c shr 16) and 255) / 255.0, "g" to ((c shr 8) and 255) / 255.0, "b" to (c and 255) / 255.0, "options" to mapOf("name" to i + 1))
+        }
+        Minecraft.getInstance().keyboardHandler.clipboard = GsonBuilder().create().toJson(arr)
+        msg("Copied ${r.name} (${r.points.size} points) to clipboard")
+    }
+
     private fun msg(s: String) = Minecraft.getInstance().player?.sendSystemMessage(Component.literal("§b[Route] §f$s"))
 
-    fun command(): com.mojang.brigadier.builder.LiteralArgumentBuilder<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> {
-        fun run(f: () -> Unit) = com.mojang.brigadier.Command<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> { f(); 1 }
-        fun c(n: String): com.mojang.brigadier.builder.LiteralArgumentBuilder<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> = net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal(n)
+    fun command(): LiteralArgumentBuilder<FabricClientCommandSource> {
+        fun run(f: () -> Unit) = com.mojang.brigadier.Command<FabricClientCommandSource> { f(); 1 }
+        fun c(n: String): LiteralArgumentBuilder<FabricClientCommandSource> = ClientCommands.literal(n)
+        fun named(n: String, f: (String) -> Unit) = c(n).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes { x -> f(StringArgumentType.getString(x, "name")); 1 })
         return c("routes")
-            .executes(run { msg("${points().size} points, at #${index + 1}. /fm routes add|remove|restart|clear|toggle|record|stop") })
-            .then(c("record").executes(run(::startRecording)))
+            .executes(run { msg("${active?.name ?: "No route"}: ${points().size} points, at #${index + 1}. /fm routes list|load|record|import|export|add|remove|skip|back|restart|clear|free|area|delete|toggle") })
+            .then(c("list").executes(run(::list)))
+            .then(named("load", ::select))
+            .then(named("delete", ::delete))
+            .then(c("record").executes(run { startRecording(null) }).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes { x -> startRecording(StringArgumentType.getString(x, "name")); 1 }))
             .then(c("stop").executes(run(::stopRecording)))
+            .then(c("import").executes(run { import(null) }).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes { x -> import(StringArgumentType.getString(x, "name")); 1 }))
+            .then(c("export").executes(run(::export)))
             .then(c("add").executes(run { addHere() }))
             .then(c("remove").executes(run(::removeLast)))
+            .then(c("skip").executes(run { skip(1) }))
+            .then(c("back").executes(run { skip(-1) }))
             .then(c("restart").executes(run { index = 0 }))
             .then(c("clear").executes(run(::clear)))
+            .then(c("free").executes(run { active?.let { it.ordered = !it.ordered; save(); msg(if (it.ordered) "Ordered" else "Free (all points shown)") } }))
+            .then(c("area").executes(run { active?.let { it.area = if (it.area.isBlank()) area() else ""; save(); msg(if (it.area.isBlank()) "Not tied to an area" else "Auto-loads in ${it.area}") } }))
             .then(c("toggle").executes(run { S.route = !S.route; msg(if (S.route) "On" else "Off") }))
     }
 
     fun init() {
+        load()
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             if (recording) { mc.player?.let(::recordTick); return@register }
+            val a = area()
+            if (a != lastArea) {
+                lastArea = a
+                routes.firstOrNull { it.area.isNotBlank() && it.area == a }?.let { if (active !== it) { active = it; index = 0 } }
+            }
             if (!S.route) return@register
             val p = mc.player ?: return@register
+            val r = active ?: return@register
+            if (!r.ordered) return@register
             val pts = points()
             if (pts.isEmpty()) return@register
             if (index >= pts.size) index = 0
@@ -90,9 +199,13 @@ object OrderedWaypoints {
             if (!S.route) return@register
             val pts = points()
             if (pts.isEmpty()) return@register
+            val col = Mining.alpha(S.routeColor, 100)
+            if (active?.ordered == false) {
+                pts.forEach { Mining.outline(ps, vc, AABB(it), col, 2f); FishDraw.fillBox(ps, vc, AABB(it), Mining.alpha(S.routeColor, 30)) }
+                return@register
+            }
             val i = index.coerceIn(0, pts.size - 1)
             val cur = pts[i]
-            val col = Mining.alpha(S.routeColor, 100)
             Mining.outline(ps, vc, AABB(cur), col, 3f)
             FishDraw.fillBox(ps, vc, AABB(cur), Mining.alpha(S.routeColor, 30))
             FishDraw.screenLine(ps, vc, Mining.lineStart(), Vec3.atCenterOf(cur), col, 2f)

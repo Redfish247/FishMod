@@ -145,7 +145,10 @@ object MiningMenu {
         col.features.add(ghost)
 
         val route = Feature("Waypoint Routes", S::class.java, "route")
-        route.sub.add(SubcategoryHeader("Your own route of points, walked in order. Also /fm routes add|remove|restart|clear|toggle|record|stop"))
+        route.sub.add(SubcategoryHeader("Named routes, auto-load per area. /fm routes list|load|record|import|export|skip|back|free|area|delete"))
+        route.sub.add(ButtonSetting("Import From Clipboard", "ColeWeight/Skytils JSON or x y z lines; becomes a new route", "Import") { OrderedWaypoints.import(null) })
+        route.sub.add(ButtonSetting("Export To Clipboard", "Loaded route as ColeWeight JSON", "Export") { OrderedWaypoints.export() })
+        route.sub.add(ButtonSetting("List Routes", "", "List") { OrderedWaypoints.list() })
         route.sub.add(ButtonSetting("Add Point Here", "Adds the block under you", "Add") { OrderedWaypoints.addHere() })
         route.sub.add(ButtonSetting("Remove Last Point", "", "Remove") { OrderedWaypoints.removeLast() })
         route.sub.add(ButtonSetting("Restart Route", "", "Restart") { OrderedWaypoints.index = 0 })
