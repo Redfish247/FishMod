@@ -22,7 +22,27 @@ import java.nio.file.Files
 import fishmod.features.mining.MiningSettings as S
 
 object OrderedWaypoints {
-    class Route(var name: String, var area: String = "", var ordered: Boolean = true, var points: MutableList<IntArray> = mutableListOf())
+    class Route(var name: String, var area: String = "", var ordered: Boolean = true, var points: MutableList<IntArray> = mutableListOf(), var names: MutableList<String>? = null) {
+        fun nameAt(i: Int) = names?.getOrNull(i).orEmpty()
+        fun label(i: Int) = nameAt(i).ifBlank { "#${i + 1}" }
+    }
+
+    fun removePoint(r: Route, i: Int) {
+        if (i !in r.points.indices) return
+        r.points.removeAt(i); r.names?.let { if (i < it.size) it.removeAt(i) }
+        if (r === active && index > i) index--
+        if (r === active && index >= r.points.size) index = 0
+        save()
+    }
+
+    fun setName(r: Route, i: Int, name: String) {
+        if (i !in r.points.indices) return
+        val n = r.names ?: mutableListOf<String>().also { r.names = it }
+        while (n.size < r.points.size) n.add("")
+        n[i] = name.trim(); save()
+    }
+
+    fun goTo(r: Route, i: Int) { if (r === active && i in r.points.indices) index = i }
 
     var index = 0
     private val gson = GsonBuilder().setPrettyPrinting().create()
@@ -100,7 +120,7 @@ object OrderedWaypoints {
         if (here.distanceTo(Vec3.atCenterOf(pts.last())) >= RECORD_STEP) addHere(true)
     }
 
-    fun removeLast() { active?.let { it.points.removeLastOrNull(); save() }; index = 0 }
+    fun removeLast() { active?.let { removePoint(it, it.points.size - 1) }; index = 0 }
     fun clear() { active?.let { it.points.clear(); save() }; index = 0 }
     fun skip(n: Int) { val s = points().size; if (s > 0) index = Math.floorMod(index + n, s) }
 
@@ -203,13 +223,15 @@ object OrderedWaypoints {
                 FishUtil.sendSound2D(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1f, 1.5f)
             }
         }
-        RenderHooks.NO_DEPTH_FILLED.register { _, ps, vc ->
+        RenderHooks.NO_DEPTH_FILLED.register { ctx, ps, vc ->
             if (!S.route) return@register
+            val r = active ?: return@register
             val pts = points()
             if (pts.isEmpty()) return@register
             val col = Mining.alpha(S.routeColor, 100)
-            if (active?.ordered == false) {
-                pts.forEach { Mining.outline(ps, vc, AABB(it), col, 2f); FishDraw.fillBox(ps, vc, AABB(it), Mining.alpha(S.routeColor, 30)) }
+            fun label(i: Int) = FishDraw.renderText(ctx, ps, Component.literal(r.label(i)), pts[i].x + 0.5, pts[i].y + 1.6, pts[i].z + 0.5, 1.0f)
+            if (!r.ordered) {
+                pts.forEachIndexed { n, p -> Mining.outline(ps, vc, AABB(p), col, 2f); FishDraw.fillBox(ps, vc, AABB(p), Mining.alpha(S.routeColor, 30)); label(n) }
                 return@register
             }
             val i = index.coerceIn(0, pts.size - 1)
@@ -217,7 +239,12 @@ object OrderedWaypoints {
             Mining.outline(ps, vc, AABB(cur), col, 3f)
             FishDraw.fillBox(ps, vc, AABB(cur), Mining.alpha(S.routeColor, 30))
             FishDraw.screenLine(ps, vc, Mining.lineStart(), Vec3.atCenterOf(cur), col, 2f)
-            if (S.routeShowNext && pts.size > 1) Mining.outline(ps, vc, AABB(pts[(i + 1) % pts.size]), Mining.alpha(S.routeColor, 40), 1.5f)
+            label(i)
+            if (S.routeShowNext && pts.size > 1) {
+                val nx = (i + 1) % pts.size
+                Mining.outline(ps, vc, AABB(pts[nx]), Mining.alpha(S.routeColor, 40), 1.5f)
+                label(nx)
+            }
         }
     }
 }
