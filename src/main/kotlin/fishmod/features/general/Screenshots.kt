@@ -53,6 +53,8 @@ object Screenshots {
     private var confirmDelete = false
     private var openManager = 0
 
+    private val BTN = Identifier.withDefaultNamespace("widget/button")
+    private val BTN_HOVER = Identifier.withDefaultNamespace("widget/button_highlighted")
     private const val TOAST_MS = 6000L
     private const val FLASH_MS = 250L
     private const val SLIDE_MS = 300L
@@ -90,17 +92,21 @@ object Screenshots {
         val icons = Screens.getWidgets(screen).filter { it.width == it.height && it.width in 16..24 }
         val last = icons.maxByOrNull { it.x }
         val s = last?.width ?: 20
-        val bx = last?.let { it.x + it.width + 4 } ?: 4
+        val gap = if (last == null) 4 else icons.filter { it.y == last.y && it !== last }.map { last.x - it.x - it.width }.filter { it >= 0 }.minOrNull() ?: 4
+        val shift = (s + gap) / 2
+        if (last != null) icons.filter { it.y == last.y }.forEach { it.x -= shift }
+        val bx = last?.let { it.x + it.width + gap } ?: 4
         val by = last?.y ?: 4
         ScreenEvents.afterExtract(screen).register(ScreenEvents.AfterExtract { _, ctx, mx, my, _ ->
             val hover = mx in bx until bx + s && my in by until by + s
-            ctx.fill(bx, by, bx + s, by + s, if (hover) 0xFF3A3A3A.toInt() else 0xFF202020.toInt())
-            ctx.outline(bx, by, s, s, if (hover) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
+            ctx.blitSprite(RenderPipelines.GUI_TEXTURED, if (hover) BTN_HOVER else BTN, bx, by, s, s)
             val cx = bx + s / 2; val cy = by + s / 2
-            ctx.fill(cx - 6, cy - 3, cx + 6, cy + 5, 0xFFD0D0D0.toInt())
-            ctx.fill(cx - 3, cy - 5, cx + 2, cy - 3, 0xFFD0D0D0.toInt())
-            ctx.fill(cx - 3, cy - 2, cx + 3, cy + 4, 0xFF202020.toInt())
-            ctx.fill(cx - 2, cy - 1, cx + 2, cy + 3, 0xFF4DA3FF.toInt())
+            ctx.fill(cx - 6, cy - 3, cx + 6, cy + 5, 0xFF3F3F3F.toInt())
+            ctx.fill(cx - 5, cy - 2, cx + 5, cy + 4, 0xFF8A8A8A.toInt())
+            ctx.fill(cx - 3, cy - 5, cx + 1, cy - 3, 0xFF3F3F3F.toInt())
+            ctx.fill(cx + 3, cy - 1, cx + 5, cy, 0xFFFFE070.toInt())
+            ctx.fill(cx - 3, cy - 1, cx + 2, cy + 4, 0xFF3F3F3F.toInt())
+            ctx.fill(cx - 2, cy, cx + 1, cy + 3, 0xFF4DA3FF.toInt())
             if (hover) ctx.setTooltipForNextFrame(mc.font, Component.literal("Screenshots"), mx, my)
             if (hover) ctx.extractDeferredElements(mx, my, 0f)
         })
