@@ -100,11 +100,11 @@ object SpotifyLyricsHud {
             { FishSettings.spotifyLyricsScale }, { v -> FishSettings.spotifyLyricsScale = v },
             { true }, { FishSettings.spotifyLyricsEnabled })
         HudPreview.register(NAME) { val s = previewSize(); HudExample(s[0], s[1]) { drawPreview(it) } }
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "spotify_lyrics_hud")) { ctx, _ -> draw(ctx) }
+        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "spotify_lyrics_hud")) { ctx, _ -> if (Minecraft.getInstance().curScreen !is net.minecraft.client.gui.screens.inventory.InventoryScreen) draw(ctx) }
         Runtime.getRuntime().addShutdownHook(Thread { stop() })
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
             if (screen !is net.minecraft.client.gui.screens.inventory.InventoryScreen) return@register
-            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register { _, _, mx, my, _ -> ctlMx = mx; ctlMy = my }
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register { _, ctx, mx, my, _ -> ctlMx = mx; ctlMy = my; draw(ctx) }
             net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(screen).register { _, click ->
                 if (fishmod.compat.GLFW.btn(click) != 0 || ctlY < 0) return@register true
                 val i = CTL_CMDS.indices.firstOrNull { click.x() >= ctlX[it] && click.x() < ctlX[it] + ctlW && click.y() >= ctlY && click.y() < ctlY + CTL_H } ?: return@register true
