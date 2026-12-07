@@ -4,6 +4,7 @@ import fishmod.compat.curScreen
 import fishmod.utils.config.values.FishSettings
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.resources.Identifier
 
@@ -48,7 +49,7 @@ object FishHudLayer {
 
     private val current = HashMap<Identifier, HudElement>()
     private fun live(id: Identifier) = HudElement { ctx, tick -> current[id]?.extractRenderState(ctx, tick) }
-    @JvmStatic fun addLast(id: Identifier, name: String?, el: HudElement) { if (current.put(id, el) == null) HudElementRegistry.addLast(id, wrap(id, name, live(id))) }
+    @JvmStatic fun addLast(id: Identifier, name: String?, el: HudElement) { if (current.put(id, el) == null) HudElementRegistry.attachElementBefore(VanillaHudElements.PLAYER_LIST, id, wrap(id, name, live(id))) }
     @JvmStatic fun addLast(id: Identifier, el: HudElement) = addLast(id, null, el)
     @JvmStatic fun addFirst(id: Identifier, el: HudElement) { if (current.put(id, el) == null) HudElementRegistry.addFirst(id, wrap(id, null, live(id))) }
 
