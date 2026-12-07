@@ -41,6 +41,14 @@ object FishChat {
             false
         }
         ClientCommandRegistrationCallback.EVENT.register { d, _ ->
+            d.register(
+                ClientCommands.literal("fcblock").executes { note(blocked().joinToString(", ").ifEmpty { "Nobody blocked." }.let { "Blocked: $it. Usage: /fcblock <name>" }); 1 }
+                    .then(ClientCommands.argument("name", StringArgumentType.word()).executes { ctx -> setBlocked(StringArgumentType.getString(ctx, "name"), true); 1 })
+            )
+            d.register(
+                ClientCommands.literal("fcunblock").executes { note("Usage: /fcunblock <name>"); 1 }
+                    .then(ClientCommands.argument("name", StringArgumentType.word()).executes { ctx -> setBlocked(StringArgumentType.getString(ctx, "name"), false); 1 })
+            )
             d.register(ClientCommands.literal("fcoff").executes {
                 FishSettings.fishChatEnabled = false
                 try { fishmod.utils.config.FishConfig.manager.save() } catch (_: Throwable) {}
@@ -73,6 +81,16 @@ object FishChat {
     }
 
     private fun note(s: String) = FishUtil.addChatMessage(Component.literal("§7[FishChat] $s"))
+
+    private fun blocked() = FishSettings.fishChatBlocked.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toMutableSet()
+    private fun isBlocked(name: String) = name.trim().lowercase() in blocked()
+    private fun setBlocked(name: String, block: Boolean) {
+        val set = blocked()
+        if (block) set += name.lowercase() else set -= name.lowercase()
+        FishSettings.fishChatBlocked = set.joinToString(",")
+        try { fishmod.utils.config.FishConfig.manager.save() } catch (_: Throwable) {}
+        note(if (block) "Blocked $name." else "Unblocked $name.")
+    }
 
     // Only the really rare stuff gets shared: scrolls, Necron's Handle, M6/M7 master stars, top-tier slayer drops, all dyes.
     private val SHARE_EXACT = setOf(
@@ -138,6 +156,7 @@ object FishChat {
     fun receiveDrop(root: JsonObject) {
         if (!FishSettings.fishChatEnabled || !FishSettings.fishChatShareDrops) return
         val name = root.get("name")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(16)?.takeIf { it.isNotBlank() } ?: return
+        if (isBlocked(name)) return
         val item = root.get("item")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(48)?.takeIf { it.isNotBlank() } ?: return
         val clean = ProfanityFilter.censor(item) ?: item
         lastRareSeen = System.currentTimeMillis()
@@ -256,6 +275,7 @@ object FishChat {
         var name = root.get("name")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(16)?.takeIf { it.isNotBlank() } ?: return
         val fromBridge = root.get("uuid")?.takeIf { !it.isJsonNull }?.asString == "bridge"
         if (root.get("uuid")?.takeIf { !it.isJsonNull }?.asString == "discord") name = name.replace(DISCORD_TAG_RE, "").ifBlank { "Discord" }
+        if (isBlocked(name)) return
         val fromDiscord = root.get("uuid")?.takeIf { !it.isJsonNull }?.asString == "discord"
         // Discord messages can carry long signed attachment URLs after the text; don't cut them off.
         val text = root.get("text")?.takeIf { !it.isJsonNull }?.asString?.replace('§', ' ')?.take(if (fromDiscord) 1000 else MAX_LEN)?.takeIf { it.isNotBlank() } ?: return
