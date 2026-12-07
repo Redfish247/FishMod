@@ -101,7 +101,7 @@ object CritTracker {
                 if (loaded != null) data = loaded
             }
         } catch (e: Exception) {
-            FishDiag.fail("CritTracker.3", "fishmod-crit.json load failed", e)
+            fishmod.utils.debug.FishDebug.LOGGER.debug("[CritTracker] fishmod-crit.json load failed", e)
         }
     }
 

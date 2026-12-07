@@ -250,7 +250,7 @@ object CroesusPrices {
 
     private fun fetchCoflnetItem(id: String) {
         if (!fetching.add(id)) return
-        val url = "https://sky.coflnet.com/api/item/price/$id"
+        val url = "https://sky.coflnet.com/api/item/price/" + java.net.URLEncoder.encode(id, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20")
         val req = HttpRequest.newBuilder()
             .uri(URI.create(url))
             .timeout(Duration.ofSeconds(10))

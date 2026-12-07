@@ -111,7 +111,7 @@ object ItemsDb {
         val f = file()
         if (!Files.exists(f)) return
         val json = Files.readString(f, StandardCharsets.UTF_8)
-        if (!FishDiag.check(json.isNotBlank(), "ItemsDb.4") { "cached items.json is empty ($f)" }) return
+        if (json.isBlank()) return
         val parsed = JsonParser.parseString(json)
         if (!FishDiag.check(parsed.isJsonObject, "ItemsDb.5") { "cached items.json root not an object" }) return
         index(parsed.asJsonObject)

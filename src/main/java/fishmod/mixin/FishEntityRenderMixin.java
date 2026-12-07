@@ -51,7 +51,7 @@ public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState
     //?}
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    public void fishmod$adjustNameTag(T entity, S state, float tickProgress, CallbackInfo ci) {
+    private void fishmod$adjustNameTag(T entity, S state, float tickProgress, CallbackInfo ci) {
         if (fishmod.utils.debug.FishDebug.skipExtract) return;
         try {
             if (DungeonSettings.hideBlazeTags && state.nameTag != null && SkyblockLocation.inDungeon()

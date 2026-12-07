@@ -46,19 +46,19 @@ object ResourceList {
         var tick = 0
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
             if (S.resourceHud && ++tick % 10 == 0) try { scanSacks(mc) } catch (t: Throwable) { FishDiag.fail("ResourceList.5", "sack scan failed", t) }
-            if (S.resourceHud && tick % 1200 == 100 && S.resourceItems.isNotBlank()) apiSacks(mc)
+            if (S.resourceHud && tick % 1200 == 100 && S.resourceItems.orEmpty().isNotBlank()) apiSacks(mc)
         }
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "resource_hud"), "Resources List") { ctx, _ ->
             try { if (!FishHudEditor.isOpen()) render(ctx) } catch (t: Throwable) { FishDiag.fail("ResourceList.1", "resource hud render failed", t) }
         }
     }
 
-    fun items(): Map<String, Int> = S.resourceItems.split(SEP).mapNotNull { l ->
+    fun items(): Map<String, Int> = S.resourceItems.orEmpty().split(SEP).mapNotNull { l ->
         val i = l.lastIndexOf('|')
         if (i <= 0) null else l.substring(i + 1).toIntOrNull()?.let { l.substring(0, i) to it }
     }.toMap()
 
-    private fun expanded(): Set<String> = S.resourceExpanded.split(SEP).filter { it.isNotEmpty() }.toSet()
+    private fun expanded(): Set<String> = S.resourceExpanded.orEmpty().split(SEP).filter { it.isNotEmpty() }.toSet()
 
     fun add(id: String, qty: Int) {
         val m = items().toMutableMap()

@@ -86,7 +86,7 @@ object AchStore {
             parse(file, uuid)?.let { return it }
             quarantine(file)
             parse(bak, uuid)?.let { FishDiag.fail("AchStore.3", "achievements file for $uuid unreadable, restored from backup", null); return it }
-            FishDiag.fail("AchStore.1", "achievements file for $uuid unreadable and no backup, starting fresh", null)
+            fishmod.utils.debug.FishDebug.LOGGER.debug("[AchStore] achievements file for {} unreadable and no backup, starting fresh", uuid)
             return fresh(uuid)
         }
         parse(bak, uuid)?.let { return it }
