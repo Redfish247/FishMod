@@ -861,7 +861,7 @@ object StorageOverlay {
                     searchField.moveTo(index, modifiers and GLFW.GLFW_MOD_SHIFT != 0)
                     searchSelecting = true
                 }
-            }
+            } else if (button == 1) search = ""
             return true
         }
         searchFocused = false
