@@ -7,6 +7,7 @@ import fishmod.features.ProfitTrackerKit
 import fishmod.features.ProfitTrackerKit.Row
 import fishmod.features.dungeon.trackers.CroesusPrices
 import fishmod.utils.FishMsg
+import fishmod.utils.SkyblockLocation
 import fishmod.utils.TextStrip
 import fishmod.utils.data.ItemTools
 import fishmod.utils.events.FishEvents
@@ -93,8 +94,9 @@ object MiningProfitTracker {
 
         FishHudEditor.register("Mining Profit", { S.miningProfitHudX }, { S.miningProfitHudX = it },
             { S.miningProfitHudY }, { S.miningProfitHudY = it }, 180, 120, { S.miningProfitHudScale }, { S.miningProfitHudScale = it },
-            { S.miningProfit })
+            { S.miningProfit && !S.miningProfitSplit })
         MiningHuds.registerExample("Mining Profit", ::exampleLines)
+        registerSplits()
         fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "mining_profit"), "Mining Profit") { ctx, _ ->
             val mc = Minecraft.getInstance()
             if (!FishHudEditor.isOpen() && mc.curScreen !is InventoryScreen && shown())
@@ -116,7 +118,7 @@ object MiningProfitTracker {
         })
     }
 
-    private fun shown() = S.miningProfit && Mining.inMiningIsland()
+    private fun shown() = S.miningProfit && !S.miningProfitSplit && Mining.inMiningIsland()
 
     private fun over(mx: Double, my: Double): Boolean {
         val sc = S.miningProfitHudScale
@@ -341,8 +343,33 @@ object MiningProfitTracker {
 
     private fun buildLines(): List<String> = buildLines(tracker(), ::priceOf, true)
 
-    private fun buildLines(t: Tracker, price: (String) -> Double, live: Boolean): List<String> {
-        val only = Cat.of(S.miningProfitCategory)
+    private class Split(val cat: Cat, val area: () -> Boolean, val x: () -> Int, val sx: (Int) -> Unit, val y: () -> Int, val sy: (Int) -> Unit,
+                        val sc: () -> Double, val ssc: (Double) -> Unit) {
+        val name = "Mining Profit: " + cat.display
+        val cache = ProfitTrackerKit.LineCache()
+        fun lines() = cache.get(version) { buildLines(tracker(), ::priceOf, false, cat) }
+    }
+
+    private val SPLITS = listOf(
+        Split(Cat.MINING, { SkyblockLocation.`in`(SkyblockLocation.DWARVEN_MINES) }, { S.mpMiningX }, { S.mpMiningX = it }, { S.mpMiningY }, { S.mpMiningY = it }, { S.mpMiningScale }, { S.mpMiningScale = it }),
+        Split(Cat.CORPSES, { Mining.inShaft() }, { S.mpCorpseX }, { S.mpCorpseX = it }, { S.mpCorpseY }, { S.mpCorpseY = it }, { S.mpCorpseScale }, { S.mpCorpseScale = it }),
+        Split(Cat.NUCLEUS, { Mining.inHollows() && Mining.area.contains("Crystal Nucleus") }, { S.mpNucleusX }, { S.mpNucleusX = it }, { S.mpNucleusY }, { S.mpNucleusY = it }, { S.mpNucleusScale }, { S.mpNucleusScale = it }),
+        Split(Cat.FOSSIL, { Mining.inTunnels() }, { S.mpFossilX }, { S.mpFossilX = it }, { S.mpFossilY }, { S.mpFossilY = it }, { S.mpFossilScale }, { S.mpFossilScale = it }),
+        Split(Cat.CHEST, { Mining.inHollows() }, { S.mpChestX }, { S.mpChestX = it }, { S.mpChestY }, { S.mpChestY = it }, { S.mpChestScale }, { S.mpChestScale = it }))
+
+    private fun registerSplits() {
+        for (s in SPLITS) {
+            FishHudEditor.register(s.name, { s.x() }, { s.sx(it) }, { s.y() }, { s.sy(it) }, 180, 120, { s.sc() }, { s.ssc(it) }) { S.miningProfit && S.miningProfitSplit }
+            fishmod.features.HudPreview.register(s.name) { MiningHuds.exampleOf(exampleLines(s.cat)) }
+            fishmod.features.FishHudEditor.onlyWhen(s.name) { s.area() }
+            fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "mining_profit_" + s.cat.name.lowercase()), s.name) { ctx, _ ->
+                if (!FishHudEditor.isOpen() && S.miningProfit && S.miningProfitSplit && s.area())
+                    MiningHuds.draw(ctx, s.lines(), s.x(), s.y(), s.sc())
+            }
+        }
+    }
+
+    private fun buildLines(t: Tracker, price: (String) -> Double, live: Boolean, only: Cat? = Cat.of(S.miningProfitCategory)): List<String> {
         val rows = ProfitTrackerKit.sort(ProfitTrackerKit.mergeSources(t.items.mapNotNull { (k, n) ->
             val cat = runCatching { Cat.valueOf(k.substringBefore('|')) }.getOrNull() ?: return@mapNotNull null
             if (only != null && cat != only) return@mapNotNull null
@@ -353,7 +380,7 @@ object MiningProfitTracker {
         val max = S.miningProfitLines.coerceIn(5, 25)
         val scroll = if (live) this.scroll.coerceIn(0, (rows.size - max).coerceAtLeast(0)).also { this.scroll = it } else 0
         val out = ArrayList<String>()
-        out += "§e§lMining Profit §7(${S.miningProfitCategory}, ${S.miningProfitMode})"
+        out += "§e§lMining Profit §7(${only?.display ?: "Combined"}, ${S.miningProfitMode})"
         if (scroll > 0) out += "§8  ▲ $scroll more"
         for (r in rows.drop(scroll).take(max)) {
             val v = if (r.value > 0) "§6${Mining.short(r.value)}" else if (r.value < 0) "§c-${Mining.short(-r.value)}" else ""
@@ -392,13 +419,15 @@ object MiningProfitTracker {
 
     private val EXAMPLE_PRICES = mapOf("Enchanted Mithril" to 1500.0, "Refined Titanium" to 32000.0, "Flawless Ruby Gemstone" to 90000.0, "Umber Key" to -45000.0)
 
-    private fun exampleLines(): List<String> {
+    private fun exampleLines(): List<String> = exampleLines(Cat.of(S.miningProfitCategory))
+
+    private fun exampleLines(only: Cat?): List<String> {
         val t = Tracker()
         for ((k, n) in listOf("MINING|Enchanted Mithril" to 640L, "MINING|Refined Titanium" to 12L, "NUCLEUS|Flawless Ruby Gemstone" to 3L,
             "CORPSES|Umber Key" to -2L, "MINING|Mithril Powder" to 24_500L)) t.items[k] = n
         t.counts["Corpses"] = 2; t.counts["Nucleus Runs"] = 3; t.counts["Excavations"] = 1; t.counts["Powder Chests"] = 5
         t.timeMs = 3_725_000L
-        return buildLines(t, { EXAMPLE_PRICES[it] ?: 0.0 }, false)
+        return buildLines(t, { EXAMPLE_PRICES[it] ?: 0.0 }, false, only)
     }
 
     fun resetSession(msg: Boolean = true) { data.session = Tracker(); changed(); if (msg) FishMsg.send("§aMining profit session reset.") }

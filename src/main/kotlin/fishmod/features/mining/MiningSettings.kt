@@ -71,6 +71,22 @@ object MiningSettings {
     @ConfigValue @JvmField var miningProfitHudX: Int = 5
     @ConfigValue @JvmField var miningProfitHudY: Int = 160
     @ConfigValue @JvmField var miningProfitHudScale: Double = 1.0
+    @ConfigValue @JvmField var miningProfitSplit: Boolean = false
+    @ConfigValue @JvmField var mpMiningX: Int = 5
+    @ConfigValue @JvmField var mpMiningY: Int = 160
+    @ConfigValue @JvmField var mpMiningScale: Double = 1.0
+    @ConfigValue @JvmField var mpCorpseX: Int = 5
+    @ConfigValue @JvmField var mpCorpseY: Int = 160
+    @ConfigValue @JvmField var mpCorpseScale: Double = 1.0
+    @ConfigValue @JvmField var mpNucleusX: Int = 5
+    @ConfigValue @JvmField var mpNucleusY: Int = 160
+    @ConfigValue @JvmField var mpNucleusScale: Double = 1.0
+    @ConfigValue @JvmField var mpFossilX: Int = 5
+    @ConfigValue @JvmField var mpFossilY: Int = 160
+    @ConfigValue @JvmField var mpFossilScale: Double = 1.0
+    @ConfigValue @JvmField var mpChestX: Int = 200
+    @ConfigValue @JvmField var mpChestY: Int = 160
+    @ConfigValue @JvmField var mpChestScale: Double = 1.0
 
     @ConfigValue @JvmField var miningAbilityTitle: Boolean = true
     @ConfigValue @JvmField var miningAbilityTitleText: String = "§a{ability} Ready!"
