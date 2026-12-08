@@ -234,22 +234,27 @@ object FarmingProfitTracker {
 
     private val FARM_SACKS = arrayOf("Agronomy", "Enchanted Agronomy", "Garden", "Flower", "Mutations")
     private var invSnap: HashMap<String, Int>? = null
+    private var invSpare: HashMap<String, Int>? = null
+    private val invNames = HashMap<String, String>()
 
     private fun readInventory(now: Long) {
         val mc = Minecraft.getInstance()
         val p = mc.player
         if (p == null || mc.curScreen != null) { invSnap = null; return }
-        val cur = HashMap<String, Int>()
-        val names = HashMap<String, String>()
+        val cur = invSpare ?: HashMap()
+        cur.clear()
+        val names = invNames
+        names.clear()
         for (i in 0 until 36) {
             val st = p.inventory.getItem(i)
             if (st.isEmpty) continue
             val id = ItemTools.getId(st) ?: continue
             cur[id] = (cur[id] ?: 0) + st.count
-            names.putIfAbsent(id, TextStrip.plain(st.hoverName.string).trim())
+            if (id !in names) names[id] = TextStrip.plain(st.hoverName.string).trim()
         }
         val prev = invSnap
         invSnap = cur
+        invSpare = prev
         if (prev == null) return
         for ((id, n) in cur) {
             val d = (n - (prev[id] ?: 0)).toLong()
