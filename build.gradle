@@ -138,14 +138,12 @@ test {
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
 	compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
-	if (isBase) compilerOptions.freeCompilerArgs.addAll('-Xno-param-assertions', '-Xno-call-assertions', '-Xno-receiver-assertions')
+	compilerOptions.freeCompilerArgs.addAll('-Xno-param-assertions', '-Xno-call-assertions', '-Xno-receiver-assertions')
 	if (project.hasProperty('dev')) compilerOptions.freeCompilerArgs.add('-Xstring-concat=inline')
 }
 
-if (isBase) {
-	apply from: rootProject.file('gradle/strip-debug.gradle')
-	apply from: rootProject.file('gradle/r8-shrink.gradle')
-}
+apply from: rootProject.file('gradle/strip-debug.gradle')
+apply from: rootProject.file('gradle/r8-shrink.gradle')
 
 jar {
 	inputs.property "archivesName", project.base.archivesName
