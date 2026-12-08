@@ -119,6 +119,9 @@ object DungeonState {
     private var inDungeonCacheLevel: Level? = null
     private var inDungeonCacheStamp = 0L
     private var inDungeonCacheValue = false
+    private var tabScanVersion = -1
+    private var tabScanLevel: Level? = null
+    private var tabScanHit = false
 
     init { fishmod.utils.events.FishEvents.worldChange.register { inDungeonCacheLevel = null; false } }
     private const val IN_DUNGEON_TTL_MS = 1000L
@@ -138,10 +141,15 @@ object DungeonState {
     private fun computeInDungeon(mc: Minecraft): Boolean {
         try {
             if (mc.player == null || mc.connection == null) return false
+            if (!fishmod.utils.SkyblockLocation.inSkyblock()) return false
 
-            for (e in fishmod.utils.TabListCache.entries) {
-                if (TextStrip.plainAmp(e.stripped).contains("Dungeon: Catacombs")) return true
+            val tabVer = fishmod.utils.TabListCache.version
+            if (tabVer != tabScanVersion || mc.level !== tabScanLevel) {
+                tabScanVersion = tabVer
+                tabScanLevel = mc.level
+                tabScanHit = fishmod.utils.TabListCache.entries.any { TextStrip.plainAmp(it.stripped).contains("Dungeon: Catacombs") }
             }
+            if (tabScanHit) return true
         } catch (e: Exception) {
             FishDiag.fail("DungeonState.3", "tab list dungeon check failed", e)
         }
