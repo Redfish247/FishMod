@@ -52,7 +52,18 @@ object AchLeaderboard {
     @Volatile var total = 0; private set
     private var registered = false
 
-    fun secretCount(): Int = AchRegistry.ALL.count { it.section == "Secret Achievements" && AchEngine.unlocked(it) }
+    private var secretData: Any? = null
+    private var secretSize = -1
+    private var secretCache = 0
+
+    fun secretCount(): Int {
+        val n = AchStore.data.unlocked.size
+        if (n != secretSize || AchStore.data !== secretData) {
+            secretData = AchStore.data; secretSize = n
+            secretCache = AchRegistry.ALL.count { it.section == "Secret Achievements" && AchEngine.unlocked(it) }
+        }
+        return secretCache
+    }
 
     private fun key(): String = "${AchEngine.points()}/${secretCount()}/${AchStore.data.unlocked.size}"
 

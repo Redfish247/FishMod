@@ -176,6 +176,7 @@ object AchTrackers {
 
     private fun playtimeSecond() {
         val st = AchStore
+        val v0 = st.version
         st.inc("play.total")
         when (SkyblockLocation.getCurrentLocation()) {
             SkyblockLocation.DUNGEON -> st.inc("play.dungeon")
@@ -186,6 +187,7 @@ object AchTrackers {
         st.data.playDays[d] = (st.data.playDays[d] ?: 0L) + 1
         if (d == st.data.updateDay) st.max("play.updateDay", st.data.playDays[d] ?: 0L)
         st.max("play.afkBest", (System.currentTimeMillis() - lastInputMs) / 1000)
+        AchEngine.playBumps += st.version - v0
         if (System.currentTimeMillis() - lastInputMs >= 3_600_000) secret("afkHour")
     }
 

@@ -67,8 +67,15 @@ object AchMenu {
         return col
     }
 
+    private var shownFor: Any? = null
+    private var shownData: Any? = null
+    private var shownSize = -1
+
     fun refresh() {
         summary?.let {
+            val n = AchStore.data.unlocked.size
+            if (it === shownFor && AchStore.data === shownData && n == shownSize) return
+            shownFor = it; shownData = AchStore.data; shownSize = n
             val all = AchRegistry.ALL
             it.name = "${all.count { a -> AchEngine.unlocked(a) }}/${all.size} unlocked"
             it.description = "${AchEngine.points()}/${AchEngine.maxPoints()} AP"

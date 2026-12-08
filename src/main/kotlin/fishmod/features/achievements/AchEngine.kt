@@ -17,6 +17,9 @@ import net.minecraft.network.chat.Component
 object AchEngine {
 
     private var evaluatedVersion = -1
+    private var evaluatedBumps = 0
+    @JvmField var playBumps = 0
+    private var evaluatedAt = 0L
     private var tick = 0
     private var syncedThisLogin = false
     private var skyblockSinceMs = 0L
@@ -79,7 +82,10 @@ object AchEngine {
 
     @JvmStatic
     fun evaluate() {
-        if (AchStore.version == evaluatedVersion) return
+        val nowMs = System.currentTimeMillis()
+        val ver = AchStore.version
+        if (ver == evaluatedVersion) return
+        if (ver - playBumps == evaluatedVersion - evaluatedBumps && nowMs - evaluatedAt < 15_000) return
         val fresh = ArrayList<Ach>()
         do {
             var any = false
@@ -97,6 +103,8 @@ object AchEngine {
             for (a in fresh) AchBus.post(AchEvent.Unlocked(a.id))
         }
         evaluatedVersion = AchStore.version
+        evaluatedBumps = playBumps
+        evaluatedAt = nowMs
         AchMenu.refresh()
     }
 
