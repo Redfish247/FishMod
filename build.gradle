@@ -296,3 +296,7 @@ if (!project.hasProperty('dev')) {
 if (project.hasProperty('dev') && rootProject.file('src/dev/kotlin').isDirectory()) {
     sourceSets.main.kotlin.srcDir(rootProject.file('src/dev/kotlin'))
 }
+
+if (project.hasProperty('dev') && rootProject.file('src/devcmd/kotlin').isDirectory()) {
+    sourceSets.main.kotlin.srcDir(rootProject.file('src/devcmd/kotlin'))
+}
