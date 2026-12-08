@@ -320,7 +320,7 @@ object MiningProfitTracker {
     }
 
     fun priceOf(name: String): Double {
-        if (name.endsWith("Powder")) return 0.0
+        if (name.endsWith("Powder") || (S.miningProfitIgnoreKeys && name in KEY_ID)) return 0.0
         val id = KEY_ID[name] ?: idOf(name) ?: return 0.0
         if (S.miningProfitPriceMode == "NPC") return ItemsDb.npcSellPriceFor(id)
         CroesusPrices.bazaarPrice(id, S.miningProfitPriceMode != "Insta Sell")?.let { if (it > 0) return it }

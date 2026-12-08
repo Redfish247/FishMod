@@ -71,6 +71,7 @@ object MiningMenu {
         profit.sub.add(SliderIntSetting("Visible Lines", "Scroll over the HUD in your inventory for the rest", S::class.java, "miningProfitLines", 5, 25))
         profit.sub.add(ToggleSetting("Show Powder", "", S::class.java, "miningProfitShowPowder"))
         profit.sub.add(ToggleSetting("Show Sources", "Per-source counts after merged items", S::class.java, "miningProfitShowSources"))
+        profit.sub.add(ToggleSetting("Ignore Key Cost", "Count corpse keys as free, e.g. when you craft them yourself", S::class.java, "miningProfitIgnoreKeys"))
         profit.sub.add(DropdownSetting("Bazaar Price", "", arrayOf("Sell Offer", "Insta Sell", "NPC"), { S.miningProfitPriceMode }, { v -> S.miningProfitPriceMode = v }))
         profit.sub.add(SliderIntSetting("AFK Timeout (s)", "", S::class.java, "miningProfitAfkSec", 10, 900, 5))
         profit.sub.add(ButtonSetting("Reset Session", "", "Reset") { MiningProfitTracker.resetSession() })
