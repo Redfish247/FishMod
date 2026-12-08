@@ -71,7 +71,7 @@ object DevCommands : Consumer<CommandDispatcher<FabricClientCommandSource>> {
     }
 
     private fun bisect(what: String): Boolean {
-        with(FishDebug) {
+        FishDebug.apply {
             when (what) {
                 "extract" -> skipExtract = !skipExtract
                 "cull" -> skipCull = !skipCull
