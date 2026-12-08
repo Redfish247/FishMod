@@ -88,8 +88,11 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         init {
             net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
                 if (mc.player == null) { liveNames = null; return@register }
-                if (mc.curScreen != null || ++liveTick % 10 != 0) return@register
-                liveNames = ENTRIES.filter { !it.locked() && (try { drawnInWorld(it) } catch (_: Throwable) { false }) }.mapTo(HashSet()) { it.name() }
+                if (mc.curScreen != null) { fishmod.utils.rendering.FishHudLayer.wantRects = false; return@register }
+                if (++liveTick % 10 == 8) fishmod.utils.rendering.FishHudLayer.wantRects = true
+                if (liveTick % 10 != 0) return@register
+                fishmod.utils.rendering.FishHudLayer.wantRects = false
+                liveNames =ENTRIES.filter { !it.locked() && (try { drawnInWorld(it) } catch (_: Throwable) { false }) }.mapTo(HashSet()) { it.name() }
             }
         }
 

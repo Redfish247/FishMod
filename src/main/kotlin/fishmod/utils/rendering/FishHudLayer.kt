@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier
 object FishHudLayer {
     @JvmField var inModHud = false
     @JvmField var inTab = false
+    @JvmField @Volatile var wantRects = false
 
     private val TAB_EXEMPT = setOf("custom_crosshair","dungeon_waypoints_overlay", "cooldown_overlay_hotbar")
 
@@ -23,8 +24,10 @@ object FishHudLayer {
         private var bigW = -1
         private var bigH = -1
         fun reset() { x0 = Int.MAX_VALUE; y0 = Int.MAX_VALUE; x1 = Int.MIN_VALUE; y1 = Int.MIN_VALUE; building = null }
+        var collect = false
         fun add(r: ScreenRectangle) {
             x0 = minOf(x0, r.left()); y0 = minOf(y0, r.top()); x1 = maxOf(x1, r.right()); y1 = maxOf(y1, r.bottom())
+            if (!collect) return
             val w = net.minecraft.client.Minecraft.getInstance().window
             if (r.width().toLong() * r.height() > w.guiScaledWidth.toLong() * w.guiScaledHeight * 35 / 100) {
                 if (r.width() != bigW || r.height() != bigH) { bigW = r.width(); bigH = r.height(); bigSeen[id] = "${bigW}x${bigH}" }
@@ -33,7 +36,7 @@ object FishHudLayer {
             val b = building ?: ArrayList<IntArray>().also { building = it }
             if (b.size < 96) b.add(intArrayOf(r.left(), r.top(), r.right(), r.bottom()))
         }
-        fun hitsRect(o: Box) = !o.empty() && rects.any { it[0] < o.x1 && o.x0 < it[2] && it[1] < o.y1 && o.y0 < it[3] }
+        fun hitsRect(ox0: Int, oy0: Int, ox1: Int, oy1: Int) = rects.any { it[0] < ox1 && ox0 < it[2] && it[1] < oy1 && oy0 < it[3] }
         fun empty() = x1 <= x0 || y1 <= y0
         fun hits(o: Box) = !empty() && !o.empty() && x0 < o.x1 && o.x0 < x1 && y0 < o.y1 && o.y0 < y1
         fun copy(o: Box) { x0 = o.x0; y0 = o.y0; x1 = o.x1; y1 = o.y1; rects = o.building ?: emptyList() }
@@ -99,14 +102,14 @@ object FishHudLayer {
     /** True if some mod HUD drew something overlapping this screen rect within the last half second. */
     @JvmStatic fun drawnRecently(x: Int, y: Int, w: Int, h: Int): Boolean {
         val now = System.currentTimeMillis()
-        val o = Box().also { it.x0 = x; it.y0 = y; it.x1 = x + w; it.y1 = y + h }
-        return liveBoxes.any { it.drawnMs != 0L && now - it.drawnMs < 500 && it.hitsRect(o) }
+        if (w <= 0 || h <= 0) return false
+        return liveBoxes.any { it.drawnMs != 0L && now - it.drawnMs < 500 && it.hitsRect(x, y, x + w, y + h) }
     }
 
     @JvmStatic fun drawnStable(x: Int, y: Int, w: Int, h: Int): Boolean {
         val now = System.currentTimeMillis()
-        val o = Box().also { it.x0 = x; it.y0 = y; it.x1 = x + w; it.y1 = y + h }
-        return liveBoxes.any { it.worldMs != 0L && now - it.worldMs < 2000 && it.worldMs - it.runStartMs >= 1500 && it.hitsRect(o) }
+        if (w <= 0 || h <= 0) return false
+        return liveBoxes.any { it.worldMs != 0L && now - it.worldMs < 2000 && it.worldMs - it.runStartMs >= 1500 && it.hitsRect(x, y, x + w, y + h) }
     }
 
     private val linked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -127,6 +130,7 @@ object FishHudLayer {
             inModHud = true
             frame.reset()
             cur = frame
+            frame.collect = wantRects || fishmod.features.FishHudEditor.isOpen()
             try { el.extractRenderState(ctx, tick) } finally {
                 inModHud = prev
                 cur = prevBox
