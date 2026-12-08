@@ -23,7 +23,6 @@ import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.resources.Identifier
-import net.minecraft.util.Util
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
@@ -306,7 +305,7 @@ object Screenshots {
         return target
     }
 
-    fun open(f: File) = Util.getPlatform().openFile(f)
+    fun open(f: File) = fishmod.compat.GLFW.openUri(f.toURI())
 
     fun copy(f: File) {
         val mc = Minecraft.getInstance()
