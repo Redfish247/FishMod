@@ -140,8 +140,8 @@ class TermSimScreen private constructor(
 
     private fun genNumbers() {
         for (i in 0 until 36) box.setItem(i, ItemStack(BLACK))
-        val nums = (1..14).shuffled().iterator()
-        for (row in 1..2) for (col in 1..7) {
+        val nums = (1..10).shuffled().iterator()
+        for (row in 1..2) for (col in 2..6) {
             box.setItem(row * 9 + col, ItemStack(RED).also { it.count = nums.next() })
         }
     }
@@ -187,12 +187,12 @@ class TermSimScreen private constructor(
         for (i in 0 until 54) {
             val col = i % 9; val row = i / 9
             box.setItem(i, ItemStack(when {
-                col == melTarget && row !in 1..4 -> MAGENTA
+                col == melTarget && row !in 1..3 -> MAGENTA
                 col == melLime && row == melRow -> LIME
                 col in 1..5 && row == melRow -> RED
                 col == 7 && row == melRow -> CI.LIME_TERRACOTTA
-                col == 7 && row in 1..4 -> CI.RED_TERRACOTTA
-                col in 1..5 && row in 1..4 -> WHITE
+                col == 7 && row in 1..3 -> CI.RED_TERRACOTTA
+                col in 1..5 && row in 1..3 -> WHITE
                 else -> BLACK
             }))
         }
@@ -255,7 +255,7 @@ class TermSimScreen private constructor(
                 melRow++
                 melTarget = 1 + Random.nextInt(5)
                 ping()
-                if (melRow > 4) win() else rebuildMelody()
+                if (melRow > 3) win() else rebuildMelody()
             }
         }
     }
