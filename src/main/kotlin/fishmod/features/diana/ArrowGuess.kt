@@ -38,6 +38,7 @@ object ArrowGuess {
     fun reset() { dust.clear(); entries.clear(); seenRays.clear(); range = null; pending = false }
 
     fun init() {
+        FishEvents.gateParticle { DianaSettings.dianaGuessing && DianaSettings.dianaArrowGuess && Diana.inHub() }
         FishEvents.particle.register { p ->
             if (!DianaSettings.dianaGuessing || !DianaSettings.dianaArrowGuess || !Diana.inHub()) return@register false
             if (p.particle.type !== ParticleTypes.DUST || p.count != 0 || abs(p.speed - 1f) > 1e-4f || p.particle !is DustParticleOptions) return@register false

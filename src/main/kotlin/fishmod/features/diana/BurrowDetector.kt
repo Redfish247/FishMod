@@ -29,6 +29,7 @@ object BurrowDetector {
     fun reset() { chains.clear() }
 
     fun init() {
+        FishEvents.gateParticle { Diana.inHub() && DianaSettings.dianaGuessing && DianaSettings.dianaBurrowDetection }
         FishEvents.particle.register { p ->
             if (Diana.inHub() && DianaSettings.dianaGuessing && DianaSettings.dianaBurrowDetection) onParticle(p)
             false

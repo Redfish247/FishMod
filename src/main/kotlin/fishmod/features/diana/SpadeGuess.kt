@@ -19,6 +19,7 @@ object SpadeGuess {
     fun reset() { points.clear(); trailGuess = null }
 
     fun init() {
+        FishEvents.gateParticle { DianaSettings.dianaGuessing && DianaSettings.dianaSpadeGuess && Diana.inHub() }
         FishEvents.particle.register { p ->
             if (DianaSettings.dianaGuessing && DianaSettings.dianaSpadeGuess && Diana.inHub() && p.particle.type === ParticleTypes.DRIPPING_LAVA &&
                 p.count == 2 && (abs(p.speed + 0.5f) < 1e-4f || testTrail(p))

@@ -116,7 +116,7 @@ public class FishPacketHandlerMixin {
 
     @Inject(method = "handleParticleEvent", at = @At("HEAD"), cancellable = true)
     private void fishmod$particlePacket(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-        if (FishEvents.particle.size() == 0 || !Minecraft.getInstance().isSameThread()) return;
+        if (!FishEvents.particleWanted() || !Minecraft.getInstance().isSameThread()) return;
         MixinGuard.run("FishPacketHandlerMixin.5", "particle event failed", () -> {
             if (FishEvents.particle.invoke(particleEvent -> particleEvent.onParticle(packet))) ci.cancel();
         });

@@ -32,6 +32,7 @@ object RenderOptimizer {
 
     @JvmStatic
     fun init() {
+        FishEvents.gateParticle { VisualSettings.renderOptimizer && VisualSettings.roHideExplosionParticles }
         FishEvents.particle.register { packet ->
             VisualSettings.renderOptimizer && VisualSettings.roHideExplosionParticles &&
                 (packet.particle.type === ParticleTypes.EXPLOSION || packet.particle.type === ParticleTypes.EXPLOSION_EMITTER)

@@ -48,7 +48,8 @@ object RiftDreadfarm {
             }
         }
         FishEvents.worldChange.register { capPos = null; berbs.clear(); false }
-        FishEvents.particle.register { p -> anyParticles++; if (p.particle.type === ParticleTypes.FIREWORK) onParticle(p.particle.type, Vec3(p.x, p.y, p.z)); false }
+        FishEvents.gateParticle { Rift.inRift() && (S.riftBerberis || S.riftAgaricus) }
+        FishEvents.particle.register { p -> if (!Rift.inRift() || !(S.riftBerberis || S.riftAgaricus)) return@register false; anyParticles++; if (p.particle.type === ParticleTypes.FIREWORK) onParticle(p.particle.type, Vec3(p.x, p.y, p.z)); false }
         RenderHooks.GIZMO.register { _ -> render() }
     }
 

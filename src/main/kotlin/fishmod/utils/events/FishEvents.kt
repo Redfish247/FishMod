@@ -39,4 +39,14 @@ object FishEvents {
 
     @JvmField val particle = FishEventBus<ParticleHook>()
     @JvmField val packet = FishEventBus<PacketHook>()
+
+    private val particleGates = java.util.concurrent.CopyOnWriteArrayList<() -> Boolean>()
+
+    fun gateParticle(gate: () -> Boolean) { particleGates.add(gate) }
+
+    @JvmStatic fun particleWanted(): Boolean {
+        if (particle.size() > particleGates.size) return true
+        for (g in particleGates) if (g()) return true
+        return false
+    }
 }

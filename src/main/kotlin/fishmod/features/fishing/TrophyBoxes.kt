@@ -21,6 +21,7 @@ object TrophyBoxes {
     private var tick = 0
 
     fun init() {
+        FishEvents.gateParticle { W.geyserBox }
         FishEvents.particle.register { p ->
             // from SkyHanni: geyser = CLOUD x15, speed 0.05, spread 0.1/0.6/0.1
             if (W.geyserBox && p.particle.type === ParticleTypes.CLOUD && p.count == 15 && p.speed == 0.05f &&

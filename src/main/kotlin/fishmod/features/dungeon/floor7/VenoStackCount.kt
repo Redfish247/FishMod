@@ -52,6 +52,7 @@ object VenoStackCount {
         ClientTickEvents.END_CLIENT_TICK.register {
             try { onTick() } catch (e: Exception) { FishDiag.fail("VenoStackCount.1", "veno stack tick threw (beams=${beams.size})", e) }
         }
+        FishEvents.gateParticle { active() }
         FishEvents.particle.register { packet ->
             try {
                 if (packet.particle.type === ParticleTypes.FIREWORK && active()) onBeamPoint(Vec3(packet.x, packet.y, packet.z))

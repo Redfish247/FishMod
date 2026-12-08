@@ -58,6 +58,7 @@ object HotspotFinder {
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { onTick() }
         FishEvents.worldChange.register { reset(); false }
+        FishEvents.gateParticle { W.hotspotFinder && W.hotspotRadar && Fishing.enabled() }
         FishEvents.particle.register { p ->
             if (W.hotspotFinder && W.hotspotRadar && Fishing.enabled() && p.particle.type === ParticleTypes.FLAME) {
                 onFlame(p.x, p.y, p.z, p.count, p.speed)

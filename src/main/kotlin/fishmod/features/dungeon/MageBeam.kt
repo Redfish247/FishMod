@@ -31,6 +31,7 @@ object MageBeam {
             }
         }
 
+        FishEvents.gateParticle { FishSettings.mageBeamEnabled && SkyblockLocation.inDungeon() }
         FishEvents.particle.register { packet ->
             if (!FishSettings.mageBeamEnabled || !SkyblockLocation.inDungeon()) return@register false
             if (packet.particle.type !== ParticleTypes.FIREWORK) return@register false

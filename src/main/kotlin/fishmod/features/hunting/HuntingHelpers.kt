@@ -36,6 +36,7 @@ object HuntingHelpers {
 
     fun init() {
         // from NoFrills: invisibug trail = single CRIT particle, no spread, forced
+        FishEvents.gateParticle { W.invisibugHighlight }
         FishEvents.particle.register { p ->
             if (W.invisibugHighlight && p.particle.type === ParticleTypes.CRIT && p.count == 1 && p.speed == 0f &&
                 p.xDist == 0f && p.yDist == 0f && p.zDist == 0f && p.limiterOverridden) bugParticles.add(Vec3(p.x, p.y, p.z))
