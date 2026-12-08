@@ -16,7 +16,7 @@ object PlayerModel {
     @JvmField @Volatile var menuPreview = false
 
     private val EXCLUDED = setOf(
-        "ender_dragon", "wither", "giant", "ghast", "happy_ghast", "warden", "player", "armor_stand", "mannequin",
+        "ender_dragon", "giant", "ghast", "happy_ghast", "player", "armor_stand", "mannequin",
     )
 
     val keys: List<String> by lazy {
