@@ -20,6 +20,12 @@ object ExoticTooltip {
     @Volatile private var targets: List<Target> = emptyList()
     @Volatile private var builtFrom = -1
 
+    private var cacheList: List<Target>? = null
+    private var cacheRgb = 0
+    private var cacheSlot: String? = null
+    private var cacheBest: Target? = null
+    private var cacheDe = 0.0
+
     private fun targets(): List<Target> {
         val armor = NeuItems.armorColors()
         val dyes = NeuItems.dyes()
@@ -79,16 +85,21 @@ object ExoticTooltip {
     // tiers and ΔE idea from Seymour Analyzer
     private fun seymour(id: String, rgb: Int, lines: MutableList<Component>) {
         val slot = SEYMOUR[id]
-        val l = lab(rgb)
-        val best = targets().filter { it.slot == null || it.slot == slot }.minByOrNull { de2000(it.lab, l) }
+        val all = targets()
+        if (all !== cacheList || rgb != cacheRgb || slot != cacheSlot) {
+            val l = lab(rgb)
+            val b = all.filter { it.slot == null || it.slot == slot }.minByOrNull { de2000(it.lab, l) }
+            cacheList = all; cacheRgb = rgb; cacheSlot = slot; cacheBest = b
+            cacheDe = if (b != null) de2000(b.lab, l) else 0.0
+        }
+        val best = cacheBest
         val out = ArrayList<Component>()
         out.add(Component.literal("§7Hex: ").append(Component.literal("#%06X".format(rgb)).withStyle { it.withColor(rgb) }))
-        if (best != null) quality(best, l, out)
+        if (best != null) quality(best, cacheDe, out)
         lines.addAll(minOf(1, lines.size), out)
     }
 
-    private fun quality(best: Target, l: DoubleArray, lines: MutableList<Component>) {
-        val de = de2000(best.lab, l)
+    private fun quality(best: Target, de: Double, lines: MutableList<Component>) {
         val (col, tier) = when {
             de <= 1 -> "§c" to "T1<"
             de <= 2 -> "§d" to "T1"
