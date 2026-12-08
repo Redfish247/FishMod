@@ -23,7 +23,19 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
     private val buttons = ArrayList<Pair<IntArray, () -> Unit>>()
     private val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm")
 
-    private fun shown(): List<File> = if (favOnly) all.filter { Screenshots.isFav(it) } else all
+    private var shownCache: List<File> = emptyList()
+    private var shownAll: List<File>? = null
+    private var shownFav = false
+    private var shownVer = -1
+
+    private fun shown(): List<File> {
+        if (!favOnly) return all
+        if (shownAll !== all || shownFav != favOnly || shownVer != Screenshots.favVersion) {
+            shownAll = all; shownFav = favOnly; shownVer = Screenshots.favVersion
+            shownCache = all.filter { Screenshots.isFav(it) }
+        }
+        return shownCache
+    }
 
     private fun cols() = maxOf(2, (width - 20) / 170)
     private fun cellW() = (width - 20 - (cols() - 1) * 6) / cols()
@@ -72,7 +84,7 @@ class ScreenshotScreen(private var viewing: File? = null) : Screen(Component.lit
             val hover = mx in x until x + cw && my in y until y + ch && my >= top
             Screenshots.drawFitted(ctx, f, x, y, cw, ch - 12, true)
             if (hover) ctx.outline(x - 1, y - 1, cw + 2, ch + 2, 0xFF4DA3FF.toInt())
-            val label = dateFmt.format(Date(f.lastModified()))
+            val label = dateFmt.format(Date(Screenshots.mtime(f)))
             ctx.text(font, label, x + 2, y + ch - 10, 0xFFB0B6C0.toInt(), false)
             if (Screenshots.isFav(f)) ctx.text(font, "★", x + cw - 10, y + ch - 10, 0xFFFFD84D.toInt(), false)
             if (hover) buttons.add(intArrayOf(x, maxOf(y, top), cw, ch) to { viewing = f; confirmDelete = false })

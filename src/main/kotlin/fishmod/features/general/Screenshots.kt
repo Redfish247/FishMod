@@ -45,6 +45,9 @@ object Screenshots {
     private val cache = LinkedHashMap<String, Slot>(32, 0.75f, true)
     private val favFile = Paths.get(FishPaths.CONFIG_PATH + "screenshot_favorites.txt")
     private var favs: MutableSet<String>? = null
+    @Volatile var favVersion = 0
+    private val mtimes = HashMap<File, Long>()
+    private var toastCheckAt = 0L
 
     private var toastFile: File? = null
     private var toastAt = 0L
@@ -118,9 +121,14 @@ object Screenshots {
 
     fun dir(): File = File(Minecraft.getInstance().gameDirectory, "screenshots")
 
-    fun list(): List<File> =
-        (dir().listFiles { f -> f.isFile && f.name.endsWith(".png", true) } ?: emptyArray())
-            .sortedByDescending { it.lastModified() }
+    fun list(): List<File> {
+        val files = (dir().listFiles { f -> f.isFile && f.name.endsWith(".png", true) } ?: emptyArray()).map { it to it.lastModified() }
+        mtimes.clear()
+        files.forEach { mtimes[it.first] = it.second }
+        return files.sortedByDescending { it.second }.map { it.first }
+    }
+
+    fun mtime(f: File): Long = mtimes.getOrPut(f) { f.lastModified() }
 
     @JvmStatic
     fun onChat(message: Component): Boolean {
@@ -145,7 +153,11 @@ object Screenshots {
         val f = toastFile ?: return false
         val now = System.currentTimeMillis()
         if (Minecraft.getInstance().curScreen is ChatScreen) toastAt = maxOf(toastAt, now - TOAST_MS + 1500)
-        if (now - toastAt > TOAST_MS || !f.exists()) { toastFile = null; return false }
+        if (now - toastAt > TOAST_MS) { toastFile = null; return false }
+        if (now - toastCheckAt >= 500) {
+            toastCheckAt = now
+            if (!f.exists()) { toastFile = null; return false }
+        }
         return true
     }
 
@@ -215,7 +227,7 @@ object Screenshots {
     }
 
     fun texture(f: File, thumb: Boolean): Tex? {
-        val key = (if (thumb) "t:" else "f:") + f.absolutePath + ":" + f.lastModified()
+        val key = (if (thumb) "t:" else "f:") + f.absolutePath + ":" + mtime(f)
         val slot = cache[key]
         if (slot != null) return slot.tex
         evict()
@@ -268,9 +280,13 @@ object Screenshots {
     }
 
     private fun favSet(): MutableSet<String> = favs ?: run {
-        val s = HashSet<String>()
-        try { if (Files.exists(favFile)) Files.readAllLines(favFile).filterTo(s) { it.isNotBlank() } } catch (_: Exception) {}
-        favs = s; s
+        val s = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        favs = s
+        loader.execute {
+            try { if (Files.exists(favFile)) Files.readAllLines(favFile).filterTo(s) { it.isNotBlank() } } catch (_: Exception) {}
+            favVersion++
+        }
+        s
     }
 
     fun isFav(f: File): Boolean = f.name in favSet()
@@ -278,15 +294,19 @@ object Screenshots {
     fun toggleFav(f: File) {
         val s = favSet()
         if (!s.remove(f.name)) s.add(f.name)
+        favVersion++
         saveFavs()
     }
 
     private fun saveFavs() {
-        try {
-            Files.createDirectories(favFile.parent)
-            Files.write(favFile, favSet().sorted())
-        } catch (e: Exception) {
-            FishDiag.fail("Screenshots.4", "screenshot favourites save failed", e)
+        val s = favSet()
+        loader.execute {
+            try {
+                Files.createDirectories(favFile.parent)
+                Files.write(favFile, s.sorted())
+            } catch (e: Exception) {
+                FishDiag.fail("Screenshots.4", "screenshot favourites save failed", e)
+            }
         }
     }
 
