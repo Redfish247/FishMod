@@ -48,13 +48,39 @@ object ExoticTooltip {
         return doubleArrayOf(116 * y - 16, 500 * (x - y), 200 * (y - z))
     }
 
-    // tiers and ΔE76 idea from Seymour Analyzer
+    private fun de2000(p: DoubleArray, q: DoubleArray): Double {
+        val c1 = Math.hypot(p[1], p[2]); val c2 = Math.hypot(q[1], q[2])
+        val cm7 = Math.pow((c1 + c2) / 2, 7.0)
+        val g = 0.5 * (1 - Math.sqrt(cm7 / (cm7 + Math.pow(25.0, 7.0))))
+        val a1 = p[1] * (1 + g); val a2 = q[1] * (1 + g)
+        val cp1 = Math.hypot(a1, p[2]); val cp2 = Math.hypot(a2, q[2])
+        fun hue(b: Double, a: Double) = if (a == 0.0 && b == 0.0) 0.0 else Math.toDegrees(Math.atan2(b, a)).let { if (it < 0) it + 360 else it }
+        val h1 = hue(p[2], a1); val h2 = hue(q[2], a2)
+        val dL = q[0] - p[0]; val dC = cp2 - cp1
+        var dh = h2 - h1
+        if (cp1 * cp2 == 0.0) dh = 0.0 else if (dh > 180) dh -= 360 else if (dh < -180) dh += 360
+        val dH = 2 * Math.sqrt(cp1 * cp2) * Math.sin(Math.toRadians(dh / 2))
+        val lm = (p[0] + q[0]) / 2; val cm = (cp1 + cp2) / 2
+        val hm = when {
+            cp1 * cp2 == 0.0 -> h1 + h2
+            Math.abs(h1 - h2) <= 180 -> (h1 + h2) / 2
+            h1 + h2 < 360 -> (h1 + h2 + 360) / 2
+            else -> (h1 + h2 - 360) / 2
+        }
+        val t = 1 - 0.17 * Math.cos(Math.toRadians(hm - 30)) + 0.24 * Math.cos(Math.toRadians(2 * hm)) +
+            0.32 * Math.cos(Math.toRadians(3 * hm + 6)) - 0.20 * Math.cos(Math.toRadians(4 * hm - 63))
+        val sl = 1 + 0.015 * (lm - 50) * (lm - 50) / Math.sqrt(20 + (lm - 50) * (lm - 50))
+        val sc = 1 + 0.045 * cm; val sh = 1 + 0.015 * cm * t
+        val cm7b = Math.pow(cm, 7.0)
+        val rt = -2 * Math.sqrt(cm7b / (cm7b + Math.pow(25.0, 7.0))) * Math.sin(Math.toRadians(60 * Math.exp(-Math.pow((hm - 275) / 25, 2.0))))
+        return Math.sqrt((dL / sl).let { it * it } + (dC / sc).let { it * it } + (dH / sh).let { it * it } + rt * (dC / sc) * (dH / sh))
+    }
+
+    // tiers and ΔE idea from Seymour Analyzer
     private fun seymour(id: String, rgb: Int, lines: MutableList<Component>) {
         val slot = SEYMOUR[id]
         val l = lab(rgb)
-        val best = targets().filter { it.slot == null || it.slot == slot }.minByOrNull {
-            val dl = it.lab[0] - l[0]; val da = it.lab[1] - l[1]; val db = it.lab[2] - l[2]; dl * dl + da * da + db * db
-        }
+        val best = targets().filter { it.slot == null || it.slot == slot }.minByOrNull { de2000(it.lab, l) }
         val out = ArrayList<Component>()
         out.add(Component.literal("§7Hex: ").append(Component.literal("#%06X".format(rgb)).withStyle { it.withColor(rgb) }))
         if (best != null) quality(best, l, out)
@@ -62,7 +88,7 @@ object ExoticTooltip {
     }
 
     private fun quality(best: Target, l: DoubleArray, lines: MutableList<Component>) {
-        val de = Math.sqrt((0..2).sumOf { (best.lab[it] - l[it]).let { d -> d * d } })
+        val de = de2000(best.lab, l)
         val (col, tier) = when {
             de <= 1 -> "§c" to "T1<"
             de <= 2 -> "§d" to "T1"
