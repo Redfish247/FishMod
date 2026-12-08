@@ -1,8 +1,9 @@
 package fishmod.features.hud
 
 import com.google.gson.Gson
-import com.google.gson.JsonParser
+import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
+import fishmod.pv.neu.NeuRepoCache
 import fishmod.utils.debug.FishDiag
 import net.minecraft.core.component.DataComponents
 import net.minecraft.resources.Identifier
@@ -10,11 +11,6 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ResolvableProfile
 import java.io.File
-import java.net.URI
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.time.Duration
-import java.util.zip.ZipInputStream
 
 object NeuItems {
 
@@ -22,7 +18,6 @@ object NeuItems {
 
     data class Entry(val id: String, val name: String, val model: String, val texture: String?, val hex: String? = null, val color: Int? = null)
 
-    private const val ZIP_URL = "https://codeload.github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/zip/refs/heads/master"
     private val CACHE = File("config/fishmod/neu_cosmetics3.json")
     private const val MAX_AGE_MS = 24L * 60 * 60 * 1000
 
@@ -53,10 +48,10 @@ object NeuItems {
         started = true
         failed = false
         loading = true
-        fishmod.utils.IoExecutor.execute {
+        Thread({
             try {
                 val fresh = CACHE.exists() && System.currentTimeMillis() - CACHE.lastModified() < MAX_AGE_MS
-                val list = (if (fresh) readCache() else null) ?: download()?.also { writeCache(it) } ?: readCache()
+                val list = (if (fresh) readCache() else null) ?: fromRepo()?.also { writeCache(it) } ?: readCache()
                 if (list != null) publish(list) else failed = true
             } catch (e: Exception) {
                 failed = true
@@ -66,7 +61,7 @@ object NeuItems {
                 if (failed) failedAt = System.currentTimeMillis()
                 loading = false
             }
-        }
+        }, "FishMod-NeuItems").apply { isDaemon = true }.start()
     }
 
     private fun publish(list: List<Entry>) {
@@ -89,31 +84,9 @@ object NeuItems {
         FishDiag.guard("NeuItems.3", "NEU item cache write failed") { fishmod.utils.SafeFiles.writeAtomic(CACHE, Gson().toJson(list)) }
     }
 
-    // Reuse the NEU repo the profile viewer already extracted; zip only as fallback
-    private fun fromDisk(): List<Entry>? = try {
-        val dir = fishmod.pv.ProfileViewer.NEU_DIR.resolve("repo").resolve("items").toFile()
-        dir.listFiles { f -> f.name.endsWith(".json") }?.mapNotNull { parse(it.name.removeSuffix(".json"), it.readText()) }?.takeIf { it.isNotEmpty() }
-    } catch (e: Exception) { null }
-
-    private fun download(): List<Entry>? {
-        fromDisk()?.let { return it }
-        val req = HttpRequest.newBuilder(URI.create(ZIP_URL)).timeout(Duration.ofSeconds(90)).GET().build()
-        val res = fishmod.utils.Http.CLIENT.send(req, HttpResponse.BodyHandlers.ofInputStream())
-        if (res.statusCode() != 200) {
-            res.body().close()
-            FishDiag.fail("NeuItems.4", "NEU repo download HTTP ${res.statusCode()}")
-            return null
-        }
-        val out = ArrayList<Entry>(8000)
-        ZipInputStream(res.body()).use { zip ->
-            while (true) {
-                val e = zip.nextEntry ?: break
-                val n = e.name
-                if (e.isDirectory || !n.endsWith(".json") || !n.substringBeforeLast('/').endsWith("/items")) continue
-                parse(n.substringAfterLast('/').removeSuffix(".json"), zip.readBytes().toString(Charsets.UTF_8))?.let { out.add(it) }
-            }
-        }
-        return out.takeIf { it.isNotEmpty() }
+    private fun fromRepo(): List<Entry>? {
+        NeuRepoCache.ensureLoadedBlocking()
+        return NeuRepoCache.ids().mapNotNull { id -> NeuRepoCache.get(id)?.let { parse(id, it) } }.takeIf { it.isNotEmpty() }
     }
 
     private fun isSkin(id: String, o: com.google.gson.JsonObject): Boolean {
@@ -123,9 +96,8 @@ object NeuItems {
         return lore.contains("This skin") && lore.contains("COSMETIC")
     }
 
-    private fun parse(id: String, text: String): Entry? = try {
+    private fun parse(id: String, o: JsonObject): Entry? = try {
         val dye = id.startsWith("DYE_")
-        val o = JsonParser.parseString(text).asJsonObject
         if (!dye && !isSkin(id, o)) return armorColor(id, o)
         val nbt = o.get("nbttag")?.asString ?: ""
         val name = fishmod.utils.TextStrip.plain(o.get("displayname")?.asString ?: id).trim().ifEmpty { id }
