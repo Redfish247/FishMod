@@ -24,9 +24,11 @@ object CompactChat {
     fun tryCompact(message: Component, hud: ChatComponent, ci: CallbackInfo): Boolean {
         // FishChat lines (the "[FC] " prefix is set in FishChat.receive) are never stacked: two people sending
         // the same image or text are two messages, and a "(2)" tail would also end up inside link text.
-        if (message.string.startsWith("[FC] ")) return false
-        if (COUNT_SUFFIX.matcher(message.string.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, "")).find()) return false
-        val incoming = stripKey(message.string)
+        val raw = message.string
+        if (raw.startsWith("[FC] ")) return false
+        val stripped = raw.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, "")
+        if (COUNT_SUFFIX.matcher(stripped).find()) return false
+        val incoming = keyFromStripped(stripped)
         if (incoming.isEmpty()) return false
 
         val mc = Minecraft.getInstance()
@@ -78,8 +80,10 @@ object CompactChat {
         return true
     }
 
-    private fun stripKey(s: String): String {
-        var plain = s.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, "")
+    private fun stripKey(s: String): String = keyFromStripped(s.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, ""))
+
+    private fun keyFromStripped(stripped: String): String {
+        var plain = stripped
         val m: Matcher = COUNT_SUFFIX.matcher(plain)
         if (m.find()) plain = plain.substring(0, m.start())
         return plain.trim()
