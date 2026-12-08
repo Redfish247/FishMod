@@ -145,6 +145,10 @@ object MiningMenu {
         val ghost = Feature("Ghost Counter", fishmod.features.slayer.BossToolsSettings::class.java, "ghostCounter")
         ghost.sub.add(ButtonSetting("Reset Counts", "", "Reset") { GhostCounter.reset() })
         col.features.add(ghost)
+        val scatha = Feature("Scatha Tracker", S::class.java, "scathaTracker")
+        scatha.sub.add(ToggleSetting("Spawn Alerts", "Title and sound on worm, Scatha and pet drop", S::class.java, "scathaAlert"))
+        scatha.sub.add(ButtonSetting("Reset Counts", "", "Reset") { ScathaTracker.reset() })
+        col.features.add(scatha)
 
         val route = Feature("Waypoint Routes", S::class.java, "route")
         route.sub.add(SubcategoryHeader("Named routes, auto-load per area. /fm routes list|load|record|import|export|skip|back|free|area|delete"))
@@ -185,6 +189,7 @@ object MiningMenu {
         "Waypoint Routes" -> "Your own route of points, walked in order (works anywhere)"
         "Metal Detector Solver" -> "Mines of Divan: stand still with the detector to narrow down the treasure spot"
         "Ghost Counter" -> "The Mist HUD: ghost kills (needs Bestiary tab widget), kills/h, sorrows, bags of cash, MF drops"
+        "Scatha Tracker" -> "Crystal Hollows HUD: worm spawn cooldown, worm and Scatha kills, Scatha pet drops, spawn alerts"
         "Mute High Heat" -> "Crystal Hollows: mute the panting sound at 90+ heat"
         "Gemstone Desync Fix" -> "Lone gemstone panes keep their full shape so mining them doesn't desync (restart world to apply)"
         "Honeyhive Reminder" -> "Torrhus Canyon: chat reminder when honeyhives can be looted again"

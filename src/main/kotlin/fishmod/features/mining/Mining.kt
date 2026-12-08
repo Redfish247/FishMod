@@ -80,6 +80,7 @@ object Mining {
         MiningForagingMisc.init()
         MetalDetector.init()
         GhostCounter.init()
+        ScathaTracker.init()
     }
 
     private var sidebarVersion = -1

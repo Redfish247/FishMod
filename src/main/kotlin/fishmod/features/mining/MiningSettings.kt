@@ -136,6 +136,11 @@ object MiningSettings {
     @ConfigValue @JvmField var miningShaftTimerX: Int = 5
     @ConfigValue @JvmField var miningShaftTimerY: Int = 140
     @ConfigValue @JvmField var miningShaftTimerScale: Double = 1.0
+    @ConfigValue @JvmField var scathaTracker: Boolean = false
+    @ConfigValue @JvmField var scathaAlert: Boolean = true
+    @ConfigValue @JvmField var scathaX: Int = 5
+    @ConfigValue @JvmField var scathaY: Int = 170
+    @ConfigValue @JvmField var scathaScale: Double = 1.0
 
     @ConfigValue @JvmField var miningScrap: Boolean = false
     @ConfigValue @JvmField var miningScrapX: Int = 5
