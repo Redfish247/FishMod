@@ -44,9 +44,10 @@ object Diana {
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { mc ->
             val p = mc.player ?: return@register
-            if (tick++ % 20 == 0) hasSpade = p.inventory.nonEquipmentItems.any { ItemTools.getId(it) in SPADES }
-            holdingSpade = ItemTools.getId(p.mainHandItem)?.contains("SPADE") == true
             val now = System.currentTimeMillis()
+            val sb = testMode || SkyblockLocation.inSkyblock()
+            if (tick++ % 20 == 0) hasSpade = sb && p.inventory.nonEquipmentItems.any { ItemTools.getId(it) in SPADES }
+            holdingSpade = sb && ItemTools.getId(p.mainHandItem)?.contains("SPADE") == true
             if (holdingSpade) {
                 if (now - lastHoldMs > 200) holdStartMs = now
                 lastHoldMs = now
