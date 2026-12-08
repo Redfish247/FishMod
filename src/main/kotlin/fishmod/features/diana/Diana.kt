@@ -87,7 +87,7 @@ object Diana {
         DianaTracker.init()
         SphinxSolver.init()
         CrownOfAvarice.init()
-        if (testMode) DianaTest.init()
+        if (testMode) runCatching { Class.forName("fishmod.devcmd.DianaHarness").getField("INSTANCE").get(null) as Runnable }.getOrNull()?.run()
     }
 
     fun onBlockClick(pos: BlockPos) {
