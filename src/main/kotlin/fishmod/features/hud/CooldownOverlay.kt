@@ -53,7 +53,7 @@ object CooldownOverlay {
         COOLDOWNS["HOTSPOT_RADAR"] = 2_000L
     }
 
-    private val active: MutableMap<String, Long> = HashMap()
+    internal val active: MutableMap<String, Long> = HashMap()
 
     @JvmField
     var debugDumpSound = false
@@ -301,26 +301,6 @@ object CooldownOverlay {
     @JvmStatic
     fun shouldHideVanillaCooldown(): Boolean =
         FishSettings.cooldownOverlayEnabled && fishmod.utils.config.values.VisualSettings.hideItemCooldown && SkyblockLocation.inSkyblock()
-
-    @JvmStatic
-    fun debugState(): String {
-        val sb = StringBuilder()
-        sb.append("cooldownOverlayEnabled=").append(FishSettings.cooldownOverlayEnabled).append(" | active=")
-        if (active.isEmpty()) {
-            sb.append("(none)")
-        } else {
-            val now = System.currentTimeMillis()
-            for (e in active.entries) {
-                sb.append(e.key).append("(").append(Math.max(0, e.value - now)).append("ms) ")
-            }
-        }
-        val mc = Minecraft.getInstance()
-        if (mc.player != null) {
-            val held = mc.player!!.mainHandItem
-            sb.append(" | heldId=").append(if (held == null || held.isEmpty) "none" else ItemTools.getId(held))
-        }
-        return sb.toString()
-    }
 
     private fun pruneExpired() {
         val now = System.currentTimeMillis()

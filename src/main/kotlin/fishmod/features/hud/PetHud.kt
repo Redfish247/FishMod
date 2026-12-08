@@ -55,8 +55,8 @@ object PetHud {
     private var lastXpAt = 0L
     private var tickCount = 0
 
-    private var xpCurrent = -1.0
-    private var xpNext = -1.0
+    internal var xpCurrent = -1.0
+    internal var xpNext = -1.0
     private var xpPct = -1f
 
     private var lastTabUpdate = 0L
@@ -446,12 +446,6 @@ object PetHud {
 
     private fun safeInt(s: String?, fallback: Int): Int {
         return try { s!!.toInt() } catch (e: NumberFormatException) { FishDiag.fail("PetHud.10", "pet level not an int: '$s'", e); fallback } catch (e: NullPointerException) { FishDiag.fail("PetHud.11", "pet level group missing", e); fallback }
-    }
-
-    @JvmStatic
-    fun debugState(): String {
-        return String.format("petHudEnabled=%s | name=%s | level=%d | currentXP=%.0f | nextXP=%.0f",
-                FishSettings.petHudEnabled, petName, petLevel, xpCurrent, xpNext)
     }
 
     @JvmStatic
