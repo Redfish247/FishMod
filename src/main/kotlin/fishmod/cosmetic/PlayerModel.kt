@@ -107,7 +107,10 @@ object PlayerModel {
 
     @JvmStatic
     fun syncFake(f: LivingEntity, p: Player) {
+        f.tickCount = 0
         f.snapTo(p.x, p.y, p.z, p.yRot, p.xRot)
+        f.setPosRaw(p.x, p.y, p.z)
+        f.boundingBox = f.type.getDimensions().makeBoundingBox(p.x, p.y, p.z)
         f.xo = p.xo; f.yo = p.yo; f.zo = p.zo
         f.xOld = p.xOld; f.yOld = p.yOld; f.zOld = p.zOld
         f.customName = p.displayName
