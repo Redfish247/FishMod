@@ -151,7 +151,29 @@ object ResourceList {
 
     private fun lines(): List<String> = rows().map { it.text }
 
+    private var cacheRows: List<Row> = emptyList()
+    private var cacheAt = 0L
+    private var cacheItems: String? = null
+    private var cacheExp: String? = null
+    private var cacheSacks: String? = null
+    private var cacheEditing: String? = null
+    private var cacheBuf = ""
+
     private fun rows(): List<Row> {
+        val now = System.currentTimeMillis()
+        if (now - cacheAt < 500 && now >= cacheAt && cacheItems == S.resourceItems && cacheExp == S.resourceExpanded &&
+            cacheSacks == S.resourceSacks && cacheEditing == editing && cacheBuf == buf) return cacheRows
+        cacheAt = now
+        cacheItems = S.resourceItems
+        cacheExp = S.resourceExpanded
+        cacheSacks = S.resourceSacks
+        cacheEditing = editing
+        cacheBuf = buf
+        cacheRows = buildRows()
+        return cacheRows
+    }
+
+    private fun buildRows(): List<Row> {
         val targets = items()
         if (targets.isEmpty()) return emptyList()
         val have = have()
