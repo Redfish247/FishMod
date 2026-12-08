@@ -212,9 +212,17 @@ object Visitors {
     private var hits: List<Hit> = emptyList()
 
     private fun isBazaar(screen: AbstractContainerScreen<*>): Boolean {
-        val t = Garden.strip(screen.title.string)
-        return t.contains("Bazaar") || t.contains("➜") || isVisitorMenu()
+        val title = screen.title
+        if (title !== titleSeen) {
+            val t = Garden.strip(title.string)
+            titleSeen = title
+            titleBazaar = t.contains("Bazaar") || t.contains("➜")
+        }
+        return titleBazaar || isVisitorMenu()
     }
+
+    private var titleSeen: net.minecraft.network.chat.Component? = null
+    private var titleBazaar = false
 
     @JvmStatic
     fun renderShopping(ctx: net.minecraft.client.gui.GuiGraphicsExtractor, screen: AbstractContainerScreen<*>) {
