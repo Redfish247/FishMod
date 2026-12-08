@@ -5,7 +5,6 @@ import fishmod.utils.debug.FishDiag
 import net.fabricmc.loader.api.FabricLoader
 import java.io.StringReader
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
@@ -63,9 +62,8 @@ object ClassicItemData {
         Files.createDirectories(cache.parent)
         val tmp = Files.createTempFile(cache.parent, "old-items", ".tmp")
         try {
-            val http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
             val req = HttpRequest.newBuilder(URI.create(URL)).timeout(Duration.ofSeconds(60)).build()
-            val resp = http.send(req, HttpResponse.BodyHandlers.ofFile(tmp))
+            val resp = fishmod.utils.Http.REDIRECT.send(req, HttpResponse.BodyHandlers.ofFile(tmp))
             if (resp.statusCode() !in 200..299 || Files.size(tmp) < 100_000) error("HTTP ${resp.statusCode()}")
             Files.move(tmp, cache, StandardCopyOption.REPLACE_EXISTING)
         } finally {
