@@ -15,9 +15,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 import fishmod.features.extras.ExtrasSettings as S
 
 object PatcherWaypoints {
-    private class Wp(val label: String, val pos: Vec3, val expires: Long)
+    private class Wp(val label: String, val pos: Vec3, val expires: Long) { var left = false }
 
-    private val COORDS = Regex("""x: ?(-?\d+)(?:\.\d+)?, ?y: ?(-?\d+)(?:\.\d+)?, ?z: ?(-?\d+)(?:\.\d+)?""", RegexOption.IGNORE_CASE)
+    private val COORDS = Regex("""x: ?(-?\d+)(?:\.\d+)?,? ?y: ?(-?\d+)(?:\.\d+)?,? ?z: ?(-?\d+)(?:\.\d+)?""", RegexOption.IGNORE_CASE)
     private val SENDER = Regex("""(\w{1,16})(?: [♲Ⓑ⚒ቾ])?: """)
     private val list = CopyOnWriteArrayList<Wp>()
 
@@ -50,7 +50,13 @@ object PatcherWaypoints {
         if (list.isEmpty()) return
         val now = System.currentTimeMillis()
         val p = Minecraft.getInstance().player
-        list.removeIf { now > it.expires || (S.patcherWaypointRemoveNear && p != null && p.position().distanceTo(it.pos) < 3.0) }
+        list.removeIf {
+            if (now > it.expires) return@removeIf true
+            if (!S.patcherWaypointRemoveNear || p == null) return@removeIf false
+            val near = p.position().distanceTo(it.pos) < 3.0
+            if (!near) it.left = true
+            near && it.left
+        }
     }
 
     private fun render(ctx: net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext, ps: com.mojang.blaze3d.vertex.PoseStack, vc: com.mojang.blaze3d.vertex.VertexConsumer) {
