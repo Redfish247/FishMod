@@ -66,7 +66,6 @@ object FarmingProfitTracker {
     private var rewardUntil = 0L
     private var lastActivityMs = 0L
     private var lastTickMs = 0L
-    private var scroll = 0
 
     fun init() {
         load()
@@ -79,40 +78,68 @@ object FarmingProfitTracker {
             false
         }
 
-        FishHudEditor.register("Farming Profit", { S.gardenProfitHudX }, { S.gardenProfitHudX = it },
-            { S.gardenProfitHudY }, { S.gardenProfitHudY = it }, 180, 120, { S.gardenProfitHudScale }, { S.gardenProfitHudScale = it },
-            { S.gardenProfit })
-        MiningHuds.registerExample("Farming Profit", ::exampleLines)
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "farming_profit"), "Farming Profit") { ctx, _ ->
-            val mc = Minecraft.getInstance()
-            if (!FishHudEditor.isOpen() && mc.curScreen !is InventoryScreen && shown())
-                MiningHuds.draw(ctx, lines(), S.gardenProfitHudX, S.gardenProfitHudY, S.gardenProfitHudScale)
+        for (v in VIEWS) {
+            FishHudEditor.register(v.name, { v.x() }, { v.sx(it) }, { v.y() }, { v.sy(it) }, 180, 120, { v.sc() }, { v.ssc(it) }) { S.gardenProfit && v.on() }
+            fishmod.features.HudPreview.register(v.name) { MiningHuds.exampleOf(exampleLines(v.cat())) }
+            if (v !== VIEWS[0]) FishHudEditor.onlyWhen(v.name) { Garden.inGarden() }
+            fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", v.id), v.name) { ctx, _ ->
+                if (!FishHudEditor.isOpen() && Minecraft.getInstance().curScreen !is InventoryScreen && v.shown())
+                    MiningHuds.draw(ctx, v.lines(), v.x(), v.y(), v.sc())
+            }
         }
         ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { _, screen, _, _ ->
             if (screen !is InventoryScreen) return@AfterInit
             ScreenEvents.afterExtract(screen).register(ScreenEvents.AfterExtract { _, ctx, mx, my, _ ->
-                if (!shown()) return@AfterExtract
-                val l = lines()
-                val sc = S.gardenProfitHudScale
-                MiningHuds.draw(ctx, l, S.gardenProfitHudX, S.gardenProfitHudY, sc)
-                if (S.gardenProfitMode != "Total")
-                    fishmod.features.general.TrackerResetButton.draw(ctx, "farming", S.gardenProfitHudX, S.gardenProfitHudY + (l.size * 10 * sc).toInt() + 2, sc, mx, my) { resetSession() }
+                for (v in VIEWS) {
+                    if (!v.shown()) continue
+                    val l = v.lines()
+                    MiningHuds.draw(ctx, l, v.x(), v.y(), v.sc())
+                    if (S.gardenProfitMode != "Total")
+                        fishmod.features.general.TrackerResetButton.draw(ctx, v.id, v.x(), v.y() + (l.size * 10 * v.sc()).toInt() + 2, v.sc(), mx, my) { resetCat(v.cat()) }
+                }
             })
-            ScreenMouseEvents.allowMouseScroll(screen).register(ScreenMouseEvents.AllowMouseScroll { _, mx, my, _, v ->
-                !(shown() && over(mx, my) && scrollBy(if (v > 0) -1 else 1))
+            ScreenMouseEvents.allowMouseScroll(screen).register(ScreenMouseEvents.AllowMouseScroll { _, mx, my, _, d ->
+                val v = VIEWS.firstOrNull { it.shown() && it.over(mx, my) } ?: return@AllowMouseScroll true
+                v.scroll = (v.scroll + if (d > 0) -1 else 1).coerceAtLeast(0); version++
+                false
             })
         })
     }
 
     private fun shown() = S.gardenProfit && Garden.inGarden()
 
-    private fun over(mx: Double, my: Double): Boolean {
-        val sc = S.gardenProfitHudScale
-        val lx = (mx - S.gardenProfitHudX) / sc; val ly = (my - S.gardenProfitHudY) / sc
-        return lx in 0.0..220.0 && ly >= 0 && ly <= (S.gardenProfitLines + 4) * 10
+    private class View(val name: String, val id: String, val cat: () -> Cat?, val on: () -> Boolean,
+                       val x: () -> Int, val sx: (Int) -> Unit, val y: () -> Int, val sy: (Int) -> Unit, val sc: () -> Double, val ssc: (Double) -> Unit) {
+        var scroll = 0
+        val cache = ProfitTrackerKit.LineCache()
+        fun lines() = cache.get(version) { buildLines(tracker(), ::priceOf, this, S.gardenRareCropCount, cat()) }
+        fun shown() = S.gardenProfit && on() && Garden.inGarden()
+        fun over(mx: Double, my: Double): Boolean {
+            val lx = (mx - x()) / sc(); val ly = (my - y()) / sc()
+            return lx in 0.0..220.0 && ly >= 0 && ly <= (S.gardenProfitLines + 4) * 10
+        }
     }
 
-    private fun scrollBy(d: Int): Boolean { scroll = (scroll + d).coerceAtLeast(0); version++; return true }
+    private fun split(cat: Cat, on: () -> Boolean, x: () -> Int, sx: (Int) -> Unit, y: () -> Int, sy: (Int) -> Unit, sc: () -> Double, ssc: (Double) -> Unit) =
+        View("Farming Profit: " + cat.display, "farming_profit_" + cat.name.lowercase(), { cat }, { S.gardenProfitSplit && on() }, x, sx, y, sy, sc, ssc)
+
+    private val VIEWS = listOf(
+        View("Farming Profit", "farming_profit", { Cat.of(S.gardenProfitCategory) }, { !S.gardenProfitSplit },
+            { S.gardenProfitHudX }, { S.gardenProfitHudX = it }, { S.gardenProfitHudY }, { S.gardenProfitHudY = it }, { S.gardenProfitHudScale }, { S.gardenProfitHudScale = it }),
+        split(Cat.CROPS, { S.fpCropsOn }, { S.fpCropsX }, { S.fpCropsX = it }, { S.fpCropsY }, { S.fpCropsY = it }, { S.fpCropsScale }, { S.fpCropsScale = it }),
+        split(Cat.PESTS, { S.fpPestsOn }, { S.fpPestsX }, { S.fpPestsX = it }, { S.fpPestsY }, { S.fpPestsY = it }, { S.fpPestsScale }, { S.fpPestsScale = it }),
+        split(Cat.VISITORS, { S.fpVisitorsOn }, { S.fpVisitorsX }, { S.fpVisitorsX = it }, { S.fpVisitorsY }, { S.fpVisitorsY = it }, { S.fpVisitorsScale }, { S.fpVisitorsScale = it }),
+        split(Cat.RARE, { S.fpRareOn }, { S.fpRareX }, { S.fpRareX = it }, { S.fpRareY }, { S.fpRareY = it }, { S.fpRareScale }, { S.fpRareScale = it }))
+
+    private val COUNT_KEYS = mapOf(Cat.PESTS to listOf("Pests Killed"), Cat.VISITORS to listOf("Visitors", "Copper", "Garden XP"), Cat.RARE to listOf("Rare Crops"))
+
+    private fun resetCat(c: Cat?) {
+        if (c == null) { resetSession(); return }
+        data.session.items.keys.removeIf { it.startsWith(c.name + "|") }
+        COUNT_KEYS[c]?.forEach { data.session.counts.remove(it) }
+        changed()
+        FishMsg.send("§aFarming profit ${c.display} session reset.")
+    }
 
     private fun onChat(text: Component) {
         val raw = Garden.strip(text.string)
@@ -269,14 +296,9 @@ object FarmingProfitTracker {
 
     private fun tracker(): Tracker = if (S.gardenProfitMode == "Total") data.total else data.session
 
-    private val cache = ProfitTrackerKit.LineCache()
+    fun lines(): List<String> = VIEWS[0].lines()
 
-    fun lines(): List<String> = cache.get(version, ::buildLines)
-
-    private fun buildLines(): List<String> = buildLines(tracker(), ::priceOf, true, S.gardenRareCropCount)
-
-    private fun buildLines(t: Tracker, price: (String) -> Double, live: Boolean, rareCount: Int): List<String> {
-        val only = Cat.of(S.gardenProfitCategory)
+    private fun buildLines(t: Tracker, price: (String) -> Double, view: View?, rareCount: Int, only: Cat?): List<String> {
         val rows = ProfitTrackerKit.sort(ProfitTrackerKit.mergeSources(t.items.mapNotNull { (k, n) ->
             val cat = runCatching { Cat.valueOf(k.substringBefore('|')) }.getOrNull() ?: return@mapNotNull null
             if (only != null && cat != only) return@mapNotNull null
@@ -284,9 +306,9 @@ object FarmingProfitTracker {
             Row(cat, name, n, price(name) * n)
         }), S.gardenProfitSort)
         val max = S.gardenProfitLines.coerceIn(5, 25)
-        val scroll = if (live) this.scroll.coerceIn(0, (rows.size - max).coerceAtLeast(0)).also { this.scroll = it } else 0
+        val scroll = view?.let { v -> v.scroll.coerceIn(0, (rows.size - max).coerceAtLeast(0)).also { v.scroll = it } } ?: 0
         val out = ArrayList<String>()
-        out += "${Garden.legacy(S.gardenProfitColor)}§lFarming Profit §7(${S.gardenProfitCategory}, ${S.gardenProfitMode})"
+        out += "${Garden.legacy(S.gardenProfitColor)}§lFarming Profit §7(${only?.display ?: "Combined"},${S.gardenProfitMode})"
         if (scroll > 0) out += "§8  ▲ $scroll more"
         for (r in rows.drop(scroll).take(max)) {
             val v = if (r.value > 0) "§6${Garden.short(r.value)}" else ""
@@ -315,13 +337,13 @@ object FarmingProfitTracker {
 
     private val EXAMPLE_PRICES = mapOf("Enchanted Potato" to 280.0, "Compost" to 3500.0, "Pesterminator" to 120000.0)
 
-    private fun exampleLines(): List<String> {
+    private fun exampleLines(only: Cat?): List<String> {
         val t = Tracker()
         for ((k, n) in listOf("CROPS|Enchanted Potato" to 960L, "PESTS|Compost" to 14L, "RARE|Pesterminator" to 1L)) t.items[k] = n
         t.counts["Pests Killed"] = 17; t.counts["Visitors"] = 22; t.counts["Copper"] = 4_800; t.counts["Garden XP"] = 9_100
         t.timeMs = 3_725_000L
         if (S.gardenFever) t.feverMs = 540_000L
-        return buildLines(t, { EXAMPLE_PRICES[it] ?: 0.0 }, false, 7)
+        return buildLines(t, { EXAMPLE_PRICES[it] ?: 0.0 }, null, 7, only)
     }
 
     private val COUNT_COLOR = mapOf("Pests Killed" to "§c", "Visitors" to "§a", "Copper" to "§6", "Garden XP" to "§2", "Rare Crops" to "§d")

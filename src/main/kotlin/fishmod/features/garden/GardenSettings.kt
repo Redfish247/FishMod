@@ -98,6 +98,23 @@ object GardenSettings {
     @ConfigValue @JvmField var gardenProfitHudX: Int = 5
     @ConfigValue @JvmField var gardenProfitHudY: Int = 160
     @ConfigValue @JvmField var gardenProfitHudScale: Double = 1.0
+    @ConfigValue @JvmField var gardenProfitSplit: Boolean = false
+    @ConfigValue @JvmField var fpCropsOn: Boolean = true
+    @ConfigValue @JvmField var fpCropsX: Int = 5
+    @ConfigValue @JvmField var fpCropsY: Int = 160
+    @ConfigValue @JvmField var fpCropsScale: Double = 1.0
+    @ConfigValue @JvmField var fpPestsOn: Boolean = true
+    @ConfigValue @JvmField var fpPestsX: Int = 200
+    @ConfigValue @JvmField var fpPestsY: Int = 160
+    @ConfigValue @JvmField var fpPestsScale: Double = 1.0
+    @ConfigValue @JvmField var fpVisitorsOn: Boolean = true
+    @ConfigValue @JvmField var fpVisitorsX: Int = 5
+    @ConfigValue @JvmField var fpVisitorsY: Int = 60
+    @ConfigValue @JvmField var fpVisitorsScale: Double = 1.0
+    @ConfigValue @JvmField var fpRareOn: Boolean = true
+    @ConfigValue @JvmField var fpRareX: Int = 200
+    @ConfigValue @JvmField var fpRareY: Int = 60
+    @ConfigValue @JvmField var fpRareScale: Double = 1.0
 
     @ConfigValue @JvmField var gardenFever: Boolean = false
     @ConfigValue @JvmField var gardenFeverColor: Int = 0xFFFF55FF.toInt()

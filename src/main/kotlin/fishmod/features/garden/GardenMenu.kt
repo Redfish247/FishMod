@@ -106,6 +106,11 @@ object GardenMenu {
         col.features.add(pth)
 
         val fp = Feature("Farming Profit Tracker", S::class.java, "gardenProfit")
+        fp.sub.add(ToggleSetting("Separate HUDs", "One HUD per category, each moved on its own in the HUD editor", S::class.java, "gardenProfitSplit"))
+        fp.sub.add(ToggleSetting("Crops HUD", "Separate HUDs only", S::class.java, "fpCropsOn"))
+        fp.sub.add(ToggleSetting("Pests HUD", "Separate HUDs only", S::class.java, "fpPestsOn"))
+        fp.sub.add(ToggleSetting("Visitors HUD", "Separate HUDs only", S::class.java, "fpVisitorsOn"))
+        fp.sub.add(ToggleSetting("Rare Crops HUD", "Separate HUDs only", S::class.java, "fpRareOn"))
         fp.sub.add(DropdownSetting("Category", "", FarmingProfitTracker.CATEGORIES, { S.gardenProfitCategory }, { v -> S.gardenProfitCategory = v }))
         fp.sub.add(DropdownSetting("Sort", "", FarmingProfitTracker.SORTS, { S.gardenProfitSort }, { v -> S.gardenProfitSort = v }))
         fp.sub.add(DropdownSetting("Tracker", "", arrayOf("Session", "Total"), { S.gardenProfitMode }, { v -> S.gardenProfitMode = v }))
