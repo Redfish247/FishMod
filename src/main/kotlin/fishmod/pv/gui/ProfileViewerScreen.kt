@@ -468,8 +468,7 @@ class ProfileViewerScreen @JvmOverloads constructor(
 			}
 
 			positionPlayerSearch(graphics, panelX, panelY, panelW, panelH)
-			val popupOwnsMouse = socialsMenu.blocksMouse(mouseX.toDouble(), mouseY.toDouble()) ||
-				searchHistory.blocksMouse(mouseX.toDouble(), mouseY.toDouble())
+			val popupOwnsMouse = socialsMenu.isOpen() || searchHistory.isVisible() || profileSelector.menuOpen()
 			val bodyMouseX = if (popupOwnsMouse) -10_000 else mouseX
 			val bodyMouseY = if (popupOwnsMouse) -10_000 else mouseY
 			homePage.setModelLook(mouseX, mouseY)
