@@ -72,6 +72,11 @@ object MiningSettings {
     @ConfigValue @JvmField var miningProfitHudY: Int = 160
     @ConfigValue @JvmField var miningProfitHudScale: Double = 1.0
     @ConfigValue @JvmField var miningProfitSplit: Boolean = false
+    @ConfigValue @JvmField var mpMiningOn: Boolean = true
+    @ConfigValue @JvmField var mpCorpseOn: Boolean = true
+    @ConfigValue @JvmField var mpNucleusOn: Boolean = true
+    @ConfigValue @JvmField var mpFossilOn: Boolean = true
+    @ConfigValue @JvmField var mpChestOn: Boolean = true
     @ConfigValue @JvmField var mpMiningX: Int = 5
     @ConfigValue @JvmField var mpMiningY: Int = 160
     @ConfigValue @JvmField var mpMiningScale: Double = 1.0

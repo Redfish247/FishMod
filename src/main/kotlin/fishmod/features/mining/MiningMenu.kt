@@ -66,6 +66,11 @@ object MiningMenu {
 
         val profit = Feature("Mining Profit Tracker", S::class.java, "miningProfit")
         profit.sub.add(ToggleSetting("Separate HUDs", "One HUD per category, each only where it happens (move them in the HUD editor)", S::class.java, "miningProfitSplit"))
+        profit.sub.add(ToggleSetting("Mining HUD", "Separate HUDs: Dwarven Mines and Glacite", S::class.java, "mpMiningOn"))
+        profit.sub.add(ToggleSetting("Corpses HUD", "Separate HUDs: Mineshafts", S::class.java, "mpCorpseOn"))
+        profit.sub.add(ToggleSetting("Nucleus HUD", "Separate HUDs: inside the Crystal Nucleus", S::class.java, "mpNucleusOn"))
+        profit.sub.add(ToggleSetting("Fossil HUD", "Separate HUDs: Glacite Tunnels", S::class.java, "mpFossilOn"))
+        profit.sub.add(ToggleSetting("Powder Chests HUD", "Separate HUDs: Crystal Hollows", S::class.java, "mpChestOn"))
         profit.sub.add(DropdownSetting("Category", "", MiningProfitTracker.CATEGORIES, { S.miningProfitCategory }, { v -> S.miningProfitCategory = v }))
         profit.sub.add(DropdownSetting("Sort", "", MiningProfitTracker.SORTS, { S.miningProfitSort }, { v -> S.miningProfitSort = v }))
         profit.sub.add(DropdownSetting("Tracker", "", arrayOf("Session", "Total"), { S.miningProfitMode }, { v -> S.miningProfitMode = v }))

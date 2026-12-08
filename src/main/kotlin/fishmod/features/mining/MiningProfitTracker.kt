@@ -71,7 +71,6 @@ object MiningProfitTracker {
     private var lastBreakMs = 0L
     private var lastChestMs = 0L
     private var lastTickMs = 0L
-    private var scroll = 0
 
     fun init() {
         load()
@@ -92,41 +91,8 @@ object MiningProfitTracker {
             InteractionResult.PASS
         })
 
-        FishHudEditor.register("Mining Profit", { S.miningProfitHudX }, { S.miningProfitHudX = it },
-            { S.miningProfitHudY }, { S.miningProfitHudY = it }, 180, 120, { S.miningProfitHudScale }, { S.miningProfitHudScale = it },
-            { S.miningProfit && !S.miningProfitSplit })
-        MiningHuds.registerExample("Mining Profit", ::exampleLines)
-        registerSplits()
-        fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "mining_profit"), "Mining Profit") { ctx, _ ->
-            val mc = Minecraft.getInstance()
-            if (!FishHudEditor.isOpen() && mc.curScreen !is InventoryScreen && shown())
-                MiningHuds.draw(ctx, lines(), S.miningProfitHudX, S.miningProfitHudY, S.miningProfitHudScale)
-        }
-        ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { _, screen, _, _ ->
-            if (screen !is InventoryScreen) return@AfterInit
-            ScreenEvents.afterExtract(screen).register(ScreenEvents.AfterExtract { _, ctx, mx, my, _ ->
-                if (!shown()) return@AfterExtract
-                val l = lines()
-                val sc = S.miningProfitHudScale
-                MiningHuds.draw(ctx, l, S.miningProfitHudX, S.miningProfitHudY, sc)
-                if (S.miningProfitMode != "Total")
-                    fishmod.features.general.TrackerResetButton.draw(ctx, "mining", S.miningProfitHudX, S.miningProfitHudY + (l.size * 10 * sc).toInt() + 2, sc, mx, my) { resetSession() }
-            })
-            ScreenMouseEvents.allowMouseScroll(screen).register(ScreenMouseEvents.AllowMouseScroll { _, mx, my, _, v ->
-                !(shown() && over(mx, my) && scrollBy(if (v > 0) -1 else 1))
-            })
-        })
+        registerViews()
     }
-
-    private fun shown() = S.miningProfit && !S.miningProfitSplit && Mining.inMiningIsland()
-
-    private fun over(mx: Double, my: Double): Boolean {
-        val sc = S.miningProfitHudScale
-        val lx = (mx - S.miningProfitHudX) / sc; val ly = (my - S.miningProfitHudY) / sc
-        return lx in 0.0..220.0 && ly >= 0 && ly <= (S.miningProfitLines + 4) * 10
-    }
-
-    private fun scrollBy(d: Int): Boolean { scroll = (scroll + d).coerceAtLeast(0); version++; return true }
 
     private fun onChat(text: Component) {
         val s = Mining.strip(text.string)
@@ -337,39 +303,62 @@ object MiningProfitTracker {
 
     private fun tracker(): Tracker = if (S.miningProfitMode == "Total") data.total else data.session
 
-    private val cache = ProfitTrackerKit.LineCache()
-
-    fun lines(): List<String> = cache.get(version, ::buildLines)
-
-    private fun buildLines(): List<String> = buildLines(tracker(), ::priceOf, true)
-
-    private class Split(val cat: Cat, val area: () -> Boolean, val x: () -> Int, val sx: (Int) -> Unit, val y: () -> Int, val sy: (Int) -> Unit,
-                        val sc: () -> Double, val ssc: (Double) -> Unit) {
-        val name = "Mining Profit: " + cat.display
+    private class View(val name: String, val id: String, val cat: () -> Cat?, val on: () -> Boolean, val area: () -> Boolean,
+                       val x: () -> Int, val sx: (Int) -> Unit, val y: () -> Int, val sy: (Int) -> Unit, val sc: () -> Double, val ssc: (Double) -> Unit) {
+        var scroll = 0
         val cache = ProfitTrackerKit.LineCache()
-        fun lines() = cache.get(version) { buildLines(tracker(), ::priceOf, false, cat) }
-    }
-
-    private val SPLITS = listOf(
-        Split(Cat.MINING, { SkyblockLocation.`in`(SkyblockLocation.DWARVEN_MINES) }, { S.mpMiningX }, { S.mpMiningX = it }, { S.mpMiningY }, { S.mpMiningY = it }, { S.mpMiningScale }, { S.mpMiningScale = it }),
-        Split(Cat.CORPSES, { Mining.inShaft() }, { S.mpCorpseX }, { S.mpCorpseX = it }, { S.mpCorpseY }, { S.mpCorpseY = it }, { S.mpCorpseScale }, { S.mpCorpseScale = it }),
-        Split(Cat.NUCLEUS, { Mining.inHollows() && Mining.area.contains("Crystal Nucleus") }, { S.mpNucleusX }, { S.mpNucleusX = it }, { S.mpNucleusY }, { S.mpNucleusY = it }, { S.mpNucleusScale }, { S.mpNucleusScale = it }),
-        Split(Cat.FOSSIL, { Mining.inTunnels() }, { S.mpFossilX }, { S.mpFossilX = it }, { S.mpFossilY }, { S.mpFossilY = it }, { S.mpFossilScale }, { S.mpFossilScale = it }),
-        Split(Cat.CHEST, { Mining.inHollows() }, { S.mpChestX }, { S.mpChestX = it }, { S.mpChestY }, { S.mpChestY = it }, { S.mpChestScale }, { S.mpChestScale = it }))
-
-    private fun registerSplits() {
-        for (s in SPLITS) {
-            FishHudEditor.register(s.name, { s.x() }, { s.sx(it) }, { s.y() }, { s.sy(it) }, 180, 120, { s.sc() }, { s.ssc(it) }) { S.miningProfit && S.miningProfitSplit }
-            fishmod.features.HudPreview.register(s.name) { MiningHuds.exampleOf(exampleLines(s.cat)) }
-            fishmod.features.FishHudEditor.onlyWhen(s.name) { s.area() }
-            fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", "mining_profit_" + s.cat.name.lowercase()), s.name) { ctx, _ ->
-                if (!FishHudEditor.isOpen() && S.miningProfit && S.miningProfitSplit && s.area())
-                    MiningHuds.draw(ctx, s.lines(), s.x(), s.y(), s.sc())
-            }
+        fun lines() = cache.get(version) { buildLines(tracker(), ::priceOf, this, cat()) }
+        fun shown() = S.miningProfit && on() && area()
+        fun over(mx: Double, my: Double): Boolean {
+            val lx = (mx - x()) / sc(); val ly = (my - y()) / sc()
+            return lx in 0.0..220.0 && ly >= 0 && ly <= (S.miningProfitLines + 4) * 10
         }
     }
 
-    private fun buildLines(t: Tracker, price: (String) -> Double, live: Boolean, only: Cat? = Cat.of(S.miningProfitCategory)): List<String> {
+    private fun split(cat: Cat, on: () -> Boolean, area: () -> Boolean, x: () -> Int, sx: (Int) -> Unit, y: () -> Int, sy: (Int) -> Unit, sc: () -> Double, ssc: (Double) -> Unit) =
+        View("Mining Profit: " + cat.display, "mining_profit_" + cat.name.lowercase(), { cat }, { S.miningProfitSplit && on() }, area, x, sx, y, sy, sc, ssc)
+
+    private val VIEWS = listOf(
+        View("Mining Profit", "mining_profit", { Cat.of(S.miningProfitCategory) }, { !S.miningProfitSplit }, { Mining.inMiningIsland() },
+            { S.miningProfitHudX }, { S.miningProfitHudX = it }, { S.miningProfitHudY }, { S.miningProfitHudY = it }, { S.miningProfitHudScale }, { S.miningProfitHudScale = it }),
+        split(Cat.MINING, { S.mpMiningOn }, { SkyblockLocation.`in`(SkyblockLocation.DWARVEN_MINES) }, { S.mpMiningX }, { S.mpMiningX = it }, { S.mpMiningY }, { S.mpMiningY = it }, { S.mpMiningScale }, { S.mpMiningScale = it }),
+        split(Cat.CORPSES, { S.mpCorpseOn }, { Mining.inShaft() }, { S.mpCorpseX }, { S.mpCorpseX = it }, { S.mpCorpseY }, { S.mpCorpseY = it }, { S.mpCorpseScale }, { S.mpCorpseScale = it }),
+        split(Cat.NUCLEUS, { S.mpNucleusOn }, { Mining.inHollows() && Mining.area.contains("Crystal Nucleus") }, { S.mpNucleusX }, { S.mpNucleusX = it }, { S.mpNucleusY }, { S.mpNucleusY = it }, { S.mpNucleusScale }, { S.mpNucleusScale = it }),
+        split(Cat.FOSSIL, { S.mpFossilOn }, { Mining.inTunnels() }, { S.mpFossilX }, { S.mpFossilX = it }, { S.mpFossilY }, { S.mpFossilY = it }, { S.mpFossilScale }, { S.mpFossilScale = it }),
+        split(Cat.CHEST, { S.mpChestOn }, { Mining.inHollows() }, { S.mpChestX }, { S.mpChestX = it }, { S.mpChestY }, { S.mpChestY = it }, { S.mpChestScale }, { S.mpChestScale = it }))
+
+    fun lines(): List<String> = VIEWS[0].lines()
+
+    private fun registerViews() {
+        for (v in VIEWS) {
+            FishHudEditor.register(v.name, { v.x() }, { v.sx(it) }, { v.y() }, { v.sy(it) }, 180, 120, { v.sc() }, { v.ssc(it) }) { S.miningProfit && v.on() }
+            fishmod.features.HudPreview.register(v.name) { MiningHuds.exampleOf(exampleLines(v.cat())) }
+            if (v !== VIEWS[0]) FishHudEditor.onlyWhen(v.name) { v.area() }
+            fishmod.utils.rendering.FishHudLayer.addLast(Identifier.fromNamespaceAndPath("fishmod", v.id), v.name) { ctx, _ ->
+                if (!FishHudEditor.isOpen() && Minecraft.getInstance().curScreen !is InventoryScreen && v.shown())
+                    MiningHuds.draw(ctx, v.lines(), v.x(), v.y(), v.sc())
+            }
+        }
+        ScreenEvents.AFTER_INIT.register(ScreenEvents.AfterInit { _, screen, _, _ ->
+            if (screen !is InventoryScreen) return@AfterInit
+            ScreenEvents.afterExtract(screen).register(ScreenEvents.AfterExtract { _, ctx, mx, my, _ ->
+                for (v in VIEWS) {
+                    if (!v.shown()) continue
+                    val l = v.lines()
+                    MiningHuds.draw(ctx, l, v.x(), v.y(), v.sc())
+                    if (S.miningProfitMode != "Total")
+                        fishmod.features.general.TrackerResetButton.draw(ctx, v.id, v.x(), v.y() + (l.size * 10 * v.sc()).toInt() + 2, v.sc(), mx, my) { resetCat(v.cat()) }
+                }
+            })
+            ScreenMouseEvents.allowMouseScroll(screen).register(ScreenMouseEvents.AllowMouseScroll { _, mx, my, _, d ->
+                val v = VIEWS.firstOrNull { it.shown() && it.over(mx, my) } ?: return@AllowMouseScroll true
+                v.scroll = (v.scroll + if (d > 0) -1 else 1).coerceAtLeast(0); version++
+                false
+            })
+        })
+    }
+
+    private fun buildLines(t: Tracker, price: (String) -> Double, view: View?, only: Cat?): List<String> {
         val rows = ProfitTrackerKit.sort(ProfitTrackerKit.mergeSources(t.items.mapNotNull { (k, n) ->
             val cat = runCatching { Cat.valueOf(k.substringBefore('|')) }.getOrNull() ?: return@mapNotNull null
             if (only != null && cat != only) return@mapNotNull null
@@ -378,7 +367,7 @@ object MiningProfitTracker {
             Row(cat, name, n, price(name) * n)
         }), S.miningProfitSort)
         val max = S.miningProfitLines.coerceIn(5, 25)
-        val scroll = if (live) this.scroll.coerceIn(0, (rows.size - max).coerceAtLeast(0)).also { this.scroll = it } else 0
+        val scroll = view?.let { v -> v.scroll.coerceIn(0, (rows.size - max).coerceAtLeast(0)).also { v.scroll = it } } ?: 0
         val out = ArrayList<String>()
         out += "§e§lMining Profit §7(${only?.display ?: "Combined"}, ${S.miningProfitMode})"
         if (scroll > 0) out += "§8  ▲ $scroll more"
@@ -419,18 +408,26 @@ object MiningProfitTracker {
 
     private val EXAMPLE_PRICES = mapOf("Enchanted Mithril" to 1500.0, "Refined Titanium" to 32000.0, "Flawless Ruby Gemstone" to 90000.0, "Umber Key" to -45000.0)
 
-    private fun exampleLines(): List<String> = exampleLines(Cat.of(S.miningProfitCategory))
-
     private fun exampleLines(only: Cat?): List<String> {
         val t = Tracker()
         for ((k, n) in listOf("MINING|Enchanted Mithril" to 640L, "MINING|Refined Titanium" to 12L, "NUCLEUS|Flawless Ruby Gemstone" to 3L,
             "CORPSES|Umber Key" to -2L, "MINING|Mithril Powder" to 24_500L)) t.items[k] = n
         t.counts["Corpses"] = 2; t.counts["Nucleus Runs"] = 3; t.counts["Excavations"] = 1; t.counts["Powder Chests"] = 5
         t.timeMs = 3_725_000L
-        return buildLines(t, { EXAMPLE_PRICES[it] ?: 0.0 }, false, only)
+        return buildLines(t, { EXAMPLE_PRICES[it] ?: 0.0 }, null, only)
     }
 
     fun resetSession(msg: Boolean = true) { data.session = Tracker(); changed(); if (msg) FishMsg.send("§aMining profit session reset.") }
+    private val COUNT_KEY = mapOf(Cat.CORPSES to "Corpses", Cat.NUCLEUS to "Nucleus Runs", Cat.FOSSIL to "Excavations", Cat.CHEST to "Powder Chests")
+
+    private fun resetCat(c: Cat?) {
+        if (c == null) { resetSession(); return }
+        data.session.items.keys.removeIf { it.startsWith(c.name + "|") }
+        COUNT_KEY[c]?.let { data.session.counts.remove(it) }
+        changed()
+        FishMsg.send("§aMining profit ${c.display} session reset.")
+    }
+
     fun resetTotal() { data.total = Tracker(); changed(); FishMsg.send("§aMining profit total reset.") }
 
     private fun load() {
