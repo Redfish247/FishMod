@@ -83,7 +83,8 @@ object InventoryHud {
     fun renderHud(ctx: GuiGraphicsExtractor) {
         if (!FishSettings.inventoryHudEnabled) return
         val mc = Minecraft.getInstance()
-        if (mc.player == null || mc.curScreen != null) return
+        val inv = mc.player?.inventory ?: return
+        if (mc.curScreen != null || (9 until 36).all { inv.getItem(it).isEmpty }) return
         val sc = FishSettings.inventoryHudScale.toFloat()
         ctx.pose().pushMatrix()
         try {
