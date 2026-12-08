@@ -264,8 +264,14 @@ object SpotifyLyricsHud {
         artPool.execute {
             if (titleArtKey != key) return@execute
             val img = try {
-                val body = httpGet("https://itunes.apple.com/search?media=music&entity=song&limit=1&term=${enc(key.substring(0, i) + " " + key.substring(i + 3))}") ?: return@execute
-                val url = JsonParser.parseString(body).asJsonObject.getAsJsonArray("results").firstOrNull()?.asJsonObject?.get("artworkUrl100")?.asString ?: return@execute
+                val body = httpGet("https://itunes.apple.com/search?media=music&entity=song&limit=10&term=${enc(key.substring(0, i) + " " + key.substring(i + 3))}") ?: return@execute
+                val artist = key.substring(0, i).lowercase()
+                val song = key.substring(i + 3).lowercase()
+                val results = JsonParser.parseString(body).asJsonObject.getAsJsonArray("results").map { it.asJsonObject }
+                fun field(o: com.google.gson.JsonObject, k: String) = o.get(k)?.asString?.lowercase() ?: ""
+                val pick = results.firstOrNull { field(it, "artistName").let { a -> a.contains(artist) || artist.contains(a) } && field(it, "trackName").startsWith(song.substringBefore(" (")) }
+                    ?: results.firstOrNull { field(it, "artistName").let { a -> a.contains(artist) || artist.contains(a) } } ?: return@execute
+                val url = pick.get("artworkUrl100")?.asString ?: return@execute
                 val req = HttpRequest.newBuilder().uri(URI.create(url.replace("100x100", "200x200"))).timeout(Duration.ofSeconds(10)).header("User-Agent", "FishModDungeons").GET().build()
                 val bytes = http.send(req, HttpResponse.BodyHandlers.ofByteArray()).body()
                 val bi = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes)) ?: return@execute
