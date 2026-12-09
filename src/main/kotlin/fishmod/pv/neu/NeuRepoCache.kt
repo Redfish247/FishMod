@@ -64,6 +64,10 @@ object NeuRepoCache {
 	@Volatile
 	private var fullLoadDone = false
 
+	@Volatile
+	var generation = 0
+		private set
+
 	@JvmStatic
 	fun start() {
 		if (!FULL_LOAD_STARTED.compareAndSet(false, true)) return
@@ -476,6 +480,7 @@ object NeuRepoCache {
 		ITEMS.putAll(next)
 		ITEMS.keys.retainAll(next.keys)
 		MISS.clear()
+		generation++
 		return next.size
 	}
 

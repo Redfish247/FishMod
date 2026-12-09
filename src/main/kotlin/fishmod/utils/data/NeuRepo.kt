@@ -19,4 +19,6 @@ object NeuRepo {
     @JvmStatic fun ids(): Set<String> = NeuRepoCache.ids()
 
     @JvmStatic fun ensureLoaded() = NeuRepoCache.start()
+
+    @JvmStatic fun generation(): Int = NeuRepoCache.generation
 }

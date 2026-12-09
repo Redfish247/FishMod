@@ -250,6 +250,7 @@ object SkyItemList {
     }
     private var shownCount = 0
     @Volatile private var built = false
+    @Volatile private var builtGen = -1
     @Volatile private var needRefilter = false
     private val building = java.util.concurrent.atomic.AtomicBoolean(false)
 
@@ -296,14 +297,18 @@ object SkyItemList {
     @JvmStatic fun panelActive() = on() && System.currentTimeMillis() - fishmod.utils.rendering.FishHudLayer.panelSeenMs() < 150
 
     private fun ensureBuilt(): Boolean {
-        if (built) return true
+        val gen = NeuRepo.generation()
+        if (builtGen == gen) return built
         CroesusPrices.refreshIfStale()
         NeuRepo.ensureLoaded()
-        if (!NeuRepo.isFullyLoaded()) return false
-        if (building.compareAndSet(false, true)) Thread({
-            try { buildIndex() } catch (t: Throwable) { FishDiag.fail("SkyItemList.3", "item list index build failed", t) }
-        }, "FishMod-ItemList").apply { isDaemon = true }.start()
-        return false
+        if (!NeuRepo.isFullyLoaded()) return built
+        if (building.compareAndSet(false, true)) {
+            builtGen = gen
+            Thread({
+                try { buildIndex() } catch (t: Throwable) { FishDiag.fail("SkyItemList.3", "item list index build failed", t) } finally { building.set(false) }
+            }, "FishMod-ItemList").apply { isDaemon = true }.start()
+        }
+        return built
     }
 
     private fun buildIndex() {
@@ -312,20 +317,27 @@ object SkyItemList {
             TextStrip.plain(NeuRepo.get(all[i])?.get("displayname")?.asString ?: all[i]).filter { it.code !in 0xE000..0xF8FF }.trim().lowercase()
         }
         val order = all.indices.sortedWith(compareBy({ names[it] }, { all[it] }))
-        ids = Array(all.size) { all[order[it]] }
-        hay = Array(all.size) { names[order[it]] + " " + all[order[it]].lowercase() }
-        rar = IntArray(all.size) { rarityOf(ids[it]) }
-        cat = IntArray(all.size) { catOf(ids[it]) }
-        allIdx = IntArray(all.size) { it }
+        val nIds = Array(all.size) { all[order[it]] }
+        val nHay = Array(all.size) { names[order[it]] + " " + all[order[it]].lowercase() }
+        val nRar = IntArray(all.size) { rarityOf(nIds[it]) }
+        val nCat = IntArray(all.size) { catOf(nIds[it]) }
+        val nAll = IntArray(all.size) { it }
+        val nOrder = arrayOfNulls<IntArray>(catOrder.size)
         for (c in intArrayOf(3, 4, 12, 16, 17, 18)) {
             val keys = HashMap<Int, Triple<Int, String, Int>>()
-            val idxs = allIdx.filter { cat[it] == c }
-            for (i in idxs) keys[i] = sortKey(c, ids[i])
-            catOrder[c] = idxs.sortedWith(compareBy({ keys[it]!!.first }, { keys[it]!!.second }, { keys[it]!!.third }, { it })).toIntArray()
+            val idxs = nAll.filter { nCat[it] == c }
+            for (i in idxs) keys[i] = sortKey(c, nIds[i])
+            nOrder[c] = idxs.sortedWith(compareBy({ keys[it]!!.first }, { keys[it]!!.second }, { keys[it]!!.third }, { it })).toIntArray()
         }
-        shown = IntArray(all.size)
-        needRefilter = true
-        built = true
+        Minecraft.getInstance().execute {
+            ids = nIds; hay = nHay; rar = nRar; cat = nCat; allIdx = nAll
+            nOrder.copyInto(catOrder)
+            shown = IntArray(nIds.size)
+            RecipeViewer.clearCache()
+            tipId = null
+            built = true
+            refilter()
+        }
     }
 
     private fun refilter() {
@@ -384,7 +396,7 @@ object SkyItemList {
         val bg = argb(FishSettings.skyItemListBgColor, FishSettings.skyItemListBgOpacity)
         val accent = FishSettings.skyItemListAccentColor or 0xFF000000.toInt()
         if (bgOn) ctx.fill(px, py, px + pw, py + ph, bg)
-        if (!built && !ensureBuilt()) {
+        if (!ensureBuilt()) {
             drawLoading(ctx, font, if (NeuRepo.isFullyLoaded()) "Building item list" else "Loading item data")
             return
         }
