@@ -49,9 +49,13 @@ object SvenChiefSolver {
     private fun onTick(mc: Minecraft) {
         if (!active()) { if (chiefs.isNotEmpty() || target != null || possessing) reset(); return }
         val boss = SlayerManager.bossEntity
+        if (++tick % 40 == 0 && (boss == null || chiefs.isEmpty())) diagStands(mc, boss)
         if (boss == null) { target = null; return }
-        if (++tick % 5 == 0) findChiefs(mc, boss)
-        if (boss.isInvisible != possessing) { possessing = boss.isInvisible; current = null }
+        if (tick % 5 == 0) findChiefs(mc, boss)
+        if (boss.isInvisible != possessing) {
+            possessing = boss.isInvisible; current = null
+            FishDebug.LOGGER.info("[SvenDiag] possessing=$possessing chiefs=${chiefs.size} stand=${SlayerBossDetector.myBossStand?.customName?.string}")
+        }
         chiefs.values.removeIf { !it.e.isAlive || it.e.isRemoved }
         for (c in chiefs.values) c.score = if (possessing) c.score * 0.9 else 0.0
         if (!possessing) { target = boss; return }
@@ -98,6 +102,13 @@ object SvenChiefSolver {
             chiefs[body.id] = Chief(body, kind)
             FishDebug.LOGGER.info("[SvenDiag] chief $kind -> ${body.type.descriptionId} id=${body.id} stand='$name'")
         }
+    }
+
+    private fun diagStands(mc: Minecraft, boss: LivingEntity?) {
+        val me = mc.player ?: return
+        val names = (mc.level ?: return).entitiesForRendering().filter { it is ArmorStand && it.distanceToSqr(me) < 30.0 * 30.0 }
+            .mapNotNull { it.customName?.string }.filter { it.contains("Wolf") || it.contains("Packmaster") || it.contains("Soul") || it.contains("SLAYER BOSS") }
+        FishDebug.LOGGER.info("[SvenDiag] state=${SlayerManager.state} tier=${SlayerManager.tier} boss=${boss?.type?.descriptionId} invis=${boss?.isInvisible} stands=" + names.take(12).joinToString(" | "))
     }
 
     private fun render() {
