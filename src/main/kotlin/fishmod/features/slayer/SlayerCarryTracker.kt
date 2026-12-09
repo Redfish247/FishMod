@@ -113,7 +113,8 @@ object SlayerCarryTracker {
 
     private fun bossLabel(n: String): String? {
         val type = SlayerType.entries.firstOrNull { t -> t.bossNames.any { n.contains(it) } } ?: return null
-        val tier = TIER_RE.find(n.substringAfter(type.bossNames.first { n.contains(it) }))?.value ?: return null
+        val name = type.bossNames.first { n.contains(it) }
+        val tier = TIER_RE.find(n.substringAfter(name))?.value ?: "V".takeIf { name == "Packmaster Soul" } ?: return null
         return "${type.bossLabel} $tier"
     }
 
