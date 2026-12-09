@@ -79,6 +79,7 @@ object SlayerManager {
         SlayerType.SVEN to listOf(
             AreaRule(SkyblockLocation.THE_PARK, setOf("Howling Cave")),
             AreaRule(SkyblockLocation.GALATEA, setOf("Restless Cave")),
+            AreaRule(SkyblockLocation.MOONGLADE_MARSH, setOf("Restless Cave")),
         ),
         SlayerType.VOIDGLOOM to listOf(AreaRule(SkyblockLocation.THE_END, null)),
         SlayerType.INFERNO to listOf(AreaRule(SkyblockLocation.CRIMSON_ISLE, setOf("Smoldering Tomb"))),
