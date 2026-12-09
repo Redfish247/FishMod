@@ -18,6 +18,7 @@ object SlayerBossDetector {
     private var scanCounter = 0
     // last time my boss stand was seen, so the spawn-spot box can vanish the moment the boss appears (before the entity is bound)
     @Volatile @JvmField var bossStandSeenAt = 0L
+    @Volatile @JvmField var myBossStand: ArmorStand? = null
 
     @JvmStatic
     fun init() {
@@ -33,6 +34,7 @@ object SlayerBossDetector {
     private fun tick(mc: Minecraft) {
         if (!SlayerManager.anyEnabled() || !SlayerManager.isActiveSlayer()) {
             if (SlayerManager.bossEntity != null) SlayerManager.bossEntity = null
+            myBossStand = null
             scanCounter = 0
             return
         }
@@ -40,7 +42,7 @@ object SlayerBossDetector {
         val type = FishDiag.notNull(SlayerManager.type, "SlayerBossDetector.2") { "active slayer quest but type is null (state=${SlayerManager.state})" } ?: return
 
         val bound = SlayerManager.bossEntity
-        if (bound != null && (!bound.isAlive || bound.isRemoved)) SlayerManager.bossEntity = null
+        if (bound != null && (!bound.isAlive || bound.isRemoved)) { SlayerManager.bossEntity = null; myBossStand = null }
 
         if (scanCounter++ % SCAN_INTERVAL_TICKS != 0) return
 
@@ -69,6 +71,7 @@ object SlayerBossDetector {
             val mine = if (nearOwner != null) nearOwner.second else owners.isEmpty()
             if (bossStand && mine) {
                 bossStandSeenAt = System.currentTimeMillis()
+                myBossStand = e
                 SlayerAlerts.bossSpawned(type)
                 if (SlayerManager.bossEntity == null) {
                     val mob = nearestMob(level, e, type.mobClass)

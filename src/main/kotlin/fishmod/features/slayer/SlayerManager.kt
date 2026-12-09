@@ -113,7 +113,8 @@ object SlayerManager {
 
     @JvmStatic
     fun anyEnabled(): Boolean = FishSettings.slayerAnyEnabled() || EndAlertSettings.noQuestWarning ||
-        EndAlertSettings.cocoonTimer || EndAlertSettings.eggSacHighlight || EndAlertSettings.yangGlyphTracer
+        EndAlertSettings.cocoonTimer || EndAlertSettings.eggSacHighlight || EndAlertSettings.yangGlyphTracer ||
+        (FishSettings.slayerQolEnabled && EndAlertSettings.svenChiefSolver)
 
     @JvmStatic
     fun isActiveSlayer(): Boolean = hasActiveQuest() && SkyblockLocation.inSkyblock()

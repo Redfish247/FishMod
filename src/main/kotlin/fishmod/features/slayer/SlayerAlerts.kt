@@ -21,6 +21,7 @@ object SlayerAlerts {
         fishmod.features.end.EndTrackers.init()
         SlayerMiniHighlight.init()
         SlayerQol.init()
+        SvenChiefSolver.init()
         SlayerExtras.init()
         SlayerMore.init()
         SlayerBossBox.init()
