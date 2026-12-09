@@ -94,6 +94,12 @@ object ItemPriceTooltip {
                 FishDiag.fail("ItemPriceTooltip.2", "price tooltip build failed for ${stack.hoverName.string}", e)
             }
         })
+
+        ItemTooltipCallback.EVENT.register(LAST_PHASE, ItemTooltipCallback { stack, _, _, lines ->
+            if (!FishSettings.itemTooltipId || !SkyblockLocation.inSkyblock()) return@ItemTooltipCallback
+            val id = stack.fishmodCustomDataTag()?.getString("id")?.orElse("").orEmpty()
+            if (id.isNotEmpty()) lines.add(Component.literal("§8ID: $id"))
+        })
     }
 
     private fun rawCost(id: String, seen: MutableSet<String>): Double {

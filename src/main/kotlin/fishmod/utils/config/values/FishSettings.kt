@@ -654,6 +654,7 @@ object FishSettings {
     @ConfigValue @JvmField var itemTooltipNpcSell: Boolean = false
     @ConfigValue @JvmField var itemTooltipMuseum: Boolean = true
     @ConfigValue @JvmField var itemTooltipRawCraft: Boolean = true
+    @ConfigValue @JvmField var itemTooltipId: Boolean = false
     @ConfigValue @JvmField var focusMode: Boolean = false
 
     @ConfigValue @JvmField var auctionPriceAutofillEnabled: Boolean = false
