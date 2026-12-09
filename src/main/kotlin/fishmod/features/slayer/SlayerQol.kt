@@ -46,13 +46,18 @@ object SlayerQol {
     }
 
 
-    /** True for the Inferno Demonlord boss model when the user chose to hide it. */
     @JvmStatic
     fun hideBoss(e: Entity): Boolean {
-        if (!S.hideInfernoBoss || !FishSettings.slayerQolEnabled || SlayerManager.type != SlayerType.INFERNO) return false
+        if (!FishSettings.slayerQolEnabled) return false
+        if (S.hideOtherChiefs && SvenChiefSolver.hideChief(e)) return true
+        if (!S.hideInfernoBoss || SlayerManager.type != SlayerType.INFERNO) return false
         val b = SlayerManager.bossEntity ?: return false
         return b === e
     }
+
+    @JvmStatic
+    fun hideGlow(e: Entity): Boolean =
+        S.hideBossGlow && FishSettings.slayerQolEnabled && (e === SlayerManager.bossEntity || SvenChiefSolver.isChief(e))
 
     private fun renderAttuneBoxes() {
         val g = glow

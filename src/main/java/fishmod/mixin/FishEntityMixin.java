@@ -1,6 +1,7 @@
 package fishmod.mixin;
 
 import fishmod.features.dungeon.map.DungeonPlayers;
+import fishmod.features.slayer.SlayerQol;
 import fishmod.utils.SkyblockLocation;
 import fishmod.utils.config.values.DungeonSettings;
 import fishmod.utils.config.values.VisualSettings;
@@ -17,7 +18,7 @@ public class FishEntityMixin {
 
     @Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true)
     public void fishmod$glowOverride(CallbackInfoReturnable<Boolean> cir) {
-        if (VisualSettings.noEntityGlow) {
+        if (VisualSettings.noEntityGlow || SlayerQol.hideGlow((Entity) (Object) this)) {
             cir.setReturnValue(false);
         }
     }

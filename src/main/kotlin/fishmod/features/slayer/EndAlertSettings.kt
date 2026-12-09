@@ -26,7 +26,9 @@ object EndAlertSettings {
     @ConfigValue @JvmField var bossHudScale: Double = 1.0
     @ConfigValue @JvmField var attuneHighlight: Boolean = false
     @ConfigValue @JvmField var hideInfernoBoss: Boolean = false
+    @ConfigValue @JvmField var hideBossGlow: Boolean = false
     @ConfigValue @JvmField var svenChiefSolver: Boolean = false
+    @ConfigValue @JvmField var hideOtherChiefs: Boolean = false
     @ConfigValue @JvmField var svenChiefColor: Int = 0xFFFF55FF.toInt()
     @ConfigValue @JvmField var summonsRecallAlert: Boolean = false
     @ConfigValue @JvmField var summonsHud: Boolean = false

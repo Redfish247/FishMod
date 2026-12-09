@@ -12,6 +12,7 @@ import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3
 object SvenChiefSolver {
     private val CHIEFS = listOf("Warrior Wolf", "Ranger Wolf", "Howling Wolf", "Explosive Wolf")
 
-    private class Chief(val e: Mob, val kind: String) { var score = 0.0 }
+    private class Chief(val e: Mob, val kind: String, val stands: List<Entity>) { var score = 0.0 }
 
     private val chiefs = HashMap<Int, Chief>()
     private var possessing = false
@@ -54,7 +55,7 @@ object SvenChiefSolver {
         if (tick % 5 == 0) findChiefs(mc, boss)
         if (boss.isInvisible != possessing) {
             possessing = boss.isInvisible; current = null
-            FishDebug.LOGGER.info("[SvenDiag] possessing=$possessing chiefs=${chiefs.size} stand=${SlayerBossDetector.myBossStand?.customName?.string}")
+            FishDebug.LOGGER.info("[SvenDiag] possessing=$possessing glow=${boss.isCurrentlyGlowing} chiefs=${chiefs.size} stand=${SlayerBossDetector.myBossStand?.customName?.string}")
         }
         chiefs.values.removeIf { !it.e.isAlive || it.e.isRemoved }
         for (c in chiefs.values) c.score = if (possessing) c.score * 0.9 else 0.0
@@ -64,7 +65,16 @@ object SvenChiefSolver {
         current = pick()
         target = current?.e
         if (tick % 40 == 0) FishDebug.LOGGER.info("[SvenDiag] possessing target=${current?.kind} chiefs=" +
-            chiefs.values.joinToString(",") { "${it.kind}:${"%.1f".format(it.score)}hp${it.e.health}" })
+            chiefs.values.joinToString(",") { "${it.kind}:${"%.1f".format(it.score)}hp${it.e.health}glow${it.e.isCurrentlyGlowing}" })
+    }
+
+    fun isChief(e: Entity) = chiefs[e.id]?.e === e
+
+    fun hideChief(e: Entity): Boolean {
+        val t = target
+        if (possessing && t == null) return false
+        for (c in chiefs.values) if (c.e !== t && (c.e === e || c.stands.any { it === e })) return true
+        return false
     }
 
     private fun stunned(c: Chief) = c.e.health <= 1f
@@ -96,10 +106,11 @@ object SvenChiefSolver {
             val name = s.customName?.string ?: continue
             val kind = CHIEFS.firstOrNull { name.contains(it) } ?: continue
             if (chiefs.values.any { it.kind == kind }) continue
-            if (level.getEntities(s, s.boundingBox.inflate(0.1, 1.5, 0.1)) { it is ArmorStand && it.customName?.string?.contains(myName) == true }.isEmpty()) continue
+            val owner = level.getEntities(s, s.boundingBox.inflate(0.1, 1.5, 0.1)) { it is ArmorStand && it.customName?.string?.contains(myName) == true }
+            if (owner.isEmpty()) continue
             val body = level.getEntities(s, s.boundingBox.inflate(0.0, 1.5, 0.0)) { it is Mob && it.isAlive && it !== boss && !chiefs.containsKey(it.id) }
                 .minByOrNull { it.distanceToSqr(s) } as? Mob ?: continue
-            chiefs[body.id] = Chief(body, kind)
+            chiefs[body.id] = Chief(body, kind, owner + s)
             FishDebug.LOGGER.info("[SvenDiag] chief $kind -> ${body.type.descriptionId} id=${body.id} stand='$name'")
         }
     }
