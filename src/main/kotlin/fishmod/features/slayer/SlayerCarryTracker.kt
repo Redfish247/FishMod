@@ -132,7 +132,7 @@ object SlayerCarryTracker {
 
     private fun onLocation(loc: fishmod.utils.SkyblockLocation) {
         if (carries.isEmpty() || loc == fishmod.utils.SkyblockLocation.UNKNOWN) return
-        if (SlayerType.entries.any { it.island == loc }) return
+        if (SlayerManager.isSlayerIsland(loc)) return
         val n = carries.size
         carries.clear(); watched.clear(); save()
         FishUtil.addChatMessage(Component.literal("§b[FM] §fLeft the slayer area, cleared $n carr${if (n == 1) "y" else "ies"}"))
