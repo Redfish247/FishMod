@@ -106,7 +106,7 @@ object Kuudra {
             is Giant -> if (e.y < 67.0 && e.mainHandItem.hoverName.string.endsWith("Head")) giants.add(e)
             is MagmaCubeT -> if (e.size == 30 && e.isAlive && e.getAttributeBaseValue(Attributes.MAX_HEALTH) >= 10000.0 && (bossFound == null || e.y > bossFound!!.y)) bossFound = e
             is ArmorStand -> {
-                val n = e.name.string
+                val n = e.customName?.string ?: continue
                 if (PROGRESS.containsMatchIn(n)) piles.add(e)
                 if (n == "Elle") elle = e
                 if (phase == 2) BUILD_PCT.find(n)?.let { buildPct = it.groupValues[1].toInt(); builders = BUILD_N.find(n)?.groupValues?.get(1)?.toInt() ?: 0 }
