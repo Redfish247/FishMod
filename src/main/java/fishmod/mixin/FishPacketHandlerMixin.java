@@ -128,9 +128,8 @@ public class FishPacketHandlerMixin {
             if (packet instanceof ClientboundSystemChatPacket sysChat) {
                 fishmod$lastBundledSystemChat = sysChat;
                 if (!sysChat.overlay()) {
-                    if (FishEvents.chat.invoke(gameMessageEvent -> gameMessageEvent.onGameMessage(sysChat.content()))) {
-                        return;
-                    }
+                    fishmod.features.extras.ChatHideState.onPacketChat(sysChat.content(),
+                            FishEvents.chat.invoke(gameMessageEvent -> gameMessageEvent.onGameMessage(sysChat.content())));
                 }
             }
 
@@ -169,7 +168,7 @@ public class FishPacketHandlerMixin {
         });
     }
 
-    @Inject(method = "handleSystemChat", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleSystemChat", at = @At("HEAD"))
     private void onGameMessage(ClientboundSystemChatPacket packet, CallbackInfo ci) {
         if (!Minecraft.getInstance().isSameThread()) return;
         if (packet == fishmod$lastBundledSystemChat) {
@@ -177,8 +176,8 @@ public class FishPacketHandlerMixin {
             return;
         }
         if (packet.overlay()) return;
-        MixinGuard.run("FishPacketHandlerMixin.9", "system chat event failed", () -> {
-            if (FishEvents.chat.invoke(gameMessageEvent -> gameMessageEvent.onGameMessage(packet.content()))) ci.cancel();
-        });
+        MixinGuard.run("FishPacketHandlerMixin.9", "system chat event failed", () ->
+            fishmod.features.extras.ChatHideState.onPacketChat(packet.content(),
+                    FishEvents.chat.invoke(gameMessageEvent -> gameMessageEvent.onGameMessage(packet.content()))));
     }
 }

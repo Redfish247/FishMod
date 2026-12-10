@@ -6,6 +6,27 @@ import net.minecraft.network.chat.Component
 object ChatHideState {
 
     @Volatile private var suppressedAtNanos = 0L
+    @Volatile private var packetHidden: String? = null
+    @Volatile private var packetHiddenAtNanos = 0L
+
+    private fun strip(c: Component): String = c.string.replace(fishmod.utils.FishConstants.STRIP_COLOR_REGEX, "").trim()
+
+    @JvmStatic
+    fun onPacketChat(content: Component, hide: Boolean) {
+        packetHidden = if (hide) strip(content) else null
+        packetHiddenAtNanos = System.nanoTime()
+    }
+
+    @JvmStatic
+    fun consumeHidden(message: Component?): Boolean {
+        val want = packetHidden ?: return false
+        if (message == null) return false
+        if (System.nanoTime() - packetHiddenAtNanos > 1_000_000_000L) { packetHidden = null; return false }
+        val got = strip(message)
+        if (if (want.isEmpty()) got.isNotEmpty() else !got.endsWith(want)) return false
+        packetHidden = null
+        return true
+    }
 
     @JvmStatic
     fun noteSuppressed() {
