@@ -19,6 +19,7 @@ object TrophyBoxes {
     @Volatile private var geyser: AABB? = null
     @Volatile private var sponge: AABB? = null
     private var tick = 0
+    private var scannedAt: BlockPos? = null
 
     fun init() {
         FishEvents.gateParticle { W.geyserBox }
@@ -31,7 +32,7 @@ object TrophyBoxes {
             }
             false
         }
-        FishEvents.worldChange.register { geyser = null; sponge = null; false }
+        FishEvents.worldChange.register { geyser = null; sponge = null; scannedAt = null; false }
         ClientTickEvents.END_CLIENT_TICK.register { if (++tick % 20 == 0) FishDiag.guard("TrophyBoxes.1", "sponge scan threw") { scanSponge() } }
         RenderHooks.GIZMO.register { _ ->
             if (!SkyblockLocation.`in`(SkyblockLocation.CRIMSON_ISLE)) return@register
@@ -47,8 +48,10 @@ object TrophyBoxes {
     private fun scanSponge() {
         val mc = Minecraft.getInstance()
         val level = mc.level; val pl = mc.player
-        if (!W.skitterBox || level == null || pl == null || !SkyblockLocation.`in`(SkyblockLocation.CRIMSON_ISLE)) { sponge = null; return }
+        if (!W.skitterBox || level == null || pl == null || !SkyblockLocation.`in`(SkyblockLocation.CRIMSON_ISLE)) { sponge = null; scannedAt = null; return }
         val c = pl.blockPosition()
+        if (c == scannedAt && tick % 200 != 0) return
+        scannedAt = c
         var best: BlockPos? = null; var bd = Double.MAX_VALUE
         for (p in BlockPos.betweenClosed(c.offset(-15, -15, -15), c.offset(15, 15, 15))) {
             if (!level.getBlockState(p).`is`(Blocks.SPONGE)) continue
