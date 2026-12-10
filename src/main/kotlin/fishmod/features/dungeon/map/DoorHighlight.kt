@@ -21,7 +21,7 @@ object DoorHighlight {
 
     @JvmStatic
     fun init() {
-        fishmod.utils.events.FishEvents.worldChange.register { lastRoom = null; passed.clear(); outlineCache = emptyList(); outlineCacheAt = 0L; false }
+        fishmod.utils.events.FishEvents.worldChange.register { lastRoom = null; passed.clear(); outlineCache = emptyList(); outlineCacheAt = 0L; keyCache = emptyList(); keyCacheAt = 0L; false }
         RenderHooks.GIZMO.register { _ ->
             try { renderGizmo() } catch (e: Exception) { FishDiag.fail("DoorHighlight.1", "door highlight gizmo render failed doors=${Scan.doors.size}", e) }
         }
@@ -179,6 +179,18 @@ object DoorHighlight {
         return outlineCache
     }
 
+    private var keyCache: List<Door> = emptyList()
+    private var keyCacheAt = 0L
+
+    private fun keyDoors(): List<Door> {
+        val now = System.currentTimeMillis()
+        if (now - keyCacheAt >= 50) {
+            keyCache = Scan.doorsSnapshot().filter { keyLive(it) && keyVisible(it) }
+            keyCacheAt = now
+        }
+        return keyCache
+    }
+
     private fun keyDoor(door: Door): Boolean = keyLive(door)
 
     private fun outlineThroughWall(door: Door): Boolean =
@@ -216,8 +228,7 @@ object DoorHighlight {
             return
         }
         val fullBox = DungeonMapSettings.mapDoorHighlightFullBox
-        for (door in Scan.doorsSnapshot()) {
-            if (!keyLive(door) || !keyVisible(door)) continue
+        for (door in keyDoors()) {
             if (throughWall(door.type)) continue
             val fairy = isFairyDoor(door)
             val hereTile = facingRoomTile(door)
@@ -246,8 +257,7 @@ object DoorHighlight {
             return
         }
         val fullBox = DungeonMapSettings.mapDoorHighlightFullBox
-        for (door in Scan.doorsSnapshot()) {
-            if (!keyLive(door) || !keyVisible(door)) continue
+        for (door in keyDoors()) {
             if (throughWall(door.type) == depthTested) continue
             val fairy = isFairyDoor(door)
             val hereTile = facingRoomTile(door)
