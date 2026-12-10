@@ -32,7 +32,9 @@ object InvSearchBar {
     private var searchTerm = ""
     private var parsedValue = Double.NaN
 
-    private fun on() = FishSettings.inventorySearchEnabled && !fishmod.compat.BladeCompat.active && !storageOpen()
+    private fun listSearch() = FishSettings.skyItemList && FishSettings.skyItemListSearch
+
+    private fun on() = (FishSettings.inventorySearchEnabled || FishSettings.skyItemListSearch && fishmod.features.hud.SkyItemList.panelActive()) && !fishmod.compat.BladeCompat.active && !storageOpen()
 
     private fun storageOpen(): Boolean {
         val screen = Minecraft.getInstance().curScreen as? net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*> ?: return false
@@ -45,7 +47,7 @@ object InvSearchBar {
     private fun posY(): Int = if (FishSettings.inventorySearchY < 0) defY() else FishSettings.inventorySearchY
 
     @JvmStatic
-    fun term(): String = if (on() && shouldDisplay()) searchTerm else ""
+    fun term(): String = if (FishSettings.skyItemListSearch && on() && shouldDisplay()) searchTerm else ""
 
     @JvmStatic
     fun init() {
@@ -54,13 +56,13 @@ object InvSearchBar {
             { posX() }, { v -> FishSettings.inventorySearchX = v },
             { posY() }, { v -> FishSettings.inventorySearchY = v },
             SEARCH_WIDTH, SEARCH_HEIGHT,
-            { on() },
+            { FishSettings.inventorySearchEnabled || listSearch() },
         )
         fishmod.features.HudPreview.register("Inventory Search") {
             fishmod.features.HudExample(SEARCH_WIDTH, SEARCH_HEIGHT) { ctx -> drawFrame(ctx, 0, 0, false, true) }
         }
         DrawHooks.INVENTORY_SLOT_AFTER.register { context, item, x, y ->
-            if (!on() || !shouldDisplay() || searchTerm.isEmpty() || !parsedValue.isNaN()) return@register
+            if (!FishSettings.inventorySearchEnabled || !on() || !shouldDisplay() || searchTerm.isEmpty() || !parsedValue.isNaN()) return@register
             val matched = try {
                 matches(item)
             } catch (e: Exception) {
@@ -193,7 +195,7 @@ object InvSearchBar {
     }
 
     @JvmStatic
-    fun shouldDisplay(): Boolean = shouldDisplayVal || FishSettings.inventorySearchAlwaysShow
+    fun shouldDisplay(): Boolean = shouldDisplayVal || FishSettings.inventorySearchAlwaysShow || !FishSettings.inventorySearchEnabled
 
     private fun exists(): Boolean {
         if (searchBar != null) return true

@@ -648,6 +648,7 @@ object FishSettings {
     @ConfigValue @JvmField var skyItemListAccentColor: Int = 0xFF24B6B0.toInt()
     @ConfigValue @JvmField var skyItemListClickKey: Boolean = true
     @ConfigValue @JvmField var skyItemListSmoothScroll: Boolean = false
+    @ConfigValue @JvmField var skyItemListSearch: Boolean = true
     @ConfigValue @JvmField var npcWarpHighlight: Boolean = true
     @ConfigValue @JvmField var npcWarpHighlightColor: Int = 0xFF55FFFF.toInt()
     @ConfigValue @JvmField var npcWarpHighlightBeam: Boolean = true

@@ -35,9 +35,7 @@ public abstract class FishScreenMixin<T extends AbstractContainerMenu> extends S
             Slot hs = ((fishmod.mixin.accessors.HandledScreenAccessor) (Object) this).fishmod$getHoveredSlot();
             fishmod.features.hud.ScrollableTooltip.trackHoveredSlot(hs != null && !hs.getItem().isEmpty() ? hs.index : -1);
         } catch (Throwable t) { FishDiag.fail("FishScreenMixin.9", "hovered slot tracking failed", t); }
-        if (FishSettings.inventorySearchEnabled) {
-            try { InvSearchBar.render(context, mouseX, mouseY, deltaTicks); } catch (Throwable t) { FishDiag.fail("FishScreenMixin.1", "InvSearchBar.render failed", t); }
-        }
+        try { InvSearchBar.render(context, mouseX, mouseY, deltaTicks); } catch (Throwable t) { FishDiag.fail("FishScreenMixin.1", "InvSearchBar.render failed", t); }
         if (FishSettings.leapMenuEnabled) {
             try { fishmod.features.dungeon.LeapMenu.render(context, mouseX, mouseY, self); } catch (Throwable t) { FishDiag.fail("FishScreenMixin.2", "LeapMenu.render failed", t); }
         }

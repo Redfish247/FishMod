@@ -1760,6 +1760,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             val f = Feature("Item List", "skyItemList")
             f.sub.add(SubcategoryHeader("JEI-style Skyblock item panel beside inventories. Click an item for its recipe"))
             f.sub.add(ToggleSetting("Enabled", "", "skyItemList"))
+            f.sub.add(ToggleSetting("Search Bar", "The search bar under inventories filters the item list. Works without Inventory Search; turn Inventory Search on to also dim inventory slots", "skyItemListSearch"))
             f.sub.add(SliderIntSetting("Columns", "", "skyItemListColumns", 2, 20))
             f.sub.add(ToggleSetting("Click Key in Tooltip", "Yellow lines under the tooltip: left, right and shift-left click", "skyItemListClickKey"))
             f.sub.add(ToggleSetting("Scroll Instead of Pages", "Mouse wheel scrolls row by row instead of flipping pages", "skyItemListSmoothScroll"))
