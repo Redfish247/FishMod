@@ -62,8 +62,10 @@ object OwnSeaCreatures {
         if (W.scCap && W.scServerCap && tick % 10 == 0) {
             var n = 0
             for (s in level.getEntitiesOfClass(ArmorStand::class.java, pl.boundingBox.inflate(80.0))) {
-                val plain = s.customName?.let { TextStrip.plain(it.string) } ?: continue
-                if (plain.indexOf('❤') >= 0 && ALL_NAMES.any { plain.contains(it) }) n++
+                val raw = s.customName?.string ?: continue
+                if (raw.indexOf('❤') < 0) continue
+                val plain = TextStrip.plain(raw)
+                if (ALL_NAMES.any { plain.contains(it) }) n++
             }
             server = n
         }
