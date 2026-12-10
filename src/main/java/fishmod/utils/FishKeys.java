@@ -69,6 +69,13 @@ public class FishKeys {
         return category;
     }
 
+    private static int unlessLoaded(int key, String... modIds) {
+        for (String id : modIds) {
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(id)) return GLFW.GLFW_KEY_UNKNOWN;
+        }
+        return key;
+    }
+
     public static void init() {
 
         category();
@@ -76,7 +83,7 @@ public class FishKeys {
         openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Open Config",
                 fishmod.compat.GLFW.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                unlessLoaded(GLFW.GLFW_KEY_RIGHT_SHIFT, "odin"),
                 category));
         TRACKED.put("open_config", openConfig);
 
@@ -141,14 +148,14 @@ public class FishKeys {
         slotBind = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Slot Bind (Hold)",
                 fishmod.compat.GLFW.KEYSYM,
-                GLFW.GLFW_KEY_R,
+                unlessLoaded(GLFW.GLFW_KEY_R, "ssu", "noammaddons", "athen"),
                 category));
         TRACKED.put("slot_bind", slotBind);
 
         slotLock = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Lock Slot (in inventory)",
                 fishmod.compat.GLFW.KEYSYM,
-                GLFW.GLFW_KEY_L,
+                unlessLoaded(GLFW.GLFW_KEY_L, "skyblock_enhancements", "skyblockaddons", "noammaddons"),
                 category));
         TRACKED.put("slot_lock", slotLock);
 
@@ -190,7 +197,7 @@ public class FishKeys {
         zoom = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Zoom (Hold)",
                 fishmod.compat.GLFW.KEYSYM,
-                GLFW.GLFW_KEY_C,
+                unlessLoaded(GLFW.GLFW_KEY_C, "aaron-mod", "cariboustonks"),
                 category));
         TRACKED.put("zoom", zoom);
 
@@ -204,7 +211,7 @@ public class FishKeys {
         missingEnchants = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "Show Missing Enchants (Hold)",
                 fishmod.compat.GLFW.KEYSYM,
-                GLFW.GLFW_KEY_LEFT_CONTROL,
+                unlessLoaded(GLFW.GLFW_KEY_LEFT_CONTROL, "skyblock_enhancements", "athen"),
                 category));
         TRACKED.put("missing_enchants", missingEnchants);
 
