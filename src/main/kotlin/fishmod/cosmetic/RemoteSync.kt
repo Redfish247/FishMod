@@ -22,7 +22,8 @@ object RemoteSync {
     private var appliedLiveRev = -1L
     private val dashlessIds = HashMap<java.util.UUID, String>()
 
-    private fun dashless(id: java.util.UUID): String = dashlessIds.getOrPut(id) { id.toString().replace("-", "") }
+    @JvmStatic
+    fun dashless(id: java.util.UUID): String = dashlessIds.getOrPut(id) { id.toString().replace("-", "") }
 
     @JvmStatic
     fun init() {

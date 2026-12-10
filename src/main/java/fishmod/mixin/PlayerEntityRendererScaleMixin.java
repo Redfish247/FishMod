@@ -44,7 +44,7 @@ public class PlayerEntityRendererScaleMixin {
             Identifier tex = EntityTools.isClientPlayer(p)
                 ? fishmod.features.cosmetics.CustomCape.ownTexture()
                 : !fishmod.features.cosmetics.CustomCape.hasOthers() ? null
-                : fishmod.features.cosmetics.CustomCape.textureFor(p.getUUID().toString().replace("-", ""));
+                : fishmod.features.cosmetics.CustomCape.textureFor(fishmod.cosmetic.RemoteSync.dashless(p.getUUID()));
             if (tex == null) return;
             ClientAsset.Texture asset = new ClientAsset.ResourceTexture(tex, tex);
             PlayerSkin s = state.skin;
