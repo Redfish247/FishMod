@@ -75,6 +75,7 @@ object FishingOverlays {
             }
         }
         if (!W.lilypadSize || !SkyblockLocation.`in`(SkyblockLocation.LOTUS_ATOLL)) { lilies.clear(); lilyLabels = emptyList(); return }
+        if (tick % 5 != 0) return
         val now = System.currentTimeMillis()
         val pads = level.entitiesForRendering().filterIsInstance<Display.ItemDisplay>().filter { it.itemStack.item == Items.LILY_PAD }
         lilies.keys.retainAll(pads.map { it.id }.toSet())
