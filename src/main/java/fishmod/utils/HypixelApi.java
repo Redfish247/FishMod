@@ -88,41 +88,8 @@ public class HypixelApi {
             return u.startsWith(PROXY_URL + "/skyblock/") || u.startsWith(PROXY_URL + "/networth");
         }
 
-        private static final int MAX_CONCURRENT = 16;
-        private int active = 0;
-        private final java.util.ArrayDeque<Runnable> waiting = new java.util.ArrayDeque<>();
-
-        private CompletableFuture<HttpResponse<String>> limited(HttpRequest req, HttpResponse.BodyHandler<String> handler) {
-            CompletableFuture<HttpResponse<String>> out = new CompletableFuture<>();
-            Runnable task = () -> {
-                CompletableFuture<HttpResponse<String>> f;
-                try { f = fishmod.utils.Http.sendAsync(req, handler); }
-                catch (Throwable t) { release(); out.completeExceptionally(t); return; }
-                f.whenComplete((r, t) -> {
-                    release();
-                    if (t != null) out.completeExceptionally(t); else out.complete(r);
-                });
-            };
-            boolean runNow;
-            synchronized (this) {
-                runNow = active < MAX_CONCURRENT;
-                if (runNow) active++; else waiting.add(task);
-            }
-            if (runNow) task.run();
-            return out;
-        }
-
-        private void release() {
-            Runnable next;
-            synchronized (this) {
-                next = waiting.poll();
-                if (next == null) active--;
-            }
-            if (next != null) java.util.concurrent.ForkJoinPool.commonPool().execute(next);
-        }
-
         CompletableFuture<HttpResponse<String>> sendAsync(HttpRequest req, HttpResponse.BodyHandler<String> handler) {
-            if (!cacheable(req)) return limited(req, handler);
+            if (!cacheable(req)) return fishmod.utils.Http.sendAsync(req, handler);
             String key = req.uri().toString();
             Cached c = cache.get(key);
             if (c != null) {
@@ -133,7 +100,7 @@ public class HypixelApi {
             CompletableFuture<HttpResponse<String>> f = new CompletableFuture<>();
             CompletableFuture<HttpResponse<String>> existing = inFlight.putIfAbsent(key, f);
             if (existing != null) return existing;
-            limited(req, handler).whenComplete((r, t) -> {
+            fishmod.utils.Http.sendAsync(req, handler).whenComplete((r, t) -> {
                 if (r != null) cache.put(key, new Cached(r, System.currentTimeMillis()));
                 inFlight.remove(key, f);
                 if (t != null) f.completeExceptionally(t); else f.complete(r);
