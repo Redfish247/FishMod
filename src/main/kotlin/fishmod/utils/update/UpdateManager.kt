@@ -28,7 +28,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.time.Duration
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -47,11 +46,6 @@ object UpdateManager {
         val name: String = "",
         val body: String = "",
         val htmlUrl: String = "",
-        val publishedAt: String = "",
-        val assetName: String = "",
-        val assetUrl: String = "",
-        val assetSize: Long = 0,
-        val assetSha256: String = "",
     )
 
     private class State {
@@ -73,8 +67,8 @@ object UpdateManager {
     val releasesUrl: String? = repo?.let { "https://github.com/$it/releases" }
     val downloadUrl: String? = updaterMeta?.get("modrinth")?.asString?.takeIf { Regex("""^[\w-]{1,64}$""").matches(it) }?.let { "https://modrinth.com/mod/$it/versions" } ?: releasesUrl
     // Same owner, any repo name: GitHub's rename redirect returns URLs under the new name.
-    private fun isOwnReleaseUrl(u: String, sub: String = ""): Boolean = repo != null &&
-        Regex("""^https://github\.com/${Regex.escape(repo.substringBefore('/'))}/(?!\.\.?/)[\w.-]{1,100}/releases/${Regex.escape(sub)}""", RegexOption.IGNORE_CASE).containsMatchIn(u)
+    private fun isOwnReleaseUrl(u: String): Boolean = repo != null &&
+        Regex("""^https://github\.com/${Regex.escape(repo.substringBefore('/'))}/(?!\.\.?/)[\w.-]{1,100}/releases/""", RegexOption.IGNORE_CASE).containsMatchIn(u)
 
     private val stateFile: Path = FabricLoader.getInstance().configDir.resolve("fishmod").resolve("updater.json")
     private val gson = GsonBuilder().setPrettyPrinting().create()
@@ -170,7 +164,7 @@ object UpdateManager {
     }
 
     private fun commandDownload() {
-        val release = latestRelease() ?: return say("You're on the latest version.", ChatFormatting.GRAY)
+        latestRelease() ?: return say("You're on the latest version.", ChatFormatting.GRAY)
         downloadUrl?.let(::openInBrowser)
     }
 
@@ -257,10 +251,6 @@ object UpdateManager {
         val fname = file.str("name")
         val ver = SemVer.parse(Regex("""-(\d.*)\.jar$""").find(fname)?.groupValues?.get(1), mcVersion)
         if (!FishDiag.check(ver != null, "UpdateManager.11") { "unparseable release jar name '$fname' tag='${o.str("tag_name")}' mc=$mcVersion" }) return null
-        val safeName = fname.takeIf { Regex("""^[\w.+-]+\.jar$""").matches(it) }
-        val url = file.str("browser_download_url").takeIf { isOwnReleaseUrl(it, "download/") }
-        if (safeName == null) FishDiag.fail("UpdateManager.12", "release asset has unsafe name '$fname'")
-        if (url == null) FishDiag.fail("UpdateManager.13", "release asset url not on github.com/$repo: ${file.str("browser_download_url").take(120)}")
         val version = ver.toString()
         return Release(
             version = version,
@@ -268,11 +258,6 @@ object UpdateManager {
             name = o.str("name").ifBlank { "FishModDungeons $version" },
             body = o.str("body").take(8000),
             htmlUrl = o.str("html_url").takeIf { isOwnReleaseUrl(it) } ?: "",
-            publishedAt = o.str("published_at"),
-            assetName = if (url != null) safeName ?: "" else "",
-            assetUrl = if (safeName != null) url ?: "" else "",
-            assetSize = file.get("size")?.takeIf { it.isJsonPrimitive }?.asLong ?: 0,
-            assetSha256 = file.str("digest").lowercase(Locale.ROOT).takeIf { it.startsWith("sha256:") && it.length == 71 }?.substring(7) ?: "",
         )
     }
 
