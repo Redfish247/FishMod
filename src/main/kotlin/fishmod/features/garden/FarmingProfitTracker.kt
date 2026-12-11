@@ -203,17 +203,7 @@ object FarmingProfitTracker {
         return left
     }
 
-    private val BOOK = Regex("""^(?:Enchanted Book \()?(.+?) (\d+|[IVXL]+)\)?(?: Book)?$""")
-    private val ROMAN = mapOf("I" to 1, "II" to 2, "III" to 3, "IV" to 4, "V" to 5, "VI" to 6, "VII" to 7, "VIII" to 8, "IX" to 9, "X" to 10)
-
-    private fun bookId(name: String): String? {
-        val m = BOOK.find(name.trim()) ?: return null
-        val lvl = m.groupValues[2].toIntOrNull() ?: ROMAN[m.groupValues[2]] ?: return null
-        val base = m.groupValues[1].uppercase().replace(' ', '_')
-        return listOf("ENCHANTMENT_${base}_$lvl", "ENCHANTMENT_ULTIMATE_${base}_$lvl").firstOrNull { CroesusPrices.cachedPrice(it) > 0 }
-    }
-
-    private fun idOf(name: String): String? = ItemsDb.idFor(name) ?: ItemsDb.idFor(name.trimStart { !it.isLetterOrDigit() }) ?: bookId(name)
+    private fun idOf(name: String): String? = ItemsDb.idFor(name) ?: ItemsDb.idFor(name.trimStart { !it.isLetterOrDigit() }) ?: fishmod.features.ProfitTrackerKit.bookId(name)
 
     private fun onSacks(text: Component, now: Long) {
         if (ProfitTrackerKit.sackScreenOpen()) return

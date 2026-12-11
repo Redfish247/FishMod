@@ -313,7 +313,7 @@ object SlayerProfitTracker {
             if (lvl > 0) return "RUNE_${idPart(m.groupValues[1]).let { RUNE_ALIAS[it] ?: it }}_$lvl"
         }
         SHARD_NAME.matchEntire(name)?.let { return fishmod.features.hunting.ShardTracker.id(it.groupValues[1]) }
-        return null
+        return fishmod.features.ProfitTrackerKit.bookId(name)
     }
 
     fun rows(type: SlayerType, tier: Int): List<Row> {

@@ -73,7 +73,29 @@ object ProfitTrackerKit {
         id ?: return null
         val tier = ItemsDb.get(id)?.get("tier")?.asString
             ?: fishmod.pv.data.AttributeShardsData.all().firstOrNull { it.priceId() == id }?.rarity
+            ?: neuRarity(id)
         return RARITY[tier ?: "COMMON"]
+    }
+
+    private val NEU_BOOK = Regex("^ENCHANTMENT_(.+)_(\\d+)$")
+    private val NEU_RUNE = Regex("^RUNE_(.+)_(\\d+)$")
+    private val RARITY_LINE = Regex("^(VERY SPECIAL|UNCOMMON|COMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL)\\b")
+
+    private fun neuRarity(id: String): String? {
+        val neuId = NEU_BOOK.matchEntire(id)?.let { "${it.groupValues[1]};${it.groupValues[2]}" }
+            ?: NEU_RUNE.matchEntire(id)?.let { "${it.groupValues[1]}_RUNE;${it.groupValues[2]}" } ?: id
+        val lore = fishmod.pv.neu.NeuRepoCache.get(neuId)?.getAsJsonArray("lore") ?: return null
+        return lore.reversed().firstNotNullOfOrNull { RARITY_LINE.find(fishmod.utils.TextStrip.plain(it.asString).trim())?.value?.replace(' ', '_') }
+    }
+
+    private val BOOK = Regex("""^(?:Enchanted Book \()?(.+?) (\d+|[IVXL]+)\)?(?: Book)?$""")
+    private val ROMAN = mapOf("I" to 1, "II" to 2, "III" to 3, "IV" to 4, "V" to 5, "VI" to 6, "VII" to 7, "VIII" to 8, "IX" to 9, "X" to 10)
+
+    fun bookId(name: String): String? {
+        val m = BOOK.find(name.trim()) ?: return null
+        val lvl = m.groupValues[2].toIntOrNull() ?: ROMAN[m.groupValues[2]] ?: return null
+        val base = m.groupValues[1].uppercase().replace(' ', '_')
+        return listOf("ENCHANTMENT_${base}_$lvl", "ENCHANTMENT_ULTIMATE_${base}_$lvl").firstOrNull { fishmod.features.dungeon.trackers.CroesusPrices.cachedPrice(it) > 0 }
     }
 
     fun <C> mergeSources(rows: List<Row<C>>): List<Row<C>> where C : Enum<C>, C : Cat = rows.groupBy { it.name }.map { (name, rs) ->
