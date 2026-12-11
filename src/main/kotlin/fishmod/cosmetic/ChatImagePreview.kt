@@ -311,11 +311,12 @@ object ChatImagePreview {
                     sw = attr(lsd, "logicalScreenWidth"); sh = attr(lsd, "logicalScreenHeight")
                 } catch (_: Throwable) {}
                 if (sw <= 0 || sh <= 0) { sw = r.getWidth(0); sh = r.getHeight(0) }
+                if (sw.toLong() * sh > MAX_PIXELS) throw IOException("image too big")
 
                 val canvas = BufferedImage(sw, sh, BufferedImage.TYPE_INT_ARGB)
                 val g = canvas.createGraphics()
                 val out = ArrayList<Pair<BufferedImage, Int>>()
-                val n = minOf(r.getNumImages(true), MAX_FRAMES, (GIF_BUDGET_BYTES / (sw.toLong() * sh * 4).coerceAtLeast(1)).toInt().coerceAtLeast(40))
+                val n = minOf(r.getNumImages(true), MAX_FRAMES, (GIF_BUDGET_BYTES / (sw.toLong() * sh * 4).coerceAtLeast(1)).toInt().coerceAtLeast(1))
                 for (i in 0 until n) {
                     val fr = r.read(i)
                     val tree = r.getImageMetadata(i).getAsTree("javax_imageio_gif_image_1.0")
