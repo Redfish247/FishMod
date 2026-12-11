@@ -23,7 +23,6 @@ object MiningForagingMisc {
     private const val HIVE_LOOTED = "You stick your hand into the honeyhive and feel around..."
     private const val QUEEN_BEE = "QUEEN BEE! The Honeyhive instantly refilled with loot!"
     private val HEAT = Regex("Heat: \\D*(\\d+)")
-    private val SEPARATOR = Regex("[-▬─]{10,}( \\(\\d+\\))?")
     private var giftUntil = 0L
     private var hiveReadyAt = 0L
     private var tick = 0
@@ -70,7 +69,7 @@ object MiningForagingMisc {
         val now = System.currentTimeMillis()
         if (s == "TREE GIFT") { giftUntil = now + 2000; dropOpeningSeparator(); return true }
         if (now > giftUntil) return false
-        if (SEPARATOR.matches(s)) giftUntil = 0L
+        if (isSeparator(s)) giftUntil = 0L
         return true
     }
 
@@ -78,10 +77,12 @@ object MiningForagingMisc {
         val acc = Minecraft.getInstance().hud.chat as? FishChatInvoker ?: return
         val msgs = acc.messages ?: return
         val i = msgs.indexOfFirst { it.content().string.isNotBlank() }
-        if (i !in 0..1 || !SEPARATOR.matches(TextStrip.plain(msgs[i].content().string).trim())) return
+        if (i !in 0..1 || !isSeparator(TextStrip.plain(msgs[i].content().string).trim())) return
         repeat(i + 1) { msgs.removeAt(0) }
         ChatRefresh.refreshKeepScroll(acc)
     }
+
+    private fun isSeparator(s: String) = s.substringBefore(" (").let { it.length >= 10 && it.all { c -> c == '-' || c == '▬' || c == '─' } }
 
     private fun highHeat(): Boolean {
         if (!SkyblockLocation.`in`(SkyblockLocation.CRYSTAL_HOLLOWS)) return false
