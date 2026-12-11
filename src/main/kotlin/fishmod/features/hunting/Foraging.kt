@@ -9,6 +9,7 @@ import fishmod.utils.SkyblockLocation
 import fishmod.utils.TextStrip
 import fishmod.utils.data.ItemTools
 import fishmod.utils.debug.FishDiag
+import fishmod.utils.debug.FishTrace
 import fishmod.utils.events.FishEvents
 import fishmod.utils.networth.ItemsDb
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
@@ -28,11 +29,16 @@ object Foraging {
         SkyblockLocation.MOONGLADE_MARSH, SkyblockLocation.TORRHUS_CANYON, SkyblockLocation.LOTUS_ATOLL)
     private val AXES = setOf("TREECAPITATOR_AXE", "JUNGLE_AXE", "FIG_AXE", "FIGSTONE_AXE")
     private val SACK_LINE = Regex("([+-])([\\d,]+) ([^(\n]+)")
+    private val SUPERCRAFT = Regex("You Supercrafted (.+) x([\\d,]+)!")
     private const val GAIN_WINDOW_MS = 3_000L
     private const val SACK_WINDOW_MS = 35_000L
 
     private val items = LinkedHashMap<String, Long>()
     private val names = HashMap<String, String>()
+    private val crafted = HashMap<String, Long>()
+    private var craftMs = 0L
+    private var logsCut = 0L
+    private var drops = 0L
     private var startMs = 0L
     private var activeMs = 0L
     private var lastGainMs = 0L
@@ -45,7 +51,11 @@ object Foraging {
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { mc -> FishDiag.guard("Foraging.1", "foraging tick threw") { tick(mc) } }
         FishEvents.chat.register { c ->
-            if (W.foragingTracker && TextStrip.plain(c.string).startsWith("[Sacks]")) FishDiag.guard("Foraging.2", "foraging sack parse threw") { onSacks(c) }
+            if (W.foragingTracker) {
+                val s = TextStrip.plain(c.string).trim()
+                if (s.startsWith("[Sacks]")) FishDiag.guard("Foraging.2", "foraging sack parse threw") { onSacks(c) }
+                else SUPERCRAFT.matchEntire(s)?.let(::onCraft)
+            }
             false
         }
         FishEvents.worldChange.register { snap = null; target = null; if (W.foragingTrackerResetOnSwap) reset(); false }
@@ -69,7 +79,7 @@ object Foraging {
         }
     }
 
-    fun reset() { items.clear(); startMs = 0L; activeMs = 0L; lastGainMs = 0L }
+    fun reset() { items.clear(); crafted.clear(); startMs = 0L; activeMs = 0L; lastGainMs = 0L; logsCut = 0L; drops = 0L }
 
     private fun onIsland() = ISLANDS.any { SkyblockLocation.`in`(it) }
 
@@ -114,7 +124,17 @@ object Foraging {
         val prev = snap
         snap = cur
         if (prev == null || now - lastChopMs > GAIN_WINDOW_MS) return
-        for ((id, n) in cur) { val d = n - (prev[id] ?: 0); if (d > 0) add(id, d.toLong()) }
+        for (id in cur.keys + prev.keys) {
+            val d = (cur[id] ?: 0) - (prev[id] ?: 0)
+            if (d > 0 || d < 0 && id in items) add(id, d.toLong())
+        }
+    }
+
+    private fun onCraft(m: MatchResult) {
+        val id = ItemsDb.idFor(m.groupValues[1]) ?: return
+        val n = m.groupValues[2].replace(",", "").toLongOrNull() ?: return
+        craftMs = System.currentTimeMillis()
+        crafted[id] = (crafted[id] ?: 0L) + n
     }
 
     private fun onSacks(text: Component) {
@@ -126,23 +146,33 @@ object Foraging {
             c.siblings.forEach(::walk)
         }
         walk(text)
+        val craft = System.currentTimeMillis() - craftMs <= SACK_WINDOW_MS
+        if (!craft) crafted.clear()
         for (m in SACK_LINE.findAll(hovers.joinToString("\n"))) {
-            if (m.groupValues[1] != "+") continue
+            val minus = m.groupValues[1] == "-"
             val n = m.groupValues[2].replace(",", "").toLongOrNull() ?: continue
             val name = m.groupValues[3].trim()
             val id = ItemsDb.idFor(name) ?: ItemsDb.idFor(name.trimStart { !it.isLetterOrDigit() }) ?: continue
             if (!ProfitTrackerKit.inSacks(id, "Foraging", "Enchanted Foraging", "Jungle")) continue
+            FishTrace.log("foraging") { "sack ${m.groupValues[1]}$n $id craft=$craft" }
+            if (minus && !craft) continue
             names.putIfAbsent(id, name.trimStart { !it.isLetterOrDigit() })
-            add(id, n)
+            add(id, if (minus) -n else n)
         }
     }
 
     private fun add(id: String, n: Long) {
-        val now = System.currentTimeMillis()
-        if (startMs == 0L) startMs = now
-        else activeMs += minOf(now - lastGainMs, 60_000L)
-        lastGainMs = now
-        items[id] = (items[id] ?: 0L) + n
+        if (n > 0) {
+            val now = System.currentTimeMillis()
+            if (startMs == 0L) startMs = now
+            else activeMs += minOf(now - lastGainMs, 60_000L)
+            lastGainMs = now
+            val fromCraft = minOf(n, crafted[id] ?: 0L)
+            if (fromCraft > 0) crafted[id] = crafted.getValue(id) - fromCraft
+            if (isLog(id) && !id.startsWith("ENCHANTED_")) logsCut += n - fromCraft else drops += n - fromCraft
+        }
+        val total = (items[id] ?: 0L) + n
+        if (total == 0L) items.remove(id) else items[id] = total
     }
 
     private fun isLog(id: String) = id == "LOG" || id.startsWith("LOG:") || id.startsWith("LOG_") || id.endsWith("_LOG") || id.contains("_LOG:")
@@ -154,16 +184,14 @@ object Foraging {
     private fun time(ms: Long): String { val s = ms / 1000; return if (s >= 3600) "${s / 3600}h ${s % 3600 / 60}m" else "${s / 60}m ${s % 60}s" }
 
     private fun lines(): List<String> {
-        val logs = items.entries.filter { isLog(it.key) }.sumOf { it.value }
-        val drops = items.entries.filter { !isLog(it.key) }.sumOf { it.value }
         val coins = items.entries.sumOf { price(it.key) * it.value }
         val out = arrayListOf("§2§lForaging Profit")
         items.entries.map { Triple(it.key, it.value, price(it.key) * it.value) }.sortedByDescending { it.third }
             .take(W.foragingTrackerRows).forEach { (id, n, v) ->
-                val value = if (v > 0) "§6" + Mining.short(v) + " §7(" + Mining.short(rate(v)) + "/h)" else ""
+                val value = if (v == 0.0) "" else (if (v > 0) "§6" else "§c") + Mining.short(v) + " §7(" + Mining.short(rate(v)) + "/h)"
                 out += value + "\t§7| " + (ProfitTrackerKit.rarityColor(id) ?: "§f") + (names[id] ?: id) + " §f" + "%,d".format(n)
             }
-        out += "§7Logs §f" + "%,d".format(logs) + (if (activeMs < 60_000) "" else " §7(§f" + Mining.short(rate(logs.toDouble())) + "§7/h)")
+        out += "§7Logs §f" + "%,d".format(logsCut) + (if (activeMs < 60_000) "" else " §7(§f" + Mining.short(rate(logsCut.toDouble())) + "§7/h)")
         out += "§7Drops §f" + "%,d".format(drops)
         out += "§7Playtime §f" + time(activeMs)
         out += "§eProfit §6" + Mining.short(coins) + " §7(" + Mining.short(rate(coins)) + "/h)"
