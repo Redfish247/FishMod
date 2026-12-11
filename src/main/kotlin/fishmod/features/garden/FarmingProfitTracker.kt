@@ -42,6 +42,7 @@ object FarmingProfitTracker {
         var items: MutableMap<String, Long> = LinkedHashMap()
         var counts: MutableMap<String, Long> = LinkedHashMap()
         var timeMs = 0L
+        var catStartMs: MutableMap<String, Long> = LinkedHashMap()
         var feverMs = 0L
     }
     private class Persisted { var session = Tracker(); var total = Tracker() }
@@ -137,6 +138,7 @@ object FarmingProfitTracker {
         if (c == null) { resetSession(); return }
         data.session.items.keys.removeIf { it.startsWith(c.name + "|") }
         COUNT_KEYS[c]?.forEach { data.session.counts.remove(it) }
+        data.session.catStartMs[c.name] = data.session.timeMs
         changed()
         FishMsg.send("§aFarming profit ${c.display} session reset.")
     }
@@ -326,14 +328,15 @@ object FarmingProfitTracker {
             Cat.RARE -> listOf("Rare Crops"); Cat.CROPS -> emptyList()
             null -> listOf("Pests Killed", "Visitors", "Copper", "Garden XP")
         }
+        val ms = t.timeMs - (only?.let { t.catStartMs[it.name] } ?: 0L)
         for (c in counts) t.counts[c]?.let {
-            val ph = perHour(it.toDouble(), t)
+            val ph = perHour(it.toDouble(), ms)
             val rate = if (ph <= 0.0) "" else " §7(§f" + (if (ph < 10) "%.1f".format(ph) else Garden.short(ph)) + "§7/h)"
             out += "${COUNT_COLOR[c] ?: "§7"}$c §f${"%,d".format(it)}$rate"
         }
         val profit = rows.sumOf { it.value }
-        val ph = perHour(profit, t)
-        out += "§7Playtime §f${fishmod.features.diana.DianaTracker.fmtTime(t.timeMs)}"
+        val ph = perHour(profit, ms)
+        out += "§7Playtime §f${fishmod.features.diana.DianaTracker.fmtTime(ms)}"
         if (t.feverMs > 0) out += "${Garden.legacy(S.gardenFeverColor)}Crop Fever §f${fishmod.features.diana.DianaTracker.fmtTime(t.feverMs)}"
         out += "§eProfit §6${Garden.short(profit)} §7(${Garden.short(ph)}/h)"
         out += "${Garden.legacy(S.gardenRareCropColor)}Rare Crops §f${"%,d".format(rareCount)}"
@@ -353,7 +356,7 @@ object FarmingProfitTracker {
 
     private val COUNT_COLOR = mapOf("Pests Killed" to "§c", "Visitors" to "§a", "Copper" to "§6", "Garden XP" to "§2", "Rare Crops" to "§d")
 
-    private fun perHour(v: Double, t: Tracker) = ProfitTrackerKit.perHour(v, t.timeMs)
+    private fun perHour(v: Double, ms: Long) = ProfitTrackerKit.perHour(v, ms)
 
     fun addFeverTime(ms: Long) { data.session.feverMs += ms; data.total.feverMs += ms; changed() }
 

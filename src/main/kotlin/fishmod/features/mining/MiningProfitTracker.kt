@@ -44,6 +44,7 @@ object MiningProfitTracker {
         var items: MutableMap<String, Long> = LinkedHashMap()
         var counts: MutableMap<String, Long> = LinkedHashMap()
         var timeMs = 0L
+        var catStartMs: MutableMap<String, Long> = LinkedHashMap()
     }
     private class Persisted { var session = Tracker(); var total = Tracker() }
 
@@ -391,6 +392,7 @@ object MiningProfitTracker {
             val extra = if (only == null && c == "Corpses") " §7(§6${Mining.short(rows.filter { r -> r.cat == Cat.CORPSES }.sumOf { r -> r.value })}§7)" else ""
             out += "§7$c §f${"%,d".format(it)}$extra"
         }
+        val ms = t.timeMs - (only?.let { t.catStartMs[it.name] } ?: 0L)
         if (S.miningProfitShowPowder) {
             val powder = HashMap<String, Long>()
             for ((k, n) in t.items) {
@@ -400,16 +402,16 @@ object MiningProfitTracker {
                 powder[name] = (powder[name] ?: 0L) + n
             }
             for ((name, n) in powder.entries.sortedBy { it.key })
-                out += "${POWDER_COLOR[name] ?: "§7"}$name §f${"%,d".format(n)} §7(${Mining.short(perHour(n.toDouble(), t))}/h)"
+                out += "${POWDER_COLOR[name] ?: "§7"}$name §f${"%,d".format(n)} §7(${Mining.short(perHour(n.toDouble(), ms))}/h)"
         }
         val profit = rows.sumOf { it.value }
-        val ph = perHour(profit, t)
-        out += "§7Playtime §f${fishmod.features.diana.DianaTracker.fmtTime(t.timeMs)}"
+        val ph = perHour(profit, ms)
+        out += "§7Playtime §f${fishmod.features.diana.DianaTracker.fmtTime(ms)}"
         out += "§eProfit §6${Mining.short(profit)} §7(${Mining.short(ph)}/h)"
         return out
     }
 
-    private fun perHour(v: Double, t: Tracker) = ProfitTrackerKit.perHour(v, t.timeMs)
+    private fun perHour(v: Double, ms: Long) = ProfitTrackerKit.perHour(v, ms)
 
     private val EXAMPLE_PRICES = mapOf("Enchanted Mithril" to 1500.0, "Refined Titanium" to 32000.0, "Flawless Ruby Gemstone" to 90000.0, "Umber Key" to -45000.0)
 
@@ -429,6 +431,7 @@ object MiningProfitTracker {
         if (c == null) { resetSession(); return }
         data.session.items.keys.removeIf { it.startsWith(c.name + "|") }
         COUNT_KEY[c]?.let { data.session.counts.remove(it) }
+        data.session.catStartMs[c.name] = data.session.timeMs
         changed()
         FishMsg.send("§aMining profit ${c.display} session reset.")
     }
