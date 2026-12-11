@@ -108,11 +108,10 @@ object BoardReport {
             if (kind != "auto") try { addProperty("player", Minecraft.getInstance().user.name) } catch (_: Throwable) {}
             if (kind != "suggest") addProperty("log", scrub(fullLog()).take(LOG_MAX))
         }
-        val req = HttpRequest.newBuilder(URI.create(ENDPOINT))
+        val req = fishmod.utils.FishProxy.headers(HttpRequest.newBuilder(URI.create(ENDPOINT)))
             .timeout(Duration.ofSeconds(15))
             .header("content-type", "application/json")
-            .header("X-FishMod-Token", fishmod.utils.FishProxy.TOKEN)
-            .header("user-agent", "FishModDungeons/${modVersion()}")
+            .setHeader("user-agent", "FishModDungeons/${modVersion()}")
             .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
             .build()
         fishmod.utils.Http.CLIENT.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete { r, e ->
