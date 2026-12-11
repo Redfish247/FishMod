@@ -45,7 +45,7 @@ object Http {
                 fishmod.utils.debug.FishTrace.log("net") { "http ${req.method()} ${req.uri().host}${req.uri().path} try=$n -> ${r?.statusCode() ?: "ERR ${cause?.javaClass?.simpleName}: ${cause?.message?.take(80)}"}" }
                 when {
                     t == null -> out.complete(r)
-                    cause is IOException && n < MAX_RETRIES ->
+                    cause is IOException && n < MAX_RETRIES && req.method() == "GET" ->
                         retryTimer.schedule({ attempt(req, handler, out, n + 1) }, 500L shl n, java.util.concurrent.TimeUnit.MILLISECONDS)
                     else -> out.completeExceptionally(cause)
                 }
