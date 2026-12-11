@@ -15,6 +15,7 @@ import java.util.Locale
 
 object DropCalc {
     private const val MF_MAX_CHANCE = 0.05
+    private val SLAYER_BOSS = Regex(".+_\\d_BOSS")
     data class Drop(val mob: String, val chance: Double)
 
     @Volatile private var index: Map<String, List<Drop>> = emptyMap()
@@ -142,6 +143,7 @@ object DropCalc {
         val out = HashMap<String, MutableList<Drop>>()
         for (id in ids) {
             val o = NeuRepoCache.get(id) ?: continue
+            val maxChance = if (SLAYER_BOSS.matches(id)) 1.0 else MF_MAX_CHANCE
             for (r in o.getAsJsonArray("recipes") ?: continue) {
                 val ro = r.asJsonObject
                 if (ro.get("type")?.asString != "drops") continue
@@ -150,7 +152,7 @@ object DropCalc {
                     val dObj = dr.asJsonObject
                     val dropId = dObj.get("id")?.asString?.substringBefore(':')?.uppercase(Locale.ROOT) ?: continue
                     val chance = parseChance(dObj.get("chance")?.asString) ?: continue
-                    if (chance >= MF_MAX_CHANCE || dObj.getAsJsonArray("extra")?.any { "Chest" in it.asString } == true) continue
+                    if (chance >= maxChance ||dObj.getAsJsonArray("extra")?.any { "Chest" in it.asString } == true) continue
                     out.getOrPut(dropId) { mutableListOf() }.add(Drop(mob, chance))
                 }
             }
