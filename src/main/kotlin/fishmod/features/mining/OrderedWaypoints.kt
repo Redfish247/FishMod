@@ -70,7 +70,7 @@ object OrderedWaypoints {
     }
 
     private fun save() = try {
-        Files.createDirectories(file.parent); Files.writeString(file, gson.toJson(routes))
+        fishmod.utils.SafeFiles.writeAtomic(file, gson.toJson(routes))
     } catch (e: Exception) { msg("§cSave failed: ${e.message}") }
 
     private fun area(): String = try { fishmod.utils.SkyblockLocation.getCurrentLocation().label } catch (_: Throwable) { "" }

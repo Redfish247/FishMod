@@ -50,7 +50,7 @@ public class TwitchBridgeConfig {
 		try {
 			normalise();
 			Files.createDirectories(PATH.getParent());
-			Files.writeString(PATH, GSON.toJson(this), StandardCharsets.UTF_8);
+			fishmod.utils.SafeFiles.writeAtomic(PATH, GSON.toJson(this));
 		} catch (IOException e) {
 			TwitchBridgeClient.LOGGER.warn("[TwitchBridge] Could not write config", e);
 			fishmod.utils.debug.FishDiag.fail("TwitchBridgeConfig.2", "twitch-bridge.json write failed", e);

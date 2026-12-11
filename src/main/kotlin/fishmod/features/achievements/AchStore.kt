@@ -148,12 +148,9 @@ object AchStore {
         lastSave = System.currentTimeMillis()
         val json = try { GSON.toJson(data) } catch (t: Throwable) { FishDiag.fail("AchStore.2", "serialize failed", t); return }
         IoExecutor.execute {
-            Files.createDirectories(DIR)
             val file = DIR.resolve("$owner.json")
-            val tmp = DIR.resolve("$owner.json.tmp")
-            Files.writeString(tmp, json)
             if (Files.exists(file)) runCatching { Files.copy(file, DIR.resolve("$owner.json.bak"), StandardCopyOption.REPLACE_EXISTING) }
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            fishmod.utils.SafeFiles.writeAtomic(file, json)
         }
     }
 }

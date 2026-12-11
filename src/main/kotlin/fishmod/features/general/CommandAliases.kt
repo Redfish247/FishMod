@@ -97,7 +97,7 @@ object CommandAliases {
             Files.createDirectories(FILE.parent)
             val sb = StringBuilder()
             for (e in entries) sb.append(e.alias()).append('\t').append(e.command()).append('\n')
-            Files.writeString(FILE, sb.toString())
+            fishmod.utils.SafeFiles.writeAtomic(FILE, sb.toString())
         } catch (e: IOException) {
             FishDiag.fail("CommandAliases.2", "failed to write $FILE (${entries.size} entries)", e)
         }

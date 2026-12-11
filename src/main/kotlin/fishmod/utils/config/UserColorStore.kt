@@ -46,7 +46,7 @@ object UserColorStore {
     private fun save() {
         try {
             val file = File(FILE_PATH)
-            ConfigBackup.writeAtomic(file, GSON.toJson(data).toByteArray(Charsets.UTF_8))
+            fishmod.utils.SafeFiles.writeAtomic(file,GSON.toJson(data).toByteArray(Charsets.UTF_8))
         } catch (e: Exception) {
             FishDiag.fail("UserColorStore.2", "failed to save $FILE_PATH (${data.colors.size} colours)", e)
             fishmod.utils.debug.FishDebug.LOGGER.warn("[UserColorStore] save failed: {}", e.toString())

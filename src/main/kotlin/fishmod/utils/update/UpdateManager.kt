@@ -311,10 +311,7 @@ object UpdateManager {
 
     private fun save() {
         try {
-            Files.createDirectories(stateFile.parent)
-            val tmp = stateFile.resolveSibling("updater.json.tmp")
-            Files.writeString(tmp, gson.toJson(state))
-            Files.move(tmp, stateFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            fishmod.utils.SafeFiles.writeAtomic(stateFile, gson.toJson(state))
         } catch (t: Throwable) {
             FishDebug.LOGGER.warn("[FishMod updater] could not save state: {}", t.toString())
             FishDiag.fail("UpdateManager.26", "save updater.json $stateFile", t)

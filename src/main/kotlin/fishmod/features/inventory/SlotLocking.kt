@@ -50,8 +50,7 @@ object SlotLocking {
 
     private fun save() {
         try {
-            Files.createDirectories(FILE.parent)
-            Files.writeString(FILE, locked.sorted().joinToString("\n"))
+            fishmod.utils.SafeFiles.writeAtomic(FILE, locked.sorted().joinToString("\n"))
         } catch (e: IOException) {
             FishDiag.fail("SlotLocking.3", "slot locks save failed (${locked.size} locks)", e)
         }

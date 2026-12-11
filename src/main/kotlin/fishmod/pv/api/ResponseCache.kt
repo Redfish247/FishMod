@@ -14,7 +14,6 @@ import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.Collections
 import java.util.Optional
@@ -70,10 +69,7 @@ internal object ResponseCache {
             try {
                 Files.createDirectories(DIR)
                 if (PRUNED.compareAndSet(false, true)) pruneExpired()
-                val file = fileFor(key)
-                val tmp = file.resolveSibling("${file.fileName}.tmp")
-                Files.writeString(tmp, json.toString(), StandardCharsets.UTF_8)
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING)
+                fishmod.utils.SafeFiles.writeAtomic(fileFor(key), json.toString())
             } catch (exception: IOException) {
                 ProfileViewer.LOGGER.debug("Response cache write failed for {}", key, exception)
             } catch (exception: RuntimeException) {

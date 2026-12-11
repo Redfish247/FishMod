@@ -302,8 +302,7 @@ object Screenshots {
         val s = favSet()
         loader.execute {
             try {
-                Files.createDirectories(favFile.parent)
-                Files.write(favFile, s.sorted())
+                fishmod.utils.SafeFiles.writeAtomic(favFile, s.sorted().joinToString("\n"))
             } catch (e: Exception) {
                 FishDiag.fail("Screenshots.4", "screenshot favourites save failed", e)
             }

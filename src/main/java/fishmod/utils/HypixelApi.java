@@ -262,13 +262,7 @@ public class HypixelApi {
             JsonObject root = new JsonObject();
             root.addProperty("version", 1);
             root.add("entries", entries);
-            var tmp = file.resolveSibling("fishmod_uuid_cache.json.tmp");
-            Files.writeString(tmp, root.toString());
-            try {
-                Files.move(tmp, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            } catch (java.nio.file.AtomicMoveNotSupportedException notAtomic) {
-                Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            }
+            fishmod.utils.SafeFiles.writeAtomic(file, root.toString());
         } catch (Exception ignored) { fishmod.utils.debug.FishDiag.fail("HypixelApi.4", "saveUuidCacheNow failed", ignored);}
     }
 

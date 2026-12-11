@@ -140,7 +140,7 @@ object CommandWheel {
                 sb.append(s.label.replace('\t', ' ')).append('\t').append(s.item.trim()).append('\t')
                     .append(String.format("%06X", s.color and 0xFFFFFF)).append('\t').append(s.command.replace('\t', ' ')).append('\n')
             }
-            Files.writeString(FILE, sb.toString())
+            fishmod.utils.SafeFiles.writeAtomic(FILE, sb.toString())
         } catch (e: IOException) {
             FishDiag.fail("CommandWheel.2", "failed to write $FILE (${slots.size} slots)", e)
         }

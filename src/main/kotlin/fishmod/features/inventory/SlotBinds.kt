@@ -81,7 +81,7 @@ object SlotBinds {
             val text = keep.entries.joinToString("\n") { (name, map) ->
                 "[$name]\n" + map.entries.joinToString("\n") { "${it.key}\t${it.value}" }
             }
-            Files.writeString(FILE, text)
+            fishmod.utils.SafeFiles.writeAtomic(FILE, text)
         } catch (e: IOException) {
             FishDiag.fail("SlotBinds.6", "slot binds save failed (${profiles.size} profiles)", e)
         }

@@ -15,7 +15,6 @@ import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -114,22 +113,10 @@ object PvConfig {
     private fun configPath(): Path = ProfileViewer.DIR.resolve(FILE_NAME)
 
     private fun save() {
-        val path = configPath()
-        val temporary = path.resolveSibling("${path.fileName}.tmp")
         try {
-            Files.createDirectories(path.parent)
-            Files.writeString(temporary, document.toString(), StandardCharsets.UTF_8)
-            try {
-                Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-            } catch (_: IOException) {
-                Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING)
-            }
+            fishmod.utils.SafeFiles.writeAtomic(configPath(), document.toString())
         } catch (exception: IOException) {
             ProfileViewer.LOGGER.warn("Could not save PV config", exception)
-            try {
-                Files.deleteIfExists(temporary)
-            } catch (_: IOException) {
-            }
         }
     }
 }

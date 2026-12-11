@@ -40,7 +40,7 @@ object NickData {
         try {
             val f = file()
             if (raw != null && raw.isNotEmpty()) {
-                Files.writeString(f, raw)
+                fishmod.utils.SafeFiles.writeAtomic(f, raw)
             } else {
                 Files.deleteIfExists(f)
             }

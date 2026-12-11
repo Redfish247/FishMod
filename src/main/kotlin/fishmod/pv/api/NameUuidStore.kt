@@ -12,10 +12,8 @@ import com.google.gson.JsonParser
 import fishmod.pv.ProfileViewer
 import java.io.IOException
 import java.nio.charset.StandardCharsets
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
@@ -134,14 +132,7 @@ internal object NameUuidStore {
             root.add(e.key, value)
         }
         try {
-            Files.createDirectories(FILE.parent)
-            val tmp = FILE.resolveSibling("${FILE.fileName}.tmp")
-            Files.writeString(tmp, root.toString(), StandardCharsets.UTF_8)
-            try {
-                Files.move(tmp, FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(tmp, FILE, StandardCopyOption.REPLACE_EXISTING)
-            }
+            fishmod.utils.SafeFiles.writeAtomic(FILE, root.toString())
         } catch (exception: IOException) {
             ProfileViewer.LOGGER.warn("Could not save name cache {}", FILE, exception)
         }

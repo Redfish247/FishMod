@@ -268,8 +268,7 @@ object SkyItemList {
 
     private fun saveFavs() {
         runCatching {
-            java.nio.file.Files.createDirectories(favFile.parent)
-            java.nio.file.Files.write(favFile, favs.toList())
+            fishmod.utils.SafeFiles.writeAtomic(favFile, favs.joinToString("\n"))
         }.onFailure { FishDiag.fail("SkyItemList.2", "favorites save failed", it) }
     }
 

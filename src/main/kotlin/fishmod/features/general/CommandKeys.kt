@@ -106,7 +106,7 @@ object CommandKeys {
             Files.createDirectories(FILE.parent)
             val sb = StringBuilder()
             for (e in entries) sb.append(e.key().name).append('\t').append(if (e.enabled()) '1' else '0').append('\t').append(e.command()).append('\n')
-            Files.writeString(FILE, sb.toString())
+            fishmod.utils.SafeFiles.writeAtomic(FILE, sb.toString())
         } catch (e: IOException) {
             FishDiag.fail("CommandKeys.2", "failed to write $FILE (${entries.size} entries)", e)
         }
