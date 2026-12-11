@@ -134,6 +134,10 @@ object DungeonWaypointStore {
     }
 
     private fun save() {
-        fishmod.utils.SafeFiles.writeAtomic(File(FILE_PATH), GSON.toJson(data))
+        try {
+            fishmod.utils.SafeFiles.writeAtomic(File(FILE_PATH), GSON.toJson(data))
+        } catch (e: Exception) {
+            org.slf4j.LoggerFactory.getLogger("fishmod").error("Failed to save {}", FILE_PATH, e)
+        }
     }
 }
