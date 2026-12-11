@@ -3,7 +3,11 @@ package fishmod.features.hunting
 import fishmod.features.mining.Mining
 
 import fishmod.features.AlertTitles
+import fishmod.compat.hud
+import fishmod.mixin.FishChatInvoker
+import fishmod.utils.ChatRefresh
 import fishmod.utils.FishUtil
+import fishmod.utils.TextStrip
 import fishmod.utils.SkyblockLocation
 import fishmod.utils.events.FishEvents
 import fishmod.utils.events.chatPlain
@@ -19,6 +23,8 @@ object MiningForagingMisc {
     private const val HIVE_LOOTED = "You stick your hand into the honeyhive and feel around..."
     private const val QUEEN_BEE = "QUEEN BEE! The Honeyhive instantly refilled with loot!"
     private val HEAT = Regex("Heat: \\D*(\\d+)")
+    private val SEPARATOR = Regex("[-▬─]{10,}( \\(\\d+\\))?")
+    private var giftUntil = 0L
     private var hiveReadyAt = 0L
     private var tick = 0
 
@@ -27,6 +33,7 @@ object MiningForagingMisc {
             // from SkyHanni HighHeatSound: wolf pant, pitch 0, volume 1, below y 65 at 90+ heat
             S.miningMuteHeat && snd.location.path == "entity.wolf.pant" && pitch == 0f && volume == 1f && highHeat()
         }
+        FishEvents.chat.register { c -> S.foragingHideTreeGift && hideTreeGift(c.chatPlain.trim()) }
         FishEvents.chat.register { c ->
             if (S.foragingHoneyhive && SkyblockLocation.`in`(SkyblockLocation.TORRHUS_CANYON)) {
                 val s = c.chatPlain.trim()
@@ -57,6 +64,23 @@ object MiningForagingMisc {
         val s = net.minecraft.world.level.block.CrossCollisionBlock.SOUTH; val w = net.minecraft.world.level.block.CrossCollisionBlock.WEST
         if (state.getValue(n) || state.getValue(e) || state.getValue(s) || state.getValue(w)) return state
         return state.setValue(n, true).setValue(e, true).setValue(s, true).setValue(w, true)
+    }
+
+    private fun hideTreeGift(s: String): Boolean {
+        val now = System.currentTimeMillis()
+        if (s == "TREE GIFT") { giftUntil = now + 2000; dropOpeningSeparator(); return true }
+        if (now > giftUntil) return false
+        if (SEPARATOR.matches(s)) giftUntil = 0L
+        return true
+    }
+
+    private fun dropOpeningSeparator() {
+        val acc = Minecraft.getInstance().hud.chat as? FishChatInvoker ?: return
+        val msgs = acc.messages ?: return
+        val i = msgs.indexOfFirst { it.content().string.isNotBlank() }
+        if (i !in 0..1 || !SEPARATOR.matches(TextStrip.plain(msgs[i].content().string).trim())) return
+        repeat(i + 1) { msgs.removeAt(0) }
+        ChatRefresh.refreshKeepScroll(acc)
     }
 
     private fun highHeat(): Boolean {

@@ -94,6 +94,7 @@ object FishingMenu {
         hive.sub.add(fishmod.features.FishModScreen.SliderIntSetting("Remind After (min)", "Minutes after you loot a honeyhive", fishmod.features.mining.MiningSettings::class.java, "foragingHoneyhiveMin", 5, 180))
         hive.sub.add(ToggleSetting("Queen Bee Title", "Title when a Queen Bee refills the hive", fishmod.features.mining.MiningSettings::class.java, "foragingQueenBee"))
         col.features.add(hive)
+        col.features.add(Feature("Hide Tree Gift", fishmod.features.mining.MiningSettings::class.java, "foragingHideTreeGift"))
         return col
     }
 

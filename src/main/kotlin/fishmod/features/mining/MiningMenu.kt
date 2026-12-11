@@ -199,6 +199,7 @@ object MiningMenu {
         "Mute High Heat" -> "Crystal Hollows: mute the panting sound at 90+ heat"
         "Gemstone Desync Fix" -> "Lone gemstone panes keep their full shape so mining them doesn't desync (restart world to apply)"
         "Honeyhive Reminder" -> "Torrhus Canyon: chat reminder when honeyhives can be looted again"
+        "Hide Tree Gift" -> "Hides the TREE GIFT chat block (rewards and bonus gifts) after a tree is cut"
         "Fallen Star Alert" -> "Title with the location when a Fallen Star crashes"
         "Mineshaft Announce" -> "Title (and party message) with shaft type and corpses"
         else -> null

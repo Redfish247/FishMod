@@ -22,6 +22,7 @@ object MiningSettings {
     @ConfigValue @JvmField var foragingHoneyhive: Boolean = false
     @ConfigValue @JvmField var foragingHoneyhiveMin: Int = 60
     @ConfigValue @JvmField var foragingQueenBee: Boolean = true
+    @ConfigValue @JvmField var foragingHideTreeGift: Boolean = false
     @ConfigValue @JvmField var miningGemDesyncFix: Boolean = false
 
     @ConfigValue @JvmField var miningNucleusBoxes: Boolean = false
