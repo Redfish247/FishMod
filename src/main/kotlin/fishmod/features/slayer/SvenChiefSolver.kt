@@ -50,12 +50,13 @@ object SvenChiefSolver {
     private fun onTick(mc: Minecraft) {
         if (!active()) { if (chiefs.isNotEmpty() || target != null || possessing) reset(); return }
         val boss = SlayerManager.bossEntity
-        if (++tick % 40 == 0 && (boss == null || chiefs.isEmpty())) diagStands(mc, boss)
+        val diag = fishmod.utils.DevOnly.isDev()
+        if (++tick % 40 == 0 && diag && (boss == null || chiefs.isEmpty())) diagStands(mc, boss)
         if (boss == null) { target = null; return }
         if (tick % 5 == 0) findChiefs(mc, boss)
         if (boss.isInvisible != possessing) {
             possessing = boss.isInvisible; current = null
-            FishDebug.LOGGER.info("[SvenDiag] possessing=$possessing glow=${boss.isCurrentlyGlowing} chiefs=${chiefs.size} stand=${SlayerBossDetector.myBossStand?.customName?.string}")
+            if (diag) FishDebug.LOGGER.info("[SvenDiag] possessing=$possessing glow=${boss.isCurrentlyGlowing} chiefs=${chiefs.size} stand=${SlayerBossDetector.myBossStand?.customName?.string}")
         }
         chiefs.values.removeIf { !it.e.isAlive || it.e.isRemoved }
         for (c in chiefs.values) c.score = if (possessing) c.score * 0.9 else 0.0
@@ -64,7 +65,7 @@ object SvenChiefSolver {
         nearest(anchor, 2.25, false)?.let { it.score += 1.5 }
         current = pick()
         target = current?.e
-        if (tick % 40 == 0) FishDebug.LOGGER.info("[SvenDiag] possessing target=${current?.kind} chiefs=" +
+        if (tick % 40 == 0 && diag) FishDebug.LOGGER.info("[SvenDiag] possessing target=${current?.kind} chiefs=" +
             chiefs.values.joinToString(",") { "${it.kind}:${"%.1f".format(it.score)}hp${it.e.health}glow${it.e.isCurrentlyGlowing}" })
     }
 
@@ -111,7 +112,7 @@ object SvenChiefSolver {
             val body = level.getEntities(s, s.boundingBox.inflate(0.0, 1.5, 0.0)) { it is Mob && it.isAlive && it !== boss && !chiefs.containsKey(it.id) }
                 .minByOrNull { it.distanceToSqr(s) } as? Mob ?: continue
             chiefs[body.id] = Chief(body, kind, owner + s)
-            FishDebug.LOGGER.info("[SvenDiag] chief $kind -> ${body.type.descriptionId} id=${body.id} stand='$name'")
+            if (fishmod.utils.DevOnly.isDev()) FishDebug.LOGGER.info("[SvenDiag] chief $kind -> ${body.type.descriptionId} id=${body.id} stand='$name'")
         }
     }
 

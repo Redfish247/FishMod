@@ -127,7 +127,7 @@ object SlayerQol {
             for ((id, c) in g) held[id] = c to now
             held.entries.removeIf { (id, v) -> now - v.second > (if (boss?.id == id) 15_000L else 6_000L) || level.getEntity(id)?.isAlive != true }
             glow = held.mapValues { it.value.first }
-            if (tick % 40 == 0) {
+            if (tick % 40 == 0 && fishmod.utils.DevOnly.isDev()) {
                 val near = ArrayList<String>()
                 for (s in stands) {
                     val pl = TextStrip.plain(s.customName!!.string).uppercase()

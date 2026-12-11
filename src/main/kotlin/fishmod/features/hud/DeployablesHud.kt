@@ -134,6 +134,7 @@ object DeployablesHud {
     private val loggedHeads = HashSet<String>()
     // TEMP (2026-11-24): SOS flare not detected; log head textures of nearby stands so its texture can be added to FLARE_TEXTURES
     private fun headDiag(e: ArmorStand, json: String, d: Double) {
+        if (!fishmod.utils.DevOnly.isDev()) return
         val hash = Regex("texture/([0-9a-f]+)").find(json)?.groupValues?.get(1) ?: return
         if (loggedHeads.size < 60 && loggedHeads.add(hash)) fishmod.utils.debug.FishDebug.LOGGER.info("[FlareDiag] head texture=$hash stand='${e.customName?.string}' d=${"%.1f".format(d)}")
     }

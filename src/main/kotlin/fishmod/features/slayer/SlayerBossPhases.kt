@@ -273,6 +273,7 @@ object SlayerBossPhases {
     private var blazeDiagAt = 0L
     // TEMP diagnostics (2026-11-24): Blaze slayer cues reported not working; logs every nametag near the boss so the real format can be matched.
     private fun blazeDiag(mc: Minecraft, boss: LivingEntity) {
+        if (!fishmod.utils.DevOnly.isDev()) return
         val now = System.currentTimeMillis()
         if (now - blazeDiagAt < 2000L) return
         blazeDiagAt = now
