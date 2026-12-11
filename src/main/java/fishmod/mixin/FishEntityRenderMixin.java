@@ -227,7 +227,7 @@ public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState
     //? if >=26.3 {
     //?}
     @org.spongepowered.asm.mixin.Unique
-    private static final java.util.regex.Pattern fishmod$PET_LEVEL = java.util.regex.Pattern.compile("^\\s*\\[(?:Lvl? ?)?\\d+]\\s*(?=[^❤]+$)");
+    private static final java.util.regex.Pattern fishmod$PET_LEVEL = java.util.regex.Pattern.compile("^\\s*\\[(?:Lvl? ?)?(\\d{1,5})]\\s*(?=[^❤]+$)");
 
     @org.spongepowered.asm.mixin.Unique
     private static final java.util.HashMap<Integer, Component[]> fishmod$PET_CACHE = new java.util.HashMap<>();
@@ -246,7 +246,8 @@ public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState
             if (hit != null && hit[0] == original) return hit[1];
             String plain = ChatFormatting.stripFormatting(original.getString());
             java.util.regex.Matcher m = fishmod$PET_LEVEL.matcher(plain);
-            Component out = m.find() ? NameRewriter.dropVisiblePrefix(original, m.end()) : original;
+            boolean overflow = m.find() && Integer.parseInt(m.group(1)) > (plain.contains("Dragon") ? 200 : 100);
+            Component out = overflow ? NameRewriter.dropVisiblePrefix(original, m.end()) : original;
             if (fishmod$PET_CACHE.size() > 2048) fishmod$PET_CACHE.clear();
             fishmod$PET_CACHE.put(entity.getId(), new Component[]{original, out});
             return out;

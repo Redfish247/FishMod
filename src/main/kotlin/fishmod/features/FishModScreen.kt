@@ -1629,7 +1629,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
         run {
             val f = Feature("Hide Pet Nametag Level", "petNametagHideLevel")
-            f.sub.add(SubcategoryHeader("Drops the [283] level off pet nametags (skins show overflow levels)"))
+            f.sub.add(SubcategoryHeader("Drops overflow levels like [283] off pet nametags; real levels (up to 100, 200 for dragons) stay"))
             hud.features.add(f)
         }
         run {
