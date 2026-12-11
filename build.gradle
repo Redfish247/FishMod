@@ -238,7 +238,7 @@ tasks.register('announceDiscord') {
 	}
 }
 
-tasks.named('modrinth').configure { finalizedBy 'announceDiscord' }
+if (mc == '26.2') tasks.named('modrinth').configure { finalizedBy 'announceDiscord' }
 
 tasks.register('deployJar') {
 	group = 'fishmod'
