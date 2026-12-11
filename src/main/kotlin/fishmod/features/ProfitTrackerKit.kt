@@ -71,7 +71,9 @@ object ProfitTrackerKit {
 
     fun rarityColor(id: String?): String? {
         id ?: return null
-        return RARITY[ItemsDb.get(id)?.get("tier")?.asString ?: "COMMON"]
+        val tier = ItemsDb.get(id)?.get("tier")?.asString
+            ?: fishmod.pv.data.AttributeShardsData.all().firstOrNull { it.priceId() == id }?.rarity
+        return RARITY[tier ?: "COMMON"]
     }
 
     fun <C> mergeSources(rows: List<Row<C>>): List<Row<C>> where C : Enum<C>, C : Cat = rows.groupBy { it.name }.map { (name, rs) ->
