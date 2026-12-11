@@ -357,7 +357,7 @@ object DevCommands : Consumer<CommandDispatcher<FabricClientCommandSource>> {
                         mc.level?.players()?.filter { it.uuid != self }?.sortedBy { if (me == null) 0.0 else it.distanceToSqr(me) }?.take(8)?.forEach { p ->
                             val u = p.uuid.toString().replace("-", "")
                             val live = fishmod.cosmetic.CosmeticLive.slice(setOf(u))?.nicks?.get(u)
-                            fishmod.utils.HypixelApi.fetchNicks(setOf(u)) { nicks ->
+                            fishmod.utils.FishProxy.fetchNicks(setOf(u)) { nicks ->
                                 mc.execute {
                                     FishUtil.addChatMessage(Component.literal("§7  " + p.gameProfile.name() + " §8v" + p.uuid.version() +
                                         " §7live: §f" + (live ?: "-") + " §7server: §f" + (nicks[u] ?: "-")))

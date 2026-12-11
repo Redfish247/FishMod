@@ -111,7 +111,7 @@ object BoardReport {
         val req = HttpRequest.newBuilder(URI.create(ENDPOINT))
             .timeout(Duration.ofSeconds(15))
             .header("content-type", "application/json")
-            .header("X-FishMod-Token", fishmod.utils.HypixelApi.MOD_TOKEN)
+            .header("X-FishMod-Token", fishmod.utils.FishProxy.TOKEN)
             .header("user-agent", "FishModDungeons/${modVersion()}")
             .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
             .build()

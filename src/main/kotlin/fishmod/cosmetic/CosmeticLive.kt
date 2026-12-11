@@ -2,7 +2,6 @@ package fishmod.cosmetic
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import fishmod.utils.HypixelApi
 import fishmod.utils.FishUtil
 import fishmod.utils.debug.FishDiag
 import fishmod.utils.config.values.FishSettings
@@ -101,11 +100,11 @@ object CosmeticLive {
         }
         if (connecting || now < retryAt) return
         connecting = true
-        fishmod.utils.Http.CLIENT.newWebSocketBuilder()
-            .header("X-FishMod-Token", HypixelApi.MOD_TOKEN)
-            .header("X-FishMod-Caller", player.uuid.toString().replace("-", ""))
-            .buildAsync(URI.create(URL), Listener())
-            .whenComplete { s, t ->
+        fishmod.utils.FishProxy.auth().thenCompose {
+            val b = fishmod.utils.Http.CLIENT.newWebSocketBuilder()
+            fishmod.utils.FishProxy.eachHeader { k, v -> b.header(k, v) }
+            b.buildAsync(URI.create(URL), Listener())
+        }.whenComplete { s, t ->
                 connecting = false
                 if (t != null || s == null) { failed(); return@whenComplete }
                 ws = s

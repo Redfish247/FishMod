@@ -10,7 +10,6 @@ package fishmod.pv.price
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import fishmod.pv.ProfileViewer
-import fishmod.pv.api.FishProxyAuth
 import fishmod.pv.api.HypixelApiClient
 import fishmod.pv.api.PvExecutors
 import java.io.IOException
@@ -129,7 +128,7 @@ object HypixelCollectionsCache {
 
 	private fun refreshSafely() {
 		try {
-			refresh(true)
+			refresh()
 		} catch (exception: Exception) {
 			ProfileViewer.LOGGER.warn("Failed to refresh Hypixel collections", exception)
 			if (!isReady() && RETRY_PENDING.compareAndSet(false, true)) {
@@ -141,22 +140,9 @@ object HypixelCollectionsCache {
 		}
 	}
 
-	private fun refresh(allowReauth: Boolean) {
+	private fun refresh() {
 		val builder = HttpRequest.newBuilder(COLLECTIONS_URI).timeout(TIMEOUT).GET()
-		val startedNanos = System.nanoTime()
 		val response = HTTP.send(builder.build(), HttpResponse.BodyHandlers.ofString())
-		if (response.statusCode() == 401) {
-			FishProxyAuth.handleUnauthorized(
-				response.request(),
-				response.body(),
-				TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos)
-			)
-			if (allowReauth) {
-				refresh(false)
-				return
-			}
-			throw IOException("Hypixel collections unauthorized after re-auth")
-		}
 		if (response.statusCode() !in 200..299) throw IOException("Hypixel collections HTTP " + response.statusCode())
 		val root = JsonParser.parseString(response.body()).asJsonObject
 		val collections = root.get("collections")?.takeIf { it.isJsonObject }?.asJsonObject

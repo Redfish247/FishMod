@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage
 import fishmod.compat.curScreen
 import fishmod.compat.showScreen
 import fishmod.utils.FishUtil
-import fishmod.utils.HypixelApi
+import fishmod.utils.FishProxy
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.debug.FishDiag
 import net.fabricmc.loader.api.FabricLoader
@@ -107,7 +107,7 @@ object CustomCape {
     }
 
     private fun fetch(hash: String) {
-        HypixelApi.fetchCape(hash) { bytes ->
+        FishProxy.fetchCape(hash) { bytes ->
             val frames = decode(bytes) ?: return@fetchCape
             Minecraft.getInstance().execute {
                 try {
@@ -158,7 +158,7 @@ object CustomCape {
         if (want == lastSent) return
         lastSent = want
         val b64 = if (want.isEmpty()) "" else try { Base64.getEncoder().encodeToString(Files.readAllBytes(OWN)) } catch (e: Exception) { "" }
-        HypixelApi.uploadCape(selfUuid, b64).thenAccept { ok -> if (!ok && lastSent == want) lastSent = null }
+        FishProxy.uploadCape(selfUuid, b64).thenAccept { ok -> if (!ok && lastSent == want) lastSent = null }
     }
 
     private fun readFull(path: Path): IntArray? = try {

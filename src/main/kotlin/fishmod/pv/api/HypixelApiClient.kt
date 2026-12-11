@@ -309,10 +309,7 @@ object HypixelApiClient {
         try {
             val url = WORKER_BASE + "/hypixel/uuid/" + URLEncoder.encode(cleaned, StandardCharsets.UTF_8) + (if (refresh) "?refresh=1" else "")
             val uri = URI.create(url)
-            val builder = HttpRequest.newBuilder(uri).timeout(SERVER_UUID_TIMEOUT).GET()
-            if (!FishProxyAuth.applyAuthHeaders(builder, uri)) {
-                return NameLookup.failed(elapsedMs(startedNanos), "auth")
-            }
+            val builder = fishmod.utils.FishProxy.headers(HttpRequest.newBuilder(uri).timeout(SERVER_UUID_TIMEOUT).GET())
             val response = HTTP.send(builder.build(), HttpResponse.BodyHandlers.ofString())
             val ms = elapsedMs(startedNanos)
             if (response.statusCode() == 404) return NameLookup(LookupStatus.MISSING, null, null, 0L, ms, null)
@@ -576,16 +573,8 @@ object HypixelApiClient {
             val uri = URI.create(if (useFallback) fallback.replace(TRAILING_SLASHES, "") + target.substring(WORKER_BASE.length) else target)
             val builder = HttpRequest.newBuilder(uri).timeout(TIMEOUT).GET()
             val needsProxyAuth = target.startsWith(WORKER_BASE)
-            if (needsProxyAuth && !FishProxyAuth.applyAuthHeaders(builder, uri)) {
-                ProfileViewer.LOGGER.warn(
-                    "Hypixel GET {} skipped: {}",
-                    url,
-                    FishProxyAuth.userFacingFailure().orElse("missing FishMod credentials")
-                )
-                FishProxyAuth.notifyPlayerIfNeeded()
-                return Optional.empty()
-            }
             if (needsProxyAuth) {
+                fishmod.utils.FishProxy.headers(builder)
                 builder.header("Accept-Encoding", "gzip")
                 builder.setHeader("X-FishPV-Correlation-ID", timing.correlationId)
             }
@@ -613,13 +602,8 @@ object HypixelApiClient {
             val status = response.statusCode()
             if (status == 401 && needsProxyAuth) {
                 logTiming(url, response, bytes.size, timing, startedNanos, headersNanos, bodyNanos, 0L, 0L, bodyRead)
-                FishProxyAuth.handleUnauthorized(
-                    response.request(),
-                    String(bytes, StandardCharsets.UTF_8),
-                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos)
-                )
                 lastFailure = "HTTP 401"
-                ProfileViewer.LOGGER.warn("Hypixel GET {} unauthorized after re-auth", url)
+                ProfileViewer.LOGGER.warn("Hypixel GET {} unauthorized", url)
                 return Optional.empty()
             }
             if (status == 503 && needsProxyAuth) {

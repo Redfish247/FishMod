@@ -7,7 +7,7 @@ import com.google.gson.JsonParser
 import fishmod.features.hud.ItemCustomizationStore
 import fishmod.features.hud.ItemCustomizationStore.AnimatedDye
 import fishmod.features.hud.ItemCustomizationStore.ArmorTrimId
-import fishmod.utils.HypixelApi
+import fishmod.utils.FishProxy
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.data.ItemTools
 import fishmod.utils.debug.FishDiag
@@ -96,7 +96,7 @@ object RemoteItems {
         if (payload == lastUploaded) return
         if (lastUploaded == null && payload == "[]") { lastUploaded = payload; return }
         lastUploaded = payload
-        HypixelApi.uploadItems(mc.player!!.uuid.toString().replace("-", ""), payload) {
+        FishProxy.uploadItems(mc.player!!.uuid.toString().replace("-", ""), payload) {
             if (lastUploaded == payload) lastUploaded = null
             failStreak = minOf(failStreak + 1, 5)
             retryAt = System.currentTimeMillis() + (5_000L shl failStreak)

@@ -1,7 +1,7 @@
 package fishmod.cosmetic.badge
 
 import fishmod.utils.debug.FishDiag
-import fishmod.utils.HypixelApi
+import fishmod.utils.FishProxy
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 
 object BadgeRegistry {
@@ -16,7 +16,7 @@ object BadgeRegistry {
 
     @JvmStatic
     fun refresh() {
-        HypixelApi.fetchBadgeDefs { list ->
+        FishProxy.fetchBadgeDefs { list ->
             if (list.isEmpty()) return@fetchBadgeDefs
             val map = LinkedHashMap<String, BadgeDef>()
             for (d in list) map[d.id] = d

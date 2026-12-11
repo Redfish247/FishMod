@@ -25,7 +25,6 @@ object AchLeaderboard {
     class Me(val points: Int, val secrets: Int, val pointsRank: Int, val secretsRank: Int)
 
     private const val BASE = "https://fishmod.dev/api/achievements"
-    private const val TOKEN = "fishmod123"
     private const val SUBMIT_GAP_MS = 3 * 60_000L
     private const val FETCH_GAP_MS = 2 * 60_000L
     private const val FETCH_RETRY_MS = 30_000L
@@ -98,9 +97,7 @@ object AchLeaderboard {
     private fun uuid(): String = Minecraft.getInstance().player?.uuid?.toString()?.replace("-", "") ?: ""
 
     private fun req(path: String): HttpRequest.Builder =
-        HttpRequest.newBuilder().uri(URI.create(BASE + path))
-            .header("X-FishMod-Token", TOKEN).header("X-FishMod-Caller", uuid()).header("User-Agent", "Mozilla/5.0")
-            .timeout(Duration.ofSeconds(10))
+        fishmod.utils.FishProxy.headers(HttpRequest.newBuilder().uri(URI.create(BASE + path)).timeout(Duration.ofSeconds(10)))
 
     fun submit(manual: Boolean) {
         val mc = Minecraft.getInstance()
@@ -119,9 +116,9 @@ object AchLeaderboard {
             addProperty("maxPoints", MAX_POINTS)
             addProperty("maxSecrets", SECRET_TOTAL)
         }
-        val r = try { req("/submit").header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body.toString())).build() }
-        catch (t: Throwable) { submitting = false; return }
-        Http.CLIENT.sendAsync(r, HttpResponse.BodyHandlers.ofString()).thenAccept { resp ->
+        fishmod.utils.FishProxy.auth().thenCompose {
+            Http.CLIENT.sendAsync(req("/submit").header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body.toString())).build(), HttpResponse.BodyHandlers.ofString())
+        }.thenAccept { resp ->
             submitting = false
             val ok = resp.statusCode() == 200
             if (ok) { lastSubmittedKey = k; lastFetch = 0L }

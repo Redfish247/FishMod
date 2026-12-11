@@ -242,7 +242,6 @@ object ProfileFetcher {
             logStage(cleaned, "core_ready", startedNanos, correlation)
             return cachedOnProfile(cached, preferred, onUpdate)
         }
-        val authFut = FishProxyAuth.bearerTokenAsync()
         val local = localUuid(cleaned)
         val uuidFut: CompletableFuture<Optional<HypixelApiClient.UuidName>> =
             if (local != null) CompletableFuture.completedFuture(Optional.of(local)) else HypixelApiClient.resolveUuid(cleaned)
@@ -259,16 +258,11 @@ object ProfileFetcher {
                 return@thenCompose cachedOnProfile(byUuid, preferred, onUpdate)
             }
 
-            authFut
-                .thenCompose {
-                    logStage(cleaned, "auth", startedNanos, correlation)
-                    HypixelApiClient.skyblockProfiles(id.uuid, correlation)
-                }
+            HypixelApiClient.skyblockProfiles(id.uuid, correlation)
                 .thenCompose { profilesOpt ->
                     logStage(cleaned, "profiles", startedNanos, correlation)
                     if (profilesOpt.isEmpty) {
-                        val authMessage = FishProxyAuth.userFacingFailure().orElse("Profiles request failed")
-                        FishProxyAuth.notifyPlayerIfNeeded()
+                        val authMessage = HypixelApiClient.lastFailure?.let { "Profiles request failed ($it)" } ?: "Profiles request failed"
                         return@thenCompose CompletableFuture.completedFuture(failed(id.name, authMessage))
                     }
                     val root = profilesOpt.get()

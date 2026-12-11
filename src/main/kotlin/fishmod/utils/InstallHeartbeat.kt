@@ -53,7 +53,7 @@ object InstallHeartbeat {
         lastReportedAt = now
         FishDiag.check(modVersion != "unknown", "InstallHeartbeat.4") { "mod container fishmod-dungeons not found, version unknown" }
 
-        HypixelApi.reportSeen(uuid, name, modVersion) { _, _, _, welcomeText, discordUrl, nickClearedAt ->
+        FishProxy.reportSeen(uuid, name, modVersion) { _, _, _, welcomeText, discordUrl, nickClearedAt ->
             mc.execute {
                 try {
                     reconcileNickRevoke(nickClearedAt)

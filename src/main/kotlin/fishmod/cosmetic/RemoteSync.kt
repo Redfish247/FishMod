@@ -1,7 +1,7 @@
 package fishmod.cosmetic
 
 import fishmod.utils.debug.FishDiag
-import fishmod.utils.HypixelApi
+import fishmod.utils.FishProxy
 import fishmod.utils.config.values.FishSettings
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
@@ -132,7 +132,7 @@ object RemoteSync {
             return
         }
 
-        HypixelApi.fetchSync(queryKeys, since) { ver, nicks, items, scales, badges, blocked, cleared, capes ->
+        FishProxy.fetchSync(queryKeys, since) { ver, nicks, items, scales, badges, blocked, cleared, capes ->
             mc.execute {
                 version = ver
                 lastUuids = keys

@@ -1,7 +1,7 @@
 package fishmod.cosmetic
 
 import fishmod.utils.debug.FishDiag
-import fishmod.utils.HypixelApi
+import fishmod.utils.FishProxy
 import fishmod.utils.config.values.FishSettings
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
@@ -87,7 +87,7 @@ object PlayerSize {
         val mc = Minecraft.getInstance()
         if (mc.user == null) return
         val id: UUID = mc.user.profileId ?: return
-        HypixelApi.uploadScale(id.toString().replace("-", ""), xyz[0], xyz[1], xyz[2], model)
+        FishProxy.uploadScale(id.toString().replace("-", ""), xyz[0], xyz[1], xyz[2], model)
     }
 
     @JvmStatic

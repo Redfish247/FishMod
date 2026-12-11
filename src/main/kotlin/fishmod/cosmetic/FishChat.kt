@@ -245,7 +245,7 @@ object FishChat {
         Thread({
             try {
                 val req = java.net.http.HttpRequest.newBuilder(java.net.URI.create("https://fishmod.dev/fotd"))
-                    .header("X-FishMod-Token", fishmod.utils.HypixelApi.MOD_TOKEN).header("User-Agent", "Mozilla/5.0")
+                    .header("X-FishMod-Token", fishmod.utils.FishProxy.TOKEN).header("User-Agent", "Mozilla/5.0")
                     .timeout(java.time.Duration.ofSeconds(10)).GET().build()
                 val res = fotdHttp.send(req, java.net.http.HttpResponse.BodyHandlers.ofString())
                 val root = com.google.gson.JsonParser.parseString(res.body()).asJsonObject

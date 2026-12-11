@@ -3,7 +3,7 @@ package fishmod.cosmetic
 import com.google.gson.JsonParser
 import com.mojang.blaze3d.platform.NativeImage
 import fishmod.compat.hud
-import fishmod.utils.HypixelApi
+import fishmod.utils.FishProxy
 import fishmod.mixin.FishChatInvoker
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.debug.FishDiag
@@ -194,9 +194,8 @@ object ChatImagePreview {
     // ---- loading (worker threads) ----
 
     private fun start(url: String, e: Entry) {
-        val caller = Minecraft.getInstance().player?.uuid?.toString()?.replace("-", "") ?: ""
         pool.execute {
-            try { load(url, e, caller) } catch (t: Throwable) {
+            try { load(url, e) } catch (t: Throwable) {
                 e.error = (t.message ?: t.javaClass.simpleName).take(40)
                 e.state = 2
                 if (t !is java.io.IOException) FishDiag.fail("ChatImagePreview.2", "chat image load failed: ${describe(url)}", t)
@@ -226,12 +225,10 @@ object ChatImagePreview {
     }
 
     /** Klipy pages are behind a bot challenge; the FishMod worker looks the slug up with Klipy's official API. */
-    private fun resolveKlipy(uri: URI, caller: String): String {
+    private fun resolveKlipy(uri: URI): String {
         val slug = (uri.path ?: "").removePrefix("/gifs/").trim('/').substringBefore('/').lowercase()
         if (!Regex("[a-z0-9][a-z0-9-]{0,119}").matches(slug)) throw IOException("bad Klipy link")
-        val req = HttpRequest.newBuilder(URI.create("https://fishmod.dev/klipy?slug=$slug"))
-            .header("X-FishMod-Token", HypixelApi.MOD_TOKEN).header("X-FishMod-Caller", caller)
-            .header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(10)).GET().build()
+        val req = FishProxy.request("/klipy?slug=$slug", 10).GET().build()
         val res = http.send(req, HttpResponse.BodyHandlers.ofString())
         val root = try { JsonParser.parseString(res.body()).asJsonObject } catch (_: Throwable) { throw IOException("HTTP ${res.statusCode()}") }
         if (res.statusCode() != 200) throw IOException(root.get("cause")?.takeIf { !it.isJsonNull }?.asString ?: "HTTP ${res.statusCode()}")
@@ -245,22 +242,20 @@ object ChatImagePreview {
             (uri.path ?: "").startsWith("/attachments/") && uri.rawQuery == null
     }
 
-    private fun signDiscord(url: String, caller: String): String {
-        val req = HttpRequest.newBuilder(URI.create("https://fishmod.dev/discord-sign?u=" + java.net.URLEncoder.encode(url, Charsets.UTF_8)))
-            .header("X-FishMod-Token", HypixelApi.MOD_TOKEN).header("X-FishMod-Caller", caller)
-            .header("User-Agent", "Mozilla/5.0").timeout(Duration.ofSeconds(10)).GET().build()
+    private fun signDiscord(url: String): String {
+        val req = FishProxy.request("/discord-sign?u=" + java.net.URLEncoder.encode(url, Charsets.UTF_8), 10).GET().build()
         val res = http.send(req, HttpResponse.BodyHandlers.ofString())
         val root = try { JsonParser.parseString(res.body()).asJsonObject } catch (_: Throwable) { throw IOException("HTTP ${res.statusCode()}") }
         if (res.statusCode() != 200) throw IOException(root.get("cause")?.takeIf { !it.isJsonNull }?.asString ?: "HTTP ${res.statusCode()}")
         return root.get("url")?.takeIf { !it.isJsonNull }?.asString ?: throw IOException("could not sign link")
     }
 
-    private fun load(url: String, e: Entry, caller: String) {
+    private fun load(url: String, e: Entry) {
         var imageUrl = url
         val pageUri = URI.create(url)
-        if (needsDiscordSign(pageUri)) imageUrl = signDiscord(url, caller)
+        if (needsDiscordSign(pageUri)) imageUrl = signDiscord(url)
         if (isKlipyPage(pageUri)) {
-            imageUrl = resolveKlipy(pageUri, caller)
+            imageUrl = resolveKlipy(pageUri)
             if (!isPreviewable(imageUrl)) throw IOException("unsupported image")
         } else if (isPage(pageUri)) {
             val html = String(fetch(url, 1_500_000), Charsets.UTF_8)

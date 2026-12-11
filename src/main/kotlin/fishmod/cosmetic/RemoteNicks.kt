@@ -38,7 +38,7 @@ object RemoteNicks {
         val mc = Minecraft.getInstance()
         if (mc.user == null) return
         val id: UUID = mc.user.profileId ?: return
-        HypixelApi.uploadNick(id.toString().replace("-", ""), if (NickState.isActive()) NickState.getRaw() else "")
+        fishmod.utils.FishProxy.uploadNick(id.toString().replace("-", ""), if (NickState.isActive()) NickState.getRaw() else "")
     }
 
     @JvmStatic
@@ -151,7 +151,7 @@ object RemoteNicks {
     }
 
     private fun fetchOne(name: String, uuid: String) {
-        HypixelApi.fetchNicks(setOf(uuid)) { nicks ->
+        fishmod.utils.FishProxy.fetchNicks(setOf(uuid)) { nicks ->
             inFlight.remove(name)
             val raw = nicks[uuid]?.takeUnless { isHidden(name) }
             if (raw != null && raw.isNotEmpty()) {
