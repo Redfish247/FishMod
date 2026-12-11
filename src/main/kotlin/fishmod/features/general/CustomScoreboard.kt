@@ -45,7 +45,7 @@ object CustomScoreboard {
     private val IRL = DateTimeFormatter.ofPattern("h:mm a")
     private val MINING = setOf(SkyblockLocation.DWARVEN_MINES, SkyblockLocation.CRYSTAL_HOLLOWS, SkyblockLocation.MINESHAFT)
     private val OTHER_CURRENCIES = setOf(
-        ScoreboardSection.BANK, ScoreboardSection.COPPER, ScoreboardSection.SOWDUST, ScoreboardSection.HEAT,
+        ScoreboardSection.BANK, ScoreboardSection.COPPER, ScoreboardSection.BRASS, ScoreboardSection.SOWDUST, ScoreboardSection.HEAT,
         ScoreboardSection.COLD, ScoreboardSection.NORTH_STARS, ScoreboardSection.SOULFLOW,
     )
 

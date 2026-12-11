@@ -16,6 +16,7 @@ enum class ScoreboardSection(val label: String, private val pattern: Pattern?) {
     MOTES("Motes", Pattern.compile("^Motes:")),
     BITS("Bits", Pattern.compile("^Bits( Available)?:")),
     COPPER("Copper", Pattern.compile("^Copper:")),
+    BRASS("Brass", Pattern.compile("^Brass:")),
     SOWDUST("Sowdust", Pattern.compile("^Sowdust:")),
     GEMS("Gems", Pattern.compile("^Gems:")),
     HEAT("Heat", Pattern.compile("^Heat:")),
