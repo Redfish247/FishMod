@@ -2,6 +2,7 @@ package fishmod.features.achievements
 
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import fishmod.pv.data.Leveling
 import fishmod.utils.FishMsg
 import fishmod.utils.HypixelApi
 import net.minecraft.client.Minecraft
@@ -12,10 +13,6 @@ object AchApiSync {
     private const val MIN_GAP_MS = 10 * 60_000L
     @Volatile private var running = false
 
-    private val SKILL_CAPS = mapOf(
-        "farming" to 60, "combat" to 60, "mining" to 60, "carpentry" to 50, "hunting" to 50, "foraging" to 57,
-        "fishing" to 50, "alchemy" to 50, "enchanting" to 60, "taming" to 60,
-    )
     private val HOTM_XP = longArrayOf(0, 3_000, 12_000, 37_000, 97_000, 197_000, 347_000, 557_000, 847_000, 1_247_000)
     private val PET_MAX_XP = mapOf("COMMON" to 5_624_785L, "UNCOMMON" to 8_644_220L, "RARE" to 12_626_665L, "EPIC" to 18_608_500L, "LEGENDARY" to 25_353_230L, "MYTHIC" to 25_353_230L)
     private val CROPS = listOf("WHEAT", "CARROT_ITEM", "POTATO_ITEM", "MELON", "PUMPKIN", "INK_SACK:3", "CACTUS", "SUGAR_CANE", "MUSHROOM_COLLECTION", "NETHER_STALK")
@@ -171,9 +168,8 @@ object AchApiSync {
         put("cata.bossColl", (1..7).minOf { (normal?.get(it.toString())?.asDouble ?: 0.0) + (master?.get(it.toString())?.asDouble ?: 0.0) })
         put("dungeon.runs", runs); put("mm.total", mm); put("mm.minAll", mmMin)
 
-        for ((s, cap) in SKILL_CAPS) {
-            val xp = num(m, "player_data.experience.SKILL_${s.uppercase()}")
-            if (xp > 0) put("skill.$s", floor(HypixelApi.skillLevelFor(xp.toLong(), cap)))
+        for (s in HypixelApi.AVG_SKILLS) {
+            if (Leveling.readSkillXpDouble(m, s) > 0) put("skill.$s", Leveling.skillLevel(m, s).toDouble())
         }
         for ((k, key) in listOf("runecrafting" to "SKILL_RUNECRAFTING", "social" to "SKILL_SOCIAL")) {
             val xp = maxOf(num(m, "player_data.experience.$key"), num(m, "player_data.experience.${key}2"), num(m, "experience_$key".lowercase()))

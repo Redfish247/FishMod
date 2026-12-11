@@ -43,44 +43,9 @@ public class HypixelApi {
 
     public static final long XP_FOR_50 = CATA_XP_TABLE[50];
 
-    private static final long[] SKILL_XP_PER_LEVEL = {
-        0L,
-        50L, 125L, 200L, 300L, 500L, 750L, 1_000L, 1_500L, 2_000L, 3_500L,
-        5_000L, 7_500L, 10_000L, 15_000L, 20_000L, 30_000L, 50_000L, 75_000L, 100_000L, 200_000L,
-        300_000L, 400_000L, 500_000L, 600_000L, 700_000L, 800_000L, 900_000L, 1_000_000L, 1_100_000L, 1_200_000L,
-        1_300_000L, 1_400_000L, 1_500_000L, 1_600_000L, 1_700_000L, 1_800_000L, 1_900_000L, 2_000_000L, 2_100_000L, 2_200_000L,
-        2_300_000L, 2_400_000L, 2_500_000L, 2_600_000L, 2_750_000L, 2_900_000L, 3_100_000L, 3_400_000L, 3_700_000L, 4_000_000L,
-        4_300_000L, 4_600_000L, 4_900_000L, 5_200_000L, 5_500_000L, 5_800_000L, 6_100_000L, 6_400_000L, 6_700_000L, 7_000_000L
-    };
-
-    private static final long[] SKILL_XP_TABLE = new long[SKILL_XP_PER_LEVEL.length];
-    static {
-        long sum = 0;
-        for (int i = 0; i < SKILL_XP_PER_LEVEL.length; i++) {
-            sum += SKILL_XP_PER_LEVEL[i];
-            SKILL_XP_TABLE[i] = sum;
-        }
-    }
-
-    private static final String[] AVG_SKILLS = {
+    public static final java.util.List<String> AVG_SKILLS = java.util.List.of(
         "farming", "mining", "combat", "foraging", "fishing", "enchanting", "alchemy", "taming", "hunting", "carpentry"
-    };
-    private static final Map<String, Integer> SKILL_CAPS = Map.of(
-        "farming", 60, "mining", 60, "combat", 60, "foraging", 57, "fishing", 50,
-        "enchanting", 60, "alchemy", 50, "taming", 60, "hunting", 50, "carpentry", 50
     );
-
-    public static double skillLevelFor(long xp, int cap) {
-        int level = 0;
-        for (int i = Math.min(cap, SKILL_XP_TABLE.length - 1); i >= 0; i--) {
-            if (xp >= SKILL_XP_TABLE[i]) { level = i; break; }
-        }
-        if (level >= cap) return cap;
-        long into = xp - SKILL_XP_TABLE[level];
-        long need = SKILL_XP_PER_LEVEL[level + 1];
-        double progress = need > 0 ? Math.min(1.0, (double) into / need) : 0.0;
-        return level + progress;
-    }
 
     public static final long CATA_OVERFLOW_XP_PER_LEVEL = 200_000_000L;
 
@@ -805,7 +770,7 @@ public class HypixelApi {
             result.totalSecrets = totalSecrets;
             result.totalRuns    = totalRuns;
             if (totalRuns > 0) {
-                result.secretAverage = String.format("%.1f", (double) totalSecrets / totalRuns);
+                result.secretAverage = String.format(java.util.Locale.ROOT, "%.1f", (double) totalSecrets / totalRuns);
             }
             result.cataLevel = calcCataLevel(result.cataXp);
 
@@ -837,33 +802,16 @@ public class HypixelApi {
 
     public static String computeSkillAverage(JsonObject member) {
         try {
-            JsonObject nested = null;
-            if (member.has("player_data") && member.get("player_data").isJsonObject()) {
-                JsonObject playerData = member.getAsJsonObject("player_data");
-                if (playerData.has("experience") && playerData.get("experience").isJsonObject())
-                    nested = playerData.getAsJsonObject("experience");
-            }
-
             boolean any = false;
             double total = 0;
             for (String skill : AVG_SKILLS) {
-                Double xp = null;
-                if (nested != null) {
-                    String nestedKey = "SKILL_" + skill.toUpperCase(java.util.Locale.ROOT);
-                    if (nested.has(nestedKey) && !nested.get(nestedKey).isJsonNull())
-                        xp = nested.get(nestedKey).getAsDouble();
-                }
-                if (xp == null) {
-                    String flatKey = "experience_skill_" + skill;
-                    if (member.has(flatKey) && !member.get(flatKey).isJsonNull())
-                        xp = member.get(flatKey).getAsDouble();
-                }
-                if (xp == null) continue;
-                any = true;
-                total += skillLevelFor((long) (double) xp, SKILL_CAPS.get(skill));
+                double xp = fishmod.pv.data.Leveling.readSkillXpDouble(member, skill);
+                if (xp > 0) any = true;
+                total += fishmod.pv.data.Leveling.getLevel(fishmod.pv.data.Leveling.skillTable(skill), xp,
+                    fishmod.pv.data.Leveling.skillCap(skill, member), false).level();
             }
             if (!any) return null;
-            return String.format("%.1f", total / AVG_SKILLS.length);
+            return String.format(java.util.Locale.ROOT, "%.1f", total / AVG_SKILLS.size());
         } catch (Exception e) { fishmod.utils.debug.FishDiag.fail("HypixelApi.30", "computeSkillAverage failed", e); return null; }
     }
 
