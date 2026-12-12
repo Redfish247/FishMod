@@ -468,6 +468,8 @@ object DianaTracker {
         return if (day >= ELECTION_DAY) year else year - 1
     }
 
+    fun termLabel(y: Int) = "$y-${y + 1}"
+
     private fun checkYear() {
         val y = electedYear()
         val ev = data.event
@@ -483,7 +485,7 @@ object DianaTracker {
         }
         data.event = Tracker().also { it.year = y }
         changed()
-        FishMsg.send("§aDiana event tracker reset for Year $y.")
+        FishMsg.send("§aDiana event tracker reset for Year ${termLabel(y)}.")
     }
 
     fun priceOf(k: String): Double {

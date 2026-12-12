@@ -221,7 +221,7 @@ object DianaTrackerHud {
     }
 
     private fun title(label: String, mode: String, t: DianaTracker.Tracker) =
-        "§e§l$label §7(" + (if (mode == "Event" && t.year > 0) "Year ${t.year}" else mode) + ")"
+        "§e§l$label §7(" + (if (mode == "Event" && t.year > 0) "Year ${DianaTracker.termLabel(t.year)}" else mode) + ")"
 
     private fun lootRows(src: Src): List<Row> {
         val mode = src.mode(DianaSettings.dianaLootTracker)

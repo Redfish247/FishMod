@@ -54,9 +54,9 @@ class DianaPastEventsScreen(private val parent: Screen? = null) :
     private fun events(): List<Ev> {
         val cur = DianaTracker.event
         val list = ArrayList<Ev>()
-        list += Ev(-1, "${cur.year} (now)", cur.items, cur.mobs, cur.timeMs)
+        list += Ev(-1, "${DianaTracker.termLabel(cur.year)} (now)", cur.items, cur.mobs, cur.timeMs)
         val past = DianaTracker.pastEvents
-        for (i in past.indices.reversed()) list += Ev(i, "${past[i].year}", past[i].items, past[i].mobs, past[i].timeMs)
+        for (i in past.indices.reversed()) list += Ev(i, DianaTracker.termLabel(past[i].year), past[i].items, past[i].mobs, past[i].timeMs)
         return list
     }
 
