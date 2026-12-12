@@ -26,7 +26,7 @@ object DianaTracker {
     private const val MAX_PAST = 200
 
     private const val FILE_PATH = "config/fishmod/diana_tracker.json"
-    private const val SB_EPOCH = 1560276000L
+    private const val SB_EPOCH = 1560275700L
     private const val DAY_S = 1200L
     private const val YEAR_S = DAY_S * 372
     private const val ELECTION_DAY = 88

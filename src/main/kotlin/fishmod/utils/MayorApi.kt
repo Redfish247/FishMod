@@ -19,7 +19,7 @@ object MayorApi {
     private const val MAX_BACKOFF_MS = 30 * 60 * 1000L
     private const val SWITCH_CACHE_MS = 60 * 1000L
     private const val SWITCH_WINDOW_MS = 15 * 60 * 1000L
-    private const val SB_EPOCH_MS = 1560276000_000L
+    private const val SB_EPOCH_MS = 1560275700_000L
     private const val YEAR_MS = 1200_000L * 372
     private const val ELECTION_OFFSET_MS = 1200_000L * 88
     private val HTTP: HttpClient = fishmod.utils.Http.CLIENT

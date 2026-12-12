@@ -49,7 +49,7 @@ object QuizSolver {
 
         triviaAnswers = when {
             t == "What SkyBlock year is it?" ->
-                listOf("Year ${(((System.currentTimeMillis() / 1000) - 1560276000) / 446400).toInt() + 1}")
+                listOf("Year ${(((System.currentTimeMillis() / 1000) - 1560275700) / 446400).toInt() + 1}")
             else -> answers.entries.find { msg.contains(it.key) }?.value ?: return
         }
     }
