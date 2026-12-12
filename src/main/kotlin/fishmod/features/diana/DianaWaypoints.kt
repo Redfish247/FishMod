@@ -46,7 +46,7 @@ class Waypoint(val pos: BlockPos, var type: WpType, var label: String) {
 object DianaWaypoints {
 
     const val MIN_X = -283; const val MIN_Y = 60; const val MIN_Z = -208
-    const val MAX_X = 175; const val MAX_Y = 105; const val MAX_Z = 205
+    const val MAX_X = 230; const val MAX_Y = 105; const val MAX_Z = 205
     private const val SNAP_RADIUS = 6
     private const val SPADE_CHECK_RANGE_SQ = 32.0 * 32.0
     private const val SPADE_CHECK_MS = 1000L
@@ -201,7 +201,7 @@ object DianaWaypoints {
             diagRender = 0; diagDrawn = 0
         }
         removedAt.entries.removeIf { now - it.value > 1000 }
-        list.removeIf { (now > it.expiresAt || (it.type != WpType.WORLD && it.type != WpType.RARE && !inHubBounds(it.pos))).also { r ->
+        list.removeIf { (now > it.expiresAt || (it.type != WpType.WORLD && it.type != WpType.RARE && it.type != WpType.BURROW && !inHubBounds(it.pos))).also { r ->
             if (r) DianaTest.log("wp: drop ${it.type} ${it.pos} expired/outOfHub")
             if (r && it.type == WpType.BURROW && DevOnly.isDev()) diag("drop ${diagId(it)} expired/outOfHub")
         } }
