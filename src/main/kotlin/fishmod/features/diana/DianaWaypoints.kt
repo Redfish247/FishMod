@@ -1,8 +1,6 @@
 package fishmod.features.diana
 import fishmod.compat.cam
 
-import fishmod.utils.DevOnly
-import fishmod.utils.debug.FishDebug
 import fishmod.utils.events.FishEvents
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
@@ -131,40 +129,11 @@ object DianaWaypoints {
             .forEach { remove(it) }
     }
 
-    fun add(w: Waypoint): Waypoint {
-        if (w.type == WpType.BURROW && DevOnly.isDev()) diag("add ${diagId(w)} ${w.burrowType} by ${caller()}")
-        list.add(w); return w
-    }
+    fun add(w: Waypoint): Waypoint { list.add(w); return w }
 
-    fun remove(w: Waypoint) {
-        DianaTest.log("wp: remove ${w.type} ${w.pos}")
-        if (w.type == WpType.BURROW && DevOnly.isDev()) diag("remove ${diagId(w)} by ${caller()}")
-        list.remove(w)
-    }
+    fun remove(w: Waypoint) { DianaTest.log("wp: remove ${w.type} ${w.pos}"); list.remove(w) }
 
-    fun removeAt(p: BlockPos, vararg types: WpType) {
-        if (list.removeIf { it.pos == p && it.type in types } && WpType.BURROW in types && DevOnly.isDev()) diag("removeAt ${p.toShortString()} by ${caller()}")
-    }
-
-    private var diagRender = 0
-    private var diagDrawn = 0
-    private var diagTick = 0
-    private var diagLines = 0
-    private var diagLast = ""
-
-    private fun diag(msg: String) {
-        if (diagLines++ < 30) FishDebug.LOGGER.info("[BurrowDiag] $msg")
-    }
-
-    private fun diagId(w: Waypoint) = "${w.pos.toShortString()}#${System.identityHashCode(w) % 10000}"
-
-    private fun caller() = Throwable().stackTrace.getOrNull(2)?.let { "${it.fileName}:${it.lineNumber}" } ?: "?"
-
-    private fun diagFrame(state: String, drawn: Int) {
-        if (drawn > 0) diagDrawn++
-        val sig = "$state drawn=$drawn burrows=" + list.filter { it.type == WpType.BURROW }.joinToString(",") { diagId(it) }
-        if (sig != diagLast) { diagLast = sig; diag("frame $sig") }
-    }
+    fun removeAt(p: BlockPos, vararg types: WpType) { list.removeIf { it.pos == p && it.type in types } }
 
     fun markRemoved(p: BlockPos) { removedAt[p] = System.currentTimeMillis() }
 
@@ -188,23 +157,14 @@ object DianaWaypoints {
     fun closestTarget(from: Vec3): Waypoint? = targets().minByOrNull { it.distTo(from) }
 
     fun clearAll() {
-        if (DevOnly.isDev()) diag("clearAll by ${caller()}")
         list.clear(); removedAt.clear(); invalid.clear()
         ArrowGuess.reset(); SpadeGuess.reset(); BurrowDetector.reset()
     }
 
     private fun tick() {
         val now = System.currentTimeMillis()
-        if (++diagTick % 20 == 0) {
-            diagLines = 0
-            if (DevOnly.isDev() && list.any { it.type == WpType.BURROW }) diag("1s render=$diagRender drawnFrames=$diagDrawn")
-            diagRender = 0; diagDrawn = 0
-        }
         removedAt.entries.removeIf { now - it.value > 1000 }
-        list.removeIf { (now > it.expiresAt || (it.type != WpType.WORLD && it.type != WpType.RARE && it.type != WpType.BURROW && !inHubBounds(it.pos))).also { r ->
-            if (r) DianaTest.log("wp: drop ${it.type} ${it.pos} expired/outOfHub")
-            if (r && it.type == WpType.BURROW && DevOnly.isDev()) diag("drop ${diagId(it)} expired/outOfHub")
-        } }
+        list.removeIf { (now > it.expiresAt || (it.type != WpType.WORLD && it.type != WpType.RARE && it.type != WpType.BURROW && !inHubBounds(it.pos))).also { r -> if (r) DianaTest.log("wp: drop ${it.type} ${it.pos} expired/outOfHub") } }
         for (g in list.filter { it.type == WpType.GUESS }) {
             val better = list.firstOrNull { (it.type == WpType.BURROW || it.type == WpType.ARROW) && it.center.distanceTo(g.center) <= 32 }
             if (better != null) { DianaTest.log("wp: drop GUESS ${g.pos} merged into ${better.type} ${better.pos}"); better.carryFrom(g); list.remove(g); continue }
@@ -268,20 +228,16 @@ object DianaWaypoints {
     }
 
     private fun render() {
-        val dev = DevOnly.isDev()
-        if (dev) diagRender++
-        if (list.isEmpty() || !visible()) { if (dev) diagFrame(if (list.isEmpty()) "empty" else "inactive hub=${Diana.inHub()}", 0); return }
-        val eye = eye() ?: run { if (dev) diagFrame("noEye", 0); return }
+        if (list.isEmpty() || !visible()) return
+        val eye = eye() ?: return
         val closest = list.filter { it.type == WpType.GUESS || it.type == WpType.ARROW }.minByOrNull { it.distTo(eye) }
         val width = DianaSettings.dianaLineWidth.toFloat()
 
-        var drawnBurrows = 0
         for (w in list) {
             if (w.hidden()) continue
             if (!DianaSettings.dianaGuessing && w.type != WpType.RARE && w.type != WpType.WORLD) continue
             if (!DianaSettings.dianaRareMobs && (w.type == WpType.RARE || w.type == WpType.WORLD)) continue
             if (w.type == WpType.SUB && !DianaSettings.dianaSubGuesses) continue
-            if (w.type == WpType.BURROW) drawnBurrows++
             val d = w.distTo(eye)
             val a = opacity(d)
             val rgb = baseColor(w, closest)
@@ -299,7 +255,6 @@ object DianaWaypoints {
                 FishDraw.renderSeeThroughText(rCtx, rPs, Component.literal(colorCode(w, closest) + text), pos, px, textColor, DianaSettings.dianaTextShadow)
             }
         }
-        if (dev) diagFrame("ok", drawnBurrows)
 
         val rare = if (DianaSettings.dianaRareMobs) newestRareMob() else null
         if (DianaSettings.dianaRareMobLine && rare != null && rare.distTo(eye) >= 8) {
