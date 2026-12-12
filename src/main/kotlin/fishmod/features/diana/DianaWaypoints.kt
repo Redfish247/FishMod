@@ -257,13 +257,14 @@ object DianaWaypoints {
         }
 
         val rare = if (DianaSettings.dianaRareMobs) newestRareMob() else null
+        var guessTo: Waypoint? = null
         if (DianaSettings.dianaRareMobLine && rare != null && rare.distTo(eye) >= 8) {
             line(lineStart(), rare.center, withAlpha(DianaSettings.dianaColorRareMob, 1f), width)
         } else if (DianaSettings.dianaGuessLine) {
-            closestTarget(eye)?.let { line(lineStart(), it.center, withAlpha(baseColor(it, closest), 1f), width) }
+            guessTo = closestTarget(eye)?.also { line(lineStart(), it.center, withAlpha(baseColor(it, closest), 1f), width) }
         }
 
-        if (DianaSettings.dianaGuessing && DianaSettings.dianaOrderLines) renderOrder(eye, width)
+        if (DianaSettings.dianaGuessing && DianaSettings.dianaOrderLines) renderOrder(eye, width, guessTo != null)
 
         if (DianaSettings.dianaGuessing && DianaSettings.dianaSubGuesses) ArrowGuess.renderChains { a, b ->
             line(a, b, withAlpha(DianaSettings.dianaColorSubGuess, 0.6f), (width / 1.6f).coerceAtLeast(1f))
@@ -278,7 +279,7 @@ object DianaWaypoints {
         WpType.SUB -> "§7"
     }
 
-    private fun renderOrder(eye: Vec3, width: Float) {
+    private fun renderOrder(eye: Vec3, width: Float, skipFirst: Boolean) {
         val left = targets().toMutableList()
         var from = eye
         val color = withAlpha(DianaSettings.dianaColorOrderLine, 0.45f)
@@ -287,7 +288,7 @@ object DianaWaypoints {
             val next = left.minByOrNull { it.center.distanceTo(from) }!!
             if (i > 0 && next.distTo(eye) > 50) break
             val to = next.center
-            line(if (i == 0) lineStart() else from, to, color, (width / 1.6f).coerceIn(1f, 20f))
+            if (i > 0 || !skipFirst) line(if (i == 0) lineStart() else from, to, color, (width / 1.6f).coerceIn(1f, 20f))
             left.remove(next); from = to; i++
         }
     }
