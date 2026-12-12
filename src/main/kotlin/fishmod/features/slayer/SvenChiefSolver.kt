@@ -29,6 +29,7 @@ object SvenChiefSolver {
     private var current: Chief? = null
     @Volatile private var target: LivingEntity? = null
     private var tick = 0
+    private var lastDiag = ""
 
     fun init() {
         FishEvents.worldChange.register { reset(); false }
@@ -120,7 +121,8 @@ object SvenChiefSolver {
         val me = mc.player ?: return
         val names = (mc.level ?: return).entitiesForRendering().filter { it is ArmorStand && it.distanceToSqr(me) < 30.0 * 30.0 }
             .mapNotNull { it.customName?.string }.filter { it.contains("Wolf") || it.contains("Packmaster") || it.contains("Soul") || it.contains("SLAYER BOSS") }
-        FishDebug.LOGGER.info("[SvenDiag] state=${SlayerManager.state} tier=${SlayerManager.tier} boss=${boss?.type?.descriptionId} invis=${boss?.isInvisible} stands=" + names.take(12).joinToString(" | "))
+        val line = "[SvenDiag] state=${SlayerManager.state} tier=${SlayerManager.tier} boss=${boss?.type?.descriptionId} invis=${boss?.isInvisible} stands=" + names.take(12).joinToString(" | ")
+        if (line != lastDiag) { lastDiag = line; FishDebug.LOGGER.info(line) }
     }
 
     private fun render() {
