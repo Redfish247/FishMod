@@ -150,11 +150,19 @@ object ProfitTrackerKit {
         return "$name Profit (${if (total) "Total" else "Session"}): ${fishmod.features.diana.DianaTracker.short(profit)}$ph"
     }
 
+    private fun dungeonLine(): String {
+        val v = fishmod.features.party.PartyLootScreen.totalValueForChat()
+        val runs = fishmod.features.party.PartyLootScreen.runsForChat()
+        val sh = fishmod.features.diana.DianaTracker.short(v)
+        return "Dungeon Profit: $sh | $runs runs (${fishmod.features.diana.DianaTracker.short(v / maxOf(1, runs))}/run)"
+    }
+
     @JvmStatic
     fun partyReply(arg: String?): String? {
         val total = "total".equals(arg, true)
         fun at(l: fishmod.utils.SkyblockLocation) = fishmod.utils.SkyblockLocation.`in`(l)
         return (if (fishmod.features.kuudra.Kuudra.inKuudra()) fishmod.features.kuudra.KuudraLoot.partyLine(total) else null)
+            ?: (if (fishmod.utils.config.values.FishSettings.pcDprofit && (at(fishmod.utils.SkyblockLocation.DUNGEON) || at(fishmod.utils.SkyblockLocation.DUNGEON_HUB))) dungeonLine() else null)
             ?: (if (fishmod.features.garden.Garden.inGarden()) fishmod.features.garden.FarmingProfitTracker.partyLine(total) else null)
             ?: (if (fishmod.features.mining.Mining.inMiningIsland()) fishmod.features.mining.MiningProfitTracker.partyLine(total) else null)
             ?: (if (fishmod.features.slayer.SlayerProfitTracker.recentlyActive()) fishmod.features.slayer.SlayerProfitTracker.partyLine(total) else null)
