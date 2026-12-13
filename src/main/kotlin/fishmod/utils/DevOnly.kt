@@ -18,6 +18,11 @@ object DevOnly {
     }
 
     @JvmStatic
+    fun blockSends(): Boolean =
+        runCatching { net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment }.getOrDefault(false) &&
+            !java.lang.Boolean.getBoolean("fishmod.devsend")
+
+    @JvmStatic
     fun deny(source: FabricClientCommandSource): Boolean {
         if (isDev()) return false
         source.sendFeedback(Component.literal("§cThat command is dev-only."))

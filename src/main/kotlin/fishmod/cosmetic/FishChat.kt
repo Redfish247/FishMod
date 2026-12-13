@@ -123,7 +123,7 @@ object FishChat {
             addProperty("name", own)
             addProperty("item", item)
         }
-        if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment) { note("dev client, drop share not sent: $item"); return }
+        if (fishmod.utils.DevOnly.blockSends()) { note("dev client, drop share not sent: $item"); return }
         CosmeticLive.sendText(json.toString())
     }
 

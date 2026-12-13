@@ -26,6 +26,7 @@ loom {
     runConfigs.named("client") {
         setIdeConfigGenerated(true)
         if (project.findProperty('export')) vmArg("-Dmixin.debug.export=true")
+        if (project.hasProperty('send')) vmArg("-Dfishmod.devsend=true")
         vmArg("-Ddevauth.enabled=${project.findProperty('devauth') ?: 'true'}")
         vmArg("-Ddevauth.account=main")
         if (mc == '26.2' && !project.findProperty('jbr')) vmArg("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=localhost:5005")
