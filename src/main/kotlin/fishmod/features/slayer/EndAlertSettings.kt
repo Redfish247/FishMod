@@ -12,7 +12,6 @@ object EndAlertSettings {
     @ConfigValue @JvmField var slayerMiniHighlightColor: Int = 0xFFFF5555.toInt()
 
     @ConfigValue @JvmField var slayerBossBox: Boolean = false
-    @ConfigValue @JvmField var slayerBossBoxSpawnMark: Boolean = true
     @ConfigValue @JvmField var slayerBossBoxColor: Int = 0xFFFF3333.toInt()
 
     @ConfigValue @JvmField var cocoonTimer: Boolean = false

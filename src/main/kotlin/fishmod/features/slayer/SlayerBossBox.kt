@@ -1,7 +1,6 @@
 package fishmod.features.slayer
 
 import fishmod.features.slayer.EndAlertSettings as S
-import fishmod.utils.data.EntityTools
 import fishmod.utils.debug.FishDiag
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
@@ -12,7 +11,6 @@ import net.minecraft.world.entity.player.Player
 import fishmod.utils.events.FishEvents
 import net.minecraft.world.phys.AABB
 
-/** Box on the slayer boss (issue #249): live box on the boss mob, plus a box on the spot where the last slayer-type mob died (the kill that starts the boss spawn), gone once the boss exists. */
 object SlayerBossBox {
 
     private class Seen(val mob: LivingEntity, var box: AABB)
@@ -37,7 +35,7 @@ object SlayerBossBox {
     }
 
     private fun windowOpen(): Boolean {
-        if (!S.slayerBossBox || !S.slayerBossBoxSpawnMark || SlayerManager.state != SlayerManager.State.BOSS_SPAWNED) return false
+        if (!S.slayerBossBox || SlayerManager.state != SlayerManager.State.BOSS_SPAWNED) return false
         val boss = SlayerManager.bossEntity
         if (boss != null && boss.isAlive && !boss.isRemoved) return false
         if (SlayerBossDetector.bossStandSeenAt >= windowAt) return false
@@ -76,7 +74,6 @@ object SlayerBossBox {
     private fun render() {
         if (!S.slayerBossBox) return
         if (SlayerManager.isActiveSlayer()) trackMobs() else if (seen.isNotEmpty()) seen.clear()
-        val boss = SlayerManager.bossEntity
         val st = SlayerManager.state
         if (st != prevState) {
             if (st == SlayerManager.State.BOSS_SPAWNED) {
@@ -85,16 +82,8 @@ object SlayerBossBox {
             }
             prevState = st
         }
+        if (!windowOpen()) return
         val c = S.slayerBossBoxColor
-        if (boss == null || !boss.isAlive || boss.isRemoved) {
-            if (!windowOpen()) return
-            spawnBox?.let { FishDraw.gizmoBox(it, (0x20 shl 24) or (c and 0xFFFFFF), c or 0xFF000000.toInt(), false) }
-            return
-        }
-        if (SlayerManager.type == SlayerType.INFERNO) return
-        val fill = (0x30 shl 24) or (c and 0xFFFFFF)
-        val lp = EntityTools.getLerpedPos(boss)
-        val live = boss.boundingBox.move(lp.x - boss.x, lp.y - boss.y, lp.z - boss.z).inflate(0.1)
-        FishDraw.gizmoBox(live, fill, c or 0xFF000000.toInt(), false)
+        spawnBox?.let { FishDraw.gizmoBox(it, (0x20 shl 24) or (c and 0xFFFFFF), c or 0xFF000000.toInt(), false) }
     }
 }
