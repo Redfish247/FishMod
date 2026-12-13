@@ -8,6 +8,8 @@ import fishmod.features.extras.ExtrasSettings
 import fishmod.features.extras.PartyCommandHint
 import fishmod.features.party.PartyCommandHandler
 import fishmod.utils.config.values.FishSettings
+import com.google.gson.JsonObject
+import fishmod.pv.neu.NeuRepoCache
 import fishmod.utils.data.NeuRepo
 import fishmod.utils.networth.ItemsDb
 import fishmod.features.dungeon.trackers.CroesusPrices
@@ -19,6 +21,7 @@ object TabComplete {
     private val PLAYER_CMDS = setOf("p", "party", "pv", "msg", "w", "tell", "visit", "invite", "trade", "ah", "f", "friend", "g")
     private val PARTY_SUBS = setOf("kick", "transfer", "promote", "demote", "invite")
     private val NAME = Regex("^[A-Za-z0-9_]{3,16}$")
+    private val CALL_NAME = Regex("^[A-Za-z]+$")
     private const val MAX = 60
     private val BZ_CMDS = setOf("bz", "bazaar")
     private val AHS_CMDS = setOf("ahs", "ahsearch")
@@ -76,6 +79,7 @@ object TabComplete {
             cmd == "viewrecipe" && args.size == 1 -> if (NeuRepo.isLoaded()) NeuRepo.ids().toList() else emptyList()
             (cmd == "p" || cmd == "party") && args.size == 2 && args[1].lowercase(Locale.ROOT) in PARTY_SUBS -> players()
             cmd in PLAYER_CMDS && args.size == 1 -> players()
+            cmd == "call" && args.size == 1 -> callNames()
             else -> return null
         }
         val hits = pool.asSequence().filter { it.lowercase(Locale.ROOT).startsWith(frag) }.sorted().take(MAX).toList()
@@ -101,6 +105,12 @@ object TabComplete {
         hits.forEach { b.suggest(it) }
         return b.build()
     }
+
+    private fun callNames(): List<String> =
+        NeuRepoCache.abiphoneContacts().entrySet().flatMap { (name, def) ->
+            val calls = (def as? JsonObject)?.getAsJsonArray("callNames")?.mapNotNull { it.takeIf { e -> e.isJsonPrimitive }?.asString }.orEmpty()
+            listOf(name) + calls
+        }.filter { CALL_NAME.matches(it) }.distinctBy { it.lowercase(Locale.ROOT) }
 
     private fun players(): List<String> {
         val mc = Minecraft.getInstance()
