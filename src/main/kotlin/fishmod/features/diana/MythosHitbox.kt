@@ -50,6 +50,7 @@ object MythosHitbox {
     private fun render() {
         if (!active()) return
         val color = DianaSettings.dianaColorHitbox
-        for (mob in mobs) if (mob.isAlive) FishDraw.gizmoBox(mob.boundingBox, 0, color)
+        val fill = if (DianaSettings.dianaHitboxFilled) DianaSettings.dianaColorHitboxFill else 0
+        for (mob in mobs) if (mob.isAlive) FishDraw.gizmoBox(mob.boundingBox, fill, color)
     }
 }

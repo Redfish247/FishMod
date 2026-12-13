@@ -99,7 +99,11 @@ object DianaMenu {
         col.features.add(receive)
 
         col.features.add(Feature("Mythos Mob HP", S::class.java, "dianaMythosHp").also { it.sub.add(0, fishmod.features.FishHudEditor.editButton("Diana Mythos HP")) })
-        col.features.add(Feature("Mythos Mob Hitbox", S::class.java, "dianaMythosHitbox").also { it.sub.add(ColorPickerSetting("Color", "", S::class.java, "dianaColorHitbox")) })
+        col.features.add(Feature("Mythos Mob Hitbox", S::class.java, "dianaMythosHitbox").also {
+            it.sub.add(ColorPickerSetting("Color", "", S::class.java, "dianaColorHitbox"))
+            it.sub.add(ToggleSetting("Filled", "", S::class.java, "dianaHitboxFilled"))
+            it.sub.add(ColorPickerSetting("Fill Color", "", S::class.java, "dianaColorHitboxFill").gatedBy { S.dianaHitboxFilled })
+        })
         col.features.add(Feature("No Shuriken Overlay", S::class.java, "dianaNoShuriken").also { it.sub.add(0, fishmod.features.FishHudEditor.editButton("Diana No Shuriken")) })
 
         val tracker = Feature("Diana Tracker", S::class.java, "dianaTracker")
