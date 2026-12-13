@@ -95,7 +95,7 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaLootScreen: Boolean = true
     @ConfigValue @JvmField var dianaLootParty: Boolean = true
     @ConfigValue @JvmField var dianaLsParty: Boolean = false
-    @ConfigValue @JvmField var dianaLsPartyText: String = "[FishMod] LS obtained"
+    @ConfigValue @JvmField var dianaLsPartyText: String = "[FishMod] LS obtained! (#{count})"
     @ConfigValue @JvmField var dianaDropSound: String = "No sound"
     @ConfigValue @JvmField var dianaDropSoundByDrop: String = ""
     @ConfigValue @JvmField var dianaDropSoundVolume: Int = 100
