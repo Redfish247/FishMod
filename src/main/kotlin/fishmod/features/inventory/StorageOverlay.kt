@@ -319,6 +319,7 @@ object StorageOverlay {
         pendingPaint = false
         carriedLayer = null
         tooltipLayer = null
+        chatLayer = null
         recomputeGeometry()
         dragPreview = computeDragPreview()
         tooltipStack = null
@@ -371,8 +372,7 @@ object StorageOverlay {
         drawCarriedItem(ctx, smx, smy)
 
         ctx.pose().popMatrix()
-        runCatching { mc.hud.chat.extractRenderState(ctx, mc.font, mc.hud.guiTicks, mouseX, mouseY, net.minecraft.client.gui.components.ChatComponent.DisplayMode.BACKGROUND, false) }.onFailure { FishDiag.fail("StorageOverlay.9", "chat redraw over storage overlay failed", it) }
-
+        chatLayer = mouseX to mouseY
         tooltipLayer = tooltipStack?.let { Triple(it, mouseX, mouseY) }
         pendingPaint = true
     }
@@ -732,6 +732,7 @@ object StorageOverlay {
 
     private var carriedLayer: Triple<ItemStack, Int, Int>? = null
     private var tooltipLayer: Triple<ItemStack, Int, Int>? = null
+    private var chatLayer: Pair<Int, Int>? = null
 
     @JvmStatic
     fun extractCarriedLayer(state: net.minecraft.client.renderer.state.gui.GuiRenderState): Boolean {
@@ -739,8 +740,14 @@ object StorageOverlay {
         tooltipLayer = null
         val carried = carriedLayer
         carriedLayer = null
-        if (tip == null && carried == null) return false
+        val chat = chatLayer
+        chatLayer = null
+        if (tip == null && carried == null && chat == null) return false
         val ctx = GuiGraphicsExtractor(mc, state, 0, 0)
+        if (chat != null) {
+            runCatching { mc.hud.chat.extractRenderState(ctx, mc.font, mc.hud.guiTicks, chat.first, chat.second, net.minecraft.client.gui.components.ChatComponent.DisplayMode.BACKGROUND, false) }.onFailure { FishDiag.fail("StorageOverlay.9", "chat redraw over storage overlay failed", it) }
+            ctx.nextStratum()
+        }
         if (tip != null) {
             ctx.setTooltipForNextFrame(font, tip.first, tip.second, tip.third)
             ctx.extractDeferredElements(tip.second, tip.third, 0f)
