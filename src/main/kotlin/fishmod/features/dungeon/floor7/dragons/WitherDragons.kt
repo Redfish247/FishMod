@@ -157,13 +157,13 @@ object WitherDragons {
         FishDiag.check(atTick >= d.spawnedTick, "WitherDragons.7") { "${d.name} death tick $atTick before spawn ${d.spawnedTick}" }
         val stats = buildList {
             add("&7Time: &6${"%.1f".format((atTick - d.spawnedTick) / 20.0)}s")
-            add("&bSpray: " + (d.sprayedTick?.let { "&atrue &7(${it}t)" } ?: "&cfalse"))
-            add("&4Leth: ${tf(d.leth)}")
+            if (d == priorityDragon) add("&fArrows: &6${d.arrowsHit}")
+            add("&bSprayed: " + (d.sprayedTick?.let { "&atrue &c${it}t" } ?: "&cfalse"))
             if (d == priorityDragon) {
-                add("&fArrows: &6${d.arrowsHit}")
-                add("&dLB hits: &6${d.lbHits}")
+                add("&dLB: &6${d.lbHits}")
                 add("&5Twilight: ${tf(d.twilight)}")
             }
+            add("&4Leth: ${tf(d.leth)}")
         }
         modMessage("&${d.colorCode}${d.name}: &f${stats.joinToString(" &7| ")}")
     }
