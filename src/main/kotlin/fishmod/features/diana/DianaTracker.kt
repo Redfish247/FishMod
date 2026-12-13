@@ -147,6 +147,7 @@ object DianaTracker {
 
     @JvmStatic var version = 0; private set
     private var lastLsMs = 0L
+    private var lsCount = 0
     private val lsDeathAt = HashMap<String, Long>()
     private val lsTrackedAt = HashMap<String, Long>()
     private val lastSpawn = HashMap<String, Pair<Long, Int>>()
@@ -232,7 +233,10 @@ object DianaTracker {
         }
         if (s.startsWith("LOOT SHARE")) {
             LS_SHARD.find(s)?.let { m -> if (!dup) shard(m.groupValues[2], m.groupValues[1]) ; return false }
-            if (s.startsWith("LOOT SHARE You received loot for assisting")) onLootShare(now)
+            if (s.startsWith("LOOT SHARE You received loot for assisting")) {
+                onLootShare(now)
+                if (!dup) lsParty()
+            }
             return false
         }
         CHARM.find(s)?.let { m -> if (!dup) shard(m.groupValues[2], m.groupValues[1]); return false }
@@ -264,6 +268,13 @@ object DianaTracker {
         val due = lsDeathAt.filterValues { now - it <= LS_WINDOW_MS }.keys
         lsDeathAt.clear()
         due.forEach(::trackLsMob)
+    }
+
+    private fun lsParty() {
+        lsCount++
+        if (!DianaSettings.dianaAnnouncers || !DianaSettings.dianaLsParty) return
+        val msg = DianaSettings.dianaLsPartyText.replace("{count}", "$lsCount").replace(Regex("&[0-9a-fk-orA-FK-OR]"), "").trim()
+        if (msg.isNotEmpty()) fishmod.utils.ChatQueue.enqueue("pc $msg")
     }
 
     private fun lsRecent() = System.currentTimeMillis() - lastLsMs <= LS_WINDOW_MS
