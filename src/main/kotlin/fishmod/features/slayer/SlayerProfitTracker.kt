@@ -339,6 +339,14 @@ object SlayerProfitTracker {
         val m = HashMap<String, Long>(); for (d in total.values) for ((n, c) in d.drops) m[n] = (m[n] ?: 0L) + c; m
     }
 
+    fun recentlyActive(): Boolean = lastActivityMs > 0 && System.currentTimeMillis() - lastActivityMs <= idleMs()
+
+    fun partyLine(total: Boolean): String? {
+        if (!enabled()) return null
+        val ms = synchronized(lock) { (if (total) this.total else session).values.sumOf { it.activeMs } }
+        return fishmod.features.ProfitTrackerKit.partyLine("Slayer", total, allProfit(!total), ms)
+    }
+
     fun allProfit(sessionOnly: Boolean): Double {
         val snap = synchronized(lock) { (if (sessionOnly) session else total).values.map { Triple(HashMap(it.drops), it.spawnCost, it.mobKillCoins) } }
         return snap.sumOf { (drops, cost, mkc) ->

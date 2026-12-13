@@ -302,6 +302,9 @@ object MiningProfitTracker {
         return p
     }
 
+    fun partyLine(total: Boolean): String? =
+        if (!S.miningProfit) null else ProfitTrackerKit.partyLine("Mining", total, profitOf(!total), (if (total) data.total else data.session).timeMs)
+
     fun profitOf(session: Boolean): Double = (if (session) data.session else data.total).items.entries.sumOf { (k, n) ->
         val name = k.substringAfter('|'); if (name.endsWith("Powder")) 0.0 else priceOf(name) * n }
     fun totalItems(): Map<String, Long> = data.total.items.entries.associate { it.key.substringAfter('|') to it.value }

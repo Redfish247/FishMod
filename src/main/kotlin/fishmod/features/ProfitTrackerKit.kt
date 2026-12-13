@@ -145,6 +145,25 @@ object ProfitTrackerKit {
 
     fun perHour(v: Double, timeMs: Long) = if (timeMs < 60_000) 0.0 else v * 3_600_000.0 / timeMs
 
+    fun partyLine(name: String, total: Boolean, profit: Double, ms: Long): String {
+        val ph = if (ms >= 60_000) " (${fishmod.features.diana.DianaTracker.short(perHour(profit, ms))}/h)" else ""
+        return "$name Profit (${if (total) "Total" else "Session"}): ${fishmod.features.diana.DianaTracker.short(profit)}$ph"
+    }
+
+    @JvmStatic
+    fun partyReply(arg: String?): String? {
+        val total = "total".equals(arg, true)
+        fun at(l: fishmod.utils.SkyblockLocation) = fishmod.utils.SkyblockLocation.`in`(l)
+        return (if (fishmod.features.kuudra.Kuudra.inKuudra()) fishmod.features.kuudra.KuudraLoot.partyLine(total) else null)
+            ?: (if (fishmod.features.garden.Garden.inGarden()) fishmod.features.garden.FarmingProfitTracker.partyLine(total) else null)
+            ?: (if (fishmod.features.mining.Mining.inMiningIsland()) fishmod.features.mining.MiningProfitTracker.partyLine(total) else null)
+            ?: (if (fishmod.features.slayer.SlayerProfitTracker.recentlyActive()) fishmod.features.slayer.SlayerProfitTracker.partyLine(total) else null)
+            ?: (if (fishmod.features.fishing.FishingTrackerStore.castRecent(System.currentTimeMillis())) fishmod.features.fishing.FishingTrackers.partyLine(total) else null)
+            ?: (if (at(fishmod.utils.SkyblockLocation.THE_END)) fishmod.features.end.DragonProfitTracker.partyLine() else null)
+            ?: (if (at(fishmod.utils.SkyblockLocation.PRIVATE_ISLAND)) fishmod.features.general.ExperimentProfitTracker.partyLine() else null)
+            ?: (if (at(fishmod.utils.SkyblockLocation.CRIMSON_ISLE)) fishmod.features.kuudra.KuudraLoot.partyLine(total) else null)
+    }
+
     class LineCache {
         private var ver = -1; private var at = 0L; private var lines: List<String> = emptyList()
         fun get(version: Int, build: () -> List<String>): List<String> {

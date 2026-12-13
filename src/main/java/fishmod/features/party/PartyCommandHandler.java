@@ -74,7 +74,8 @@ public class PartyCommandHandler {
         usage("secrets sa totalruns mp nw networth level sblvl farming nuc nucleus worm scatha bank powder corpse corpses", P);
         usage("runs", P, FLOOR_M7);
         usage("collection", P, "<floor (empty for all)>");
-        usage("holding help ? dprofit kprofit crit fps tps ping ai allinv d warp w ptme");
+        usage("profit kprofit", "<total (empty for session)>");
+        usage("holding help ? dprofit crit fps tps ping ai allinv d warp w ptme");
         usage("kick k promote pro demote dem", "<player>");
         usage("transfer pt", P);
         usage("since", "<chim|chimls|stick|relic|inq|king|manti|sphinx|core|stinger|wool|food>");
@@ -204,7 +205,7 @@ public class PartyCommandHandler {
                 }
                 case "totalruns" -> { if (FishSettings.pcRuns && respond(cmd, typer, isLocal))    runTotalRunsForPlayer(mc, ign, responder);        }
                 case "dprofit"   -> { if (FishSettings.pcDprofit && isMe) sendDprofit(mc, responder);              }
-                case "kprofit"   -> { if (FishSettings.pcKprofit && respond(cmd, typer, isLocal)) sendCmd(mc, responder, fishmod.features.kuudra.KuudraLoot.partyReply()); }
+                case "kprofit"   -> { if (FishSettings.pcKprofit && respond(cmd, typer, isLocal)) { String kp = fishmod.features.kuudra.KuudraLoot.partyLine("total".equalsIgnoreCase(rawArg1)); if (kp != null) sendCmd(mc, responder, kp); } }
                 case "crit"      -> { if (FishSettings.pcCrit    && isMe) sendCmd(mc, responder, fishmod.features.dungeon.trackers.CritTracker.buildMessage()); }
                 case "corpse", "corpses" -> { if (FishSettings.pcCorpse && respond(cmd, typer, isLocal)) sendCorpse(mc, ign, responder);  }
                 case "bank" -> { if (FishSettings.pcBank && respond(cmd, typer, isLocal)) sendBank(mc, ign, responder); }
@@ -226,8 +227,9 @@ public class PartyCommandHandler {
                 case "promote", "pro"         -> { if (FishSettings.pcActionPromote  && partyActionAllowed(responder, isLocal) && allowPartyAction(typer, isMe) && rawArg1 != null) sendRawCommand(mc, "p promote " + resolvePartyTarget(mc, rawArg1));  }
                 case "demote", "dem"          -> { if (FishSettings.pcActionDemote   && partyActionAllowed(responder, isLocal) && allowPartyAction(typer, isMe) && rawArg1 != null) sendRawCommand(mc, "p demote " + resolvePartyTarget(mc, rawArg1));   }
                 case "chim", "chimera", "chimls", "inq", "inqs", "inquis", "king", "manti", "sphinx", "core", "stinger", "wool", "food", "relic", "relics", "stick", "sticks", "hilt", "since", "burrow", "burrows", "mob", "mobs", "profit", "playtime", "mf", "diana" -> {
-                    if (cmd.equals("profit") && kuudraProfitHere()) {
-                        if (respond(cmd, typer, isLocal)) sendCmd(mc, responder, fishmod.features.kuudra.KuudraLoot.partyReply());
+                    String pr = cmd.equals("profit") && profitOn() ? fishmod.features.ProfitTrackerKit.partyReply(rawArg1) : null;
+                    if (pr != null) {
+                        if (respond(cmd, typer, isLocal)) sendCmd(mc, responder, pr);
                     } else if (fishmod.features.diana.DianaSettings.dianaPartyCommands && respond(cmd, typer, isLocal)) {
                         String r = fishmod.features.diana.DianaTracker.partyReply(cmd, rawArg1);
                         if (r != null) sendCmd(mc, responder, r);
@@ -258,7 +260,7 @@ public class PartyCommandHandler {
             case "runs", "totalruns" -> FishSettings.pcRuns;
             case "dprofit" -> FishSettings.pcDprofit;
             case "kprofit" -> FishSettings.pcKprofit;
-            case "profit" -> kuudraProfitHere() || fishmod.features.diana.DianaSettings.dianaPartyCommands;
+            case "profit" -> profitOn() || fishmod.features.diana.DianaSettings.dianaPartyCommands;
             case "crit" -> FishSettings.pcCrit;
             case "corpse", "corpses" -> FishSettings.pcCorpse;
             case "bank" -> FishSettings.pcBank;
@@ -300,8 +302,8 @@ public class PartyCommandHandler {
         return true;
     }
 
-    private static boolean kuudraProfitHere() {
-        return FishSettings.partyCommandsEnabled && FishSettings.pcKprofit && fishmod.features.kuudra.KuudraLoot.inArea();
+    private static boolean profitOn() {
+        return FishSettings.partyCommandsEnabled && FishSettings.pcKprofit;
     }
 
     private static boolean partyActionAllowed(String responder, boolean isLocal) {
@@ -384,7 +386,7 @@ public class PartyCommandHandler {
         if (FishSettings.pcPowder)     cmds.add("powder");
         if (FishSettings.pcCorpse)     cmds.add("corpses");
         if (FishSettings.pcDprofit)    cmds.add("dprofit");
-        if (FishSettings.pcKprofit)    cmds.add("kprofit");
+        if (FishSettings.pcKprofit)    cmds.add("profit/kprofit");
         if (FishSettings.pcCrit)       cmds.add("crit");
         if (FishSettings.pcHolding)    cmds.add("holding");
         if (FishSettings.pcFps)        cmds.add("fps");

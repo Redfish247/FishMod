@@ -291,6 +291,12 @@ object FarmingProfitTracker {
         return CroesusPrices.price(id)
     }
 
+    fun partyLine(total: Boolean): String? {
+        if (!S.gardenProfit) return null
+        val t = if (total) data.total else data.session
+        return ProfitTrackerKit.partyLine("Farming", total, t.items.entries.sumOf { (k, n) -> priceOf(k.substringAfter('|')) * n }, t.timeMs)
+    }
+
     private fun tracker(): Tracker = if (S.gardenProfitMode == "Total") data.total else data.session
 
     fun lines(): List<String> = VIEWS[0].lines()

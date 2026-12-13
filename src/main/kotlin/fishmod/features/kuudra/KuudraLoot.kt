@@ -27,15 +27,12 @@ object KuudraLoot {
     }
 
     @JvmStatic
-    fun inArea(): Boolean = Kuudra.inKuudra() || fishmod.utils.SkyblockLocation.`in`(fishmod.utils.SkyblockLocation.CRIMSON_ISLE)
-
-    @JvmStatic
-    fun partyReply(): String {
-        val mode = KuudraSettings.kuudraProfitMode
-        val bk = if (mode == "Total") total else session
+    fun partyLine(total: Boolean): String? {
+        if (!(KuudraSettings.kuudraChestsMaster && KuudraSettings.kuudraProfit)) return null
+        val bk = if (total) this.total else session
         val prof = bk.value - bk.cost
         val per = if (bk.chests > 0) " (${fishmod.features.mining.Mining.short(prof / bk.chests)}/chest)" else ""
-        return "Kuudra Profit ($mode): ${fishmod.features.mining.Mining.short(prof)}$per | ${bk.chests} chests"
+        return fishmod.features.ProfitTrackerKit.partyLine("Kuudra", total, prof, 0L) + " | ${bk.chests} chests$per"
     }
 
     fun reset() { session.chests = 0; session.value = 0.0; session.cost = 0.0; session.items.clear(); total.chests = 0; total.value = 0.0; total.cost = 0.0; total.items.clear(); save() }

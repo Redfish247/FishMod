@@ -721,7 +721,8 @@ object DianaTracker {
             "hilt" -> fmt("Hilts", e.item("HILT_OF_REVELATIONS"), e.mob("MINOS_HUNTER"))
             "burrow", "burrows" -> "Burrows: ${"%,d".format(e.item("TOTAL_BURROWS"))} (${"%.2f".format(perHour(e.item("TOTAL_BURROWS").toDouble(), e))}/h)"
             "mob", "mobs" -> "Mobs: $tot (${"%.2f".format(perHour(tot.toDouble(), e))}/h)"
-            "profit" -> profit(e).let { "Profit: ${short(it)} ${short(perHour(it, e))}/h" }
+            "profit" -> if ("total".equals(arg, true)) profit(data.total).let { "Diana Profit (Total): ${short(it)} ${short(perHour(it, data.total))}/h" }
+                else profit(e).let { "Profit: ${short(it)} ${short(perHour(it, e))}/h" }
             "playtime" -> "Playtime: ${fmtTime(e.timeMs)}"
             "mf" -> listOf("SHIMMERING_WOOL" to "Wool", "MANTI_CORE" to "Core", "FATEFUL_STINGER" to "Stinger", "CHIMERA" to "Chim",
                 "MINOS_RELIC" to "Relic", "BRAIN_FOOD" to "Food", "DAEDALUS_STICK" to "Stick")

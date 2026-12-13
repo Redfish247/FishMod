@@ -170,6 +170,12 @@ object ExperimentProfitTracker {
         return 0.0
     }
 
+    fun partyLine(): String? {
+        if (!FishSettings.experimentTableEnabled || !FishSettings.expProfitEnabled) return null
+        val p = data.drops.entries.sumOf { (name, n) -> if (NOT_ITEM.containsMatchIn(name)) 0.0 else priceOf(name) * n }
+        return fishmod.features.ProfitTrackerKit.partyLine("Experiment", true, p, 0L) + " | ${data.experiments} experiments"
+    }
+
     private fun priceOf(name: String): Double {
         ItemsDb.idFor(name)?.let { id -> CroesusPrices.price(id).let { if (it > 0 && !it.isNaN()) return it } }
         petPrice(name).let { if (it > 0) return it }

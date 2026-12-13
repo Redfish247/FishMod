@@ -131,6 +131,12 @@ object DragonProfitTracker {
 
     private fun sh(v: Double): String = fishmod.features.diana.DianaTracker.short(v)
 
+    fun partyLine(): String? {
+        if (!S.dragonTracker) return null
+        val p = loot.entries.sumOf { (id, l) -> (if (l.unit > 0) l.unit else CroesusPrices.price(id)) * l.count } - eyesPlaced * CroesusPrices.price("SUMMONING_EYE")
+        return ProfitTrackerKit.partyLine("Dragon", false, p, activeMs) + " | ${kills.values.sum()} dragons"
+    }
+
     private fun lines(): List<String> {
         val total = kills.values.sum()
         if (total == 0 && eyesPlaced == 0 && loot.isEmpty()) return listOf("§5§lDragon Profit", "§7No dragons yet")

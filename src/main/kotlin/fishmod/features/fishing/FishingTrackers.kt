@@ -81,6 +81,14 @@ object FishingTrackers {
 
     private fun on() = S.fishingTrackers && Fishing.enabled() && Fishing.trackable()
 
+    fun partyLine(total: Boolean): String? {
+        if (!(S.fishingTrackers && Fishing.enabled())) return null
+        val b = FishingTrackerStore.bucket(FishingTrackerStore.MAIN, total)
+        val net = FishingTrackerStore.grossValue(b) - S.fishingCostPerCatch.toDouble() * b.catches
+        val ms = if (total) b.activeMs else FishingTrackerStore.sessionElapsed(System.currentTimeMillis())
+        return fishmod.features.ProfitTrackerKit.partyLine("Fishing", total, net, ms)
+    }
+
     private val FISHING_SACKS = arrayOf("Fishing", "Enchanted Fishing", "Lava Fishing", "Bait", "Bronze Trophy Fishing", "Silver Trophy Fishing")
     private val SACK_LINE = Regex("""([+-])([\d,]+) ([^(\n]+)""")
     private val WS = Regex("""\s+""")
