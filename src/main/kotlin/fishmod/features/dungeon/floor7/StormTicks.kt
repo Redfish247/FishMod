@@ -29,9 +29,9 @@ object StormTicks {
     private const val CRUSH_TICK = 31 * 20
     private const val COUNTDOWN_DURATION = 5 * 20
 
-    private const val LB_START_TICK = 30 * 20
-    private val LB_ARCHER_END_TICK: Int = Math.round(34.40 * 20).toInt()
-    private val LB_HEALER_END_TICK: Int = Math.round(34.10 * 20).toInt()
+    private const val LB_START_TICK = 28 * 20
+    private val LB_ARCHER_END_TICK: Int = Math.round(32.40 * 20).toInt()
+    private val LB_HEALER_END_TICK: Int = Math.round(32.10 * 20).toInt()
 
     private val PY_TICK: Int = Math.round(29.5 * 20).toInt()
 
