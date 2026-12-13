@@ -30,6 +30,10 @@ class Chat2FeatureRegexTest {
         assertEquals("Siamese Lynxes", re(d, "DUG_MOB").find("Uh oh! You dug out Siamese Lynxes!")!!.groupValues[1])
         assertEquals("12,345", re(d, "COINS").find("Wow! You dug out 12,345 coins!")!!.groupValues[1])
         assertEquals("Griffin Feather", re(d, "TREASURE").matchEntire("RARE DROP! You dug out a Griffin Feather!")!!.groupValues[1])
+        val c = re("fishmod.features.diana.RareMobs", "COORDS")
+        val sbo = c.find("Party > [MVP+] DRAGONMANGO345: [SBO] x: -135, y: 71, z: -1 | Sphinx")!!.groupValues
+        assertEquals(listOf("DRAGONMANGO345", "-135", "71", "-1", " | Sphinx"), sbo.subList(2, 7))
+        assertEquals("RedFish2471", c.find("Party > [MVP++] RedFish2471: x: -156, y: 74, z: 86 | King Minos")!!.groupValues[2])
     }
 
     @Test fun partyTracker() {
