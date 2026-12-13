@@ -202,8 +202,9 @@ object StorageOverlay {
         innerW = PAGE_WIDTH * pageWidthCount + (pageWidthCount - 1) * PADDING
         overviewW = innerW + 3 * PADDING + SCROLL_BAR_WIDTH
         sidebarW = if (fishmod.features.inventory.ContainerValue.storageSidebarEnabled()) SIDEBAR_W else 0
-        val sideSpan = if (sidebarW > 0 && FishSettings.storageValueX < 0) sidebarW + SIDEBAR_GAP else 0
-        mx0 = (vw / 2 - (overviewW + sideSpan) / 2 + sideSpan).coerceAtLeast(sideSpan + 2)
+        val sideSpan = if (sidebarW > 0) sidebarW + SIDEBAR_GAP else 0
+        val left = vw / 2 - (overviewW + sideSpan) / 2
+        mx0 = if (FishSettings.storageValueRight) left.coerceAtLeast(2) else (left + sideSpan).coerceAtLeast(sideSpan + 2)
         val avail = vh - PLAYER_HEIGHT - 12
         overviewH = minOf(avail, FishSettings.storageMaxHeight.coerceIn(80, 900)).coerceAtLeast(80)
         jumpRows = if (FishSettings.storageJumpBar) (allData().size + jumpPerRow() - 1) / jumpPerRow() else 0
@@ -243,17 +244,16 @@ object StorageOverlay {
         fun pushScissor(x: Float, y: Float, w: Float, h: Float) = UiRecorder.pushScissor(x * f + ox, y * f + oy, w * f, h * f)
     }
 
-    private fun valueX(): Int = if (FishSettings.storageValueX >= 0) FishSettings.storageValueX
-        else ((mx0 - SIDEBAR_GAP - SIDEBAR_W) * scale).toInt().coerceAtLeast(0)
-    private fun valueY(): Int = if (FishSettings.storageValueY >= 0) FishSettings.storageValueY else (my0 * scale).toInt()
+    private fun sidebarX(): Int = if (FishSettings.storageValueRight) mx0 + overviewW + SIDEBAR_GAP else mx0 - SIDEBAR_GAP - SIDEBAR_W
 
     @JvmStatic
     fun registerValueHud() {
         val on = java.util.function.BooleanSupplier { FishSettings.containerValueEnabled && FishSettings.storageOverlayEnabled }
         fishmod.features.FishHudEditor.registerGated(
             "Storage Value",
-            { valueX() }, { v -> FishSettings.storageValueX = v },
-            { valueY() }, { v -> FishSettings.storageValueY = v },
+            { recomputeGeometry(); (sidebarX() * scale).toInt() },
+            { v -> FishSettings.storageValueRight = v + SIDEBAR_W * scale / 2 > mc.window.guiScaledWidth / 2 },
+            { (my0 * scale).toInt() }, { },
             SIDEBAR_W, 200, on, on,
         )
         fishmod.features.HudPreview.register("Storage Value") {
@@ -281,11 +281,9 @@ object StorageOverlay {
         if (sidebarW <= 0) return
         val rows = ContainerValue.storageRows(screen)
         sidebarTotal = ContainerValue.storageTotal()
-        val custom = FishSettings.storageValueX >= 0
-        val x = if (custom) (FishSettings.storageValueX / scale).toInt().coerceIn(0, (vw - SIDEBAR_W).coerceAtLeast(0)) else mx0 - SIDEBAR_GAP - SIDEBAR_W
-        val y = if (custom) (FishSettings.storageValueY / scale).toInt().coerceIn(0, (vh - overviewH).coerceAtLeast(0)) else my0
-        drawSidebarAt(ctx, x, y, overviewH, rows, sidebarTotal, smx, smy)
-        sidebarRect = intArrayOf(x, y, SIDEBAR_W, overviewH)
+        val x = sidebarX()
+        drawSidebarAt(ctx, x, my0, overviewH, rows, sidebarTotal, smx, smy)
+        sidebarRect = intArrayOf(x, my0, SIDEBAR_W, overviewH)
         fishmod.utils.rendering.FishHudLayer.markDrawn("Storage Value")
     }
 
