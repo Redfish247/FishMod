@@ -28,14 +28,34 @@ object ItemValue {
 
     // Full networth calc as a floor: covers drill parts, gem slots, coatings etc. the quick path misses.
     private fun fullWorth(stack: ItemStack): Double {
-        if (stack.isEmpty || !ItemPricer.isReady()) return 0.0
-        val id = ItemTools.getId(stack) ?: return 0.0
-        if (id == "PET" || id == "ENCHANTED_BOOK") return 0.0
-        val tag = stack.fishmodCustomDataTag() ?: return 0.0
-        val lore = stack.get(DataComponents.LORE)?.lines()?.map { it.string } ?: emptyList()
-        val v = ItemWorth.value(InventoryDecoder.Stack(id, 1, tag, lore, false, stack.hoverName.string))
-        FishDiag.check(!v.isNaN() && !v.isInfinite(), "ItemValue.6") { "ItemWorth.value returned $v for $id" }
+        val v = breakdown(stack)?.total ?: return 0.0
+        FishDiag.check(!v.isNaN() && !v.isInfinite(), "ItemValue.6") { "ItemWorth.value returned $v for ${stack.hoverName.string}" }
         return if (v.isNaN() || v.isInfinite()) 0.0 else v
+    }
+
+    @JvmStatic
+    fun breakdown(stack: ItemStack): ItemWorth.Breakdown? {
+        if (stack.isEmpty || !ItemPricer.isReady()) return null
+        val id = ItemTools.getId(stack) ?: return null
+        if (id == "PET" || id == "ENCHANTED_BOOK") return null
+        val tag = stack.fishmodCustomDataTag() ?: return null
+        val lore = stack.get(DataComponents.LORE)?.lines()?.map { it.string } ?: emptyList()
+        return ItemWorth.breakdown(InventoryDecoder.Stack(id, 1, tag, lore, false, stack.hoverName.string))
+    }
+
+    private val MINION = Regex("^(.+_GENERATOR)_(\\d+)$")
+    private val minionCache = HashMap<String, Pair<Long, List<Double>>>()
+
+    @JvmStatic
+    fun minionTierCosts(id: String): List<Double>? {
+        val m = MINION.matchEntire(id) ?: return null
+        val now = System.currentTimeMillis()
+        minionCache[id]?.let { if (now - it.first < 60_000L) return it.second }
+        fishmod.pv.neu.NeuRepoCache.start()
+        if (!fishmod.pv.neu.NeuRepoCache.isFullyLoaded() || !ItemPricer.isReady()) return emptyList()
+        val costs = (1..m.groupValues[2].toInt().coerceIn(1, 12)).map { fishmod.pv.data.MinionCosts.cost(m.groupValues[1], it).coins }
+        minionCache[id] = now to costs
+        return costs
     }
 
     @JvmStatic

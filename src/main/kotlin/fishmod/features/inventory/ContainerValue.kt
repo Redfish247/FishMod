@@ -34,6 +34,7 @@ object ContainerValue {
     private val STORAGE_TITLE =
         Regex("^(Storage|Rift Storage|(?:Ender Chest|Rift Storage)(?: ✦)? \\([1-9]/[1-9]\\)|.+ Backpack(?: ✦)? \\(Slot #\\d+\\))$")
     private val PLAIN_CHEST = setOf("Chest", "Large Chest", "Ender Chest", "Personal Vault")
+    private val MINION_TITLE = Regex("^.+ Minion [IVX]+$")
 
     private val MOTES = Regex("Motes Sell Price:?\\s*([0-9,]+)")
     private fun inRift() = SkyblockLocation.`in`(SkyblockLocation.THE_RIFT)
@@ -132,7 +133,7 @@ object ContainerValue {
     fun storageTotal(): String = abbr(total) + unitName()
 
     @JvmStatic
-    fun render(ctx: GuiGraphicsExtractor, screen: AbstractContainerScreen<*>) {
+    fun render(ctx: GuiGraphicsExtractor, screen: AbstractContainerScreen<*>, mouseX: Int, mouseY: Int) {
         if (!FishSettings.containerValueEnabled || !SkyblockLocation.inSkyblock() || !eligible(screen)) return
         if (StorageOverlay.isActive(screen)) return
         val font = Minecraft.getInstance().font
@@ -148,7 +149,53 @@ object ContainerValue {
         val lineCount = 1 + shown.size + (if (rows.size > shown.size) 1 else 0) + 1
         val (x, y) = anchor(screen, storageMode, widthPx, lineCount * (font.lineHeight + 1))
         draw(ctx, x, y, cachedLines, cachedMoreLine, cachedTotalLine)
+        val step = font.lineHeight + 1
+        val i = Math.floorDiv(mouseY - y, step) - 1
+        if (mouseX >= x && mouseX < x + widthPx && i >= 0 && i < shown.size) {
+            val r = shown[i]
+            ctx.setTooltipForNextFrame(font, breakdownLines(r.stack, if (r.count > 1) "${r.count}x ${r.name}" else r.name), java.util.Optional.empty(), mouseX, mouseY)
+        }
     }
+
+    private var tipFor: ItemStack? = null
+    private var tipAt = 0L
+    private var tipLines: List<Component> = emptyList()
+
+    @JvmStatic
+    fun breakdownLines(stack: ItemStack, title: String): List<Component> {
+        val now = System.currentTimeMillis()
+        if (stack === tipFor && now - tipAt < 1000L) return tipLines
+        val out = ArrayList<Component>()
+        out.add(Component.literal(title).withStyle { it.withColor(YELLOW) })
+        val id = ItemTools.getId(stack)
+        val tiers = id?.let { ItemValue.minionTierCosts(it) }
+        val b = if (tiers == null) ItemValue.breakdown(stack) else null
+        val shown = if (tiers == null) ItemValue.estimate(stack) else 0.0
+        when {
+            inRift() -> out.add(part("Motes sell price", motesValue(stack)))
+            tiers != null && tiers.isEmpty() -> out.add(Component.literal("Loading recipes and prices...").withStyle { it.withColor(DIM) })
+            tiers != null -> {
+                out.add(Component.literal("Craft cost, tier 1-${tiers.size}").withStyle { it.withColor(GREY) })
+                tiers.forEachIndexed { t, c -> out.add(part("  Tier ${t + 1}", c)) }
+                out.add(part("Total", tiers.sum()))
+            }
+            b == null || b.parts.isEmpty() -> out.add(part("Price", shown))
+            else -> {
+                if (shown > b.total * 1.01) out.add(part("Lowest BIN match", shown))
+                for (p in b.parts) if (p.amount > 0) out.add(part("  " + listOf(p.label, p.detail).filter { it.isNotBlank() }.joinToString(" "), p.amount))
+                out.add(part("Parts total", b.total))
+            }
+        }
+        if (stack.count > 1) out.add(Component.literal("Per item, x${stack.count} in this slot").withStyle { it.withColor(DIM) })
+        tipFor = stack
+        tipAt = now
+        tipLines = out
+        return out
+    }
+
+    private fun part(label: String, v: Double): Component =
+        Component.literal("$label: ").withStyle { it.withColor(GREY) }
+            .append(Component.literal(abbr(v) + unitName()).withStyle { it.withColor(if (inRift()) 0xAA00AA else GOLD) })
 
     private fun draw(ctx: GuiGraphicsExtractor, x: Int, y: Int, lines: List<Component>, more: Component?, tot: Component?) {
         val font = Minecraft.getInstance().font
@@ -182,7 +229,7 @@ object ContainerValue {
         if (StorageOverlay.isActive(screen)) return true
         if (screen is InventoryScreen) return true
         val t = fishmod.utils.ScreenTitle.plain(screen).trim()
-        return t in PLAIN_CHEST || STORAGE_TITLE.containsMatchIn(t)
+        return t in PLAIN_CHEST || STORAGE_TITLE.containsMatchIn(t) || MINION_TITLE.matches(t)
     }
 
     private fun anchor(screen: AbstractContainerScreen<*>, storageMode: Boolean, w: Int, h: Int): Pair<Int, Int> {
@@ -215,8 +262,9 @@ object ContainerValue {
             if (skipPlayerInv && slot.container is Inventory) continue
             val stack: ItemStack = slot.item
             if (stack.isEmpty) continue
-            if (ItemTools.getId(stack) == null) continue
-            val unit = if (inRift()) motesValue(stack) else ItemValue.estimate(stack)
+            val id = ItemTools.getId(stack) ?: continue
+            val unit = if (inRift()) motesValue(stack)
+                else ItemValue.minionTierCosts(id)?.sum()?.takeIf { it > 0 } ?: ItemValue.estimate(stack)
             if (!FishDiag.check(!unit.isNaN() && !unit.isInfinite(), "ContainerValue.3") { "item value not finite for ${stack.hoverName.string}: $unit" }) continue
             if (unit <= 0.0) continue
             val v = unit * stack.count

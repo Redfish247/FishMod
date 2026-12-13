@@ -78,6 +78,7 @@ object StorageOverlay {
     private var pageWidthCount = 3
     private var knobGrabbed = false
     private var tooltipStack: ItemStack? = null
+    private var tooltipLines: List<net.minecraft.network.chat.Component>? = null
     private var pendingPaint = false
 
     private var dragType = 0
@@ -261,7 +262,7 @@ object StorageOverlay {
             if (inList && smy >= ry - 1 && smy < ry - 1 + ROW_H) {
                 rect(ctx, x + 4, ry - 1, sidebarW - 8, ROW_H, ROW_HOVER)
                 hoveredValueName = r.name
-                tooltipStack = r.stack
+                tooltipLines = ContainerValue.breakdownLines(r.stack, r.label)
             }
             val vw = UiRecorder.textWidth(r.value, ROW_SIZE)
             val maxName = sidebarW - 20f - vw
@@ -324,6 +325,7 @@ object StorageOverlay {
         recomputeGeometry()
         dragPreview = computeDragPreview()
         tooltipStack = null
+        tooltipLines = null
 
         val s = scale
         ctx.pose().pushMatrix()
@@ -375,6 +377,7 @@ object StorageOverlay {
         ctx.pose().popMatrix()
         chatLayer = mouseX to mouseY
         tooltipLayer = tooltipStack?.let { Triple(it, mouseX, mouseY) }
+        linesLayer = tooltipLines?.let { Triple(it, mouseX, mouseY) }
         pendingPaint = true
     }
 
@@ -733,17 +736,20 @@ object StorageOverlay {
 
     private var carriedLayer: Triple<ItemStack, Int, Int>? = null
     private var tooltipLayer: Triple<ItemStack, Int, Int>? = null
+    private var linesLayer: Triple<List<net.minecraft.network.chat.Component>, Int, Int>? = null
     private var chatLayer: Pair<Int, Int>? = null
 
     @JvmStatic
     fun extractCarriedLayer(state: net.minecraft.client.renderer.state.gui.GuiRenderState): Boolean {
         val tip = tooltipLayer
         tooltipLayer = null
+        val lines = linesLayer
+        linesLayer = null
         val carried = carriedLayer
         carriedLayer = null
         val chat = chatLayer
         chatLayer = null
-        if (tip == null && carried == null && chat == null) return false
+        if (tip == null && lines == null && carried == null && chat == null) return false
         val ctx = GuiGraphicsExtractor(mc, state, 0, 0)
         if (chat != null) {
             runCatching { mc.hud.chat.extractRenderState(ctx, mc.font, mc.hud.guiTicks, chat.first, chat.second, net.minecraft.client.gui.components.ChatComponent.DisplayMode.BACKGROUND, false) }.onFailure { FishDiag.fail("StorageOverlay.9", "chat redraw over storage overlay failed", it) }
@@ -752,6 +758,10 @@ object StorageOverlay {
         if (tip != null) {
             ctx.setTooltipForNextFrame(font, tip.first, tip.second, tip.third)
             ctx.extractDeferredElements(tip.second, tip.third, 0f)
+        }
+        if (lines != null) {
+            ctx.setTooltipForNextFrame(font, lines.first, java.util.Optional.empty(), lines.second, lines.third)
+            ctx.extractDeferredElements(lines.second, lines.third, 0f)
         }
         val (stack, x, y) = carried ?: return true
         ctx.pose().pushMatrix()
@@ -1054,6 +1064,7 @@ object StorageOverlay {
         dragSlots.clear()
         dragPreview = null
         tooltipStack = null
+        tooltipLines = null
         pendingPaint = false
     }
 

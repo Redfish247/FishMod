@@ -50,7 +50,7 @@ public abstract class FishScreenMixin<T extends AbstractContainerMenu> extends S
             try { fishmod.features.hud.AnitaShop.render(context, self); } catch (Throwable t) { FishDiag.fail("FishScreenMixin.20", "AnitaShop.render failed", t); }
         }
         if (FishSettings.containerValueEnabled) {
-            try { fishmod.features.inventory.ContainerValue.render(context, self); } catch (Throwable t) { FishDiag.fail("FishScreenMixin.6", "ContainerValue.render failed", t); }
+            try { fishmod.features.inventory.ContainerValue.render(context, self, mouseX, mouseY); } catch (Throwable t) { FishDiag.fail("FishScreenMixin.6", "ContainerValue.render failed", t); }
         }
         try { fishmod.features.garden.visitors.Visitors.renderShopping(context, self); } catch (Throwable t) { FishDiag.fail("FishScreenMixin.16", "Visitors.renderShopping failed", t); }
         if (FishSettings.auctionPriceAutofillEnabled) {
