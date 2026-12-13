@@ -147,7 +147,6 @@ object DianaTracker {
 
     @JvmStatic var version = 0; private set
     private var lastLsMs = 0L
-    private var lsCount = 0
     private val lsDeathAt = HashMap<String, Long>()
     private val lsTrackedAt = HashMap<String, Long>()
     private val lastSpawn = HashMap<String, Pair<Long, Int>>()
@@ -271,9 +270,8 @@ object DianaTracker {
     }
 
     private fun lsParty() {
-        lsCount++
         if (!DianaSettings.dianaAnnouncers || !DianaSettings.dianaLsParty) return
-        val msg = DianaSettings.dianaLsPartyText.replace("{count}", "$lsCount").replace(Regex("&[0-9a-fk-orA-FK-OR]"), "").trim()
+        val msg = DianaSettings.dianaLsPartyText.replace(Regex("&[0-9a-fk-orA-FK-OR]"), "").trim()
         if (msg.isNotEmpty()) fishmod.utils.ChatQueue.enqueue("pc $msg")
     }
 

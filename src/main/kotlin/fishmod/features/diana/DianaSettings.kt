@@ -60,6 +60,8 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaMythosHp: Boolean = true
     @ConfigValue @JvmField var dianaMythosHitbox: Boolean = false
     @ConfigValue @JvmField var dianaColorHitbox: Int = 0xFF55FFFF.toInt()
+    @ConfigValue @JvmField var dianaHitboxFilled: Boolean = true
+    @ConfigValue @JvmField var dianaColorHitboxFill: Int = 0x4055FFFF
     @ConfigValue @JvmField var dianaNoShuriken: Boolean = false
     @ConfigValue @JvmField var dianaShurikenParty: Boolean = false
     @ConfigValue @JvmField var dianaShurikenPartyPct: Int = 25
@@ -95,7 +97,7 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaLootScreen: Boolean = true
     @ConfigValue @JvmField var dianaLootParty: Boolean = true
     @ConfigValue @JvmField var dianaLsParty: Boolean = false
-    @ConfigValue @JvmField var dianaLsPartyText: String = "[FishMod] LS obtained! (#{count})"
+    @ConfigValue @JvmField var dianaLsPartyText: String = "[FishMod] LS obtained"
     @ConfigValue @JvmField var dianaDropSound: String = "No sound"
     @ConfigValue @JvmField var dianaDropSoundByDrop: String = ""
     @ConfigValue @JvmField var dianaDropSoundVolume: Int = 100
