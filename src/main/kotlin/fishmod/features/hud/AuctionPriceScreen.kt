@@ -40,7 +40,7 @@ class AuctionPriceScreen(
         private const val GOLD = 0xFFF2C14E.toInt()
         private const val GOLD_SOFT = 0x24F2C14E
         private const val GOOD = 0xFF5BD68A.toInt()
-        private const val ALLOWED = "0123456789,. kKmMbB"
+        private const val ALLOWED = "0123456789,. kKmMbB+-*/()xX"
         private val MAX_PRICE = BigDecimal("999999999999999")
     }
 
@@ -73,7 +73,7 @@ class AuctionPriceScreen(
         panelY = (vh() - panelH) / 2
 
         priceField = EditBox(this.font, panelX + pad, panelY + 62, panelW - pad * 2, 18, Component.literal("Price"))
-        priceField.setMaxLength(20)
+        priceField.setMaxLength(40)
         var filtering = false
         var lastValid = ""
         priceField.setResponder { s ->
@@ -133,7 +133,7 @@ class AuctionPriceScreen(
         UiRecorder.text("Price", (x + pad).toFloat(), (y + 51).toFloat(), 6.5f, ScreenTheme.SUBTEXT_COLOR)
         ScreenTheme.nTextField(priceField, true, priceField.x, priceField.y, priceField.width, priceField.height)
         if (priceField.value.isEmpty()) {
-            UiRecorder.text("e.g. 42.5m, 800k, 1.2b", (priceField.x + 3).toFloat(), (priceField.y + 5.5f), 7f, 0xFF626262.toInt())
+            UiRecorder.text("e.g. 42.5m, -500k, 2m*3", (priceField.x + 3).toFloat(), (priceField.y + 5.5f), 7f, 0xFF626262.toInt())
         }
 
         val parsed = FishDiag.guard("AuctionPriceScreen.2", "parsing auction price '${priceField.value}' failed") { parsePrice(priceField.value) }
@@ -208,6 +208,13 @@ class AuctionPriceScreen(
     private fun parsePrice(s: String): Long? {
         val t = s.replace(",", "").replace(" ", "").lowercase()
         if (t.isEmpty()) return null
+        val expr = if (t[0] in "+-" && suggested > 0) "$suggested$t" else t
+        val value = (SignCalculator.evaluate(expr) ?: plainPrice(t) ?: return null).setScale(0, RoundingMode.DOWN)
+        if (value.signum() <= 0 || value > MAX_PRICE) return null
+        return value.toLong()
+    }
+
+    private fun plainPrice(t: String): BigDecimal? {
         val mult = when (t.last()) {
             'k' -> 1_000L
             'm' -> 1_000_000L
@@ -216,9 +223,7 @@ class AuctionPriceScreen(
         }
         val num = if (mult != 1L) t.dropLast(1) else t
         if (!num.matches(PRICE_NUMBER_RE)) return null
-        val value = BigDecimal(num).multiply(BigDecimal.valueOf(mult)).setScale(0, RoundingMode.DOWN)
-        if (value.signum() <= 0 || value > MAX_PRICE) return null
-        return value.toLong()
+        return BigDecimal(num).multiply(BigDecimal.valueOf(mult))
     }
 
     private fun formatWithCommas(v: Long): String = String.format(java.util.Locale.US, "%,d", v)
