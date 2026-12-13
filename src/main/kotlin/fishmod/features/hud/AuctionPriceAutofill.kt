@@ -3,6 +3,7 @@ import fishmod.compat.frontLine
 import fishmod.compat.showScreen
 import fishmod.compat.curScreen
 
+import fishmod.features.dungeon.trackers.CroesusPrices
 import fishmod.utils.debug.FishDiag
 import fishmod.mixin.accessors.AbstractSignEditScreenAccessor
 import fishmod.utils.SkyblockLocation
@@ -40,6 +41,7 @@ object AuctionPriceAutofill {
         lastSeenStack = stack.copy()
         pendingItem = stack.copy()
         ItemValue.estimate(stack)
+        CroesusPrices.threeDayAvg(ItemValue.priceId(stack))
     }
 
     private fun onScreenInit(screen: Screen, width: Int, height: Int) {
@@ -50,7 +52,8 @@ object AuctionPriceAutofill {
         val lines = Array(4) { i -> sign.frontLine(i) }
         if (lines[1] != "^^^^^^^^^^^^^^^" || lines[2] != "Your auction" || lines[3] != "starting bid") return
 
-        val value = ItemValue.estimate(item)
+        val avg = CroesusPrices.threeDayAvg(ItemValue.priceId(item))
+        val value = if (avg > 0.0) avg + ModifierValue.calc(item) else ItemValue.estimate(item)
         val pct = FishSettings.auctionAutofillPercent.coerceIn(0, 50) / 100.0
         val suggested = if (value > 0.0) Math.floor(value * (1.0 - pct)).toLong() else 0L
 

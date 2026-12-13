@@ -1778,7 +1778,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
         run {
             val f = Feature("Auto BIN Price", "auctionPriceAutofillEnabled")
-            f.sub.add(SubcategoryHeader("Prefills the AH \"Create Auction\" price field with item value minus a discount"))
+            f.sub.add(SubcategoryHeader("Prefills the AH \"Create Auction\" price field with the 3 day average price minus a discount"))
             f.sub.add(SliderIntSetting("Discount %", "", "auctionAutofillPercent", 0, 50))
             hud.features.add(f)
         }
