@@ -100,7 +100,7 @@ object ContainerValue {
         }
     }
 
-    class SidebarRow(val name: String, val label: String, val value: String, val color: Int, val stack: ItemStack)
+    class SidebarRow(val name: String, val label: String, val value: String, val color: Int, val stack: ItemStack, val count: Int)
 
     @JvmStatic
     fun storageSidebarEnabled(): Boolean = FishSettings.containerValueEnabled && FishSettings.storageValueSide != "Off" && SkyblockLocation.inSkyblock()
@@ -116,7 +116,7 @@ object ContainerValue {
             storageRowsUnit = unit
             storageRowsCache = rows.map { r ->
                 SidebarRow(r.name, if (r.count > 1) "${r.count}x ${r.name}" else r.name, abbr(r.value) + unit,
-                    if (r.color != 0) r.color or 0xFF000000.toInt() else 0xFFAAAAAA.toInt(), r.stack)
+                    if (r.color != 0) r.color or 0xFF000000.toInt() else 0xFFAAAAAA.toInt(), r.stack, r.count)
             }
         }
         return storageRowsCache
@@ -153,8 +153,9 @@ object ContainerValue {
         val i = Math.floorDiv(mouseY - y, step) - 1
         if (mouseX >= x && mouseX < x + widthPx && i >= 0 && i < shown.size) {
             val r = shown[i]
-            ctx.setTooltipForNextFrame(font, breakdownLines(r.stack, if (r.count > 1) "${r.count}x ${r.name}" else r.name), java.util.Optional.empty(), mouseX, mouseY)
+            ctx.setTooltipForNextFrame(font, breakdownLines(r.stack, if (r.count > 1) "${r.count}x ${r.name}" else r.name, r.count), java.util.Optional.empty(), mouseX, mouseY)
         }
+        fishmod.utils.rendering.FishHudLayer.markDrawn("Container Value")
     }
 
     private var tipFor: ItemStack? = null
@@ -162,7 +163,7 @@ object ContainerValue {
     private var tipLines: List<Component> = emptyList()
 
     @JvmStatic
-    fun breakdownLines(stack: ItemStack, title: String): List<Component> {
+    fun breakdownLines(stack: ItemStack, title: String, count: Int): List<Component> {
         val now = System.currentTimeMillis()
         if (stack === tipFor && now - tipAt < 1000L) return tipLines
         val out = ArrayList<Component>()
@@ -181,12 +182,12 @@ object ContainerValue {
             }
             b == null || b.parts.isEmpty() -> out.add(part("Price", shown))
             else -> {
-                if (shown > b.total * 1.01) out.add(part("Lowest BIN match", shown))
+                if (shown > b.total * 1.01) out.add(part("Price used", shown))
                 for (p in b.parts) if (p.amount > 0) out.add(part("  " + listOf(p.label, p.detail).filter { it.isNotBlank() }.joinToString(" "), p.amount))
                 out.add(part("Parts total", b.total))
             }
         }
-        if (stack.count > 1) out.add(Component.literal("Per item, x${stack.count} in this slot").withStyle { it.withColor(DIM) })
+        if (count > 1) out.add(Component.literal("Per item, row total is ${count}x").withStyle { it.withColor(DIM) })
         tipFor = stack
         tipAt = now
         tipLines = out

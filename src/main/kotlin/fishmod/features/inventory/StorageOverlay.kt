@@ -262,7 +262,7 @@ object StorageOverlay {
             if (inList && smy >= ry - 1 && smy < ry - 1 + ROW_H) {
                 rect(ctx, x + 4, ry - 1, sidebarW - 8, ROW_H, ROW_HOVER)
                 hoveredValueName = r.name
-                tooltipLines = ContainerValue.breakdownLines(r.stack, r.label)
+                tooltipLines = ContainerValue.breakdownLines(r.stack, r.label, r.count)
             }
             val vw = UiRecorder.textWidth(r.value, ROW_SIZE)
             val maxName = sidebarW - 20f - vw
