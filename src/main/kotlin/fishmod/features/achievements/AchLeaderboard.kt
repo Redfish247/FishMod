@@ -88,10 +88,28 @@ object AchLeaderboard {
         val now = System.currentTimeMillis()
         if (!submitting && now - lastSubmit > SUBMIT_GAP_MS && now - lastKeyCheck > 1000L && SkyblockLocation.inSkyblock()) {
             lastKeyCheck = now
-            if (key() != lastSubmittedKey) submit(false)
+            if (key() != lastSubmittedKey && notBelowServer(now)) submit(false)
         }
         val gap = if (offline) FETCH_RETRY_MS else FETCH_GAP_MS
         if (!fetching && now - wantedAt < 3000 && (now - lastFetch > gap || (limit() > loadedLimit && now - lastFetch > 3000))) fetch()
+    }
+
+    @Volatile private var meFor = ""
+    private var warnedFor = ""
+
+    private fun notBelowServer(now: Long): Boolean {
+        val u = uuid()
+        if (!AchStore.ownedBy(u)) return false
+        if (meFor != u) { if (!fetching && now - lastFetch > FETCH_RETRY_MS) fetch(); return false }
+        val m = me ?: return true
+        val p = AchEngine.points(); val s = secretCount()
+        if (p >= m.points && s >= m.secrets) return true
+        if (warnedFor != u) {
+            warnedFor = u
+            FishDiag.fail("AchLeaderboard.2", "local $p AP / $s secrets below leaderboard ${m.points} AP / ${m.secrets} secrets, auto-submit held")
+            FishMsg.send("§eYour achievements here (§f%,d AP§e) are below your leaderboard score (§f%,d AP§e), so they were not sent. If you changed instance or PC, copy §fconfig/fishmod/achievements/$u.json §efrom the old one. Submit Score in the menu sends them anyway.".format(p, m.points))
+        }
+        return false
     }
 
     private fun uuid(): String = Minecraft.getInstance().player?.uuid?.toString()?.replace("-", "") ?: ""
@@ -141,7 +159,8 @@ object AchLeaderboard {
         fetching = true
         lastFetch = System.currentTimeMillis()
         val lim = limit()
-        val r = try { req("/leaderboard?limit=$lim&uuid=" + uuid()).GET().build() } catch (t: Throwable) { fetching = false; offline = true; return }
+        val u = uuid()
+        val r = try { req("/leaderboard?limit=$lim&uuid=" + u).GET().build() } catch (t: Throwable) { fetching = false; offline = true; return }
         Http.CLIENT.sendAsync(r, HttpResponse.BodyHandlers.ofString()).thenAccept { resp ->
             try {
                 val o = JsonParser.parseString(resp.body()).asJsonObject
@@ -152,6 +171,7 @@ object AchLeaderboard {
                 me = o.get("me")?.takeIf { it.isJsonObject }?.asJsonObject?.let {
                     Me(it.get("points").asInt, it.get("secrets").asInt, it.get("pointsRank").asInt, it.get("secretsRank").asInt)
                 }
+                meFor = u
                 offline = false; loaded = true
             } catch (t: Throwable) { offline = true }
             fetching = false
