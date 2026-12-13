@@ -35,7 +35,7 @@ public abstract class FishInventoryMixin extends AbstractRecipeBookScreen<Invent
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void fishmod$coverOffhandSlot(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
         if (fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideOffhandSlot)
-            context.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fishmod$INVENTORY_BG, this.leftPos + 76, this.topPos + 61, 76.0f, 43.0f, 18, 18, 256, 256, -1);
+            context.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fishmod$INVENTORY_BG, this.leftPos + 76, this.topPos + 61, 76.0f, 53.0f, 18, 18, 18, 8, 256, 256);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
