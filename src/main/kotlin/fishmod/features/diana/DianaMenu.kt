@@ -71,6 +71,8 @@ object DianaMenu {
         rare.sub.add(ToggleSetting("Highlight Rare Mobs", "Glow outline in the mob's colour", S::class.java, "dianaHighlightRareMobs"))
         rare.sub.add(ToggleSetting("Cocoon Title", "Title when you cocoon a rare mob", S::class.java, "dianaCocoonTitle"))
         rare.sub.add(ToggleSetting("Cocoon Party Message", "Tell party what you cocooned", S::class.java, "dianaCocoonParty"))
+        rare.sub.add(ToggleSetting("Shuriken Party Reminder", "Party chat reminder when an un-shurikened rare mob drops below the HP %", S::class.java, "dianaShurikenParty"))
+        rare.sub.add(SliderIntSetting("Shuriken Reminder HP %", "", S::class.java, "dianaShurikenPartyPct", 1, 100).gatedBy { S.dianaShurikenParty })
         rare.sub.add(ToggleSetting("Kill Time Message", "Chat message with how long a rare mob took to kill", S::class.java, "dianaKillTime"))
         rare.sub.add(SoundSearchSetting("Alert Sound", "Type to search every game sound",
             { S.dianaRareMobSound }, { v -> S.dianaRareMobSound = v }, { S.dianaRareMobVolume }))

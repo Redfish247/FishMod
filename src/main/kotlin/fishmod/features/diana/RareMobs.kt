@@ -73,7 +73,7 @@ object RareMobs {
     )
 
     private val HP_FMT = Regex("([0-9.]+[MKmk]?)§f/")
-    private val HP_PLAIN = Regex("([0-9.]+[MKmk]?)/[0-9.]+[MKmk]?❤")
+    private val HP_PLAIN = Regex("([0-9.]+[MKmk]?)/([0-9.]+[MKmk]?)❤")
     private val KING_HITS = Regex("(\\d+)\\s+Hits")
     private val DUG = Regex("You dug (?:out )?(?:a |an )?(.+?)!")
     private val COCOON = Regex("CAUGHT!.*You cocooned a (.+?)!")
@@ -87,6 +87,7 @@ object RareMobs {
     @Volatile var lastDianaMobDeathMs = 0L
 
     private val defeated = HashSet<Int>()
+    private val shurikenWarned = HashSet<Int>()
     private val firstSeen = HashMap<Int, Long>()
     private val missingTicks = HashMap<Waypoint, Int>()
     private val glow = ConcurrentHashMap<Int, Int>()
@@ -128,14 +129,18 @@ object RareMobs {
     }
 
     private fun reset() {
-        defeated.clear(); firstSeen.clear(); missingTicks.clear(); glow.clear(); pendingSends.clear()
+        defeated.clear(); shurikenWarned.clear(); firstSeen.clear(); missingTicks.clear(); glow.clear(); pendingSends.clear()
         hpLines = emptyList(); noShuriken = false
     }
 
     private fun strip(s: String) = fishmod.utils.TextStrip.plain(s)
 
-    private fun parseHp(raw: String): Double? {
-        val s = (HP_FMT.find(raw) ?: HP_PLAIN.find(strip(raw)))?.groupValues?.get(1) ?: return null
+    private fun parseHp(raw: String): Double? =
+        (HP_FMT.find(raw) ?: HP_PLAIN.find(strip(raw)))?.groupValues?.get(1)?.let(::num)
+
+    private fun parseMaxHp(plain: String): Double? = HP_PLAIN.find(plain)?.groupValues?.get(2)?.let(::num)
+
+    private fun num(s: String): Double? {
         val mult = when (s.last()) { 'M', 'm' -> 1_000_000.0; 'K', 'k' -> 1_000.0; else -> 1.0 }
         val num = if (mult == 1.0) s else s.dropLast(1)
         return num.toDoubleOrNull()?.times(mult)
@@ -202,10 +207,14 @@ object RareMobs {
             firstSeen.putIfAbsent(e.id, System.currentTimeMillis())
             rareStands.add(e.position())
             if (!plain.contains('✯') && dist < shurikenDist) shurikenDist = dist
+            val max = if (DianaSettings.dianaRareMobs && DianaSettings.dianaShurikenParty && !plain.contains('✯')) parseMaxHp(plain) else null
+            if (max != null && hp * 100 < max * DianaSettings.dianaShurikenPartyPct && shurikenWarned.add(e.id))
+                ChatQueue.enqueue("pc Shuriken the ${rare.display}! ${(hp * 100 / max).roundToInt()}% HP")
             if (DianaSettings.dianaRareMobs && DianaSettings.dianaScanRareMobs && e is ArmorStand) scanStand(e, rare)
         }
 
         defeated.retainAll(alive)
+        shurikenWarned.retainAll(alive)
         firstSeen.keys.retainAll(alive)
         hpLines = lines.sortedBy { it.first }.take(6).map { it.second }
         noShuriken = shurikenDist != Double.MAX_VALUE
