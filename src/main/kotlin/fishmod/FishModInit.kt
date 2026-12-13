@@ -338,7 +338,7 @@ class FishModInit : ClientModInitializer {
 
             line.accept("")
             line.accept("§3§lYour Stats")
-            line.accept("§e/fps §8·§e /tps §8·§e /ping §8·§e /dprofit §7— FPS, server TPS, ping, Croesus profit/run")
+            line.accept("§e/fps §8·§e /tps §8·§e /ping §8·§e /dprofit §8·§e /kprofit §7— FPS, server TPS, ping, Croesus profit/run, Kuudra profit")
 
             line.accept("")
             line.accept("§3§lGet From Sacks §8(Odin-style)")
@@ -1052,7 +1052,7 @@ class FishModInit : ClientModInitializer {
                     )
             )
             for (name in arrayOf(
-                "fps", "tps", "ping", "dprofit", "crit", "allinv", "d",
+                "fps", "tps", "ping", "dprofit", "kprofit", "crit", "allinv", "d",
                 "e", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "m1", "m2", "m3", "m4", "m5", "m6", "m7",
                 "t1", "t2", "t3", "t4", "t5"
             )) {

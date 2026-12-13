@@ -248,6 +248,7 @@ object FishSettings {
     @ConfigValue @JvmField var pcCata: Boolean = false
     @ConfigValue @JvmField var pcRtca: Boolean = false
     @ConfigValue @JvmField var pcDprofit: Boolean = false
+    @ConfigValue @JvmField var pcKprofit: Boolean = false
     @ConfigValue @JvmField var pcCrit: Boolean = false
     @ConfigValue @JvmField var pcRtc: Boolean = false
     @ConfigValue @JvmField var pcCrtc: Boolean = false

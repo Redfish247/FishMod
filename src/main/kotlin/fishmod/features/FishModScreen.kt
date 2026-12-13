@@ -1395,6 +1395,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting(".rtc", "", "pcRtc"))
             f.sub.add(ToggleSetting(".crtc", "", "pcCrtc"))
             f.sub.add(ToggleSetting(".dprofit", "", "pcDprofit"))
+            f.sub.add(ToggleSetting(".kprofit", "Kuudra profit. .profit also answers this on Crimson Isle and in Kuudra", "pcKprofit"))
             f.sub.add(ToggleSetting(".crit", "", "pcCrit"))
             f.sub.add(ToggleSetting(".corpse", "", "pcCorpse"))
             f.sub.add(ToggleSetting(".f# / .m#", "", "pcJoinFloor"))
