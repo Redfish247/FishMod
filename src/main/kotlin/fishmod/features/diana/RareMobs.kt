@@ -146,7 +146,7 @@ object RareMobs {
         return num.toDoubleOrNull()?.times(mult)
     }
 
-    private fun isMythos(plain: String): Boolean {
+    internal fun isMythos(plain: String): Boolean {
         if (plain.indexOf(MYTHOS_CHAR) >= 0 || plain.contains('✿')) return true
         if (MYTHOS_NAMES.any { plain.contains(it) } || PREFIXES.any { plain.contains("$it ") }) return true
         return Diana.testMode && HP_PLAIN.containsMatchIn(plain)

@@ -84,6 +84,7 @@ object Diana {
         ArrowGuess.init()
         DianaWarp.init()
         RareMobs.init()
+        MythosHitbox.init()
         DianaTracker.init()
         SphinxSolver.init()
         CrownOfAvarice.init()

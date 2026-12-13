@@ -99,6 +99,7 @@ object DianaMenu {
         col.features.add(receive)
 
         col.features.add(Feature("Mythos Mob HP", S::class.java, "dianaMythosHp").also { it.sub.add(0, fishmod.features.FishHudEditor.editButton("Diana Mythos HP")) })
+        col.features.add(Feature("Mythos Mob Hitbox", S::class.java, "dianaMythosHitbox").also { it.sub.add(ColorPickerSetting("Color", "", S::class.java, "dianaColorHitbox")) })
         col.features.add(Feature("No Shuriken Overlay", S::class.java, "dianaNoShuriken").also { it.sub.add(0, fishmod.features.FishHudEditor.editButton("Diana No Shuriken")) })
 
         val tracker = Feature("Diana Tracker", S::class.java, "dianaTracker")
@@ -203,6 +204,7 @@ object DianaMenu {
         "Diana Warp" -> "Keybind warp to the best hub warp"
         "Rare Mobs" -> "Inquisitor/King/Manticore/Sphinx waypoints, sharing, alerts"
         "Mythos Mob HP" -> "HUD with nearby mythological mob health"
+        "Mythos Mob Hitbox" -> "Box around mythological mobs"
         "No Shuriken Overlay" -> "Warn when a rare mob has no Extreme Focus shuriken"
         "Diana Tracker" -> "Loot, mobs, stats and magic find overlays"
         "Diana Announcers" -> "Rare drop chat, titles and party messages"

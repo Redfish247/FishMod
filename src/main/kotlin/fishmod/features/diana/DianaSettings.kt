@@ -58,6 +58,8 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaCocoonParty: Boolean = true
     @ConfigValue @JvmField var dianaKillTime: Boolean = true
     @ConfigValue @JvmField var dianaMythosHp: Boolean = true
+    @ConfigValue @JvmField var dianaMythosHitbox: Boolean = false
+    @ConfigValue @JvmField var dianaColorHitbox: Int = 0xFF55FFFF.toInt()
     @ConfigValue @JvmField var dianaNoShuriken: Boolean = false
     @ConfigValue @JvmField var dianaShurikenParty: Boolean = false
     @ConfigValue @JvmField var dianaShurikenPartyPct: Int = 30
