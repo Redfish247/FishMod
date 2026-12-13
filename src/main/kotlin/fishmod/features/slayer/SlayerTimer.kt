@@ -1,7 +1,9 @@
 package fishmod.features.slayer
 
+import fishmod.utils.FishUtil
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.debug.FishDiag
+import net.minecraft.network.chat.Component
 
 object SlayerTimer {
 
@@ -62,6 +64,9 @@ object SlayerTimer {
     fun publishResult(seconds: Double, wasPb: Boolean) {
         lastResultSeconds = seconds
         lastWasPb = wasPb
+        val t = SlayerManager.type
+        if (t != null && FishSettings.slayerQolEnabled && EndAlertSettings.bossKillTimeChat)
+            FishUtil.addChatMessage(Component.literal("§b[FM] §f${t.displayName} T${SlayerManager.tier} killed in §e" + "%.1f".format(seconds) + "s" + (if (wasPb) " §6§lPB!" else "")))
     }
 
     @JvmStatic

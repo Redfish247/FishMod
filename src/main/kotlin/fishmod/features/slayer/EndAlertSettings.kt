@@ -24,6 +24,7 @@ object EndAlertSettings {
     @ConfigValue @JvmField var bossHudX: Int = 5
     @ConfigValue @JvmField var bossHudY: Int = 60
     @ConfigValue @JvmField var bossHudScale: Double = 1.0
+    @ConfigValue @JvmField var bossKillTimeChat: Boolean = false
     @ConfigValue @JvmField var attuneHighlight: Boolean = false
     @ConfigValue @JvmField var hideInfernoBoss: Boolean = false
     @ConfigValue @JvmField var hideBossGlow: Boolean = false
