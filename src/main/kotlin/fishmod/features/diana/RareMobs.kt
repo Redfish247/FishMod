@@ -77,7 +77,7 @@ object RareMobs {
     private val KING_HITS = Regex("(\\d+)\\s+Hits")
     private val DUG = Regex("You dug (?:out )?(?:a |an )?(.+?)!")
     private val COCOON = Regex("CAUGHT!.*You cocooned a (.+?)!")
-    private val COORDS = Regex("^(?:(Party|Guild|Co-op) > )?(?:\\[[^\\]]+\\] )*(\\w+)(?: [^\\s:]+)?: (?:\\[\\w+\\] )?x:(-?[\\d.]+),? y: (-?[\\d.]+),? z: (-?[\\d.]+)(.*)$")
+    private val COORDS = Regex("^(?:(Party|Guild|Co-op) > )?(?:\\[[^\\]]+\\] )*(\\w+)(?: [^\\s:]+)?: (?:\\[\\w+\\] )?x: (-?[\\d.]+),? y: (-?[\\d.]+),? z: (-?[\\d.]+)(.*)$")
 
     private const val HP_HUD = "Diana Mythos HP"
     private const val SHURIKEN_HUD = "Diana No Shuriken"
