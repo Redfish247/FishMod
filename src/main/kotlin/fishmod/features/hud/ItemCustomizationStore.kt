@@ -1,6 +1,9 @@
 package fishmod.features.hud
 
+import fishmod.utils.data.ItemTools
 import fishmod.utils.debug.FishDiag
+import net.minecraft.util.ARGB
+import net.minecraft.world.item.ItemStack
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
@@ -65,6 +68,13 @@ object ItemCustomizationStore {
 
     @JvmStatic fun getAnimatedDye(uuid: String): AnimatedDye? = data.animatedDyes[uuid] ?: remote.animatedDyes[uuid]
     @JvmStatic fun removeAnimatedDye(uuid: String) { if (data.animatedDyes.remove(uuid) != null) save() }
+
+    @JvmStatic fun dyeFor(stack: ItemStack): Int? {
+        if (!hasAny()) return null
+        val uuid = ItemTools.getUuid(stack) ?: return null
+        getAnimatedDye(uuid)?.let { return ARGB.opaque(AnimatedDyeAnimator.colorFor(uuid, it)) }
+        return getDyeColor(uuid)?.let { ARGB.opaque(it) }
+    }
 
     @JvmStatic fun getArmorTrim(uuid: String): ArmorTrimId? = data.armorTrims[uuid] ?: remote.armorTrims[uuid]
     @JvmStatic fun setArmorTrim(uuid: String, trim: ArmorTrimId) { data.armorTrims[uuid] = trim; save() }

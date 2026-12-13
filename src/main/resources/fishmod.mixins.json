@@ -58,6 +58,8 @@
     "CrosshairMixin",
     "ExperienceBarRendererMixin",
     "DyedItemColorMixin",
+    "ArmorDyeLayerMixin",
+    "ArmorDyeIconMixin",
     "GameRendererUiMixin",
     "GlCommandEncoderUiTargetMixin",
     "GuiScoreboardMixin",

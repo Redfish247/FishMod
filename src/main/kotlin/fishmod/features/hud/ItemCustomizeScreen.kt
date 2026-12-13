@@ -277,7 +277,7 @@ class ItemCustomizeScreen : Screen(Component.literal("Item Customize")), HasUiOv
 
     private fun dyeAllowed(st: ItemStack?): Boolean {
         if (st == null || st.isEmpty) return false
-        return try { st.has(DataComponents.DYED_COLOR) } catch (e: Exception) { FishDiag.fail("ItemCustomizeScreen.1", "dyed colour component check failed for ${st.hoverName.string}", e); false }
+        return isArmour(st) || try { st.has(DataComponents.DYED_COLOR) } catch (e: Exception) { FishDiag.fail("ItemCustomizeScreen.1", "dyed colour component check failed for ${st.hoverName.string}", e); false }
     }
 
     private fun isArmour(st: ItemStack): Boolean {
@@ -650,7 +650,7 @@ class ItemCustomizeScreen : Screen(Component.literal("Item Customize")), HasUiOv
         if (uuidOf(sel) == null) { note("This item has no Hypixel item id, so it can't be dyed.", y0 + 12); return }
         if (!dyeAllowed(sel)) {
             note("${clip(sel.hoverName.string, rw - 80, 0.6f)} can't be dyed.", y0 + 12)
-            note("Pick leather armour or another dyeable piece.", y0 + 24)
+            note("Pick an armour piece.", y0 + 24)
             return
         }
         val cur = dyeField.value.trim().uppercase()
