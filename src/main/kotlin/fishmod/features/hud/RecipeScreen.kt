@@ -17,7 +17,7 @@ import fishmod.compat.GLFW
 
 class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Component.literal("Recipe")), HasUiOverlay {
 
-    private companion object {
+    companion object {
         private const val SCRIM = 0xB3000000.toInt()
         private const val BG = 0xFF151515.toInt()
         private const val BORDER = 0xFF2D2D2D.toInt()
@@ -37,6 +37,15 @@ class RecipeScreen(startId: String, private val parent: Screen?) : Screen(Compon
         private const val TAB_H = 15
         private const val CARD_Y = 70
         private const val CARD_H = 84
+
+        @JvmStatic
+        fun tooltipBackground(ctx: GuiGraphicsExtractor, x: Int, y: Int, w: Int, h: Int) {
+            val x1 = x - 4
+            val y1 = y - 4
+            val x2 = x + w + 4
+            ScreenTheme.panel(ctx, x1, y1, x2, y + h + 4, 5, BG, BORDER)
+            ctx.fill(x1 + 5, y1, x2 - 5, y1 + 1, GOLD)
+        }
     }
 
     private data class Slot(val x: Int, val y: Int, val size: Int, val id: String?, val count: Int)

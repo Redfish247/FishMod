@@ -59,8 +59,36 @@ object ContainerValue {
     private var cachedMoreLine: Component? = null
     private var cachedTotalLine: Component? = null
 
+    private const val EDIT_W = 130
+    private const val EDIT_H = 40
+
+    private fun posX(w: Int): Int = if (FishSettings.containerValueX >= 0) FishSettings.containerValueX
+        else ((Minecraft.getInstance().window.guiScaledWidth - 176) / 2 - w - 6).coerceAtLeast(2)
+    private fun posY(): Int = if (FishSettings.containerValueY >= 0) FishSettings.containerValueY
+        else ((Minecraft.getInstance().window.guiScaledHeight - 166) / 2).coerceAtLeast(2)
+
+    private fun example(): fishmod.features.HudExample {
+        val font = Minecraft.getInstance().font
+        val lines = listOf(
+            rowLine("64x Enchanted Diamond", 0x55FF55, 1_024_000.0),
+            rowLine("Enchanted Diamond Block", 0x5555FF, 820_000.0),
+        )
+        val tot = totalLine(1_844_000.0)
+        val w = (lines + tot).maxOf { font.width(it) }.coerceAtLeast(font.width("Container Value"))
+        val h = (2 + lines.size) * (font.lineHeight + 1)
+        return fishmod.features.HudExample(w, h) { ctx -> draw(ctx, 0, 0, lines, null, tot) }
+    }
+
     @JvmStatic
     fun init() {
+        fishmod.features.FishHudEditor.register(
+            "Container Value",
+            { posX(EDIT_W) }, { v -> FishSettings.containerValueX = v },
+            { posY() }, { v -> FishSettings.containerValueY = v },
+            EDIT_W, EDIT_H,
+            { FishSettings.containerValueEnabled },
+        )
+        fishmod.features.HudPreview.register("Container Value") { example() }
         ClientTickEvents.END_CLIENT_TICK.register {
             if (!FishSettings.containerValueEnabled || !SkyblockLocation.inSkyblock()) return@register
             val now = System.currentTimeMillis()
@@ -119,18 +147,33 @@ object ContainerValue {
         val storageMode = StorageOverlay.isActive(screen)
         val lineCount = 1 + shown.size + (if (rows.size > shown.size) 1 else 0) + 1
         val (x, y) = anchor(screen, storageMode, widthPx, lineCount * (font.lineHeight + 1))
+        draw(ctx, x, y, cachedLines, cachedMoreLine, cachedTotalLine)
+    }
 
+    private fun draw(ctx: GuiGraphicsExtractor, x: Int, y: Int, lines: List<Component>, more: Component?, tot: Component?) {
+        val font = Minecraft.getInstance().font
         var cy = y
         line(ctx, font, x, cy, Component.literal("Container Value").withStyle { it.withColor(YELLOW) }); cy += font.lineHeight + 1
-        for (c in cachedLines) {
+        for (c in lines) {
             line(ctx, font, x, cy, c); cy += font.lineHeight + 1
         }
-        cachedMoreLine?.let {
+        more?.let {
             line(ctx, font, x, cy, it)
             cy += font.lineHeight + 1
         }
-        cachedTotalLine?.let { line(ctx, font, x, cy, it) }
+        tot?.let { line(ctx, font, x, cy, it) }
     }
+
+    private fun valueColor() = if (inRift()) 0xAA00AA else GOLD
+
+    private fun rowLine(label: String, rgb: Int, value: Double): Component =
+        Component.literal(label).withStyle { it.withColor(rgb) }
+            .append(Component.literal("  ").withStyle { it.withColor(GREY) })
+            .append(Component.literal(abbr(value) + unitName()).withStyle { it.withColor(valueColor()) })
+
+    private fun totalLine(sum: Double): Component =
+        Component.literal("Total: ").withStyle { it.withColor(YELLOW) }
+            .append(Component.literal(abbr(sum) + unitName()).withStyle { it.withColor(valueColor()) })
 
     private fun line(ctx: GuiGraphicsExtractor, font: net.minecraft.client.gui.Font, x: Int, y: Int, c: Component) =
         ctx.text(font, c, x, y, -1, true)
@@ -150,6 +193,8 @@ object ContainerValue {
             val y = StorageOverlay.panelTopScreenY().coerceIn(2, (sh - h).coerceAtLeast(2))
             return 3 to y
         }
+        if (FishSettings.containerValueX >= 0)
+            return posX(w).coerceIn(0, (sw - w).coerceAtLeast(0)) to posY().coerceIn(0, (sh - h).coerceAtLeast(0))
         val acc = screen as HandledScreenAccessor
         val y = acc.bgY.coerceIn(2, (sh - h).coerceAtLeast(2))
         val left = acc.bgX - w - 6
@@ -194,18 +239,13 @@ object ContainerValue {
             val label = if (r.count > 1) "${r.count}x ${trim(r.name)}" else trim(r.name)
             maxw = maxOf(maxw, font.width("$label  ${abbr(r.value)}${unitName()}"))
             val rgb = if (r.color != 0) r.color and 0xFFFFFF else GREY
-            lines.add(
-                Component.literal(label).withStyle { it.withColor(rgb) }
-                    .append(Component.literal("  ").withStyle { it.withColor(GREY) })
-                    .append(Component.literal(abbr(r.value) + unitName()).withStyle { it.withColor(if (inRift()) 0xAA00AA else GOLD) }),
-            )
+            lines.add(rowLine(label, rgb, r.value))
         }
         cachedLines = lines
         cachedMoreLine = if (list.size > shown.size)
             Component.literal("… +${list.size - shown.size} more").withStyle { it.withColor(DIM) }
         else null
-        cachedTotalLine = Component.literal("Total: ").withStyle { it.withColor(YELLOW) }
-            .append(Component.literal(abbr(sum) + unitName()).withStyle { it.withColor(if (inRift()) 0xAA00AA else GOLD) })
+        cachedTotalLine = totalLine(sum)
         widthPx = maxOf(maxw, font.width("Total: ${abbr(total)}${unitName()}"))
     }
 

@@ -16,6 +16,7 @@
     "ClassicItemModelMixin",
     "ClassicHeadMixin",
     "ClassicTooltipMixin",
+    "RecipeTooltipMixin",
     "ClassicPackRepoMixin",
     "ClassicPackPushMixin",
     "ClassicColorMixin",
