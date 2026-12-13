@@ -176,7 +176,8 @@ object RareMobs {
             if (DianaSettings.dianaRareMobs && DianaSettings.dianaHighlightRareMobs && e is LivingEntity && e !is ArmorStand
                 && !(e is Player && e.uuid.version() == 4) && e.isAlive && !e.isInvisible) {
                 val r = RareMob.fromName(e.name.string)
-                if (r != null && player.hasLineOfSight(e)) newGlow[e.id] = r.glowColor or 0xFF000000.toInt()
+                // idea from SkyHanni
+                if (r != null) newGlow[e.id] = r.glowColor or 0xFF000000.toInt()
             }
 
             val comp = e.customName ?: continue
