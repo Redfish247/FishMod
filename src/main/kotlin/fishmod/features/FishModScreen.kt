@@ -5290,7 +5290,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "Livid Solver" -> "Boxes the real Livid in the F5/M5 boss"
                 "Architect Draft Refill" -> "Gets a new Architect's First Draft after a puzzle fail"
                 "Dungeon Abilities" -> "Keys for your class ultimate and mini ultimate"
-                "Ult Reminder" -> "Healer: Wish at Maxor enrage, Goldor core, Sadan giants, Livid. Tank: Castle of Stone at Goldor core, Sadan giants, Livid. Archer: Rapid Fire at Sadan giants"
+                "Ult Reminder" -> "Healer: Wish at Maxor enrage, Goldor core, Sadan giants, Livid. Tank: Castle of Stone at Goldor core, Sadan giants, Livid. Archer: Rapid Fire at Sadan giants, 1s before Storm LB release, 1s after the 3rd dragon spawns (needs Wither Dragons on)"
                 "Secret Overlay" -> "Secrets found in your current room"
                 "Croesus Profit" -> "Values each Croesus chest and highlights the best"
                 "Croesus Highlights" -> "Colours Croesus runs by what is still unclaimed"

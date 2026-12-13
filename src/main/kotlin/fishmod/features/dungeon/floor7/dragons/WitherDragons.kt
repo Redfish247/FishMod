@@ -40,6 +40,7 @@ object WitherDragons {
 
     @Volatile var priorityDragon: WitherDragon = WitherDragon.NONE
     @Volatile var spawnRank: List<WitherDragon> = emptyList()
+    @Volatile private var spawnsThisRun = 0
     private const val SCOREBOARD_GRACE = 40
     private var tick = 0L
 
@@ -60,6 +61,7 @@ object WitherDragons {
         FishEvents.worldChange.register {
             priorityDragon = WitherDragon.NONE
             spawnRank = emptyList()
+            spawnsThisRun = 0
             WitherDragon.resetAll()
             tick = 0
             false
@@ -138,6 +140,7 @@ object WitherDragons {
     fun onDragonsSpawning(spawning: List<WitherDragon>) {
         fishmod.utils.debug.FishTrace.log("dragon") { "spawning ${spawning.map { it.name }} on=${on()} priority=${priorityDragon.name}" }
         if (!on()) return
+        if (++spawnsThisRun == 3) fishmod.utils.TickScheduler.scheduleTask({ fishmod.features.dungeon.DungeonAbilities.remind("dragons") }, 20)
         val prio = priorityDragon
         if (FishSettings.witherDragonsSpawnAlert && prio != WitherDragon.NONE) {
             val subtitle = spawning.joinToString(" ") { "§${it.colorCode}${it.name}" }

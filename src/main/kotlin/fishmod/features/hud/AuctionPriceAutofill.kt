@@ -41,7 +41,9 @@ object AuctionPriceAutofill {
         lastSeenStack = stack.copy()
         pendingItem = stack.copy()
         ItemValue.estimate(stack)
-        CroesusPrices.threeDayAvg(ItemValue.priceId(stack))
+        val id = ItemValue.priceId(stack)
+        CroesusPrices.threeDayAvg(id)
+        CroesusPrices.currentLowBin(id)
     }
 
     private fun onScreenInit(screen: Screen, width: Int, height: Int) {

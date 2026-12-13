@@ -53,6 +53,7 @@ object StormTicks {
                     FishUtil.forceTitle(Component.literal("STAND ON CRUSHER!").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), Component.empty())
                     TickScheduler.scheduleSound(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 1.5f)
                 }
+                if (t == LB_ARCHER_END_TICK - 20) fishmod.features.dungeon.DungeonAbilities.remind("storm")
                 val lbEnd = lbEndTick()
                 if (Floor7Settings.enableLbReleaseTimer && lbEnd > 0 && t == lbEnd) {
                     FishUtil.forceTitle(Component.literal("RELEASE NOW!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), Component.empty())

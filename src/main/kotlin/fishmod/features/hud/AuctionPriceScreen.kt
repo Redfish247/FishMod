@@ -3,6 +3,7 @@ import fishmod.compat.signUpdatePacket
 import fishmod.compat.showScreen
 
 import fishmod.utils.debug.FishDiag
+import fishmod.features.dungeon.trackers.CroesusPrices
 import fishmod.features.HasUiOverlay
 import fishmod.features.ScreenTheme
 import fishmod.utils.rendering.UiRecorder
@@ -44,6 +45,7 @@ class AuctionPriceScreen(
         private val MAX_PRICE = BigDecimal("999999999999999")
     }
 
+    private val priceId = ItemValue.priceId(item)
     private lateinit var priceField: EditBox
     private var panelX = 0
     private var panelY = 0
@@ -148,12 +150,13 @@ class AuctionPriceScreen(
             cardText("Suggested (-${autofillPercent()}%)", fmtShort(suggested), sugX, sugY, sugW, GOLD)
             val youX = sugX + sugW + 6
             card(youX, sugY, sugW, sugH, false)
-            val youColor = when {
-                parsed == null -> ScreenTheme.SUBTEXT_COLOR
-                parsed <= suggested -> GOOD
+            val lbin = (CroesusPrices.currentLowBin(priceId) * item.count).toLong()
+            val lbinColor = when {
+                lbin <= 0 || parsed == null -> ScreenTheme.SUBTEXT_COLOR
+                parsed <= lbin -> GOOD
                 else -> ScreenTheme.DANGER
             }
-            cardText("You", parsed?.let { fmtShort(it) } ?: "—", youX, sugY, sugW, youColor)
+            cardText("Lowest BIN", if (lbin > 0) fmtShort(lbin) else "—", youX, sugY, sugW, lbinColor)
         } else {
             card(sugX, sugY, sugW, sugH, false)
             val msg = "No known value — enter a price"
