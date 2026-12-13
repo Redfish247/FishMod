@@ -205,7 +205,7 @@ object DianaTracker {
         lastLine = s; lastLineMs = now
 
         if (BURROW.containsMatchIn(s)) {
-            if (!dup) track("TOTAL_BURROWS", 1)
+            if (!dup) { markActive(); track("TOTAL_BURROWS", 1) }
             return DianaMessageHider.hideBurrow
         }
         COINS.find(s)?.let { m ->
@@ -240,7 +240,7 @@ object DianaTracker {
             var name = m.groupValues[1]
             PREFIXES.firstOrNull { name.startsWith(it) }?.let { name = name.removePrefix(it) }
             if (name in MOBS) {
-                if (!dup) onMobDug(name)
+                if (!dup) { markActive(); onMobDug(name) }
                 return DianaMessageHider.hideDugMob
             }
         }
@@ -420,10 +420,14 @@ object DianaTracker {
             val m = if (mob) t.mobs else t.items
             m[k] = (m[k] ?: 0L) + n
         }
+        if (!afk) markActive()
+        changed()
+    }
+
+    private fun markActive() {
         lastActivityMs = System.currentTimeMillis()
         sinceActivityMs = 0L
         if (afk) { afk = false; version++ }
-        changed()
     }
 
     private fun changed() { dirty = true; version++ }
