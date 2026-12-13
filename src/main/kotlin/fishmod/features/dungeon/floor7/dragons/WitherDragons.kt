@@ -15,6 +15,8 @@ import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback
+import net.minecraft.world.InteractionResult
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.core.BlockPos
@@ -76,6 +78,12 @@ object WitherDragons {
                 }
             } catch (e: Exception) { FishDiag.fail("WitherDragons.1", "dragon packet handler threw on ${packet.javaClass.simpleName}", e) }
             false
+        }
+
+        AttackEntityCallback.EVENT.register { _, level, _, entity, _ ->
+            if (level.isClientSide && on()) try { DragonCheck.dragonMeleed(entity) }
+            catch (e: Exception) { FishDiag.fail("WitherDragons.10", "dragon melee handler threw", e) }
+            InteractionResult.PASS
         }
 
         ClientEntityEvents.ENTITY_UNLOAD.register { entity, _ ->
@@ -149,11 +157,18 @@ object WitherDragons {
         FishDiag.check(atTick >= d.spawnedTick, "WitherDragons.7") { "${d.name} death tick $atTick before spawn ${d.spawnedTick}" }
         val stats = buildList {
             add("&7Time: &6${"%.1f".format((atTick - d.spawnedTick) / 20.0)}s")
-            if (d == priorityDragon) add("&fArrows: &6${d.arrowsHit}")
-            d.sprayedTick?.let { add("&bSprayed: &c${it}t") }
+            add("&bSpray: " + (d.sprayedTick?.let { "&atrue &7(${it}t)" } ?: "&cfalse"))
+            add("&4Leth: ${tf(d.leth)}")
+            if (d == priorityDragon) {
+                add("&fArrows: &6${d.arrowsHit}")
+                add("&dLB hits: &6${d.lbHits}")
+                add("&5Twilight: ${tf(d.twilight)}")
+            }
         }
-        if (stats.isNotEmpty()) modMessage("&${d.colorCode}${d.name}: &f${stats.joinToString(" &7| ")}")
+        modMessage("&${d.colorCode}${d.name}: &f${stats.joinToString(" &7| ")}")
     }
+
+    private fun tf(b: Boolean) = if (b) "&atrue" else "&cfalse"
 
     private fun renderLines(ctx: LevelRenderContext, m: PoseStack, vc: VertexConsumer) {
         for (d in WitherDragon.real) {

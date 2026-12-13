@@ -2,7 +2,10 @@ package fishmod.features.dungeon.floor7.dragons
 
 import fishmod.compat.limiterOverridden
 import fishmod.compat.speed
+import fishmod.features.hud.fishmodCustomDataTag
+import fishmod.utils.data.ItemTools
 import net.minecraft.client.Minecraft
+import net.minecraft.world.entity.Entity
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
@@ -114,6 +117,22 @@ object DragonCheck {
         val d = WitherDragons.priorityDragon
         if (d == WitherDragon.NONE || d.state != WitherDragonState.ALIVE) return
         if (tick - d.spawnedTick <= d.skipKillTime) d.arrowsHit++
+        val player = Minecraft.getInstance().player ?: return
+        if (ItemTools.getId(player.mainHandItem) == "LAST_BREATH") d.lbHits++
+        if (!d.twilight) {
+            val inv = player.inventory
+            d.twilight = (0 until inv.containerSize).any { ItemTools.getId(inv.getItem(it)) == "TWILIGHT_ARROW_POISON" }
+        }
+    }
+
+    fun dragonMeleed(entity: Entity) {
+        val d = WitherDragon.real.firstOrNull { dr ->
+            dr.state == WitherDragonState.ALIVE && dr.entityId?.let { entity.id - it in 0..8 } == true
+        } ?: return
+        val held = Minecraft.getInstance().player?.mainHandItem ?: return
+        val ench = held.fishmodCustomDataTag()?.getCompound("enchantments")?.orElse(null)
+        if (fishmod.utils.debug.FishDebug.dragonDebug) modMessage("&7melee ${d.name} held=${ItemTools.getId(held)} ench=${ench?.keySet()}")
+        if (ench?.contains("lethality") == true) d.leth = true
     }
 
     fun isAliveOnScoreboard(d: WitherDragon): Boolean = try { isAliveOnScoreboardInner(d) } catch (e: Exception) {

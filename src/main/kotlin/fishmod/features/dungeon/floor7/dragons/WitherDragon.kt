@@ -36,6 +36,9 @@ enum class WitherDragon(
     @Volatile var spawnedTick: Long = 0
     @Volatile var sprayedTick: Long? = null
     @Volatile var arrowsHit: Int = 0
+    @Volatile var lbHits: Int = 0
+    @Volatile var leth: Boolean = false
+    @Volatile var twilight: Boolean = false
     @Volatile var offScoreboardTicks: Int = 0
 
     fun setAlive(id: Int, tick: Long) {
@@ -45,8 +48,15 @@ enum class WitherDragon(
         timeToSpawn = 100
         entityId = id
         spawnedTick = tick
+        clearStats()
+    }
+
+    private fun clearStats() {
         sprayedTick = null
         arrowsHit = 0
+        lbHits = 0
+        leth = false
+        twilight = false
         offScoreboardTicks = 0
     }
 
@@ -69,9 +79,7 @@ enum class WitherDragon(
         entity = null
         health = 1_000_000_000f
         spawnedTick = 0
-        sprayedTick = null
-        arrowsHit = 0
-        offScoreboardTicks = 0
+        clearStats()
     }
 
     companion object {
