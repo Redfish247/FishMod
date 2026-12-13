@@ -38,13 +38,15 @@ object DungeonAbilities {
 
     // idea from NoammAddons
     private fun remindUlt(s: String) {
+        val maxor = s.startsWith("⚠ Maxor is enraged!")
         val giants = s == "[BOSS] Sadan: My giants! Unleashed!"
-        val healerOnly = s.startsWith("⚠ Maxor is enraged!") ||
+        val tankToo = giants ||
             s.startsWith("[BOSS] Goldor: You have done it, you destroyed the factory") ||
             s.startsWith("[BOSS] Livid: I respect you for making it to here")
-        if (!giants && !healerOnly) return
+        if (!maxor && !tankToo) return
         val title = when (DungeonRole.getClass(Minecraft.getInstance().player)) {
             DungeonRole.HEALER -> "§d§lUSE WISH!"
+            DungeonRole.TANK -> if (tankToo) "§2§lUSE CASTLE OF STONE!" else return
             DungeonRole.ARCHER -> if (giants) "§6§lUSE RAPID FIRE!" else return
             else -> return
         }
