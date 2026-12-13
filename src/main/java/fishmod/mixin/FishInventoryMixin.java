@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Matrix3x2fStack;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -30,12 +32,27 @@ public abstract class FishInventoryMixin extends AbstractRecipeBookScreen<Invent
         if (fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideInventoryLabels) ci.cancel();
     }
 
-    @Unique private static final net.minecraft.resources.Identifier fishmod$INVENTORY_BG = net.minecraft.resources.Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
+    @Unique private static final Identifier fishmod$INVENTORY_BG = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
 
-    @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void fishmod$coverOffhandSlot(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
-        if (fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideOffhandSlot)
-            context.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fishmod$INVENTORY_BG, this.leftPos + 76, this.topPos + 61, 76.0f, 53.0f, 18, 18, 18, 8, 256, 256);
+    @Unique
+    private boolean fishmod$hideOffhandFrame() {
+        return fishmod.utils.config.values.VisualSettings.renderOptimizer && fishmod.utils.config.values.VisualSettings.roHideOffhandSlot
+                && this.imageWidth >= 94 && this.imageHeight >= 79;
+    }
+
+    @ModifyArg(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit"), index = 7)
+    private int fishmod$blitTopOnly(int height) {
+        return fishmod$hideOffhandFrame() ? 61 : height;
+    }
+
+    @Inject(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit", shift = At.Shift.AFTER))
+    private void fishmod$blitAroundOffhand(GuiGraphicsExtractor g, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
+        if (!fishmod$hideOffhandFrame()) return;
+        int x = this.leftPos, y = this.topPos, w = this.imageWidth, h = this.imageHeight;
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fishmod$INVENTORY_BG, x, y + 61, 0.0f, 61.0f, 76, 18, 256, 256);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fishmod$INVENTORY_BG, x + 94, y + 61, 94.0f, 61.0f, w - 94, 18, 256, 256);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fishmod$INVENTORY_BG, x, y + 79, 0.0f, 79.0f, w, h - 79, 256, 256);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fishmod$INVENTORY_BG, x + 76, y + 61, 76.0f, 53.0f, 18, 18, 18, 8, 256, 256);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
