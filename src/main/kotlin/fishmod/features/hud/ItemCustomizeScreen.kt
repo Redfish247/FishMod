@@ -227,9 +227,15 @@ class ItemCustomizeScreen : Screen(Component.literal("Item Customize")), HasUiOv
     }
     private fun dyeClearRect() = ClickRect(rx + rw - 60, dyeHexY(), 60, 18)
     private fun trimClearRect() = ClickRect(rx, contentY + 36, 70, 16)
-    private fun dyeHexY() = contentY + 10 + dyeRows() * (SWATCH + SWATCH_GAP) + 16
-    private fun dyeCols() = max(1, (rw + SWATCH_GAP) / (SWATCH + SWATCH_GAP))
-    private fun dyeRows() = (dyes().size + dyeCols() - 1) / dyeCols()
+    private fun dyeHexY() = contentY + 10 + dyeRows() * (swatch() + SWATCH_GAP) + 16
+    private fun dyeCols(s: Int = swatch()) = max(1, (rw + SWATCH_GAP) / (s + SWATCH_GAP))
+    private fun dyeRows(s: Int = swatch()) = (dyes().size + dyeCols(s) - 1) / dyeCols(s)
+    private fun swatch(): Int {
+        val room = footY - 13 - 34 - contentY - 10
+        var s = SWATCH
+        while (s > 8 && dyeRows(s) * (s + SWATCH_GAP) > room) s--
+        return s
+    }
 
     private var dyeCache: List<Array<String>> = DYES.toList()
     private var dyeCacheNeu = false
@@ -654,20 +660,21 @@ class ItemCustomizeScreen : Screen(Component.literal("Item Customize")), HasUiOv
             return
         }
         val cur = dyeField.value.trim().uppercase()
-        val cols = dyeCols()
+        val s = swatch()
+        val cols = dyeCols(s)
         var hovered = -1
         val dyes = dyes()
         for (i in dyes.indices) {
-            val x = rx + (i % cols) * (SWATCH + SWATCH_GAP)
-            val y = y0 + 10 + (i / cols) * (SWATCH + SWATCH_GAP)
-            val hov = inBox(mouseX, mouseY, x, y, SWATCH, SWATCH)
+            val x = rx + (i % cols) * (s + SWATCH_GAP)
+            val y = y0 + 10 + (i / cols) * (s + SWATCH_GAP)
+            val hov = inBox(mouseX, mouseY, x, y, s, s)
             if (hov) hovered = i
             val col = 0xFF000000.toInt() or dyes[i][1].toInt(16)
             val isSel = cur == dyes[i][1]
-            if (isSel) ScreenTheme.nRoundedRectRing(x, y, SWATCH, SWATCH, 4, 2, col, 0xFFFFFFFF.toInt())
-            else ScreenTheme.nRoundedRectRing(x, y, SWATCH, SWATCH, 4, 1, col, if (hov) ACCENT else 0x33FFFFFF)
+            if (isSel) ScreenTheme.nRoundedRectRing(x, y, s, s, 4, 2, col, 0xFFFFFFFF.toInt())
+            else ScreenTheme.nRoundedRectRing(x, y, s, s, 4, 1, col, if (hov) ACCENT else 0x33FFFFFF)
         }
-        val gridBot = y0 + 10 + dyeRows() * (SWATCH + SWATCH_GAP)
+        val gridBot = y0 + 10 + dyeRows(s) * (s + SWATCH_GAP)
         val curIdx = if (cur.length == 6) dyes.indexOfFirst { it[1] == cur } else -1
         val label = when {
             hovered >= 0 -> dyes[hovered][0]
@@ -792,12 +799,13 @@ class ItemCustomizeScreen : Screen(Component.literal("Item Customize")), HasUiOv
                 }
             }
             Tab.DYE -> if (uuidOf(sel) != null && dyeAllowed(sel)) {
-                val cols = dyeCols()
+                val s = swatch()
+                val cols = dyeCols(s)
                 val dyes = dyes()
                 for (i in dyes.indices) {
-                    val x = rx + (i % cols) * (SWATCH + SWATCH_GAP)
-                    val y = contentY + 10 + (i / cols) * (SWATCH + SWATCH_GAP)
-                    if (inBox(mx, my, x, y, SWATCH, SWATCH)) { dyeField.setValue(dyes[i][1]); applyDye(); focusField(null); return true }
+                    val x = rx + (i % cols) * (s + SWATCH_GAP)
+                    val y = contentY + 10 + (i / cols) * (s + SWATCH_GAP)
+                    if (inBox(mx, my, x, y, s, s)) { dyeField.setValue(dyes[i][1]); applyDye(); focusField(null); return true }
                 }
                 if (inBox(mx, my, rx + 28, dyeHexY(), 70, 18)) { focusField(dyeField); return true }
                 if (dyeField.value.isNotBlank() && dyeClearRect().hit(mx, my)) { dyeField.setValue(""); applyDye(); focusField(null); return true }
