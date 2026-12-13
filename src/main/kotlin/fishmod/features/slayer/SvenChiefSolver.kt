@@ -72,6 +72,8 @@ object SvenChiefSolver {
 
     fun isChief(e: Entity) = chiefs[e.id]?.e === e
 
+    @JvmStatic fun fillColor(e: Entity): Int = if (e === target && active()) S.svenChiefColor or 0xFF000000.toInt() else 0
+
     fun hideChief(e: Entity): Boolean {
         val t = target
         if (possessing && t == null) return false
@@ -130,7 +132,6 @@ object SvenChiefSolver {
         if (!t.isAlive || !active()) return
         val c = S.svenChiefColor or 0xFF000000.toInt()
         val p = EntityTools.getLerpedPos(t)
-        FishDraw.gizmoBox(t.boundingBox.move(p.x - t.x, p.y - t.y, p.z - t.z).inflate(0.1), (0x30 shl 24) or (c and 0xFFFFFF), c, true)
         val cam = Minecraft.getInstance().cam
         FishDraw.gizmoLine(cam.position().add(FishDraw.lookDir()), p.add(0.0, t.bbHeight / 2.0, 0.0), c, 2f, true)
     }

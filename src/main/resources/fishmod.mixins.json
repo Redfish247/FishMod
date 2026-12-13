@@ -68,6 +68,7 @@
     "EntityRenderStateMixin",
     "PlayerModelRenderMixin",
     "MobModelScaleMixin",
+    "MobTintMixin",
     "ItemInHandRendererMixin",
     "FluidStateModelSetMixin",
     "LavaFogEnvironmentMixin",

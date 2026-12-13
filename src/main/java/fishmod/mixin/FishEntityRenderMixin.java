@@ -52,6 +52,8 @@ public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void fishmod$adjustNameTag(T entity, S state, float tickProgress, CallbackInfo ci) {
+        int chiefFill = fishmod.features.slayer.SvenChiefSolver.fillColor(entity);
+        ((fishmod.cosmetic.TintHolder) state).fishmod$setTint(chiefFill);
         if (fishmod.utils.debug.FishDebug.skipExtract) return;
         try {
             if (DungeonSettings.hideBlazeTags && state.nameTag != null && SkyblockLocation.inDungeon()
@@ -95,6 +97,7 @@ public class FishEntityRenderMixin<T extends Entity, S extends EntityRenderState
 
             int miniGlow = fishmod.features.slayer.SlayerMiniHighlight.glowColor(entity);
             if (miniGlow != EntityRenderState.NO_OUTLINE) state.outlineColor = miniGlow;
+            if (chiefFill != 0) state.outlineColor = chiefFill;
 
             int dgGlow = fishmod.features.dungeon.DungeonExtras.glowColor(entity);
             if (dgGlow != EntityRenderState.NO_OUTLINE) state.outlineColor = dgGlow;
