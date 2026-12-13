@@ -29,7 +29,7 @@ object SlayerProfitTracker {
     private const val COINS_ROW = "Mob Kill Coins"
     private val GSON: Gson = GsonBuilder().setPrettyPrinting().create()
 
-    private val DROP_LINE = Pattern.compile("^(?:[A-Z]{3,} )+DROP! (?!.* just found )\\(?(?:([\\d,]+)x )?(.+?)\\)?(?: \\(\\+.*)?$")
+    private val DROP_LINE = Pattern.compile("^(?:[A-Z]{3,} )+DROP! (?!.* just found )\\(?(?:([\\d,]+)x )?(.+?)\\)?(?: \\([\\d.,]+% Chance\\))?(?: \\(\\+.*)?$")
     private val LEADING_GLYPHS = Regex("^[^\\p{L}\\p{N}]+")
     private val SACK_PICKUP = Pattern.compile("^\\+\\s*([\\d,]+)\\s+([A-Za-z'’. ]+?)(?:\\s*\\(.*\\))?$")
     private val AUTO_SLAYER_BANK = Pattern.compile("Took ([\\d,.]+[kmb]?) coins from your bank for auto-slayer")

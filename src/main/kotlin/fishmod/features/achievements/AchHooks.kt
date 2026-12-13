@@ -21,7 +21,7 @@ import net.minecraft.core.component.DataComponents
 object AchHooks {
 
     private const val MORT_START = "[NPC] Mort: Here, I found this map when I first entered the dungeon."
-    private val DROP = Regex("^(RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS|RNGESUS INCARNATE|PRAY RNGESUS) DROP! +\\(?(?:([\\d,]+)x )?(.+?)\\)?(?: \\(\\+.*)?$")
+    private val DROP = Regex("^(RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS|RNGESUS INCARNATE|PRAY RNGESUS) DROP! +\\(?(?:([\\d,]+)x )?(.+?)\\)?(?: \\([\\d.,]+% Chance\\))?(?: \\(\\+.*)?$")
     private val BAZAAR_FILL = Regex("^\\[Bazaar] Your (?:Buy Order|Sell Offer) for .+ was filled!")
     private val AH_SOLD = Regex("^\\[Auction] .+ bought .+ for [\\d,]+ coins")
 

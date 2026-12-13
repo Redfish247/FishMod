@@ -64,7 +64,7 @@ object RareDrops {
     private const val RARE = "RARE DROP! "
     private const val PET = "PET DROP! "
 
-    private val ITEM_RE = Regex("""^RARE DROP! (.+?)(?: \(\+(\d+) \S+ Magic Find\))?$""")
+    private val ITEM_RE = Regex("""^RARE DROP! (.+?)(?: \([\d.,]+% Chance\))?(?: \(\+(\d+) \S+ Magic Find\))?$""")
     private val BOOK_RE = Regex("""^Enchanted Book \((.+?)\)$""")
     private val PET_RE = Regex("""^PET DROP! (?:(LEGENDARY|EPIC|RARE|UNCOMMON|COMMON) )?(.+?)(?: \(\+(\d+) \S+ Magic Find\))?$""")
     private val DYE_RE = Regex("""^WOW! (.+?) found (?:a|an) (.+?)(?: #\d+)?!.*$""")
