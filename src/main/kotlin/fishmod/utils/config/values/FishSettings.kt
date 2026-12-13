@@ -622,6 +622,8 @@ object FishSettings {
     @ConfigValue @JvmField var containerValueEnabled: Boolean = false
     @ConfigValue @JvmField var containerValueX: Int = -1
     @ConfigValue @JvmField var containerValueY: Int = -1
+    @ConfigValue @JvmField var storageValueX: Int = -1
+    @ConfigValue @JvmField var storageValueY: Int = -1
 
     @ConfigValue @JvmField var leapMenuEnabled: Boolean = false
     @ConfigValue @JvmField var leapMenuScale: Int = 135

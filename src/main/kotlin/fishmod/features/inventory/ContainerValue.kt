@@ -89,6 +89,7 @@ object ContainerValue {
             { FishSettings.containerValueEnabled },
         )
         fishmod.features.HudPreview.register("Container Value") { example() }
+        StorageOverlay.registerValueHud()
         ClientTickEvents.END_CLIENT_TICK.register {
             if (!FishSettings.containerValueEnabled || !SkyblockLocation.inSkyblock()) return@register
             val now = System.currentTimeMillis()
@@ -148,6 +149,7 @@ object ContainerValue {
         val lineCount = 1 + shown.size + (if (rows.size > shown.size) 1 else 0) + 1
         val (x, y) = anchor(screen, storageMode, widthPx, lineCount * (font.lineHeight + 1))
         draw(ctx, x, y, cachedLines, cachedMoreLine, cachedTotalLine)
+        fishmod.utils.rendering.FishHudLayer.markDrawn("Container Value")
     }
 
     private fun draw(ctx: GuiGraphicsExtractor, x: Int, y: Int, lines: List<Component>, more: Component?, tot: Component?) {
