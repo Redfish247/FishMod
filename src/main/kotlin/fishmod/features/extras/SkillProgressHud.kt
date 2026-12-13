@@ -19,6 +19,7 @@ object SkillProgressHud {
     private var cur = 0.0
     private var max = 0.0
     private var lastSeen = 0L
+    private var lastPopup = ""
     private val gains = ArrayDeque<Pair<Long, Double>>()
 
     fun init() {
@@ -43,6 +44,8 @@ object SkillProgressHud {
 
     private fun parse(text: String) {
         val m = POPUP.find(text) ?: return
+        if (m.value == lastPopup) return
+        lastPopup = m.value
         val name = m.groupValues[2].trim()
         val now = System.currentTimeMillis()
         if (name != skill) { skill = name; gains.clear() }

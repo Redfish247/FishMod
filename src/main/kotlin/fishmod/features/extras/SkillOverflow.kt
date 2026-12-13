@@ -68,6 +68,7 @@ object SkillOverflow {
     }
 
     private val totals = HashMap<String, Long>()
+    private val announced = HashMap<String, Int>()
     private var lastFetchAt = 0L
     private var fetchInFlight = false
     var active = ""
@@ -119,7 +120,10 @@ object SkillOverflow {
         val now = old + gain.toLong()
         totals[skill] = now
         val after = levelOf(now).level
-        if (S.skillOverflow && after > before && after > cap(skill)) levelUp(skill, before, after)
+        if (S.skillOverflow && after > before && after > cap(skill) && after > (announced[skill] ?: 0)) {
+            announced[skill] = after
+            levelUp(skill, before, after)
+        }
     }
 
     private fun levelUp(skill: String, from: Int, to: Int) {
