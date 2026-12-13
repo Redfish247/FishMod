@@ -250,13 +250,13 @@ object StorageOverlay {
     fun registerValueHud() {
         val on = java.util.function.BooleanSupplier { FishSettings.containerValueEnabled && FishSettings.storageOverlayEnabled }
         fishmod.features.FishHudEditor.registerGated(
-            "Storage Value",
+            "Container Value",
             { recomputeGeometry(); (sidebarX() * scale).toInt() },
             { v -> FishSettings.storageValueRight = v + SIDEBAR_W * scale / 2 > mc.window.guiScaledWidth / 2 },
             { (my0 * scale).toInt() }, { },
             SIDEBAR_W, 200, on, on,
         )
-        fishmod.features.HudPreview.register("Storage Value") {
+        fishmod.features.HudPreview.register("Container Value") {
             recomputeGeometry()
             val s = scale
             val h = overviewH
@@ -284,7 +284,7 @@ object StorageOverlay {
         val x = sidebarX()
         drawSidebarAt(ctx, x, my0, overviewH, rows, sidebarTotal, smx, smy)
         sidebarRect = intArrayOf(x, my0, SIDEBAR_W, overviewH)
-        fishmod.utils.rendering.FishHudLayer.markDrawn("Storage Value")
+        fishmod.utils.rendering.FishHudLayer.markDrawn("Container Value")
     }
 
     private fun drawSidebarAt(ctx: GuiGraphicsExtractor, x: Int, y: Int, h: Int, rows: List<ContainerValue.SidebarRow>, total: String, smx: Int, smy: Int) {
