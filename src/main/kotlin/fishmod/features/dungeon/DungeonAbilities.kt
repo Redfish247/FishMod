@@ -3,10 +3,17 @@ package fishmod.features.dungeon
 import fishmod.compat.dropHeld
 import fishmod.utils.SkyblockLocation
 import fishmod.utils.FishKeys
+import fishmod.utils.FishUtil
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.debug.FishDiag
+import fishmod.utils.dungeon.DungeonRole
+import fishmod.utils.events.FishEvents
+import fishmod.utils.events.chatPlain
+import fishmod.utils.sound.SoundManager
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
+import net.minecraft.network.chat.Component
+import net.minecraft.sounds.SoundEvents
 
 object DungeonAbilities {
 
@@ -22,6 +29,27 @@ object DungeonAbilities {
             if (ult) drop(mc, fullStack = false)
             if (mini) drop(mc, fullStack = true)
         })
+        FishEvents.chat.register { text ->
+            if (!FishSettings.ultReminder || !SkyblockLocation.inDungeon()) return@register false
+            FishDiag.guard("DungeonAbilities.2", "ult reminder failed") { remindUlt(text.chatPlain.trim()) }
+            false
+        }
+    }
+
+    // idea from NoammAddons
+    private fun remindUlt(s: String) {
+        val giants = s == "[BOSS] Sadan: My giants! Unleashed!"
+        val healerOnly = s.startsWith("⚠ Maxor is enraged!") ||
+            s.startsWith("[BOSS] Goldor: You have done it, you destroyed the factory") ||
+            s.startsWith("[BOSS] Livid: I respect you for making it to here")
+        if (!giants && !healerOnly) return
+        val title = when (DungeonRole.getClass(Minecraft.getInstance().player)) {
+            DungeonRole.HEALER -> "§d§lUSE WISH!"
+            DungeonRole.ARCHER -> if (giants) "§6§lUSE RAPID FIRE!" else return
+            else -> return
+        }
+        FishUtil.forceTitle(Component.literal(title), Component.empty(), 2000)
+        SoundManager.play(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 2f, "ultReminder", 1000)
     }
 
     private fun drop(mc: Minecraft, fullStack: Boolean) {

@@ -845,6 +845,7 @@ object FishSettings {
     @ConfigValue @JvmField var tacTimerScale: Double = 1.0
 
     @ConfigValue @JvmField var dungeonAbilitiesEnabled: Boolean = false
+    @ConfigValue @JvmField var ultReminder: Boolean = true
 
     @ConfigValue @JvmField var slotBindsEnabled: Boolean = false
     @ConfigValue @JvmField var slotBindsShow: Boolean = true

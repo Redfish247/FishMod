@@ -30,6 +30,7 @@ object AlertTitles {
         Def("StormTicks", "Alert: Storm Ticks", "§d§lSTAND ON CRUSHER!"),
         Def("InvincibilityTracker", "Alert: Invincibility Proc", "§bBonzo's Mask Procced!"),
         Def("KeyPickupAlert", "Alert: Key Pickup", "§aWither Key picked up"),
+        Def("DungeonAbilities", "Alert: Ult Reminder", "§d§lUSE WISH!"),
         Def("LeapAnnounce", "Alert: Leap", "§bLeaped to Player"),
         Def("RoomTimer", "Alert: Room Timer", "§aRoom done in 12.3s"),
         Def("ArrowHud", "Alert: Arrows Low", "§cOUT OF ARROWS", "§eLow arrows: §f64"),
