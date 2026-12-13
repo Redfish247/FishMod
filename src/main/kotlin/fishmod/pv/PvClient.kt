@@ -62,6 +62,12 @@ object PvClient {
 		ClientCommandRegistrationCallback.EVENT.register(PV_COMMAND_PHASE) { dispatcher, _ ->
 			removeLiteral(dispatcher, "pv")
 			dispatcher.register(buildPvCommand(ClientCommands.literal("pv")))
+			dispatcher.register(ClientCommands.literal("status").then(
+				ClientCommands.argument("player", StringArgumentType.word()).executes { ctx ->
+					lookupStatus(StringArgumentType.getString(ctx, "player"))
+					1
+				}
+			))
 		}
 
 		runCatching { ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
@@ -133,6 +139,23 @@ object PvClient {
 							}
 					)
 			)
+
+	private fun lookupStatus(ign: String) {
+		fun say(s: String) = fishmod.utils.FishUtil.addChatMessage(Component.literal(s))
+		fishmod.pv.api.HypixelApiClient.resolveUuid(ign).whenComplete { who, _ ->
+			val p = who?.orElse(null) ?: return@whenComplete say("§cUnknown player §f$ign")
+			fishmod.pv.api.HypixelApiClient.status(p.uuid).whenComplete { opt, _ ->
+				val root = opt?.orElse(null) ?: return@whenComplete say("§cStatus unavailable for §f${p.name}")
+				val s = root.get("session") as? com.google.gson.JsonObject ?: root
+				fun str(k: String) = runCatching { s.get(k).asString }.getOrNull()
+				if (runCatching { s.get("online").asBoolean }.getOrNull() != true)
+					return@whenComplete say("§f${p.name} §7is §coffline §8(or hides API status)")
+				val loc = fishmod.pv.data.PlayerStatus.online(str("gameType"), str("mode"), str("map")).location()
+				val game = fishmod.pv.data.PlayerStatus.prettyLocation(str("gameType"))
+				say("§f${p.name} §7is §aonline §7in §f$loc" + if (game.isNotBlank() && game != loc) " §8($game)" else "")
+			}
+		}
+	}
 
 	private fun suggestPages(builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
 		val remaining = builder.remainingLowerCase
