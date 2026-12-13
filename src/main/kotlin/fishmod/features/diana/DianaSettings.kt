@@ -62,7 +62,7 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaColorHitbox: Int = 0xFF55FFFF.toInt()
     @ConfigValue @JvmField var dianaNoShuriken: Boolean = false
     @ConfigValue @JvmField var dianaShurikenParty: Boolean = false
-    @ConfigValue @JvmField var dianaShurikenPartyPct: Int = 30
+    @ConfigValue @JvmField var dianaShurikenPartyPct: Int = 25
     @ConfigValue @JvmField var dianaInqSpawnText: String = ""
     @ConfigValue @JvmField var dianaMantiSpawnText: String = ""
     @ConfigValue @JvmField var dianaSphinxSpawnText: String = ""
