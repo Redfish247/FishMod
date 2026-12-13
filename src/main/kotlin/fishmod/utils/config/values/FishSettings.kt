@@ -620,7 +620,9 @@ object FishSettings {
     @ConfigValue @JvmField var storageColSlotBorder: Int = 0xFF383838.toInt()
     @ConfigValue @JvmField var storageColSearch: Int = 0x5533C9C0
     @ConfigValue @JvmField var containerValueEnabled: Boolean = false
-    @ConfigValue @JvmField var storageValueRight: Boolean = false
+    @ConfigValue @JvmField var containerValueX: Int = -1
+    @ConfigValue @JvmField var containerValueY: Int = -1
+    @ConfigValue @JvmField var storageValueSide: String = "Left"
 
     @ConfigValue @JvmField var leapMenuEnabled: Boolean = false
     @ConfigValue @JvmField var leapMenuScale: Int = 135

@@ -204,7 +204,7 @@ object StorageOverlay {
         sidebarW = if (fishmod.features.inventory.ContainerValue.storageSidebarEnabled()) SIDEBAR_W else 0
         val sideSpan = if (sidebarW > 0) sidebarW + SIDEBAR_GAP else 0
         val left = vw / 2 - (overviewW + sideSpan) / 2
-        mx0 = if (FishSettings.storageValueRight) left.coerceAtLeast(2) else (left + sideSpan).coerceAtLeast(sideSpan + 2)
+        mx0 = if (FishSettings.storageValueSide == "Right") left.coerceAtLeast(2) else (left + sideSpan).coerceAtLeast(sideSpan + 2)
         val avail = vh - PLAYER_HEIGHT - 12
         overviewH = minOf(avail, FishSettings.storageMaxHeight.coerceIn(80, 900)).coerceAtLeast(80)
         jumpRows = if (FishSettings.storageJumpBar) (allData().size + jumpPerRow() - 1) / jumpPerRow() else 0
@@ -234,99 +234,52 @@ object StorageOverlay {
     private var sidebarRowsMax = 0
     private var sidebarTotal = ""
 
-    private object Sb {
-        var f = 1f; var ox = 0f; var oy = 0f
-        fun ring(x: Int, y: Int, w: Int, h: Int, sw: Float, c: Int) =
-            UiRecorder.roundedRectRing(x * f + ox, y * f + oy, w * f, h * f, PANEL_R * f, sw * f, 0, c)
-        fun text(s: String, x: Float, y: Float, size: Float, c: Int) = UiRecorder.text(s, x * f + ox, y * f + oy, size * f, c)
-        fun textBold(s: String, x: Float, y: Float, size: Float, c: Int) = UiRecorder.textBold(s, x * f + ox, y * f + oy, size * f, c)
-        fun fillRect(x: Float, y: Float, w: Float, h: Float, c: Int) = UiRecorder.fillRect(x * f + ox, y * f + oy, w * f, h * f, c)
-        fun pushScissor(x: Float, y: Float, w: Float, h: Float) = UiRecorder.pushScissor(x * f + ox, y * f + oy, w * f, h * f)
-    }
-
-    private fun sidebarX(): Int = if (FishSettings.storageValueRight) mx0 + overviewW + SIDEBAR_GAP else mx0 - SIDEBAR_GAP - SIDEBAR_W
-
-    @JvmStatic
-    fun registerValueHud() {
-        val on = java.util.function.BooleanSupplier { FishSettings.containerValueEnabled && FishSettings.storageOverlayEnabled }
-        fishmod.features.FishHudEditor.registerGated(
-            "Container Value",
-            { recomputeGeometry(); (sidebarX() * scale).toInt() },
-            { v -> FishSettings.storageValueRight = v + SIDEBAR_W * scale / 2 > mc.window.guiScaledWidth / 2 },
-            { (my0 * scale).toInt() }, { },
-            SIDEBAR_W, 200, on, on,
-        )
-        fishmod.features.HudPreview.register("Container Value") {
-            recomputeGeometry()
-            val s = scale
-            val h = overviewH
-            val abbr = fishmod.utils.FishUtil::abbr
-            val rows = listOf(
-                ContainerValue.SidebarRow("Enchanted Diamond", "64x Enchanted Diamond", abbr(1_024_000.0), 0xFF55FF55.toInt(), ItemStack.EMPTY),
-                ContainerValue.SidebarRow("Enchanted Diamond Block", "Enchanted Diamond Block", abbr(820_000.0), 0xFF5555FF.toInt(), ItemStack.EMPTY),
-            )
-            val total = abbr(1_844_000.0)
-            fishmod.features.HudExample((SIDEBAR_W * s).toInt(), (h * s).toInt()) { ctx ->
-                val m = ctx.pose()
-                val sc = m.m00().coerceAtLeast(0.01f)
-                val k = fishmod.utils.rendering.UiScale.userScale().coerceAtLeast(0.01f)
-                Sb.f = sc * s / k; Sb.ox = m.m20() / k; Sb.oy = m.m21() / k
-                m.pushMatrix(); m.scale(s, s)
-                try { drawSidebarAt(ctx, 0, 0, h, rows, total, -1, -1) } finally { m.popMatrix(); Sb.f = 1f; Sb.ox = 0f; Sb.oy = 0f }
-            }
-        }
-    }
-
     private fun drawValueSidebar(ctx: GuiGraphicsExtractor, screen: AbstractContainerScreen<*>, smx: Int, smy: Int) {
         if (sidebarW <= 0) return
-        val rows = ContainerValue.storageRows(screen)
-        sidebarTotal = ContainerValue.storageTotal()
-        val x = sidebarX()
-        drawSidebarAt(ctx, x, my0, overviewH, rows, sidebarTotal, smx, smy)
-        sidebarRect = intArrayOf(x, my0, SIDEBAR_W, overviewH)
-        fishmod.utils.rendering.FishHudLayer.markDrawn("Container Value")
-    }
-
-    private fun drawSidebarAt(ctx: GuiGraphicsExtractor, x: Int, y: Int, h: Int, rows: List<ContainerValue.SidebarRow>, total: String, smx: Int, smy: Int) {
-        val w = SIDEBAR_W
-        Sb.ring(x, y, w, h, PANEL_BAND, MENU_BG)
-        rect(ctx, x + 3, y + 3, w - 6, h - 6, MENU_BG)
-        Sb.ring(x, y, w, h, 1f, MENU_BORDER)
-        Sb.textBold("Container Value", x + 8f, y + 9f, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
-        Sb.text("${rows.size} items", x + 8f, y + 20f, TEXT_SIZE - 1f, ScreenTheme.SUBTEXT_COLOR)
+        val rows = fishmod.features.inventory.ContainerValue.storageRows(screen)
+        sidebarTotal = fishmod.features.inventory.ContainerValue.storageTotal()
+        val x = if (FishSettings.storageValueSide == "Right") mx0 + overviewW + SIDEBAR_GAP else mx0 - SIDEBAR_GAP - sidebarW
+        val y = my0
+        val h = overviewH
+        UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), sidebarW.toFloat(), h.toFloat(), PANEL_R, PANEL_BAND, 0, MENU_BG)
+        rect(ctx, x + 3, y + 3, sidebarW - 6, h - 6, MENU_BG)
+        UiRecorder.roundedRectRing(x.toFloat(), y.toFloat(), sidebarW.toFloat(), h.toFloat(), PANEL_R, 1f, 0, MENU_BORDER)
+        UiRecorder.textBold("Container Value", x + 8f, y + 9f, TITLE_SIZE, ScreenTheme.TEXT_COLOR)
+        UiRecorder.text("${rows.size} items", x + 8f, y + 20f, TEXT_SIZE - 1f, ScreenTheme.SUBTEXT_COLOR)
 
         val listY = y + 32
         val listH = h - 32 - 22
         sidebarRowsMax = (rows.size - listH / ROW_H).coerceAtLeast(0)
         sidebarScroll = sidebarScroll.coerceIn(0, sidebarRowsMax)
         hoveredValueName = null
-        val inList = inRect(smx, smy, x + 4, listY, w - 8, listH)
-        Sb.pushScissor(x + 4f, listY.toFloat(), w - 8f, listH.toFloat())
-        if (rows.isEmpty()) Sb.text("Nothing valuable here", x + 8f, listY + 2f, TEXT_SIZE, ScreenTheme.SUBTEXT_COLOR)
+        val inList = inRect(smx, smy, x + 4, listY, sidebarW - 8, listH)
+        UiRecorder.pushScissor(x + 4f, listY.toFloat(), sidebarW - 8f, listH.toFloat())
+        if (rows.isEmpty()) UiRecorder.text("Nothing valuable here", x + 8f, listY + 2f, TEXT_SIZE, ScreenTheme.SUBTEXT_COLOR)
         rows.drop(sidebarScroll).forEachIndexed { i, r ->
             val ry = listY + i * ROW_H
             if (ry > listY + listH) return@forEachIndexed
             if (inList && smy >= ry - 1 && smy < ry - 1 + ROW_H) {
-                rect(ctx, x + 4, ry - 1, w - 8, ROW_H, ROW_HOVER)
+                rect(ctx, x + 4, ry - 1, sidebarW - 8, ROW_H, ROW_HOVER)
                 hoveredValueName = r.name
                 tooltipStack = r.stack
             }
             val vw = UiRecorder.textWidth(r.value, ROW_SIZE)
-            val maxName = w - 20f - vw
+            val maxName = sidebarW - 20f - vw
             var name = displayable(r.label)
             if (UiRecorder.textWidth(name, ROW_SIZE) > maxName) {
                 while (name.isNotEmpty() && UiRecorder.textWidth("$name...", ROW_SIZE) > maxName) name = name.dropLast(1)
                 name = "$name..."
             }
-            Sb.text(name, x + 8f, ry.toFloat(), ROW_SIZE, r.color)
-            Sb.text(r.value, x + w - 8f - vw, ry.toFloat(), ROW_SIZE, GOLD)
+            UiRecorder.text(name, x + 8f, ry.toFloat(), ROW_SIZE, r.color)
+            UiRecorder.text(r.value, x + sidebarW - 8f - vw, ry.toFloat(), ROW_SIZE, GOLD)
         }
         UiRecorder.popScissor()
 
-        Sb.fillRect(x + 6f, (y + h - 20).toFloat(), w - 12f, 1f, MENU_BORDER)
-        Sb.text("Total", x + 8f, y + h - 14f, TEXT_SIZE, ScreenTheme.SUBTEXT_COLOR)
-        val tw = UiRecorder.textWidthBold(total, TITLE_SIZE)
-        Sb.textBold(total, x + w - 8f - tw, y + h - 14.5f, TITLE_SIZE, GOLD)
+        UiRecorder.fillRect(x + 6f, (y + h - 20).toFloat(), sidebarW - 12f, 1f, MENU_BORDER)
+        UiRecorder.text("Total", x + 8f, y + h - 14f, TEXT_SIZE, ScreenTheme.SUBTEXT_COLOR)
+        val tw = UiRecorder.textWidthBold(sidebarTotal, TITLE_SIZE)
+        UiRecorder.textBold(sidebarTotal, x + sidebarW - 8f - tw, y + h - 14.5f, TITLE_SIZE, GOLD)
+        sidebarRect = intArrayOf(x, y, sidebarW, h)
     }
 
     private var sidebarRect = IntArray(4)

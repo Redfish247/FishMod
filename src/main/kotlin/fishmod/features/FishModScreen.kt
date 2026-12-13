@@ -504,6 +504,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(SliderIntSetting("Columns (width)", "", "storageViewerColumns", 1, 10))
             f.sub.add(SliderIntSetting("Max Height", "", "storageMaxHeight", 80, 900))
             f.sub.add(SliderDoubleSetting("Scale", "Overlay size", "storageOverlayScale", 0.5, 2.0))
+            f.sub.add(DropdownSetting("Container Value", "Side of the overlay for the Container Value list, or Off to hide it here only (chests keep theirs). Needs Container Value on", arrayOf("Left", "Right", "Off"),
+                { FishSettings.storageValueSide }, { v -> FishSettings.storageValueSide = v }).gatedBy { FishSettings.containerValueEnabled })
             f.sub.add(SliderIntSetting("Scroll Speed", "", "storageScrollSpeed", 1, 50))
             f.sub.add(ToggleSetting("Retain Scroll", "Keep scroll offset after closing", "storageRetainScroll"))
             f.sub.add(ToggleSetting("Click And Drag", "Hold left click and drag over slots: Shift quick-moves each slot, plain drag gathers matching items (like Mouse Tweaks). One slot per mouse move, no scripted clicks", "storageMouseTweaks"))

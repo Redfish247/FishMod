@@ -249,18 +249,6 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         }
 
         @JvmStatic
-        fun registerGated(
-            name: String,
-            getX: IntSupplier, setX: IntConsumer,
-            getY: IntSupplier, setY: IntConsumer,
-            w: Int, h: Int,
-            visible: BooleanSupplier,
-            enabled: BooleanSupplier
-        ) {
-            addEntry(HudEntry(name, getX, setX, getY, setY, w, h, false, null, null, visible, enabled))
-        }
-
-        @JvmStatic
         @JvmOverloads
         fun registerLocked(name: String, getX: IntSupplier, getY: IntSupplier, w: Int, h: Int, enabled: BooleanSupplier? = null) {
             addEntry(HudEntry(name, getX, IntConsumer { }, getY, IntConsumer { }, w, h, true, null, null, null, enabled))
@@ -343,7 +331,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             "Storm Over Alert" to Runnable { FishSettings.stormOverHudX = 200; FishSettings.stormOverHudY = 100; FishSettings.stormOverScale = 2.5 },
             "Veno Stack Count" to Runnable { FishSettings.venoStackHudX = 200; FishSettings.venoStackHudY = 140; FishSettings.venoStackScale = 1.5 },
             "Custom Scoreboard" to Runnable { FishSettings.customScoreboardHudX = -1; FishSettings.customScoreboardHudY = 2 },
-            "Container Value" to Runnable { FishSettings.storageValueRight = false },
+            "Container Value" to Runnable { FishSettings.containerValueX = -1; FishSettings.containerValueY = -1 },
             "Performance" to Runnable { FishSettings.perfHudX = 10; FishSettings.perfHudY = 60; FishSettings.perfHudScale = 1.0 },
             "Chat Alerts" to Runnable { ChatRuleStore.setHudX(10); ChatRuleStore.setHudY(400); ChatRuleStore.setHudScale(1.0) },
             "Party Warp Timer" to Runnable { FishSettings.warpCooldownHudX = 10; FishSettings.warpCooldownHudY = 160; FishSettings.warpCooldownScale = 1.0 },
