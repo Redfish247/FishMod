@@ -772,6 +772,18 @@ class FishModInit : ClientModInitializer {
                     }
             )
             dispatcher.register(
+                ClientCommands.literal("fmult")
+                    .then(ClientCommands.argument("boss", StringArgumentType.word())
+                        .executes { ctx ->
+                            fishmod.features.dungeon.DungeonAbilities.testUlt(StringArgumentType.getString(ctx, "boss"), null)
+                            FishConstants.SUCCESS
+                        }
+                        .then(ClientCommands.argument("class", StringArgumentType.word()).executes { ctx ->
+                            fishmod.features.dungeon.DungeonAbilities.testUlt(StringArgumentType.getString(ctx, "boss"), StringArgumentType.getString(ctx, "class"))
+                            FishConstants.SUCCESS
+                        }))
+            )
+            dispatcher.register(
                 ClientCommands.literal("fmtermsim")
                     .then(ClientCommands.argument("type", StringArgumentType.word()).executes { ctx ->
                         val a = StringArgumentType.getString(ctx, "type")

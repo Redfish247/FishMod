@@ -36,22 +36,40 @@ object DungeonAbilities {
         }
     }
 
+    private val TEST_LINES = mapOf(
+        "maxor" to "⚠ Maxor is enraged! ⚠",
+        "goldor" to "[BOSS] Goldor: You have done it, you destroyed the factory...",
+        "giants" to "[BOSS] Sadan: My giants! Unleashed!",
+        "livid" to "[BOSS] Livid: I respect you for making it to here, but I'll be your undoing.",
+    )
+
+    fun testUlt(boss: String, cls: String?) {
+        val line = TEST_LINES[boss.lowercase()]
+        val role = if (cls == null) DungeonRole.HEALER else DungeonRole.values().firstOrNull { it.name.equals(cls, true) }
+        if (line == null || role == null) {
+            FishUtil.addChatMessage(Component.literal("§cUsage: /fmult <maxor|goldor|giants|livid> [healer|tank|archer]"))
+            return
+        }
+        if (!remindUlt(line, role)) FishUtil.addChatMessage(Component.literal("§7No ult reminder for ${role.name.lowercase()} at $boss"))
+    }
+
     // idea from NoammAddons
-    private fun remindUlt(s: String) {
+    private fun remindUlt(s: String, role: DungeonRole? = DungeonRole.getClass(Minecraft.getInstance().player)): Boolean {
         val maxor = s.startsWith("⚠ Maxor is enraged!")
         val giants = s == "[BOSS] Sadan: My giants! Unleashed!"
         val tankToo = giants ||
             s.startsWith("[BOSS] Goldor: You have done it, you destroyed the factory") ||
             s.startsWith("[BOSS] Livid: I respect you for making it to here")
-        if (!maxor && !tankToo) return
-        val title = when (DungeonRole.getClass(Minecraft.getInstance().player)) {
+        if (!maxor && !tankToo) return false
+        val title = when (role) {
             DungeonRole.HEALER -> "§d§lUSE WISH!"
-            DungeonRole.TANK -> if (tankToo) "§2§lUSE CASTLE OF STONE!" else return
-            DungeonRole.ARCHER -> if (giants) "§6§lUSE RAPID FIRE!" else return
-            else -> return
+            DungeonRole.TANK -> if (tankToo) "§2§lUSE CASTLE OF STONE!" else return false
+            DungeonRole.ARCHER -> if (giants) "§6§lUSE RAPID FIRE!" else return false
+            else -> return false
         }
         FishUtil.forceTitle(Component.literal(title), Component.empty(), 2000)
         SoundManager.play(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 2f, "ultReminder", 1000)
+        return true
     }
 
     private fun drop(mc: Minecraft, fullStack: Boolean) {
