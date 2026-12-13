@@ -188,6 +188,20 @@ object DevCommands : Consumer<CommandDispatcher<FabricClientCommandSource>> {
                     FishConstants.SUCCESS
                 })
 
+                .then(ClientCommands.literal("dragonStats").executes { _ ->
+                    val wd = fishmod.features.dungeon.floor7.dragons.WitherDragons
+                    val red = fishmod.features.dungeon.floor7.dragons.WitherDragon.RED
+                    val orange = fishmod.features.dungeon.floor7.dragons.WitherDragon.ORANGE
+                    red.reset(); red.arrowsHit = 12; red.lbHits = 3; red.sprayedTick = 23; red.twilight = true
+                    orange.reset(); orange.leth = true
+                    wd.priorityDragon = red
+                    wd.onDragonDead(red, 84)
+                    wd.onDragonDead(orange, 130)
+                    red.reset(); orange.reset()
+                    wd.priorityDragon = fishmod.features.dungeon.floor7.dragons.WitherDragon.NONE
+                    FishConstants.SUCCESS
+                })
+
                 .then(ClientCommands.literal("bisect")
                     .executes { bisect(""); FishConstants.SUCCESS }
                     .then(ClientCommands.argument("hook", StringArgumentType.word()).executes { ctx ->
