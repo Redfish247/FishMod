@@ -3,7 +3,7 @@ package fishmod.features.party.finder
 class Rule(
     val t: String = "", val floor: String? = null, val floors: List<String>? = null, val rank: String? = null,
     val maxSec: Int? = null, val stat: String? = null, val min: Double? = null, val cls: String? = null,
-    val item: String? = null, val rarity: String? = null,
+    val item: String? = null, val rarity: String? = null, val stars: Int? = null,
 )
 
 class FinderFacts(
@@ -12,6 +12,7 @@ class FinderFacts(
     val pbS: Map<String, Int>,
     val items: Set<String>?,
     val griffin: Int,
+    val stars: Map<String, Int> = emptyMap(),
 )
 
 object RuleEngine {
@@ -27,7 +28,7 @@ object RuleEngine {
         "pbr" -> "PBR ${rule.floors.orEmpty().joinToString(",")} ${rule.rank} ≤ ${fmt(rule.maxSec ?: 0)}"
         "stat" -> "${FinderRegistry.statShort(rule.stat ?: "")} ≥ ${num(rule.min ?: 0.0)}"
         "cls" -> "${rule.cls} ≥ ${num(rule.min ?: 0.0)}"
-        "item" -> FinderRegistry.itemLabel(rule.item ?: "")
+        "item" -> FinderRegistry.itemLabel(rule.item ?: "") + (rule.stars?.takeIf { it > 0 }?.let { " ★$it" } ?: "")
         "griffin" -> "Griffin ${rarityName(rule.rarity ?: "")}+"
         else -> rule.t
     }
@@ -64,8 +65,10 @@ object RuleEngine {
             "item" -> {
                 val want = rule.item ?: ""
                 val items = facts.items ?: return Check(State.UNKNOWN, label, "can't check ${FinderRegistry.itemLabel(want)} (API off)")
-                val has = items.any { it == want || it.endsWith("_$want") }
-                result(has, if (has) "owns ${FinderRegistry.itemLabel(want)}" else "no ${FinderRegistry.itemLabel(want)}")
+                val name = FinderRegistry.itemLabel(want)
+                val need = rule.stars ?: 0
+                val best = items.filter { it == want || it.endsWith("_$want") }.maxOfOrNull { facts.stars[it] ?: 0 }
+                result(best != null && best >= need, when { best == null -> "no $name"; need > 0 -> "$name ★$best/$need"; else -> "owns $name" })
             }
             "griffin" -> {
                 val want = FinderRegistry.data.rarities.indexOf(rule.rarity)

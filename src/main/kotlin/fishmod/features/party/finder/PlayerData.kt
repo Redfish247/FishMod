@@ -86,9 +86,13 @@ object PlayerData {
             }
         }
 
-        val items = if (InventoryDecoder.hasInventoryApi(m))
-            InventoryDecoder.parseCategories(m, null).values.flatten().mapTo(HashSet()) { it.id }
-        else null
+        val stacks = if (InventoryDecoder.hasInventoryApi(m)) InventoryDecoder.parseCategories(m, null).values.flatten() else null
+        val items = stacks?.mapTo(HashSet()) { it.id }
+        val stars = HashMap<String, Int>()
+        stacks?.forEach { st ->
+            val n = maxOf(st.extraAttributes.getIntOr("upgrade_level", 0), st.extraAttributes.getIntOr("dungeon_item_level", 0))
+            if (n > (stars[st.id] ?: 0)) stars[st.id] = n
+        }
 
         val rarities = FinderRegistry.data.rarities
         var griffin = -1
@@ -98,6 +102,6 @@ object PlayerData {
             griffin = maxOf(griffin, rarities.indexOf(path(o, "tier")?.asString ?: ""))
         }
 
-        return FinderFacts(stats, sPlus, s, items, griffin)
+        return FinderFacts(stats, sPlus, s, items, griffin, stars)
     }
 }

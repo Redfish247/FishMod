@@ -120,7 +120,7 @@ object PartyFinder {
     private fun sbReason(clazz: String, sb: Double, min: Int): List<String> =
         if (sb >= 0 && sb < min) listOf("${clazz} SbLvl(${sb.toInt()}/$min)") else emptyList()
 
-    private fun cataReqFor(clazz: String): Int = when (clazz.lowercase()) {
+    fun cataReqFor(clazz: String): Int = when (clazz.lowercase()) {
         "archer"  -> FishSettings.pfAutoKickArcherCata
         "berserk" -> FishSettings.pfAutoKickBerserkCata
         "healer"  -> FishSettings.pfAutoKickHealerCata
@@ -138,7 +138,7 @@ object PartyFinder {
         else -> { FishDiag.fail("PartyFinder.5", "unknown class for sb req: '$clazz'"); 0 }
     }
 
-    private fun mpReqFor(clazz: String): Int = when (clazz.lowercase()) {
+    fun mpReqFor(clazz: String): Int = when (clazz.lowercase()) {
         "archer"  -> FishSettings.pfAutoKickArcherMp
         "berserk" -> FishSettings.pfAutoKickBerserkMp
         "healer"  -> FishSettings.pfAutoKickHealerMp

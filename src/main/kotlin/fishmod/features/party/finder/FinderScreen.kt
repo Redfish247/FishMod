@@ -58,14 +58,14 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
     private class MRule(
         var t: String, var floor: String = "M7", val floors: MutableList<String> = mutableListOf("M5", "M6", "M7"),
         var rank: String = "S+", var maxSec: Int = 300, var stat: String = "", var min: Double = 0.0,
-        var cls: String = "Mage", var item: String = "", var rarity: String = "LEGENDARY",
+        var cls: String = "Mage", var item: String = "", var rarity: String = "LEGENDARY", var stars: Int = 0,
     ) {
         fun toRule(): Rule = when (t) {
             "pb" -> Rule(t, floor = floor, rank = rank, maxSec = maxSec)
             "pbr" -> Rule(t, floors = floors.toList(), rank = rank, maxSec = maxSec)
             "stat" -> Rule(t, stat = stat, min = min)
             "cls" -> Rule(t, cls = cls, min = min)
-            "item" -> Rule(t, item = item)
+            "item" -> Rule(t, item = item, stars = stars.takeIf { it > 0 })
             else -> Rule(t, rarity = rarity)
         }
     }
@@ -151,9 +151,20 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         cRules.clear()
         m?.rules?.forEach { cRules.add(fromRule(it)) }
         cAutoKick = m?.autoKick ?: false
+        if (m == null && act.id == "dungeons" && FishSettings.pfAutoKick) oldKickPreset()
         cAutoAccept = m?.autoAccept ?: FishSettings.finderAutoAcceptDefault
         note.value = m?.note ?: ""
         price.value = coins(m?.pricePerBoss ?: act.price(cMode, cTier))
+    }
+
+    private fun oldKickPreset() {
+        val classes = FinderRegistry.data.classes
+        val floor = (if (FishSettings.pfAutoKickMaster) "M" else "F") + FishSettings.pfAutoKickFloor.coerceIn(1, 7)
+        cRules.add(MRule("pb", floor = floor, maxSec = FishSettings.pfAutoKickMaxSeconds.coerceIn(1, 3600)))
+        FishSettings.pfAutoKickMinSecretsK.takeIf { it > 0 }?.let { cRules.add(MRule("stat", stat = "secrets.total", min = it * 1000.0)) }
+        classes.mapNotNull { PartyFinder.cataReqFor(it).takeIf { v -> v > 0 } }.minOrNull()?.let { cRules.add(MRule("stat", stat = "cata.level", min = it.toDouble())) }
+        classes.mapNotNull { PartyFinder.mpReqFor(it).takeIf { v -> v > 0 } }.minOrNull()?.let { cRules.add(MRule("stat", stat = "mp", min = it.toDouble())) }
+        cAutoKick = true
     }
 
     private fun autoNeed() {
@@ -165,7 +176,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
 
     private fun fromRule(r: Rule) = MRule(
         r.t, floor = r.floor ?: "M7", floors = r.floors?.toMutableList() ?: mutableListOf("M7"), rank = r.rank ?: "S+",
-        maxSec = r.maxSec ?: 300, stat = r.stat ?: "", min = r.min ?: 0.0, cls = r.cls ?: "Mage", item = r.item ?: "", rarity = r.rarity ?: "LEGENDARY",
+        maxSec = r.maxSec ?: 300, stat = r.stat ?: "", min = r.min ?: 0.0, cls = r.cls ?: "Mage", item = r.item ?: "", rarity = r.rarity ?: "LEGENDARY", stars = r.stars ?: 0,
     )
 
     private fun defRule(t: String): MRule = when (t) {
@@ -576,7 +587,10 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
                 x = dropButton(r.cls, x, by, 80, reg.classes) { r.cls = reg.classes[it] } + 4
                 stepper("≥ ${r.min.toInt()}", x, by, 60) { d, big -> r.min = (r.min + d * (if (big) 5 else 1)).coerceIn(0.0, 50.0) }
             }
-            "item" -> dropButton(FinderRegistry.itemLabel(r.item), x, by, 170, act.items.map(FinderRegistry::itemLabel)) { r.item = act.items[it] }
+            "item" -> {
+                x = dropButton(FinderRegistry.itemLabel(r.item), x, by, 170, act.items.map(FinderRegistry::itemLabel)) { r.item = act.items[it] } + 4
+                stepper(if (r.stars > 0) "≥ ★${r.stars}" else "any ★", x, by, 60) { d, _ -> r.stars = (r.stars + d).coerceIn(0, 10) }
+            }
             "griffin" -> dropButton(r.rarity.lowercase().replaceFirstChar { it.uppercase() } + " or better", x, by, 140, reg.rarities) { r.rarity = reg.rarities[it] }
         }
         button("✕", x0 + pw - PAD * 2 - 20, by, BTN_H) { cRules.removeAt(i) }

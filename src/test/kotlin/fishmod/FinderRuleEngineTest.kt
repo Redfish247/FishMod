@@ -16,6 +16,7 @@ class FinderRuleEngineTest {
         pbS = mapOf("M7" to 250, "M4" to 200),
         items = setOf("TERMINATOR", "INFERNAL_TERROR_CHESTPLATE"),
         griffin = 4,
+        stars = mapOf("TERMINATOR" to 5),
     )
 
     private fun state(r: Rule, f: FinderFacts? = facts, mode: String = "M7") = RuleEngine.evaluate(r, f, mode).state
@@ -53,6 +54,12 @@ class FinderRuleEngineTest {
         assertEquals(State.OK, state(Rule("item", item = "TERROR_CHESTPLATE")))
         assertEquals(State.FAIL, state(Rule("item", item = "HYPERION")))
         assertEquals(State.UNKNOWN, state(Rule("item", item = "HYPERION"), FinderFacts(emptyMap(), emptyMap(), emptyMap(), null, -1)))
+    }
+
+    @Test fun itemStars() {
+        assertEquals(State.OK, state(Rule("item", item = "TERMINATOR", stars = 5)))
+        assertEquals(State.FAIL, state(Rule("item", item = "TERMINATOR", stars = 6)))
+        assertEquals(State.FAIL, state(Rule("item", item = "TERROR_CHESTPLATE", stars = 1)))
     }
 
     @Test fun griffinThatOrHigher() {
