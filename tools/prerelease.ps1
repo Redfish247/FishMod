@@ -10,13 +10,15 @@ if (-not $jarLine -or -not $relLine) { Write-Output "ABORT: mod_version or modri
 $null = $jarLine -match '^mod_version=(.+)-26\.2$'
 $jar = $Matches[1]
 $p = @(($relLine -replace '^modrinth_version=', '') -split '\.') + @('0', '0') | Select-Object -First 3
-$base = "$($p[0]).$($p[1]).$([int]$p[2] + 1)"
+$mm = "$($p[0]).$($p[1])"
 
-$prev = git tag --list "modrinth-*-$Channel.*" --sort=-creatordate | Select-Object -First 1
+$prev = git tag --list "modrinth-*-$Channel" --sort=-creatordate | Select-Object -First 1
 if ($prev -and (git rev-list -n 1 $prev) -eq (git rev-parse HEAD)) { Write-Output "ABORT: nothing new since $prev, run /deploy first"; exit 1 }
-$n = @(git tag --list "modrinth-$base-$Channel.*").Count + 1
-$num = "$base-$Channel.$n"
-$name = "FishMod $base $((Get-Culture).TextInfo.ToTitleCase($Channel)) $n"
+$n = [int]$p[2]
+foreach ($t in git tag --list "modrinth-$mm.*") { if ($t -match '\.(\d+)-(alpha|beta)$' -and [int]$Matches[1] -gt $n) { $n = [int]$Matches[1] } }
+$ver = "$mm.$('{0:D2}' -f ($n + 1))"
+$num = "$ver-$Channel"
+$name = "FishMod $ver $((Get-Culture).TextInfo.ToTitleCase($Channel))"
 
 $range = if ($prev) { "$prev..HEAD" } else { 'HEAD~15..HEAD' }
 $log = @(git log --no-merges --format='- %s' $range | Where-Object { $_ -notmatch '^- Ship ' })
