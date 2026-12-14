@@ -59,6 +59,7 @@ object RuleEngine {
             "stat" -> {
                 val key = if (rule.stat == "slayer.level") "slayer.level.$mode" else rule.stat ?: ""
                 val v = facts.stats[key] ?: 0.0
+                if (v.isNaN()) return Check(State.UNKNOWN, label, "can't check $label")
                 result(v >= (rule.min ?: 0.0), "${FinderRegistry.statShort(rule.stat ?: "")} ${num(v)}/${num(rule.min ?: 0.0)}")
             }
             "cls" -> {
@@ -76,6 +77,7 @@ object RuleEngine {
             "griffin" -> {
                 val want = FinderRegistry.data.rarities.indexOf(rule.rarity)
                 val have = facts.griffin
+                if (have < -1) return Check(State.UNKNOWN, label, "can't check $label")
                 result(want >= 0 && have >= want, if (have < 0) "no Griffin" else "Griffin ${rarityName(FinderRegistry.data.rarities[have])}")
             }
             else -> Check(State.UNKNOWN, label, "can't check $label")

@@ -65,13 +65,16 @@ object PlayerData {
     }
 
     private fun num(o: JsonObject?, p: String): Double =
-        path(o, p)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asDouble ?: 0.0
+        numOrNull(o, p) ?: 0.0
+
+    private fun numOrNull(o: JsonObject?, p: String): Double? =
+        path(o, p)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asDouble
 
     fun build(m: JsonObject): FinderFacts {
         val stats = HashMap(AchApiSync.stats(m))
-        stats["mp"] = maxOf(num(m, "accessory_bag_storage.highest_magical_power"), num(m, "accessory_bag_storage.magical_power"))
-        stats["sb.level"] = Math.floor(num(m, "leveling.experience") / 100.0)
-        stats["fish.trophy"] = num(m, "trophy_fish.total_caught")
+        stats["mp"] = listOf("highest_magical_power", "magical_power").mapNotNull { numOrNull(m, "accessory_bag_storage.$it") }.maxOrNull() ?: Double.NaN
+        stats["sb.level"] = numOrNull(m, "leveling.experience")?.let { Math.floor(it / 100.0) } ?: Double.NaN
+        stats["fish.trophy"] = numOrNull(m, "trophy_fish.total_caught") ?: Double.NaN
         for ((mode, key) in SLAYER_KEYS) {
             val xp = num(m, "slayer.slayer_bosses.$key.xp")
             stats["slayer.level.$mode"] = (SLAYER_XP[key] ?: continue).count { xp >= it }.toDouble()
@@ -95,8 +98,9 @@ object PlayerData {
         }
 
         val rarities = FinderRegistry.data.rarities
-        var griffin = -1
-        path(m, "pets_data.pets")?.takeIf { it.isJsonArray }?.asJsonArray?.forEach { p ->
+        val pets = path(m, "pets_data.pets")?.takeIf { it.isJsonArray }?.asJsonArray
+        var griffin = if (pets == null) -2 else -1
+        pets?.forEach { p ->
             val o = p.takeIf { it.isJsonObject }?.asJsonObject ?: return@forEach
             if (path(o, "type")?.asString != "GRIFFIN") return@forEach
             griffin = maxOf(griffin, rarities.indexOf(path(o, "tier")?.asString ?: ""))

@@ -81,5 +81,11 @@ class FinderRuleEngineTest {
         assertEquals(1, RuleEngine.failures(RuleEngine.evaluateAll(rules, noApi, "M7")).size)
     }
 
+    @Test fun absentApiPathIsUnknown() {
+        val f = FinderFacts(stats = mapOf("mp" to Double.NaN), pbSPlus = emptyMap(), pbS = emptyMap(), items = emptySet(), griffin = -2)
+        assertEquals(State.UNKNOWN, state(Rule("stat", stat = "mp", min = 1.0), f))
+        assertEquals(State.UNKNOWN, state(Rule("griffin", rarity = "EPIC"), f))
+    }
+
     @Test fun emptyPbrIsUnknown() = assertEquals(State.UNKNOWN, state(Rule("pbr", floors = emptyList(), rank = "S", maxSec = 300)))
 }
