@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.block.FluidModel
 import net.minecraft.client.renderer.block.FluidStateModelSet
 import net.minecraft.world.level.material.FluidState
 import net.minecraft.world.level.material.Fluids
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 
 object LavaToWater {
 
@@ -54,21 +53,15 @@ object LavaToWater {
     }
 
     @JvmStatic
-    fun modelHook(self: FluidStateModelSet, state: FluidState, cir: CallbackInfoReturnable<FluidModel>) {
-        if (!FishSettings.lavaToWaterEnabled) return
+    fun modelHook(self: FluidStateModelSet, state: FluidState, original: FluidModel): FluidModel {
+        if (!FishSettings.lavaToWaterEnabled) return original
         val t = state.type
-        if (t !== Fluids.LAVA && t !== Fluids.FLOWING_LAVA) return
+        if (t !== Fluids.LAVA && t !== Fluids.FLOWING_LAVA) return original
         val water = self.get(Fluids.WATER.defaultFluidState())
-        if (!FishSettings.lavaToWaterTint) {
-            cir.setReturnValue(water)
-            return
-        }
+        if (!FishSettings.lavaToWaterTint) return water
         val rgb = FishSettings.lavaToWaterColor and 0xFFFFFF
         val cached = tinted
-        if (cached != null && cached.water === water && cached.rgb == rgb) {
-            cir.setReturnValue(cached.model)
-            return
-        }
+        if (cached != null && cached.water === water && cached.rgb == rgb) return cached.model
         val model = try {
             FluidModel(
                 water.layer(), water.stillMaterial(), water.flowingMaterial(), water.overlayMaterial(),
@@ -76,10 +69,9 @@ object LavaToWater {
             )
         } catch (t: Throwable) {
             FishDiag.fail("LavaToWater.2", "tinted FluidModel build failed rgb=${Integer.toHexString(rgb)}", t)
-            cir.setReturnValue(water)
-            return
+            return water
         }
         tinted = Tinted(water, rgb, model)
-        cir.setReturnValue(model)
+        return model
     }
 }

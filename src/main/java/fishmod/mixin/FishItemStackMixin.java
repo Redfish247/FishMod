@@ -23,17 +23,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public class FishItemStackMixin implements RarityTierCache, ItemCustomDataHolder {
 
-    @Inject(method = "getHoverName", at = @At("RETURN"), cancellable = true)
-    private void fishmod$customItemName(CallbackInfoReturnable<Component> cir) {
-        if (!ItemCustomizationStore.hasAny()) return;
+    @com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getHoverName", at = @At("RETURN"))
+    private Component fishmod$customItemName(Component original) {
+        if (!ItemCustomizationStore.hasAny()) return original;
         try {
             String uuid = ItemTools.getUuid((ItemStack) (Object) this);
-            if (uuid == null) return;
+            if (uuid == null) return original;
             net.minecraft.network.chat.MutableComponent name = ItemCustomizationStore.parsedItemName(uuid);
-            if (name != null) cir.setReturnValue(name.setStyle(cir.getReturnValue().getStyle()));
+            if (name != null) return name.setStyle(original.getStyle());
         } catch (Throwable t) {
             fishmod.utils.debug.FishDiag.fail("FishItemStackMixin.1", "custom item name lookup failed", t);
         }
+        return original;
     }
 
     @Unique
