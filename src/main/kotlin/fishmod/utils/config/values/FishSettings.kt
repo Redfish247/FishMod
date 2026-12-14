@@ -186,6 +186,11 @@ object FishSettings {
     @ConfigValue @JvmField var pfAutoKickTankCata:    Int = 0
     @ConfigValue @JvmField var pfAutoKickTankSb:      Int = 0
     @ConfigValue @JvmField var pfAutoKickTankMp:      Int = 0
+    @ConfigValue @JvmField var finderEnabled: Boolean = true
+    @ConfigValue @JvmField var finderAutoAcceptDefault: Boolean = false
+    @ConfigValue @JvmField var finderDelistWhenFull: Boolean = true
+    @ConfigValue @JvmField var finderNotifyJoinReq: Boolean = true
+    @ConfigValue @JvmField var finderWhitelist: String = ""
     @ConfigValue @JvmField var chatFeatureEnabled: Boolean = false
 
     @ConfigValue @JvmField var chatCompact: Boolean = false

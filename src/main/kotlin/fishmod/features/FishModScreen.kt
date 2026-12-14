@@ -1457,6 +1457,15 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
         party.features.add(Feature("Party Finder Join Stats", "pfStatsEnabled"))
         run {
+            val f = Feature("FishMod Finder", "finderEnabled")
+            f.sub.add(ButtonSetting("Open Finder", "Find parties for fishing, Diana, mining, Safari, slayer and more (/fm finder)", { "Open" }, Runnable { fishmod.features.party.finder.Finder.open(null) }))
+            f.sub.add(ToggleSetting("Auto-accept by Default", "New listings start with Join mode set to Auto-accept", "finderAutoAcceptDefault"))
+            f.sub.add(ToggleSetting("Delist When Full", "Take your listing down once the party is full", "finderDelistWhenFull"))
+            f.sub.add(ToggleSetting("Join Request Sound", "Play a sound when someone asks to join", "finderNotifyJoinReq"))
+            f.sub.add(InputSetting("Never Kick", "Names auto-kick always skips, comma separated", "finderWhitelist"))
+            party.features.add(f)
+        }
+        run {
             val f = Feature("Party Finder Menu", "pfMenuEnabled")
             f.sub.add(ToggleSetting("Level Req on Head", "Red Dungeon-Level-Required number", "pfShowLevelReq"))
             f.sub.add(ToggleSetting("Missing Classes on Head", "", "pfShowMissingClasses"))

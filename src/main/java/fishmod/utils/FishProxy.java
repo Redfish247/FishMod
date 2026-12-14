@@ -123,10 +123,14 @@ public final class FishProxy {
     }
 
     public static CompletableFuture<HttpResponse<String>> postAuthed(String path, JsonObject body, int timeoutSec) {
+        return sendAuthed("POST", path, body, timeoutSec);
+    }
+
+    public static CompletableFuture<HttpResponse<String>> sendAuthed(String method, String path, JsonObject body, int timeoutSec) {
         return auth()
             .thenCompose(t -> Http.sendAsync(request(path, timeoutSec)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build(), HttpResponse.BodyHandlers.ofString()))
+                .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body.toString())).build(), HttpResponse.BodyHandlers.ofString()))
             .thenApply(r -> { if (r.statusCode() == 401) authToken = null; return r; });
     }
 

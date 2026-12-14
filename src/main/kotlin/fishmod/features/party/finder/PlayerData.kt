@@ -36,6 +36,8 @@ object PlayerData {
 
     fun isLoading(name: String): Boolean = waiting.containsKey(name.lowercase())
 
+    fun known(name: String): Boolean = fresh(cache[name.lowercase()])
+
     fun get(name: String, cb: (FinderFacts?) -> Unit) {
         val key = name.lowercase()
         cache[key]?.takeIf(::fresh)?.let { cb(it.facts); return }

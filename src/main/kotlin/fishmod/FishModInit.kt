@@ -536,6 +536,7 @@ class FishModInit : ClientModInitializer {
         FishDiag.guard("FishModInit.91", "fishmod.features.dungeon.KickListManager.init() failed") { fishmod.features.dungeon.KickListManager.init() }
         FishDiag.guard("FishModInit.92", "fishmod.features.dungeon.PartyMemberTracker.init() failed") { fishmod.features.dungeon.PartyMemberTracker.init() }
         FishDiag.guard("FishModInit.93", "fishmod.features.party.PartyFinderPanel.init() failed") { fishmod.features.party.PartyFinderPanel.init() }
+        FishDiag.guard("FishModInit.207", "fishmod.features.party.finder.Finder.init() failed") { fishmod.features.party.finder.Finder.init() }
         FishDiag.guard("FishModInit.94", "fishmod.features.dungeon.floor7.WitherESP.init() failed") { fishmod.features.dungeon.floor7.WitherESP.init() }
         FishDiag.guard("FishModInit.StormLb", "StormLbWaypoint.init() failed") { fishmod.features.dungeon.floor7.StormLbWaypoint.init() }
         FishDiag.guard("FishModInit.95", "fishmod.features.dungeon.floor7.M7Relics.init() failed") { fishmod.features.dungeon.floor7.M7Relics.init() }

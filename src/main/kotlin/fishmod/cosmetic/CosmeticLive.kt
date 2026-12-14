@@ -32,6 +32,7 @@ object CosmeticLive {
 
     @Volatile var ready = false; private set
     @Volatile var rev = 0L; private set
+    @Volatile var socketGen = 0; private set
 
     private val nicks = ConcurrentHashMap<String, String>()
     private val items = ConcurrentHashMap<String, String>()
@@ -72,7 +73,7 @@ object CosmeticLive {
 
     private fun wanted(): Boolean =
         FishSettings.remoteNicksEnabled || FishSettings.remoteItemsEnabled || FishSettings.playerSizeShared || FishSettings.badgesEnabled ||
-            FishSettings.fishChatEnabled
+            FishSettings.fishChatEnabled || fishmod.features.party.finder.Finder.wantsLive()
 
     @Synchronized
     fun sendText(text: String): Boolean {
@@ -108,6 +109,7 @@ object CosmeticLive {
                 connecting = false
                 if (t != null || s == null) { failed(); return@whenComplete }
                 ws = s
+                socketGen++
                 lastPing = System.currentTimeMillis()
                 lastRx = lastPing
                 backoff = MIN_BACKOFF_MS
@@ -144,6 +146,7 @@ object CosmeticLive {
         if (type == "msg") { dashboardMessage(root); return }
         if (type == "chat") { FishChat.receive(root); return }
         if (type == "drop") { FishChat.receiveDrop(root); return }
+        if (type != null && type.startsWith("finder.")) { fishmod.features.party.finder.Finder.receive(root); return }
         val full = type == "snap"
         if (full) { ready = false; nicks.clear(); items.clear(); scales.clear(); capes.clear(); badges.clear(); cleared.clear() }
         mergeStrings(root, "nicks", nicks)

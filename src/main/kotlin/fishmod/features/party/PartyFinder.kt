@@ -57,7 +57,7 @@ object PartyFinder {
         ClientTickEvents.END_CLIENT_TICK.register { captureSelectedClass() }
 
         FishEvents.chat.register { text ->
-            if (FishSettings.pfAutoKick) {
+            if (FishSettings.pfAutoKick && !fishmod.features.party.finder.Finder.ownsAutoKick()) {
                 try {
                     val plain = text.chatPlain
                     val m = PF_JOIN.matcher(plain)
@@ -145,6 +145,8 @@ object PartyFinder {
         else -> { FishDiag.fail("PartyFinder.6", "unknown class for mp req: '$clazz'"); 0 }
     }
 
+    fun kick(name: String, reasons: List<String>) = finishAutoKick(name, name.lowercase(), reasons)
+
     private fun finishAutoKick(name: String, key: String, reasons: List<String>) {
         if (reasons.isEmpty() || !kicked.add(key)) return
         Minecraft.getInstance().execute {
@@ -222,7 +224,7 @@ object PartyFinder {
         }
     }
 
-    private fun myClass(): String? {
+    fun myClass(): String? {
         val cfg = FishSettings.pfMyClass
         if (cfg in CLASSES) return cfg
         DungeonRole.currentClass?.let { return it.name.lowercase().replaceFirstChar { c -> c.uppercase() } }
