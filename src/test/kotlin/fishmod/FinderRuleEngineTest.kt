@@ -73,4 +73,13 @@ class FinderRuleEngineTest {
         assertEquals(State.UNKNOWN, checks[0].state)
         assertTrue(!RuleEngine.passes(checks))
     }
+
+    @Test fun kickOnlyOnFail() {
+        val rules = listOf(Rule("stat", stat = "cata.level", min = 60.0), Rule("item", item = "HYPERION"))
+        assertTrue(RuleEngine.failures(RuleEngine.evaluateAll(rules, null, "M7")).isEmpty())
+        val noApi = FinderFacts(stats = mapOf("cata.level" to 51.0), pbSPlus = emptyMap(), pbS = emptyMap(), items = null, griffin = -1)
+        assertEquals(1, RuleEngine.failures(RuleEngine.evaluateAll(rules, noApi, "M7")).size)
+    }
+
+    @Test fun emptyPbrIsUnknown() = assertEquals(State.UNKNOWN, state(Rule("pbr", floors = emptyList(), rank = "S", maxSec = 300)))
 }

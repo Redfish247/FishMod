@@ -6,8 +6,6 @@ import fishmod.utils.TextStrip
 
 import fishmod.utils.FishMsg
 import fishmod.utils.HypixelApi
-import fishmod.utils.FishUtil
-import fishmod.utils.TickScheduler
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.data.PartyTools
 import fishmod.utils.debug.FishDiag
@@ -84,7 +82,7 @@ object PartyFinder {
         if (key in kicked) {
             mc.execute {
                 FishMsg.send("§9AutoKick §7> re-kicking §e$name §7(previously kicked)")
-                FishUtil.executeCommand("party kick $name")
+                fishmod.utils.ChatQueue.enqueue("party kick $name")
             }
             return
         }
@@ -147,19 +145,18 @@ object PartyFinder {
         else -> { FishDiag.fail("PartyFinder.6", "unknown class for mp req: '$clazz'"); 0 }
     }
 
-    fun kick(name: String, reasons: List<String>) = finishAutoKick(name, name.lowercase(), reasons)
+    fun kick(name: String, reasons: List<String>) {
+        kicked.remove(name.lowercase())
+        finishAutoKick(name, name.lowercase(), reasons)
+    }
 
     private fun finishAutoKick(name: String, key: String, reasons: List<String>) {
         if (reasons.isEmpty() || !kicked.add(key)) return
         Minecraft.getInstance().execute {
             if (!PartyTools.amLeader()) { kicked.remove(key); return@execute }
             FishMsg.send("§9AutoKick §7> kicking §e$name§7: §f${reasons.joinToString(", ")}")
-            if (FishSettings.pfAutoKickInform) {
-                fishmod.utils.ChatQueue.enqueue("pc AutoKick $name: ${reasons.joinToString(", ")}")
-                TickScheduler.scheduleTask({ FishUtil.executeCommand("party kick $name") }, 6)
-            } else {
-                FishUtil.executeCommand("party kick $name")
-            }
+            if (FishSettings.pfAutoKickInform) fishmod.utils.ChatQueue.enqueue("pc AutoKick $name: ${reasons.joinToString(", ")}")
+            fishmod.utils.ChatQueue.enqueue("party kick $name")
         }
     }
 

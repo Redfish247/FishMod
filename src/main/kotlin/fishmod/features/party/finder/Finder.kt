@@ -13,6 +13,7 @@ import fishmod.utils.ChatQueue
 import fishmod.utils.FishMsg
 import fishmod.utils.FishProxy
 import fishmod.utils.FishUtil
+import fishmod.utils.TickScheduler
 import fishmod.utils.config.values.FishSettings
 import fishmod.utils.data.PartyTools
 import fishmod.utils.debug.FishDiag
@@ -21,6 +22,7 @@ import fishmod.utils.events.chatPlain
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
@@ -40,11 +42,12 @@ object Finder {
     private val GSON = Gson()
     private const val REFRESH_MS = 120_000L
     private const val ANSWER_WAIT_MS = 60_000L
-    private val PF_JOIN = Regex("^Party Finder > (\\w{1,16}) joined the (?:dungeon )?group!(?: \\((\\w+) Level \\d+\\))?")
-    private val PARTY_JOIN = Regex("^(?:\\[[^]]+]\\s+)?(\\w{1,16}) joined the party\\.$")
-    private val INVITED = Regex("(?:\\[[^]]+]\\s+)?(\\w{1,16}) has invited you to join their party!")
-    private val JOINED = Regex("You have joined (?:\\[[^]]+]\\s+)?(\\w{1,16})'s? party!")
-    private val LEFT = listOf("You left the party.", "You have been kicked from the party", "has disbanded the party", "The party was disbanded")
+    private val PF_JOIN = Regex("(?m)^Party Finder > (\\w{1,16}) joined the (?:dungeon )?group!(?: \\((\\w+) Level \\d+\\))?")
+    private val PARTY_JOIN = Regex("(?m)^(?:\\[[^]]+]\\s+)?(\\w{1,16}) joined the party\\.$")
+    private val INVITED = Regex("(?m)^(?:\\[[^]]+]\\s+)?(\\w{1,16}) has invited you to join their party!")
+    private val JOINED = Regex("(?m)^You have joined (?:\\[[^]]+]\\s+)?(\\w{1,16})'s? party!")
+    private val LEFT = Regex("(?m)^(?:You left the party\\.|You have been kicked from the party|(?:\\[[^]]+]\\s+)?\\w{1,16} has disbanded the party|The party was disbanded)")
+    private val NAME = Regex("\\w{1,16}")
 
     val listings = LinkedHashMap<String, Listing>()
     var mine: Listing? = null; private set
@@ -55,6 +58,7 @@ object Finder {
     private var subKey = ""
     private var lastRefresh = 0L
     private var lastPartyCheck = 0L
+    private var patchRetryAt = 0L
     var requested: Listing? = null; private set
     private var requestedAt = 0L
     private var inviteFrom: String? = null
@@ -68,7 +72,7 @@ object Finder {
     fun me(): String = FishProxy.caller()
     fun myName(): String = Minecraft.getInstance().user.name
     fun wantsLive(): Boolean = FishSettings.finderEnabled && (viewing.isNotEmpty() || mine != null || requested != null)
-    fun ownsAutoKick(): Boolean = mine?.autoKick == true
+    fun ownsAutoKick(): Boolean = mine?.let { it.autoKick && it.act == "dungeons" } == true
     fun inFoundParty(): Boolean = joinedLeader != null && PartyTools.isInParty()
 
     private fun say(s: String) = FishMsg.send("§9Finder §7> $s")
@@ -84,6 +88,7 @@ object Finder {
             false
         }
         FishEvents.worldChange.register { recentJoins.clear(); false }
+        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> Minecraft.getInstance().execute { resetTransient() } }
         ClientCommandRegistrationCallback.EVENT.register { d, _ ->
             val uuidArg = { verdict: Boolean ->
                 ClientCommands.argument("uuid", StringArgumentType.word()).executes { answer(StringArgumentType.getString(it, "uuid"), verdict); 1 }
@@ -107,6 +112,7 @@ object Finder {
     private fun tick() {
         val now = System.currentTimeMillis()
         syncSub()
+        if (!FishSettings.finderEnabled) { delist("Finder is off"); resetTransient(); return }
         requested?.let { r ->
             if (acceptAt > 0L && now - acceptAt > 2_000L) {
                 if (!refreshedAfterAccept) { refreshedAfterAccept = true; PartyTools.forceRefresh() }
@@ -116,15 +122,15 @@ object Finder {
         }
         if (inviteFrom != null && now > inviteUntil) { inviteFrom = null; requested = null; setStatus("§7The invite never came") }
         val m = mine ?: return
-        if (now - lastPartyCheck >= 2_000L) {
+        if (now - lastPartyCheck >= 2_000L && PartyTools.hasInfo()) {
             lastPartyCheck = now
             val inParty = PartyTools.isInParty()
             if (inParty && !PartyTools.amLeader()) { delist("you're not the party leader"); return }
             val members = if (inParty) PartyTools.getMemberUuids().size.coerceAtLeast(1) else 1
             if (members >= m.max && FishSettings.finderDelistWhenFull) { delist("party full"); return }
-            if (members != m.members) { lastRefresh = now; patch(JsonObject().apply { addProperty("members", members) }); return }
+            if (members != m.members && now >= patchRetryAt) { lastRefresh = now; patch(JsonObject().apply { addProperty("members", members) }); return }
         }
-        if (now - lastRefresh >= REFRESH_MS) { lastRefresh = now; patch(JsonObject().apply { addProperty("refresh", true) }) }
+        if (now - lastRefresh >= REFRESH_MS && now >= patchRetryAt) { lastRefresh = now; patch(JsonObject().apply { addProperty("refresh", true) }) }
     }
 
     private fun syncSub() {
@@ -210,7 +216,8 @@ object Finder {
         val m = mine ?: return
         call("PATCH", "/finder/listings/${m.id}", body) { code, j ->
             if (code == 404) { forget(m.id); say("§7your listing expired"); return@call }
-            if (ok(code, j)) parse(j?.get("listing"))?.let(::store) else setStatus("§c" + why(code, j))
+            if (ok(code, j)) parse(j?.get("listing"))?.let(::store)
+            else { patchRetryAt = System.currentTimeMillis() + 30_000L; setStatus("§c" + why(code, j)) }
         }
     }
 
@@ -278,7 +285,16 @@ object Finder {
         joinedLeader = null
     }
 
+    private fun resetTransient() {
+        requested = null
+        inviteFrom = null
+        acceptAt = 0L
+        joinedLeader = null
+        pendingReqs.clear()
+    }
+
     private fun onChat(plain: String) {
+        if (!FishSettings.finderEnabled) return
         val now = System.currentTimeMillis()
         inviteFrom?.let { from ->
             val m = INVITED.find(plain)
@@ -293,7 +309,7 @@ object Finder {
             val r = requested
             if (r != null && r.leader.name.equals(m.groupValues[1], true)) joined(m.groupValues[1])
         }
-        if (joinedLeader != null && LEFT.any { plain.contains(it) }) joinedLeader = null
+        if (joinedLeader != null && LEFT.containsMatchIn(plain)) joinedLeader = null
         val l = mine
         if (l != null && l.autoKick) {
             val pf = if (l.act == "dungeons" || l.act == "kuudra") PF_JOIN.find(plain) else null
@@ -314,17 +330,23 @@ object Finder {
     private fun whitelisted(name: String): Boolean =
         FishSettings.finderWhitelist.split(',', ' ', ';').any { it.isNotBlank() && it.trim().equals(name, true) }
 
-    private fun autoKick(name: String, cls: String) {
+    private fun autoKick(name: String, cls: String, retry: Boolean = true) {
         if (name.equals(myName(), true) || whitelisted(name)) return
-        val key = name.lowercase()
-        val now = System.currentTimeMillis()
-        if ((recentJoins[key] ?: 0L) > now - 3_000L) return
-        recentJoins[key] = now
-        if (!PartyTools.amLeader()) return
+        if (retry) {
+            val key = name.lowercase()
+            val now = System.currentTimeMillis()
+            if ((recentJoins[key] ?: 0L) > now - 3_000L) return
+            recentJoins[key] = now
+        }
+        if (!PartyTools.amLeader()) {
+            if (retry) { PartyTools.forceRefresh(); TickScheduler.scheduleTask({ autoKick(name, cls, false) }, 20) }
+            return
+        }
         PlayerData.get(name) { facts ->
             val l = mine ?: return@get
             if (!l.autoKick) return@get
-            val reasons = RuleEngine.evaluateAll(l.rules, facts, l.mode).filter { !it.ok }.mapTo(ArrayList()) { it.detail }
+            if (facts == null && l.rules.isNotEmpty()) say("§7couldn't look up §e$name§7, not kicking for rules")
+            val reasons = RuleEngine.failures(RuleEngine.evaluateAll(l.rules, facts, l.mode)).toMutableList()
             if (l.act == "dungeons" && cls in FinderRegistry.data.classes && l.need.isNotEmpty() && cls !in l.need) reasons.add("$cls not wanted")
             if (reasons.isNotEmpty()) PartyFinder.kick(name, reasons)
         }
@@ -332,9 +354,10 @@ object Finder {
 
     private fun onJoinReq(listingId: String, from: Leader) {
         val m = mine ?: return
-        if (m.id != listingId || !from.uuid.matches(Regex("[0-9a-f]{32}"))) return
+        if (m.id != listingId || !from.uuid.matches(Regex("[0-9a-f]{32}")) || !from.name.matches(NAME)) return
         PlayerData.get(from.name) { facts ->
             val l = mine ?: return@get
+            if (l.max > 0 && l.members >= l.max) { respond(from.uuid, false); say("§7denied §e${from.name}§7: party full"); return@get }
             val checks = RuleEngine.evaluateAll(l.rules, facts, l.mode)
             if (!RuleEngine.passes(checks)) {
                 respond(from.uuid, false)

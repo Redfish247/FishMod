@@ -47,6 +47,8 @@ object PartyTools {
     @JvmStatic
     fun isInParty(): Boolean = inParty
 
+    fun hasInfo(): Boolean { sendPacket(); return memberMap != null }
+
     fun leader(): UUID? = if (inParty) leaderUuid else null
 
     @JvmStatic

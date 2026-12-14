@@ -37,6 +37,8 @@ object RuleEngine {
 
     fun passes(checks: List<Check>): Boolean = checks.all { it.ok }
 
+    fun failures(checks: List<Check>): List<String> = checks.filter { it.state == State.FAIL }.map { it.detail }
+
     fun evaluate(rule: Rule, facts: FinderFacts?, mode: String): Check {
         val label = label(rule)
         if (facts == null) return Check(State.UNKNOWN, label, "can't check $label")
@@ -48,6 +50,7 @@ object RuleEngine {
             }
             "pbr" -> {
                 val floors = rule.floors.orEmpty()
+                if (floors.isEmpty()) return Check(State.UNKNOWN, label, "can't check $label")
                 val times = floors.map { pb(facts, it, rule.rank ?: "S+") }
                 val worst = if (times.isEmpty() || times.any { it == null }) null else times.maxOf { it!! }
                 val missing = floors.zip(times).firstOrNull { it.second == null }?.first
