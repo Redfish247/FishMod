@@ -42,11 +42,12 @@ object Finder {
     private val GSON = Gson()
     private const val REFRESH_MS = 120_000L
     private const val ANSWER_WAIT_MS = 60_000L
-    private val PF_JOIN = Regex("(?m)^Party Finder > (\\w{1,16}) joined the (?:dungeon )?group!(?: \\((\\w+) Level \\d+\\))?")
-    private val PARTY_JOIN = Regex("(?m)^(?:\\[[^]]+]\\s+)?(\\w{1,16}) joined the party\\.$")
-    private val INVITED = Regex("(?m)^(?:\\[[^]]+]\\s+)?(\\w{1,16}) has invited you to join their party!")
-    private val JOINED = Regex("(?m)^You have joined (?:\\[[^]]+]\\s+)?(\\w{1,16})'s? party!")
-    private val LEFT = Regex("(?m)^(?:You left the party\\.|You have been kicked from the party|(?:\\[[^]]+]\\s+)?\\w{1,16} has disbanded the party|The party was disbanded)")
+    private const val LEAD = "(?m)^[\\s\\u00A0\\u200B-\\u200D\\uFEFF]*"
+    private val PF_JOIN = Regex(LEAD + "Party Finder > (\\w{1,16}) joined the (?:dungeon )?group!(?: \\((\\w+) Level \\d+\\))?")
+    private val PARTY_JOIN = Regex(LEAD + "(?:\\[[^]]+]\\s+)?(\\w{1,16}) joined the party\\.$")
+    private val INVITED = Regex(LEAD + "(?:\\[[^]]+]\\s+)?(\\w{1,16}) has invited you to join their party!")
+    private val JOINED = Regex(LEAD + "You have joined (?:\\[[^]]+]\\s+)?(\\w{1,16})'s? party!")
+    private val LEFT = Regex(LEAD + "(?:You left the party\\.|You have been kicked from the party|(?:\\[[^]]+]\\s+)?\\w{1,16} has disbanded the party|The party was disbanded)")
     private val NAME = Regex("\\w{1,16}")
 
     val listings = LinkedHashMap<String, Listing>()
