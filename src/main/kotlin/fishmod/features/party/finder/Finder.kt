@@ -43,7 +43,7 @@ object Finder {
     private val PF_JOIN = Regex("^Party Finder > (\\w{1,16}) joined the (?:dungeon )?group!(?: \\((\\w+) Level \\d+\\))?")
     private val PARTY_JOIN = Regex("^(?:\\[[^]]+]\\s+)?(\\w{1,16}) joined the party\\.$")
     private val INVITED = Regex("(?:\\[[^]]+]\\s+)?(\\w{1,16}) has invited you to join their party!")
-    private val JOINED = Regex("^You have joined (?:\\[[^]]+]\\s+)?(\\w{1,16})'s? party!")
+    private val JOINED = Regex("You have joined (?:\\[[^]]+]\\s+)?(\\w{1,16})'s? party!")
     private val LEFT = listOf("You left the party.", "You have been kicked from the party", "has disbanded the party", "The party was disbanded")
 
     val listings = LinkedHashMap<String, Listing>()
@@ -59,6 +59,8 @@ object Finder {
     private var requestedAt = 0L
     private var inviteFrom: String? = null
     private var inviteUntil = 0L
+    private var acceptAt = 0L
+    private var refreshedAfterAccept = false
     var joinedLeader: String? = null; private set
     private val pendingReqs = LinkedHashMap<String, String>()
     private val recentJoins = HashMap<String, Long>()
@@ -76,7 +78,11 @@ object Finder {
     @JvmStatic
     fun init() {
         ClientTickEvents.END_CLIENT_TICK.register { mc -> if (mc.player != null) FishDiag.guard("Finder.1", "finder tick failed") { tick() } }
-        FishEvents.chat.register { text -> FishDiag.guard("Finder.2", "finder chat handler failed") { onChat(text.chatPlain) }; false }
+        FishEvents.chat.register { text ->
+            val plain = text.chatPlain
+            Minecraft.getInstance().execute { FishDiag.guard("Finder.2", "finder chat handler failed") { onChat(plain) } }
+            false
+        }
         FishEvents.worldChange.register { recentJoins.clear(); false }
         ClientCommandRegistrationCallback.EVENT.register { d, _ ->
             val uuidArg = { verdict: Boolean ->
@@ -102,7 +108,11 @@ object Finder {
         val now = System.currentTimeMillis()
         syncSub()
         requested?.let { r ->
-            if (inviteFrom == null && now - requestedAt > ANSWER_WAIT_MS) { requested = null; setStatus("§7No answer from ${r.leader.name}") }
+            if (acceptAt > 0L && now - acceptAt > 2_000L) {
+                if (!refreshedAfterAccept) { refreshedAfterAccept = true; PartyTools.forceRefresh() }
+                if (PartyTools.leader()?.toString()?.replace("-", "") == r.leader.uuid) joined(r.leader.name)
+                else if (now - acceptAt > 15_000L) { requested = null; acceptAt = 0L; setStatus("§7Couldn't confirm you joined ${r.leader.name}") }
+            } else if (acceptAt == 0L && inviteFrom == null && now - requestedAt > ANSWER_WAIT_MS) { requested = null; setStatus("§7No answer from ${r.leader.name}") }
         }
         if (inviteFrom != null && now > inviteUntil) { inviteFrom = null; requested = null; setStatus("§7The invite never came") }
         val m = mine ?: return
@@ -266,24 +276,31 @@ object Finder {
             val m = INVITED.find(plain)
             if (m != null && m.groupValues[1].equals(from, true) && now < inviteUntil) {
                 inviteFrom = null
+                acceptAt = now
+                refreshedAfterAccept = false
                 ChatQueue.enqueue("p accept ${m.groupValues[1]}")
             }
         }
         JOINED.find(plain)?.let { m ->
             val r = requested
-            if (r != null && r.leader.name.equals(m.groupValues[1], true)) {
-                joinedLeader = m.groupValues[1]
-                requested = null
-                inviteFrom = null
-                setStatus("§aJoined ${m.groupValues[1]}'s party")
-            }
+            if (r != null && r.leader.name.equals(m.groupValues[1], true)) joined(m.groupValues[1])
         }
         if (joinedLeader != null && LEFT.any { plain.contains(it) }) joinedLeader = null
-        if (mine?.autoKick == true) {
-            val pf = PF_JOIN.find(plain)
+        val l = mine
+        if (l != null && l.autoKick) {
+            val pf = if (l.act == "dungeons" || l.act == "kuudra") PF_JOIN.find(plain) else null
+            val pj = if (l.act != "dungeons") PARTY_JOIN.find(plain) else null
             if (pf != null) autoKick(pf.groupValues[1], pf.groupValues[2])
-            else PARTY_JOIN.find(plain)?.let { autoKick(it.groupValues[1], "") }
+            else if (pj != null) autoKick(pj.groupValues[1], "")
         }
+    }
+
+    private fun joined(leader: String) {
+        joinedLeader = leader
+        requested = null
+        inviteFrom = null
+        acceptAt = 0L
+        setStatus("§aJoined $leader's party")
     }
 
     private fun whitelisted(name: String): Boolean =

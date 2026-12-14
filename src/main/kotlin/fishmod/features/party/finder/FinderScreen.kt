@@ -1,6 +1,7 @@
 package fishmod.features.party.finder
 
 import fishmod.compat.GLFW
+import fishmod.compat.showScreen
 import fishmod.features.HasUiOverlay
 import fishmod.features.ScreenTheme
 import fishmod.features.party.PartyFinder
@@ -20,7 +21,7 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
-class FinderScreen(startAct: String) : Screen(Component.literal("FishMod Finder")), HasUiOverlay {
+class FinderScreen(startAct: String, private val parent: Screen? = null) : Screen(Component.literal("FishMod Finder")), HasUiOverlay {
 
     private companion object {
         const val SCRIM = 0x99000000.toInt()
@@ -122,6 +123,10 @@ class FinderScreen(startAct: String) : Screen(Component.literal("FishMod Finder"
     override fun removed() {
         Finder.viewing.remove(act.id)
         super.removed()
+    }
+
+    override fun onClose() {
+        if (parent != null) Minecraft.getInstance().showScreen(parent) else super.onClose()
     }
 
     private fun switchAct(id: String) {
@@ -381,11 +386,13 @@ class FinderScreen(startAct: String) : Screen(Component.literal("FishMod Finder"
     private fun browse(y0: Int) {
         var y = y0
         if (act.hypixel) {
-            listOf(
-                "${act.label} parties are listed by Hypixel: open the Party Finder at ${act.npc}.",
-                "Post your FishMod rules in Create first, then create the group in Hypixel's menu.",
-                "Auto-kick then checks everyone who joins against your rules.",
-            ).forEachIndexed { i, s -> label(s, px + PAD, y + 4 + i * 12, ScreenTheme.TEXT_COLOR, 7f) }
+            val s = "${act.label} parties are listed by Hypixel: open the Party Finder at ${act.npc}."
+            label(s, px + PAD, y + 4, ScreenTheme.TEXT_COLOR, 7f)
+            if (hover(px + PAD, y, UiRecorder.textWidth(s, 7f).toInt(), 14)) tip = listOf(
+                "Post your FishMod rules in Create first,",
+                "then create the group in Hypixel's menu.",
+                "Auto-kick checks everyone who joins against your rules.",
+            )
             return
         }
         var x = px + PAD
@@ -428,7 +435,7 @@ class FinderScreen(startAct: String) : Screen(Component.literal("FishMod Finder"
         val w = pw - PAD * 2
         ScreenTheme.nRoundedRect(x, y, w, h, 6, if (hover(x, y, w, h)) CARD_HOVER else CARD)
         hits.add(Hit(x, y, w, h) { if (it == 0 && !expanded.add(l.id)) expanded.remove(l.id) })
-        UiRecorder.textBold(fit(l.leader.name, (w * 0.25).toInt(), 7.5f), (x + 8).toFloat(), (y + 6).toFloat(), 7.5f, ScreenTheme.TEXT_COLOR)
+        UiRecorder.textBold(fit(fishmod.cosmetic.RemoteNicks.plainFor(l.leader.name), (w * 0.25).toInt(), 7.5f), (x + 8).toFloat(), (y + 6).toFloat(), 7.5f, ScreenTheme.TEXT_COLOR)
         if (l.note.isNotBlank()) label(fit(l.note, (w * 0.25).toInt(), 6.5f), x + 8, y + 19)
         val c1 = x + (w * 0.27).toInt()
         label(fit(modeText(l), (w * 0.24).toInt(), 7f), c1, y + 6, ScreenTheme.TEXT_COLOR, 7f)

@@ -48,6 +48,8 @@ object PlayerData {
                 try { build(m) } catch (t: Throwable) { FishDiag.fail("PlayerData.1", "finder facts build failed for $name", t); null }
             }
             Minecraft.getInstance().execute {
+                if (cache.size >= 200) cache.entries.removeIf { !fresh(it.value) }
+                if (cache.size >= 200) cache.clear()
                 cache[key] = Entry(System.currentTimeMillis(), facts)
                 waiting.remove(key)?.forEach { it(facts) }
             }

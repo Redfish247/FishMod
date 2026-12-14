@@ -47,6 +47,8 @@ object PartyTools {
     @JvmStatic
     fun isInParty(): Boolean = inParty
 
+    fun leader(): UUID? = if (inParty) leaderUuid else null
+
     @JvmStatic
     fun amLeader(): Boolean {
         sendPacket()
