@@ -191,6 +191,7 @@ object FishSettings {
     @ConfigValue @JvmField var finderDelistWhenFull: Boolean = true
     @ConfigValue @JvmField var finderNotifyJoinReq: Boolean = true
     @ConfigValue @JvmField var finderWhitelist: String = ""
+    @ConfigValue @JvmField var finderPfOverlay: Boolean = true
     @ConfigValue @JvmField var chatFeatureEnabled: Boolean = false
 
     @ConfigValue @JvmField var chatCompact: Boolean = false

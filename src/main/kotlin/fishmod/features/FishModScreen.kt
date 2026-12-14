@@ -1464,6 +1464,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Auto-accept by Default", "New listings start with Join mode set to Auto-accept", "finderAutoAcceptDefault"))
             f.sub.add(ToggleSetting("Delist When Full", "Take your listing down once the party is full", "finderDelistWhenFull"))
             f.sub.add(ToggleSetting("Join Request Sound", "Play a sound when someone asks to join", "finderNotifyJoinReq"))
+            f.sub.add(ToggleSetting("Rules at Mort and Crag", "Show FishMod rules, Looking for and your pass/fail on Hypixel Party Finder parties. Off gives back Hypixel's plain menus", "finderPfOverlay"))
             f.sub.add(InputSetting("Never Kick", "Names auto-kick always skips, comma separated", "finderWhitelist"))
             party.features.add(f)
         }
