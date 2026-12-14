@@ -143,7 +143,11 @@ object AchApiSync {
 
     private fun put(k: String, v: Double) { if (v > 0) AchStore.max(k, v.toLong()) }
 
-    private fun apply(m: JsonObject) {
+    fun stats(m: JsonObject): Map<String, Double> = HashMap<String, Double>().also { out -> collect(m) { k, v -> if (v > 0) out[k] = v } }
+
+    private fun apply(m: JsonObject) = collect(m) { k, v -> put(k, v) }
+
+    private fun collect(m: JsonObject, put: (String, Double) -> Unit) {
         val cata = num(m, "dungeons.dungeon_types.catacombs.experience")
         put("cata.level", HypixelApi.calcCataLevel(cata.toLong()).toDouble())
         var classSum = 0.0
