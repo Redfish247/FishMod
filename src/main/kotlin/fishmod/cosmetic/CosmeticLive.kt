@@ -45,9 +45,9 @@ object CosmeticLive {
 
     @Volatile private var ws: WebSocket? = null
     @Volatile private var connecting = false
-    private var retryAt = 0L
-    private var backoff = MIN_BACKOFF_MS
-    private var lastPing = 0L
+    @Volatile private var retryAt = 0L
+    @Volatile private var backoff = MIN_BACKOFF_MS
+    @Volatile private var lastPing = 0L
     @Volatile private var lastRx = 0L
 
     @JvmStatic

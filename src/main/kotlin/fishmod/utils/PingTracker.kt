@@ -2,10 +2,9 @@ package fishmod.utils
 
 object PingTracker {
 
-    init {
+    @JvmStatic
+    fun init() {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> reset() }
-        // Nothing else sends ping requests in the play state, so without this the tracker is never fed and
-        // callers fall back to the tab-list latency, which Hypixel pins at 1.
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
             try {
                 val conn = mc.connection ?: return@register
@@ -22,21 +21,6 @@ object PingTracker {
         }
     }
 
-    private var tickCounter = 0
-
-    @JvmStatic
-    fun init() {
-        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
-            if (++tickCounter < 40) return@register
-            tickCounter = 0
-            if (mc.player == null) return@register
-            try {
-                mc.connection?.send(net.minecraft.network.protocol.ping.ServerboundPingRequestPacket(net.minecraft.util.Util.getMillis()))
-            } catch (t: Throwable) {
-                fishmod.utils.debug.FishDiag.fail("PingTracker.1", "ping request send failed", t)
-            }
-        }
-    }
 
     @Volatile
     private var latestMs: Int = -1
@@ -44,9 +28,6 @@ object PingTracker {
     private var sent = 0
     @Volatile
     private var pongs = 0
-
-    @JvmStatic
-    fun start() {}
 
     @Volatile
     private var updatedAt: Long = 0

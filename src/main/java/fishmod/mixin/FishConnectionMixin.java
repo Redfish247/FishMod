@@ -29,7 +29,13 @@ public class FishConnectionMixin {
 
         fishmod.utils.debug.DevReload.packet(packet);
         boolean serverTick = packet instanceof ClientboundPingPacket ping && ping.getId() != 0;
-        boolean wanted = fishmod.utils.events.PacketFilter.wanted(packet);
+        boolean wanted;
+        try {
+            wanted = fishmod.utils.events.PacketFilter.wanted(packet);
+        } catch (Throwable t) {
+            fishmod.utils.debug.FishDiag.fail("FishConnectionMixin.3", "packet gate threw on netty packet=" + packet.getClass().getSimpleName(), t);
+            wanted = false;
+        }
         if (!serverTick && !wanted) return;
 
         Minecraft.getInstance().execute(() -> {

@@ -28,15 +28,8 @@ object DungeonExtras {
     private const val HUD = "Party HP"
     // from SkyHanni (ScoreboardPattern.teammatesPattern)
     private val TEAMMATE = Regex("(?:§.)*\\[(\\w)] (?:§.)*(\\w{2,16}) (?:§.)*?§(.)(?:§.)*([\\d,.]+[kM]?|DEAD)")
-    // from SkyHanni (DungeonApi.playerDungeonTeamPattern)
+    // idea from SkyHanni (DungeonApi.playerDungeonTeamPattern)
     private val classTabCache = HashMap<String, Component>()
-    private val classTabIdentity = java.util.IdentityHashMap<Component, Component>()
-
-    private fun remember(key: Component, value: Component): Component {
-        if (classTabIdentity.size >= 256) classTabIdentity.clear()
-        classTabIdentity[key] = value
-        return value
-    }
     private val TAB_TEAM =Regex("^(\\[\\d+]) (\\[[^]]+])? ?(\\S+)\\s?[^(]* \\((\\S+) ([CLXVI0-9]+)\\)$")
 
     class Mate(val cls: String, val name: String, val color: Char, val hp: String)
@@ -97,16 +90,15 @@ object DungeonExtras {
     @JvmStatic
     fun classTab(original: Component): Component {
         if (!S.classTabColor || !SkyblockLocation.inDungeon()) return original
-        classTabIdentity[original]?.let { return it }
         val plain = fishmod.utils.TextStrip.plain(original.string).trim()
-        classTabCache[plain]?.let { return remember(original, it) }
-        val m = TAB_TEAM.find(plain) ?: return remember(original, original)
+        classTabCache[plain]?.let { return it }
+        val m = TAB_TEAM.find(plain) ?: return original
         val (sb, rank, name, cls, lvl) = m.destructured
         val n = lvl.toIntOrNull() ?: fishmod.utils.data.Roman.toInt(lvl)
         val built = Component.literal("§8$sb ${if (rank.isEmpty()) "" else "$rank "}§f$name §f(§d$cls ${color(n)}$lvl§f)")
         if (classTabCache.size >= 256) classTabCache.clear()
         classTabCache[plain] = built
-        return remember(original, built)
+        return built
     }
 
     private fun onTick(mc: Minecraft) {

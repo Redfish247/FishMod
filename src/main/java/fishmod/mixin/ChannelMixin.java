@@ -19,8 +19,8 @@ public class ChannelMixin implements IMonoAudioChannel {
 
     @Shadow @Final private int source;
 
-    @Unique private Vec3 fishmod$lastPos = Vec3.ZERO;
-    @Unique private boolean fishmod$relative;
+    @Unique private volatile Vec3 fishmod$lastPos = Vec3.ZERO;
+    @Unique private volatile boolean fishmod$relative;
 
     @Inject(method = "setVolume", at = @At("HEAD"))
     private void fishmod$allowGainAboveOne(float volume, CallbackInfo ci) {
