@@ -236,6 +236,7 @@ object PartyFinder {
 
     private fun onSlotBeforeInner(ctx: GuiGraphicsExtractor, stack: ItemStack, x: Int, y: Int) {
         if (stack.isEmpty || !stack.`is`(Items.PLAYER_HEAD)) return
+        if (PfKind.kuudraTier(lore(stack)) != null) return
 
         val present = HashSet<String>()
         var minLevel = Int.MAX_VALUE
@@ -265,6 +266,7 @@ object PartyFinder {
 
     private fun onSlotInner(ctx: GuiGraphicsExtractor, stack: ItemStack, x: Int, y: Int) {
         if (!FishSettings.pfShowLevelReq && !FishSettings.pfShowMissingClasses) return
+        if (PfKind.kuudraTier(lore(stack)) != null) return
 
         var levelReq = 0
         val present = HashSet<String>()
@@ -312,6 +314,7 @@ object PartyFinder {
     }
 
     private fun onTooltipInner(lines: MutableList<Component>) {
+        if (PfKind.kuudraTier(lines.map { TextStrip.plain(it.string) }) != null) return
 
         var floor = 0
         var master = false

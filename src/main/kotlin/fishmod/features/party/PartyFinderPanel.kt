@@ -15,7 +15,8 @@ import fishmod.utils.debug.FishDiag
 object PartyFinderPanel {
 
     private val MEMBER = Regex("^\\s*(\\w{1,16}):?\\s+(Archer|Tank|Berserk|Healer|Mage)\\s*\\((\\d+)\\)\\s*$")
-    private val LEVEL_REQ = Regex("Dungeon Level Required:\\s*(\\d+)")
+    private val KUUDRA_MEMBER = Regex("^\\s*(\\w{1,16})\\s*\\((\\d+)\\)\\s*$")
+    private val LEVEL_REQ = Regex("(?:Dungeon|Combat) Level Required:\\s*(\\d+)")
     private val FLOOR = Regex("Floor:\\s*(?:Floor\\s+)?(\\w+)")
     private val MEMBERS = Regex("Members:\\s*\\(?(\\d+)\\s*/\\s*(\\d+)")
     private val LEADER = Regex("(\\w{1,16})['’]s? Party$")
@@ -32,6 +33,7 @@ object PartyFinderPanel {
         val slot: Int, val leader: String, val members: Int, val maxMembers: Int,
         val floor: Int, val master: Boolean, val present: Set<String>,
         val memberNames: List<String>, val note: String?, val levelReq: Int,
+        val kuudraTier: String? = null,
     )
 
     private var parties: List<Party> = emptyList()
@@ -77,14 +79,16 @@ object PartyFinderPanel {
             val plain = raw.map { strip(it) }
             if (plain.none { it.startsWith("Members:") } && plain.none { MEMBER.matches(it) }) continue
 
+            val tier = PfKind.kuudraTier(plain)
             val present = LinkedHashSet<String>()
             val names = ArrayList<String>()
             var floor = 0; var master = false; var levelReq = 0
-            var mem = 0; var maxMem = 5; var note: String? = null
+            var mem = 0; var maxMem = if (tier != null) 4 else 5; var note: String? = null
             for (idx in plain.indices) {
                 val p = plain[idx]
                 if (p.contains("Master Mode", true)) master = true
-                MEMBER.find(p)?.let { m -> names.add(m.groupValues[1]); present.add(m.groupValues[2]) }
+                if (tier != null) KUUDRA_MEMBER.find(p)?.let { names.add(it.groupValues[1]) }
+                else MEMBER.find(p)?.let { m -> names.add(m.groupValues[1]); present.add(m.groupValues[2]) }
                 FLOOR.find(p)?.let { floor = parseFloor(it.groupValues[1]) }
                 LEVEL_REQ.find(p)?.let { levelReq = FishDiag.notNull(it.groupValues[1].toIntOrNull(), "PartyFinderPanel.2") { "level req not numeric: '$p'" } ?: 0 }
                 MEMBERS.find(p)?.let {
@@ -104,7 +108,7 @@ object PartyFinderPanel {
                 ?: run { FishDiag.fail("PartyFinderPanel.4", "no leader parsed from '$nameStr' slot=$i"); "?" }
             if (mem == 0) mem = (if (titleLeader != null) names + titleLeader else names).distinctBy { it.lowercase() }.size.coerceAtLeast(1)
             FishDiag.check(mem <= maxMem, "PartyFinderPanel.5") { "members $mem > max $maxMem for $leader title='$nameStr' names=$names" }
-            out.add(Party(i, leader, mem, maxMem, floor, master, present, names, note, levelReq))
+            out.add(Party(i, leader, mem, maxMem, floor, master, present, names, note, levelReq, tier))
         }
         return out
     }
@@ -112,10 +116,11 @@ object PartyFinderPanel {
     private val FILTER_CLASS = arrayOf("", "Archer", "Berserk", "Healer", "Mage", "Tank")
 
     private fun passesFilter(p: Party): Boolean {
-        FishSettings.pfFilterFloor.let { if (it in 1..7 && p.floor != it) return false }
-        when (FishSettings.pfFilterMode) { 1 -> if (p.master) return false; 2 -> if (!p.master) return false }
         if (FishSettings.pfFilterHideFull && p.members >= p.maxMembers) return false
         FishSettings.pfFilterMaxLevel.let { if (it > 0 && p.levelReq > it) return false }
+        if (p.kuudraTier != null) return true
+        FishSettings.pfFilterFloor.let { if (it in 1..7 && p.floor != it) return false }
+        when (FishSettings.pfFilterMode) { 1 -> if (p.master) return false; 2 -> if (!p.master) return false }
         FishSettings.pfFilterClass.let { if (it in 1..5 && FILTER_CLASS[it] in p.present) return false }
         return true
     }
@@ -228,19 +233,25 @@ object PartyFinderPanel {
             p.members >= p.maxMembers - 1 -> "§e"
             else -> "§a"
         }
-        val fl = if (p.master) "§d§lM${p.floor}" else "§b§lF${p.floor}"
+        val kuudra = p.kuudraTier != null
+        val fl = if (kuudra) "§6§l${p.kuudraTier}" else if (p.master) "§d§lM${p.floor}" else "§b§lF${p.floor}"
 
         val line1 = buildString {
             append(if (hot) "§e» " else "§8· ")
             append("§f${p.leader}  $fl §8[$fillCol${p.members}§7/${p.maxMembers}§8]")
             if (p.levelReq > 0) append("  §7lv §f${p.levelReq}")
-            if (FishSettings.pfListWorstPb) append("  §8· ").append(wpb(p))
+            if (FishSettings.pfListWorstPb && !kuudra) append("  §8· ").append(wpb(p))
         }
         ctx.text(font, clip(font, line1, PANEL_W - 4), panelX, ry + 2, -1, true)
 
         val missing = CLASSES.filter { it !in p.present }.joinToString(" ") { it.first().toString() }
+        val open = (p.maxMembers - p.members).coerceAtLeast(0)
         val line2 = buildString {
-            append(if (missing.isEmpty()) "§a§ofull party" else "§7need §c$missing")
+            append(when {
+                kuudra -> if (open == 0) "§a§ofull party" else "§7$open open"
+                missing.isEmpty() -> "§a§ofull party"
+                else -> "§7need §c$missing"
+            })
             if (FishSettings.pfListNotes && !p.note.isNullOrBlank()) append("  §8· §7").append(strip(p.note))
         }
         ctx.text(font, clip(font, line2, PANEL_W - 14), panelX + 10, ry + 12, -1, true)
