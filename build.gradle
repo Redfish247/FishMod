@@ -164,8 +164,8 @@ modrinth {
 			.orElse('glXPWTyr')
 	versionNumber = project.findProperty('modrinth_version') ?: project.mod_version
 	// Display name drops the MC suffix; game version is its own Modrinth field
-	versionName   = "FishMod ${(project.findProperty('modrinth_version') ?: project.mod_version).toString().replaceAll(/-\d+\.\d+(\.\d+)?(-dungeons)?$/, '')}"
-	versionType   = 'release'
+	versionName   = project.findProperty('modrinth_name') ?: "FishMod ${(project.findProperty('modrinth_version') ?: project.mod_version).toString().replaceAll(/-\d+\.\d+(\.\d+)?(-dungeons)?$/, '')}"
+	versionType   = project.findProperty('modrinth_channel') ?: 'release'
 	uploadFile    = tasks.jar
 	gameVersions  = [project.minecraft_version]
 	loaders       = ['fabric']
@@ -186,6 +186,10 @@ tasks.register('announceDiscord') {
 	group = 'publishing'
 
 	onlyIf {
+		if ((project.findProperty('modrinth_channel') ?: 'release') != 'release') {
+			logger.lifecycle('announceDiscord: prerelease upload, no release announcement.')
+			return false
+		}
 		if (!discordWebhook.isPresent() || discordWebhook.get().trim().isEmpty()) {
 			logger.warn('announceDiscord: no DISCORD_WEBHOOK env var / discord_webhook property set — skipping Discord announcement.')
 			return false
