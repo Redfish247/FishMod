@@ -18,6 +18,9 @@ public final class GLFW {
     public static final int GLFW_KEY_A = org.lwjgl.glfw.GLFW.GLFW_KEY_A;
     public static final int GLFW_KEY_BACKSPACE = org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE;
     public static final int GLFW_KEY_C = org.lwjgl.glfw.GLFW.GLFW_KEY_C;
+    public static final int GLFW_KEY_D = org.lwjgl.glfw.GLFW.GLFW_KEY_D;
+    public static final int GLFW_KEY_S = org.lwjgl.glfw.GLFW.GLFW_KEY_S;
+    public static final int GLFW_KEY_W = org.lwjgl.glfw.GLFW.GLFW_KEY_W;
     public static final int GLFW_KEY_DELETE = org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE;
     public static final int GLFW_KEY_DOWN = org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN;
     public static final int GLFW_KEY_END = org.lwjgl.glfw.GLFW.GLFW_KEY_END;
@@ -71,6 +74,9 @@ public final class GLFW {
     public static final int GLFW_KEY_A = InputConstants.KEY_A;
     public static final int GLFW_KEY_BACKSPACE = InputConstants.KEY_BACKSPACE;
     public static final int GLFW_KEY_C = InputConstants.KEY_C;
+    public static final int GLFW_KEY_D = InputConstants.KEY_D;
+    public static final int GLFW_KEY_S = InputConstants.KEY_S;
+    public static final int GLFW_KEY_W = InputConstants.KEY_W;
     public static final int GLFW_KEY_DELETE = InputConstants.KEY_DELETE;
     public static final int GLFW_KEY_DOWN = InputConstants.KEY_DOWN;
     public static final int GLFW_KEY_END = InputConstants.KEY_END;

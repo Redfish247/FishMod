@@ -515,6 +515,7 @@ object StorageOverlay {
     private const val SEARCH_SIZE = 7f
     private const val SEARCH_PAD = 4f
     private const val SEARCH_HIT_PAD = 4
+    private const val NAV_COOLDOWN_MS = 300L
 
     private fun searchWidthTo(index: Int) = UiRecorder.textWidth(search.substring(0, index), SEARCH_SIZE)
 
@@ -1034,10 +1035,31 @@ object StorageOverlay {
         val options = mc.options
         val hotbar = options.keyHotbarSlots.indexOfFirst { it.matches(input) }
         val drop = options.keyDrop.matches(input)
-        if (hotbar < 0 && !drop) return false
+        if (hotbar < 0 && !drop) return navigatePages(input.key(), screen)
         val slot = resolveSlotUnder(lastMouseX, lastMouseY, activePage(screen)) ?: return true
         if (hotbar >= 0) dispatchSlotClick(slot, hotbar, 0, ContainerInput.SWAP)
         else dispatchSlotClick(slot, if (input.modifiers() and GLFW.GLFW_MOD_CONTROL != 0) 1 else 0, 0, ContainerInput.THROW)
+        return true
+    }
+
+    private var navAt = 0L
+
+    private fun navigatePages(key: Int, screen: AbstractContainerScreen<*>): Boolean {
+        val step = when (key) {
+            GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> -1
+            GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> 1
+            GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> -pageWidthCount
+            GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> pageWidthCount
+            else -> return false
+        }
+        val now = System.currentTimeMillis()
+        if (now - navAt < NAV_COOLDOWN_MS) return true
+        val pages = allData().keys.toList()
+        val from = pages.indexOf(jumpTarget ?: activePage(screen) ?: return true)
+        val target = pages.getOrNull(if (from < 0) 0 else from + step) ?: return true
+        navAt = now
+        jumpTarget = target; jumpAt = now; jumpFrame = System.nanoTime()
+        target.open()
         return true
     }
 
