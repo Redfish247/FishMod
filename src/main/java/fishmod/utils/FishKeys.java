@@ -21,7 +21,7 @@ public class FishKeys {
 
     public static KeyMapping.Category category;
 
-    private static KeyMapping openConfig;
+    public static KeyMapping openConfig;
     private static KeyMapping trades;
     private static KeyMapping potions;
 

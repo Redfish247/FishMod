@@ -147,6 +147,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(SliderIntSetting("Feature Opacity %", "0% invisible - 100% solid", "fmCardAlpha", 0, 100))
             f.sub.add(SubcategoryHeader("Animation"))
             f.sub.add(ToggleSetting("Menu Animations", "Off = cards and panels just appear, no fades or slides", "fmUiAnimations"))
+            f.sub.add(KeybindSetting("Open Menu Key", "Key that opens this menu (default Right Shift). Click, then press Escape to unbind", { fishmod.utils.FishKeys.openConfig }))
             f.sub.add(SubcategoryHeader("GUI Scale"))
             val scaleTargets = listOf(
                 "Main GUI" to "guiScaleMain",
@@ -1753,7 +1754,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(ToggleSetting("Missing Enchants", "Hold the Show Missing Enchants key (Left Ctrl) to list enchants the item lacks", fishmod.features.extras.ExtrasSettings::class.java, "missingEnchantTooltip"))
             f.sub.add(KeybindSetting("Missing Enchants Key", "Hold to show missing enchants", { fishmod.utils.FishKeys.missingEnchants }).gatedBy { fishmod.features.extras.ExtrasSettings.missingEnchantTooltip })
             f.sub.add(ToggleSetting("Recipe Viewer Style", "Draw every tooltip with the Recipe Viewer look: dark rounded panel, grey border, gold top bar", "recipeStyleTooltips"))
-            f.sub.add(ToggleSetting("Shrink Tall Tooltips","Auto-scale tooltips that are taller than the screen so they fit (off = vanilla size)", "tooltipAutoFit"))
+            f.sub.add(ToggleSetting("Shrink Tall Tooltips", "Auto-scale tooltips that are taller than the screen so they fit (off = vanilla size)", "tooltipAutoFit"))
             f.sub.add(SubcategoryHeader("Scrollable Tooltips — scroll: move · shift: sideways · ctrl: scale"))
             f.sub.add(ToggleSetting("Scrollable Tooltips", "", "tooltipScrollEnabled"))
             f.sub.add(SliderIntSetting("Tooltip Scale %", "", "tooltipScrollScale", 30, 150, 5).gatedBy { FishSettings.tooltipScrollEnabled })
