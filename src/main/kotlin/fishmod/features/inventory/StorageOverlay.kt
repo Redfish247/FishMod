@@ -514,6 +514,7 @@ object StorageOverlay {
     }
     private const val SEARCH_SIZE = 7f
     private const val SEARCH_PAD = 4f
+    private const val SEARCH_HIT_PAD = 4
 
     private fun searchWidthTo(index: Int) = UiRecorder.textWidth(search.substring(0, index), SEARCH_SIZE)
 
@@ -870,7 +871,7 @@ object StorageOverlay {
         val button = fishmod.compat.GLFW.btn(click)
         val modifiers = click.modifiers()
 
-        if (inRect(rx, ry, searchFieldRect[0], searchFieldRect[1], searchFieldRect[2], searchFieldRect[3])) {
+        if (inRect(rx, ry, searchFieldRect[0] - SEARCH_HIT_PAD, searchFieldRect[1] - SEARCH_HIT_PAD, searchFieldRect[2] + SEARCH_HIT_PAD * 2, searchFieldRect[3] + SEARCH_HIT_PAD * 2)) {
             searchFocused = true
             if (button == 0) {
                 val index = searchIndexAt(rx)
