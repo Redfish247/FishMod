@@ -317,6 +317,7 @@ object StorageOverlay {
         if (!on(screen)) return
         if (closedAt != 0L) { if (System.currentTimeMillis() - closedAt > 1500) search = ""; closedAt = 0L }
         if (focusedScreen !== screen) { focusedScreen = screen; if (FishSettings.storageAutoFocusSearch) searchFocused = true }
+        if (navHeldKey >= 0 && !GLFW.keyDown(mc.window, navHeldKey)) navHeldKey = -1
         UiRecorder.clear()
         pendingPaint = false
         carriedLayer = null
@@ -1043,6 +1044,7 @@ object StorageOverlay {
     }
 
     private var navAt = 0L
+    private var navHeldKey = -1
 
     private fun navigatePages(key: Int, screen: AbstractContainerScreen<*>): Boolean {
         val step = when (key) {
@@ -1053,7 +1055,8 @@ object StorageOverlay {
             else -> return false
         }
         val now = System.currentTimeMillis()
-        if (now - navAt < NAV_COOLDOWN_MS) return true
+        if (key == navHeldKey || now - navAt < NAV_COOLDOWN_MS) return true
+        navHeldKey = key
         val pages = allData().keys.toList()
         val from = pages.indexOf(jumpTarget ?: activePage(screen) ?: return true)
         val target = pages.getOrNull(if (from < 0) 0 else from + step) ?: return true
