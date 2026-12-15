@@ -9,6 +9,7 @@ import fishmod.utils.events.FishEvents
 import fishmod.utils.rendering.FishDraw
 import fishmod.utils.rendering.RenderHooks
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.fabricmc.fabric.api.event.player.UseItemCallback
 import net.minecraft.client.Minecraft
 import net.minecraft.core.particles.ParticleTypes
@@ -65,16 +66,19 @@ object HotspotFinder {
             }
             false
         }
-        UseItemCallback.EVENT.register(UseItemCallback { player, level, hand ->
-            if (!level.isClientSide || !W.hotspotFinder || !W.hotspotRadar || !Fishing.enabled()) return@UseItemCallback InteractionResult.PASS
-            if (ItemTools.getId(player.getItemInHand(hand)) != RADAR_ID) return@UseItemCallback InteractionResult.PASS
-            lastRadarUseMs = System.currentTimeMillis()
-            // Using the radar again while its trail is still being drawn restarts it; SkyHanni cancels that click, so do we
-            if (trail.size > 0 && System.currentTimeMillis() - trail.lastMs < HotspotMatch.REUSE_GUARD_MS) return@UseItemCallback InteractionResult.FAIL
-            trail.clear(); hasGuess = false; dirty = false
-            InteractionResult.PASS
-        })
+        UseItemCallback.EVENT.register(UseItemCallback { player, level, hand -> onRadarUse(player, level, hand) })
+        UseBlockCallback.EVENT.register(UseBlockCallback { player, level, hand, _ -> onRadarUse(player, level, hand) })
         RenderHooks.GIZMO.register { _ -> render() }
+    }
+
+    private fun onRadarUse(player: net.minecraft.world.entity.player.Player, level: net.minecraft.world.level.Level, hand: net.minecraft.world.InteractionHand): InteractionResult {
+        if (!level.isClientSide || !W.hotspotFinder || !W.hotspotRadar || !Fishing.enabled()) return InteractionResult.PASS
+        if (ItemTools.getId(player.getItemInHand(hand)) != RADAR_ID) return InteractionResult.PASS
+        lastRadarUseMs = System.currentTimeMillis()
+        // idea from SkyHanni
+        if (trail.size > 0 && System.currentTimeMillis() - trail.lastMs < HotspotMatch.REUSE_GUARD_MS) return InteractionResult.FAIL
+        trail.clear(); hasGuess = false; dirty = false
+        return InteractionResult.PASS
     }
 
     private fun reset() {
