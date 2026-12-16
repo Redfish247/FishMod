@@ -143,6 +143,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
     private var editKey: String? = null
     private var editCommit: ((String) -> Unit)? = null
     private var editFilter: Regex? = null
+    private var editRect: FloatArray? = null
 
     override fun init() {
         vw = (width / UiScale.factor()).toInt()
@@ -300,6 +301,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
             drop = null
             return true
         }
+        editRect?.let { if (editKey != null && inside(x, y, it[0], it[1], it[2], it[3])) return true }
         commitEdit()
         for (h in hits.asReversed()) {
             if (!inside(x, y, h.x, h.y, h.w, h.h)) continue
@@ -364,7 +366,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
 
     private fun renderAll(mouseX: Double, mouseY: Double) {
         mx = canvasX(mouseX); my = canvasY(mouseY)
-        hits.clear(); wheels.clear(); tip = null; clip = null
+        hits.clear(); wheels.clear(); tip = null; clip = null; editRect = null
         UiRecorder.clear()
         UiRecorder.themeOn = false
         UiRecorder.setTransform(s, ox, 0f, 1f)
@@ -473,6 +475,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         max: Int, filter: Regex?, r: Float = 7f, commit: (String) -> Unit,
     ) {
         val focused = editKey == key
+        if (focused) editRect = floatArrayOf(x, y, w, h)
         box(x, y, w, h, r, PANEL, if (focused) TEAL else if (bad) ERR_BD else BTN_BD)
         val pad = 8f
         UiRecorder.pushScissor(x + 1f, y + 1f, w - 2f, h - 2f)
@@ -829,9 +832,12 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
             val uw = tw("Update", 12f, true) + 24f
             val dx = BX + BW - 10f - dw
             val ux = dx - 8f - uw
-            if (status != null) legacy(status, BX + 10f, by, 34f, 12f, ux - BX - 20f)
-            else txtMid(fit("Live: ${mineHere.mode} · ${mineHere.members}/${mineHere.max} $where. Press Update to apply edits.", ux - BX - 20f, 12f), BX + 10f, by, 34f, 12f, TEXT)
-            button("Update", ux, by, 34f, 12f, TEAL, TEAL, ON_TEAL, bold = true, r = 7f, enabled = !posting) { post() }
+            var lx = checkbox("Auto-kick", cAutoKick, BX + 10f, by, 34f, SOFT) { cAutoKick = !cAutoKick } + 12f
+            if (!act.hypixel) lx = checkbox("Auto-accept", cAutoAccept, lx, by, 34f, SOFT) { cAutoAccept = !cAutoAccept } + 12f
+            if (status != null) legacy(status, lx, by, 34f, 12f, ux - lx - 10f)
+            else txtMid(fit("Live: ${mineHere.mode} · ${mineHere.members}/${mineHere.max} $where. Update applies edits.", ux - lx - 10f, 12f), lx, by, 34f, 12f, TEXT)
+            val canUpdate = !posting && (act.roles.isEmpty() || cNeed.isNotEmpty())
+            button("Update", ux, by, 34f, 12f, if (canUpdate) TEAL else DIS_BG, if (canUpdate) TEAL else DIS_BG, if (canUpdate) ON_TEAL else SUB, bold = true, r = 7f, enabled = canUpdate) { post() }
             button("Delist", dx, by, 34f, 12f, BTN, BTN_BD, TEXT, r = 7f) { Finder.delist(null); resetCreate() }
             return
         }
@@ -843,9 +849,11 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val pw = tw(label, 13f, true) + 40f
         val pxr = BX + BW - pw
         val canPost = !posting && (act.roles.isEmpty() || cNeed.isNotEmpty())
-        button(label, pxr, by, 38f, 13f, TEAL, TEAL, ON_TEAL, bold = true, r = 8f, padX = 20f, enabled = canPost) { post() }
-        val msg = status ?: mine?.let { "Posting replaces your ${FinderRegistry.act(it.act)?.label ?: it.act} listing" }
-        if (msg != null) legacy(if (status != null) msg else "§7$msg", fx, by, 38f, 12f, pxr - fx - 12f)
+        button(label, pxr, by, 38f, 13f, if (canPost) TEAL else DIS_BG, if (canPost) TEAL else DIS_BG, if (canPost) ON_TEAL else SUB, bold = true, r = 8f, padX = 20f, enabled = canPost) { post() }
+        val msg = status
+            ?: if (act.roles.isNotEmpty() && cNeed.isEmpty()) "§cPick who you're looking for" else null
+            ?: mine?.let { "Posting replaces your ${FinderRegistry.act(it.act)?.label ?: it.act} listing" }
+        if (msg != null) legacy(msg, fx, by, 38f, 12f, pxr - fx - 12f)
     }
 
     private fun ruleRow(r: MRule, i: Int, check: RuleEngine.Check?, y: Float) {
