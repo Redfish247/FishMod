@@ -99,15 +99,18 @@ object Finder {
                 .then(ClientCommands.literal("accept").then(uuidArg(true)))
                 .then(ClientCommands.literal("deny").then(uuidArg(false)))
                 .then(ClientCommands.argument("act", StringArgumentType.word()).executes { open(StringArgumentType.getString(it, "act")); 1 })))
+            d.register(ClientCommands.literal("fm").then(ClientCommands.literal("pf")
+                .executes { open(null, "dungeons"); 1 }
+                .then(ClientCommands.argument("act", StringArgumentType.word()).executes { open(StringArgumentType.getString(it, "act")); 1 })))
         }
     }
 
-    fun open(act: String?) {
+    fun open(act: String?, fallback: String = "fishing") {
         if (!FishSettings.finderEnabled) { say("§cFinder is off (FishMod menu, Party)."); return }
         val a = act?.let { id -> FinderRegistry.data.acts.firstOrNull { it.id.equals(id, true) || it.label.equals(id, true) } }
         if (act != null && a == null) say("§7unknown activity §f$act§7, try: ${FinderRegistry.data.acts.joinToString(", ") { it.id }}")
         val mc = Minecraft.getInstance()
-        mc.schedule { mc.showScreen(FinderScreen(a?.id ?: mine?.act ?: "fishing")) }
+        mc.schedule { mc.showScreen(FinderScreen(a?.id ?: mine?.act ?: fallback)) }
     }
 
     private fun tick() {
@@ -306,7 +309,7 @@ object Finder {
         val l = mine
         if (l != null && l.autoKick) {
             val pf = if (l.act == "dungeons" || l.act == "kuudra") PF_JOIN.find(plain) else null
-            val pj = if (l.act != "dungeons") PARTY_JOIN.find(plain) else null
+            val pj = PARTY_JOIN.find(plain)
             if (pf != null) autoKick(pf.groupValues[1], pf.groupValues[2])
             else if (pj != null) autoKick(pj.groupValues[1], "")
         }

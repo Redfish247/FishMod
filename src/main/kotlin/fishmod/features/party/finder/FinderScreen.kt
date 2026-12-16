@@ -173,7 +173,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         Finder.viewing.remove(act.id)
         act = FinderRegistry.act(id) ?: return
         Finder.viewing.add(act.id)
-        if (!act.hypixel) Finder.fetch(act.id)
+        Finder.fetch(act.id)
         fMode = ""; fTier = 0; fRole = ""; listScroll = 0f; ruleScroll = 0f
         expanded.clear()
         resetCreate()
@@ -243,7 +243,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
             tier = if (slayer) cTier else null,
             pricePerBoss = if (slayer) parseCoins(cPrice ?: defaultPrice()) else null,
             need = act.roles.filter { it in cNeed }, members = currentMembers(), max = act.max, note = cNote.trim(),
-            rules = cRules.map { it.toRule() }, autoKick = cAutoKick, autoAccept = !act.hypixel && cAutoAccept,
+            rules = cRules.map { it.toRule() }, autoKick = cAutoKick, autoAccept = cAutoAccept,
         )
     }
 
@@ -253,10 +253,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val d = draft()
         if (act.multiRole && d.need.size > act.max - d.members) { Finder.setStatus("§cLooking for more players than your party has room for"); return }
         posting = true
-        Finder.post(d) { ok ->
-            posting = false
-            if (ok && act.hypixel) Finder.setStatus("§aRules posted. Now create the group at ${act.npc}.")
-        }
+        Finder.post(d) { posting = false }
     }
 
     private fun coins(n: Long): String = when {
@@ -511,7 +508,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         txtMid("FishMod Finder", x, y, 32f, 17f, TEXT, true)
         x += tw("FishMod Finder", 17f, true) + 14f
         val acts = reg.acts
-        val labels = acts.map { a -> if (a.hypixel) a.label else a.label + "  · " + Finder.listings.values.count { it.act == a.id } }
+        val labels = acts.map { a -> a.label + "  · " + Finder.listings.values.count { it.act == a.id } }
         x = dropdown("act", labels[acts.indexOf(act).coerceAtLeast(0)], x, y, 150f, 32f, labels, acts.indexOf(act)) { switchAct(acts[it].id) } + 14f
         for ((i, name) in listOf("Browse", "Create").withIndex()) {
             val on = tab == i
@@ -555,17 +552,6 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
 
     private fun browse(y0: Float) {
         val bottom = PY + PH - 12f
-        if (act.hypixel) {
-            val s = "${act.label} parties are listed by Hypixel: open the Party Finder at ${act.npc}."
-            val w = tw(s, 13f)
-            txt(s, PX + (PW - w) / 2f, y0 + 30f, 13f, SUB)
-            if (over(PX + (PW - w) / 2f, y0 + 30f, w, 18f)) tip = listOf(
-                "Post your FishMod rules in Create first,",
-                "then create the group in Hypixel's menu.",
-                "Auto-kick checks everyone who joins against your rules.",
-            )
-            return
-        }
         var x = BX
         val y = y0
         if (act.modes.size > 1) {
@@ -829,16 +815,15 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val status = recentStatus()
         if (mineHere != null) {
             box(BX, footY, BW, footH, 8f, ACC_BG, ACC)
-            val where = if (act.hypixel) "for ${act.npc}'s Party Finder" else "on the FishMod board"
             val by = footY + 8f
             val dw = tw("Delist", 12f) + 24f
             val uw = tw("Update", 12f, true) + 24f
             val dx = BX + BW - 10f - dw
             val ux = dx - 8f - uw
             var lx = checkbox("Auto-kick", cAutoKick, BX + 10f, by, 34f, SOFT) { cAutoKick = !cAutoKick } + 12f
-            if (!act.hypixel) lx = checkbox("Auto-accept", cAutoAccept, lx, by, 34f, SOFT) { cAutoAccept = !cAutoAccept } + 12f
+            lx = checkbox("Auto-accept", cAutoAccept, lx, by, 34f, SOFT) { cAutoAccept = !cAutoAccept } + 12f
             if (status != null) legacy(status, lx, by, 34f, 12f, ux - lx - 10f)
-            else txtMid(fit("Live: ${mineHere.mode} · ${mineHere.members}/${mineHere.max} $where. Update applies edits.", ux - lx - 10f, 12f), lx, by, 34f, 12f, TEXT)
+            else txtMid(fit("Live: ${mineHere.mode} · ${mineHere.members}/${mineHere.max} on the FishMod board. Update applies edits.", ux - lx - 10f, 12f), lx, by, 34f, 12f, TEXT)
             val canUpdate = !posting && (act.roles.isEmpty() || cNeed.isNotEmpty())
             button("Update", ux, by, 34f, 12f, if (canUpdate) ACC else DIS_BG, if (canUpdate) ACC else DIS_BG, if (canUpdate) ON_ACC else SUB, bold = true, r = 7f, enabled = canUpdate) { post() }
             button("Delist", dx, by, 34f, 12f, BTN, BTN_BD, TEXT, r = 7f) { Finder.delist(null); resetCreate() }
@@ -847,8 +832,8 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         UiRecorder.fillRect(BX, footY, BW, 1f, LINE)
         val by = footY + 11f
         var fx = checkbox("Auto-kick people who don't meet these", cAutoKick, BX, by, 38f, SOFT) { cAutoKick = !cAutoKick } + 12f
-        if (!act.hypixel) fx = checkbox("Auto-accept join requests", cAutoAccept, fx, by, 38f, SOFT) { cAutoAccept = !cAutoAccept } + 12f
-        val label = if (act.hypixel) "Post rules" else "Post listing"
+        fx = checkbox("Auto-accept join requests", cAutoAccept, fx, by, 38f, SOFT) { cAutoAccept = !cAutoAccept } + 12f
+        val label = "Post listing"
         val pw = tw(label, 13f, true) + 40f
         val pxr = BX + BW - pw
         val canPost = !posting && (act.roles.isEmpty() || cNeed.isNotEmpty())

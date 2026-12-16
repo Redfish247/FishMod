@@ -6,7 +6,7 @@ object FinderRegistry {
     class Stat(val label: String = "", val short: String = "", val max: Double = 0.0)
 
     class Act(
-        val id: String = "", val label: String = "", val hypixel: Boolean = false, val npc: String? = null,
+        val id: String = "", val label: String = "",
         val modeLabel: String = "", val modes: List<String> = emptyList(), val roles: List<String> = emptyList(),
         val multiRole: Boolean = false, val max: Int = 0, val stats: List<String> = emptyList(),
         val items: List<String> = emptyList(), val rules: List<String> = emptyList(),

@@ -1459,7 +1459,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         party.features.add(Feature("Party Finder Join Stats", "pfStatsEnabled"))
         run {
             val f = Feature("FishMod Finder", "finderEnabled")
-            f.sub.add(ButtonSetting("Open Finder", "Find parties for fishing, Diana, mining, Safari, slayer and more (/fm finder)", { "Open" }, Runnable {
+            f.sub.add(ButtonSetting("Open Finder", "Find parties for dungeons, Kuudra, fishing, Diana, mining, slayer and more (/fm pf or /fm finder)", { "Open" }, Runnable {
                 Minecraft.getInstance().showScreen(fishmod.features.party.finder.FinderScreen(fishmod.features.party.finder.Finder.mine?.act ?: "fishing", this))
             }))
             f.sub.add(ToggleSetting("Auto-accept by Default", "New listings start with Join mode set to Auto-accept", "finderAutoAcceptDefault"))
