@@ -19,7 +19,7 @@ object DungeonRequeue {
     private val NUM_WORDS = arrayOf("one", "two", "three", "four", "five", "six", "seven")
 
     private val EXTRA_STATS: Pattern = Pattern.compile(" {29}> EXTRA STATS <")
-    private val BREAKUP: Pattern = Pattern.compile(
+    internal val BREAKUP: Pattern = Pattern.compile(
         "^(?:You have been kicked from the party|You left the party|The party was disbanded|" +
             "The party was transferred to |.+ has disbanded the party|.+ has been removed from the party|" +
             ".+ has left the party|.+ has been kicked from the party|.+ was removed from your party because they disconnected|" +

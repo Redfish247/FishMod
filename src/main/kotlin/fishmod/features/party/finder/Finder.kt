@@ -310,6 +310,9 @@ object Finder {
         }
         if (joinedLeader != null && LEFT.containsMatchIn(plain)) joinedLeader = null
         val l = mine
+        if (l != null && (PARTY_JOIN.containsMatchIn(plain) || fishmod.features.dungeon.DungeonRequeue.BREAKUP.matcher(plain.trim()).find())) {
+            TickScheduler.scheduleTask({ PartyTools.forceRefresh() }, 10)
+        }
         if (l != null && l.autoKick) {
             val pf = if (l.act == "dungeons" || l.act == "kuudra") PF_JOIN.find(plain) else null
             val pj = PARTY_JOIN.find(plain)
