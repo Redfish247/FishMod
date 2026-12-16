@@ -37,11 +37,12 @@ public class FishConnectionMixin {
             wanted = false;
         }
         if (!serverTick && !wanted) return;
+        boolean dispatch = wanted;
 
         Minecraft.getInstance().execute(() -> {
             try {
                 if (serverTick) FishEvents.serverTick.invoke(ServerTickHook::onServerTick);
-                if (wanted) FishEvents.packet.invoke(packetEvent -> packetEvent.onPacket(packet));
+                if (dispatch) FishEvents.packet.invoke(packetEvent -> packetEvent.onPacket(packet));
             } catch (Throwable t) {
                 fishmod.utils.debug.FishDiag.fail("FishConnectionMixin.2", "packet/server-tick event dispatch failed packet=" + packet.getClass().getSimpleName(), t);
             }
