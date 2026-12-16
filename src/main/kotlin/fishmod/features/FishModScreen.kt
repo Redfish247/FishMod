@@ -2903,10 +2903,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         closeAt = System.currentTimeMillis()
     }
 
-    private fun currentCardBg(): Int {
-        val alpha = Mth.clamp(Math.round(FishSettings.fmBgAlpha.coerceIn(20, 100) * 2.55f), 0, 255)
-        return (alpha shl 24) or cardBgRgb()
-    }
+    private fun currentCardBg(): Int = ScreenTheme.windowFill()
 
     private fun cardBgRgb(): Int = ScreenTheme.windowBg() and 0xFFFFFF
 
@@ -3460,12 +3457,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
     private val SB_GAP = 4
     private fun selGutter(): Int = Math.max(COLUMN_GUTTER, 3 + 2 * SB_GAP)
     private fun gx1(): Int = if (selected != null) cx1() - detW() - selGutter() else cx1()
-    private fun cardFill(): Int {
-        val ac = FishSettings.fmCardAlpha.coerceIn(0, 100) / 100f
-        val winA = FishSettings.fmBgAlpha.coerceIn(20, 100) / 100f
-        val solid = lerpColor(0xFF000000.toInt() or ScreenTheme.windowBg(), 0xFF000000.toInt() or FishSettings.fmCardColor, ac) and 0xFFFFFF
-        return (Math.round((ac + (1f - ac) * winA) * 255f) shl 24) or solid
-    }
+    private fun cardFill(): Int = ScreenTheme.cardFill()
     private fun cardH(): Int = if (viewMode == 4) 22 else if (listView) 26 else CARD_TALL
     private fun gridCols(): Int = if (listView) 1 else Math.max(1, (gx1() - cx0() + CARD_GAP) / (viewMinW[viewMode] + CARD_GAP))
     private fun cardW(): Int { val n = gridCols(); return (gx1() - cx0() - (n - 1) * CARD_GAP) / n }

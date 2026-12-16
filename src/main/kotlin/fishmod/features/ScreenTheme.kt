@@ -49,6 +49,20 @@ object ScreenTheme {
     fun surface(level: Int): Int = over(ink(level), windowBg() or 0xFF000000.toInt())
     val DANGER = 0xFFE05A5A.toInt()
     val DANGER_HOVER = 0xFFEE7A7A.toInt()
+    val ROW_HOVER: Int get() = ink(0x1E)
+
+    fun windowFill(): Int {
+        val alpha = Math.round(fishmod.utils.config.values.FishSettings.fmBgAlpha.coerceIn(20, 100) * 2.55f).coerceIn(0, 255)
+        return (alpha shl 24) or (windowBg() and 0xFFFFFF)
+    }
+
+    fun cardFill(): Int {
+        val s = fishmod.utils.config.values.FishSettings
+        val ac = s.fmCardAlpha.coerceIn(0, 100) / 100f
+        val winA = s.fmBgAlpha.coerceIn(20, 100) / 100f
+        val solid = FishModScreen.lerpColor(0xFF000000.toInt() or windowBg(), 0xFF000000.toInt() or s.fmCardColor, ac) and 0xFFFFFF
+        return (Math.round((ac + (1f - ac) * winA) * 255f) shl 24) or solid
+    }
 
     const val TEXT_SCALE = 0.75f
 
