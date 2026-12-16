@@ -252,7 +252,10 @@ object Finder {
             if (!PlayerData.isLoading(name)) PlayerData.get(name) {}
             return null
         }
-        return RuleEngine.evaluateAll(l.rules, PlayerData.cached(name), l.mode)
+        val checks = RuleEngine.evaluateAll(l.rules, PlayerData.cached(name), l.mode)
+        val cls = PartyFinder.myClass()
+        if (l.act != "dungeons" || l.need.isEmpty() || cls == null || cls in l.need) return checks
+        return checks + RuleEngine.Check(RuleEngine.State.FAIL, "Class", "you're $cls, wants ${l.need.joinToString(", ")}")
     }
 
     fun requestJoin(l: Listing) {
