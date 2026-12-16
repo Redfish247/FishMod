@@ -1,6 +1,5 @@
 package fishmod.features.party
 
-import fishmod.features.party.finder.FinderPf
 import fishmod.mixin.accessors.HandledScreenAccessor
 import fishmod.utils.TextStrip
 import fishmod.utils.config.values.FishSettings
@@ -148,7 +147,6 @@ object PartyFinderPanel {
             cachedAll = collect(screen)
             cacheScreen = screen
             cacheAt = now
-            cachedAll.groupBy { it.kuudraTier != null }.forEach { (k, ps) -> FinderPf.lookup(FinderPf.act(k), ps.map { it.leader }) }
         }
         val all = cachedAll
         parties = all.filter(::passesFilter)
@@ -194,7 +192,7 @@ object PartyFinderPanel {
             val hot = mouseIn || p.slot == hoveredMenuIdx
             if (hot) hoverParty = scroll + i
 
-            drawRow(ctx, font, panelX, ry, i, p, hot, ::worstPb, ::fmTag)
+            drawRow(ctx, font, panelX, ry, i, p, hot, ::worstPb)
         }
         rowRects = rects
 
@@ -225,12 +223,7 @@ object PartyFinderPanel {
         ctx.fill(panelX - PAD, panelY + HEADER_H - 4, panelX + PANEL_W + PAD, panelY + HEADER_H - 3, 0x50E0C060)
     }
 
-    private fun fmTag(p: Party): String {
-        val kuudra = p.kuudraTier != null
-        return FinderPf.listing(FinderPf.act(kuudra), p.leader)?.let { FinderPf.rowTag(it, kuudra) } ?: ""
-    }
-
-    private fun drawRow(ctx: GuiGraphicsExtractor, font: net.minecraft.client.gui.Font, panelX: Int, ry: Int, i: Int, p: Party, hot: Boolean, wpb: (Party) -> String, fm: (Party) -> String) {
+    private fun drawRow(ctx: GuiGraphicsExtractor, font: net.minecraft.client.gui.Font, panelX: Int, ry: Int, i: Int, p: Party, hot: Boolean, wpb: (Party) -> String) {
         ctx.fill(panelX - PAD, ry - 1, panelX + PANEL_W + PAD, ry + ROW_H - 1,
             if (hot) 0x484CC2FF else if (i % 2 == 1) 0x28000000 else 0x18000000)
         if (hot) ctx.fill(panelX - PAD, ry - 1, panelX - PAD + 2, ry + ROW_H - 1, 0xFF4CC2FF.toInt())
@@ -254,7 +247,6 @@ object PartyFinderPanel {
         val missing = CLASSES.filter { it !in p.present }.joinToString(" ") { it.first().toString() }
         val open = (p.maxMembers - p.members).coerceAtLeast(0)
         val line2 = buildString {
-            append(fm(p))
             append(when {
                 kuudra -> if (open == 0) "§a§ofull party" else "§7$open open"
                 missing.isEmpty() -> "§a§ofull party"
@@ -284,9 +276,7 @@ object PartyFinderPanel {
             val header = headerText(ex.size, all.size, 0, visible, ex.size - visible, summary)
             fishmod.features.HudExample(PANEL_W, HEADER_H + visible * ROW_H + PAD) { ctx ->
                 drawHeader(ctx, font, 0, 0, header)
-                for (i in 0 until visible) drawRow(ctx, font, 0, HEADER_H + i * ROW_H, i, ex[i], false, { wpbText("Example", 348, false) }) {
-                    if (i == 0 && FinderPf.on()) FinderPf.rowTag(fishmod.features.party.finder.Listing(need = listOf("Berserk", "Tank")), false) else ""
-                }
+                for (i in 0 until visible) drawRow(ctx, font, 0, HEADER_H + i * ROW_H, i, ex[i], false) { wpbText("Example", 348, false) }
             }
         }
     }

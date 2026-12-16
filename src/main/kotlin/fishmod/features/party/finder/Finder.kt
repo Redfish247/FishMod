@@ -190,14 +190,6 @@ object Finder {
         }
     }
 
-    fun pfRules(act: String, names: List<String>, done: (Map<String, Listing>?) -> Unit) {
-        call("GET", "/finder/rules?act=$act&leaders=${names.joinToString(",")}", null) { code, j ->
-            if (!ok(code, j)) { done(null); return@call }
-            val by = j?.get("byLeader")?.takeIf { it.isJsonObject }?.asJsonObject
-            done(by?.entrySet()?.mapNotNull { (k, v) -> parse(v)?.let { k to it } }?.toMap() ?: emptyMap())
-        }
-    }
-
     fun body(l: Listing): JsonObject = GSON.toJsonTree(l).asJsonObject.apply {
         remove("id"); remove("leader"); remove("created"); remove("refreshed")
     }

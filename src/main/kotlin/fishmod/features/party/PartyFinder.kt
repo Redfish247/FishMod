@@ -1,6 +1,5 @@
 package fishmod.features.party
 import fishmod.utils.events.chatPlain
-import fishmod.features.party.finder.FinderPf
 import fishmod.compat.curScreen
 import fishmod.utils.TextStrip
 
@@ -39,7 +38,6 @@ object PartyFinder {
 
     private val PF_JOIN = Pattern.compile("^Party Finder > (\\w{1,16}) joined the dungeon group! \\((\\w+) Level \\d+\\)$")
     private val PB_LINE = Regex("^(\\d+):(\\d{2})\\s+(S\\+?)$")
-    private val PF_LEADER = Regex("(\\w{1,16})['’]s? Party$")
 
     private val cache = ConcurrentHashMap<String, HypixelApi.DungeonData>()
     private val sbCache = ConcurrentHashMap<String, Double>()
@@ -196,9 +194,8 @@ object PartyFinder {
 
     private fun fmt(sec: Int): String = "${sec / 60}:${(sec % 60).toString().padStart(2, '0')}"
 
-    private fun inPartyFinder(): Boolean = FishSettings.pfMenuEnabled && pfTitle()
-
-    private fun pfTitle(): Boolean {
+    private fun inPartyFinder(): Boolean {
+        if (!FishSettings.pfMenuEnabled) return false
         val s = Minecraft.getInstance().curScreen as? AbstractContainerScreen<*> ?: return false
         return fishmod.utils.ScreenTitle.plain(s) == "Party Finder"
     }
@@ -311,15 +308,8 @@ object PartyFinder {
     }
 
     private fun onTooltip(stack: ItemStack, lines: MutableList<Component>) {
-        if (stack.isEmpty || !stack.`is`(Items.PLAYER_HEAD)) return
-        if (FishSettings.pfTooltipStats && inPartyFinder()) try { onTooltipInner(lines) } catch (e: Exception) { FishDiag.fail("PartyFinder.13", "PF tooltip stats threw (lines=${lines.size})", e) }
-        if (FinderPf.on() && pfTitle()) FishDiag.guard("PartyFinder.17", "PF tooltip FishMod rules threw") { finderTooltip(stack, lines) }
-    }
-
-    private fun finderTooltip(stack: ItemStack, lines: MutableList<Component>) {
-        val leader = PF_LEADER.find(TextStrip.plain(stack.hoverName.string).trim())?.groupValues?.get(1) ?: return
-        val kuudra = PfKind.kuudraTier(lines.map { TextStrip.plain(it.string) }) != null
-        FinderPf.tooltip(lines, FinderPf.act(kuudra), leader)
+        if (!inPartyFinder() || !FishSettings.pfTooltipStats || stack.isEmpty || !stack.`is`(Items.PLAYER_HEAD)) return
+        try { onTooltipInner(lines) } catch (e: Exception) { FishDiag.fail("PartyFinder.13", "PF tooltip stats threw (lines=${lines.size})", e) }
     }
 
     private fun onTooltipInner(lines: MutableList<Component>) {
