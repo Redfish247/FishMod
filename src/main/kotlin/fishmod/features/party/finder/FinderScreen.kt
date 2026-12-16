@@ -391,7 +391,12 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
 
     private fun txtMid(s: String, x: Float, y: Float, h: Float, css: Float, color: Int, bold: Boolean = false) = txt(s, x, y + (h - fs(css)) / 2f, css, color, bold)
 
-    private fun tw(s: String, css: Float, bold: Boolean = false): Float = if (bold) UiRecorder.textWidthBold(s, fs(css)) else UiRecorder.textWidth(s, fs(css))
+    private fun tw(t: String, css: Float, bold: Boolean = false): Float {
+        val w = UiRecorder.textWidth(t, fs(css))
+        if (!bold) return w
+        val devPerCanvas = Minecraft.getInstance().window.guiScale * UiScale.factor() * s
+        return if (devPerCanvas > 0f) w + t.codePointCount(0, t.length) / devPerCanvas else w
+    }
 
     private fun fit(s: String, maxW: Float, css: Float, bold: Boolean = false): String {
         if (tw(s, css, bold) <= maxW) return s
