@@ -3,6 +3,7 @@ package fishmod.features.party.finder
 import fishmod.compat.GLFW
 import fishmod.compat.showScreen
 import fishmod.features.HasUiOverlay
+import fishmod.features.ScreenTheme
 import fishmod.features.party.PartyFinder
 import fishmod.features.party.finder.RuleEngine.State
 import fishmod.utils.config.values.FishSettings
@@ -35,29 +36,30 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         const val OPT_VISIBLE = 10
 
         const val SCRIM = 0x73000000
-        val PANEL = 0xFF1C1F26.toInt()
-        val HEAD = 0xFF181B21.toInt()
-        val LINE = 0xFF2C313B.toInt()
-        val ROW = 0xFF14161B.toInt()
-        val BTN = 0xFF232831.toInt()
-        val BTN_BD = 0xFF343A46.toInt()
-        val BTN_OPEN = 0xFF2A303B.toInt()
-        val LIST_BD = 0xFF3A4150.toInt()
-        val TEAL = 0xFF3FC1B0.toInt()
-        val TEAL_TXT = 0xFF7FE0D1.toInt()
-        val TEAL_BG = 0xFF12302C.toInt()
-        val ON_TEAL = 0xFF0B1D1A.toInt()
-        val TEXT = 0xFFE7EAF0.toInt()
-        val SUB = 0xFF9AA3B2.toInt()
-        val SOFT = 0xFFC7CCD6.toInt()
+        val PANEL get() = ScreenTheme.windowBg()
+        val POP get() = ScreenTheme.SOLID_PANEL
+        val HEAD = 0xFF111111.toInt()
+        val LINE = 0xFF2D2D2D.toInt()
+        val ROW = 0xFF121212.toInt()
+        val BTN = 0xFF1E1E1E.toInt()
+        val BTN_BD = 0xFF333333.toInt()
+        val BTN_OPEN = 0xFF262626.toInt()
+        val LIST_BD = 0xFF3A3A3A.toInt()
+        val ACC get() = ScreenTheme.ACCENT
+        val ACC_TXT get() = ScreenTheme.accentFg()
+        val ACC_BG get() = (ScreenTheme.ACCENT and 0xFFFFFF) or 0x33000000
+        val ON_ACC get() = ScreenTheme.onAccent()
+        val TEXT get() = ScreenTheme.TEXT_COLOR
+        val SUB get() = ScreenTheme.SUBTEXT_COLOR
+        val SOFT get() = ScreenTheme.ink(0xC8)
         val OK_BG = 0xFF173A2A.toInt()
         val OK_FG = 0xFF8BE3AE.toInt()
         val BAD_BG = 0xFF4A2219.toInt()
         val BAD_FG = 0xFFFFB199.toInt()
-        val UNK_BG = 0xFF262A33.toInt()
+        val UNK_BG = 0xFF262626.toInt()
         val GOLD_BG = 0xFF3A3220.toInt()
         val GOLD = 0xFFFFD479.toInt()
-        val DIS_BG = 0xFF2A2F39.toInt()
+        val DIS_BG = 0xFF2A2A2A.toInt()
         val ERR_BD = 0xFFFF7A5C.toInt()
 
         val COLS = floatArrayOf(150f, 130f, 120f, BW - 24f - 616f - 60f, 50f, 62f, 104f)
@@ -114,6 +116,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
     private var vh = 0
     private var s = 1f
     private var ox = 0f
+    private var oy = 0f
 
     private var fMode = ""
     private var fTier = 0
@@ -149,7 +152,8 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         vw = (width / UiScale.factor()).toInt()
         vh = (height / UiScale.factor()).toInt()
         s = minOf(vw / CANVAS_W, vh / CANVAS_H)
-        ox = (vw - CANVAS_W * s) / 2f
+        ox = vw / 2f - (PX + PW / 2f) * s
+        oy = vh / 2f - (PY + PH / 2f) * s
         if (!::edit.isInitialized) edit = EditBox(font, 0, 0, 100, 20, Component.literal("Finder input"))
         if (!started) { started = true; switchAct(act.id) }
     }
@@ -285,7 +289,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
     }
 
     private fun canvasX(realX: Double): Float = ((realX / UiScale.factor()).toFloat() - ox) / s
-    private fun canvasY(realY: Double): Float = (realY / UiScale.factor()).toFloat() / s
+    private fun canvasY(realY: Double): Float = ((realY / UiScale.factor()).toFloat() - oy) / s
 
     private fun inside(px: Float, py: Float, x: Float, y: Float, w: Float, h: Float) = px >= x && px < x + w && py >= y && py < y + h
 
@@ -368,9 +372,8 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         mx = canvasX(mouseX); my = canvasY(mouseY)
         hits.clear(); wheels.clear(); tip = null; clip = null; editRect = null
         UiRecorder.clear()
-        UiRecorder.themeOn = false
-        UiRecorder.setTransform(s, ox, 0f, 1f)
-        UiRecorder.fillRect(-ox / s, 0f, vw / s, vh / s, SCRIM)
+        UiRecorder.setTransform(s, ox, oy, 1f)
+        UiRecorder.fillRect(-ox / s, -oy / s, vw / s, vh / s, SCRIM)
         UiRecorder.dropShadow(PX, PY + 12f, PW, PH, 12f, 40f, 0x80000000.toInt())
         box(PX, PY, PW, PH, 12f, PANEL, LINE)
         var y = header()
@@ -450,9 +453,9 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val open = drop?.key == key
         val hov = over(x, y, width, h)
         val bg = if (accent) 0 else if (open) BTN_OPEN else BTN
-        val bd = if (accent || open) TEAL else BTN_BD
+        val bd = if (accent || open) ACC else BTN_BD
         box(x, y, width, h, 6f, if (hov) bright(bg) else bg, if (hov) bright(bd) else bd)
-        txtMid(label, x + 10f, y, h, 12f, if (accent) TEAL_TXT else TEXT)
+        txtMid(label, x + 10f, y, h, 12f, if (accent) ACC_TXT else TEXT)
         chevron(x + width - 18f, y + h / 2f, open != up)
         hit(x, y, width, h) { if (it == 0) drop = Drop(key, x, y, width, h, options, if (accent) -1 else selected, accent, up, pick) }
         return x + width
@@ -462,8 +465,8 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val w = 13f + 6f + tw(label, 12f)
         val by = y + (h - 13f) / 2f
         if (on) {
-            UiRecorder.fillRoundedRect(x, by, 13f, 13f, 3f, TEAL)
-            txt("✓", x + 2f, by - 1f, 10f, ON_TEAL, true)
+            UiRecorder.fillRoundedRect(x, by, 13f, 13f, 3f, ACC)
+            txt("✓", x + 2f, by - 1f, 10f, ON_ACC, true)
         } else box(x, by, 13f, 13f, 3f, BTN, SUB)
         txtMid(label, x + 19f, y, h, 12f, if (over(x, y, w, h)) TEXT else color)
         hit(x, y, w, h) { if (it == 0) click() }
@@ -476,7 +479,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
     ) {
         val focused = editKey == key
         if (focused) editRect = floatArrayOf(x, y, w, h)
-        box(x, y, w, h, r, PANEL, if (focused) TEAL else if (bad) ERR_BD else BTN_BD)
+        box(x, y, w, h, r, PANEL, if (focused) ACC else if (bad) ERR_BD else BTN_BD)
         val pad = 8f
         UiRecorder.pushScissor(x + 1f, y + 1f, w - 2f, h - 2f)
         if (focused) {
@@ -512,15 +515,15 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         x = dropdown("act", labels[acts.indexOf(act).coerceAtLeast(0)], x, y, 150f, 32f, labels, acts.indexOf(act)) { switchAct(acts[it].id) } + 14f
         for ((i, name) in listOf("Browse", "Create").withIndex()) {
             val on = tab == i
-            x = button(name, x, y, 32f, 13f, if (on) TEAL_BG else BTN, if (on) TEAL else BTN_BD, TEXT, bold = true, r = 7f, padX = 14f) { tab = i; drop = null } + 6f
+            x = button(name, x, y, 32f, 13f, if (on) ACC_BG else BTN, if (on) ACC else BTN_BD, TEXT, bold = true, r = 7f, padX = 14f) { tab = i; drop = null } + 6f
         }
         button("✕", PX + PW - 14f - 28f, PY + 12f, 28f, 13f, BTN, BTN_BD, TEXT, minW = 28f, padX = 0f) { onClose() }
         return PY + 53f
     }
 
     private fun partyBar(y: Float): Float {
-        UiRecorder.fillRect(PX + 1f, y, PW - 2f, 44f, TEAL_BG)
-        UiRecorder.fillRect(PX + 1f, y + 43f, PW - 2f, 1f, TEAL)
+        UiRecorder.fillRect(PX + 1f, y, PW - 2f, 44f, ACC_BG)
+        UiRecorder.fillRect(PX + 1f, y + 43f, PW - 2f, 1f, ACC)
         val title = "In ${Finder.joinedLeader}'s party"
         txtMid(title, BX, y + 8f, 28f, 12f, TEXT, true)
         txtMid("${PartyTools.getMemberUuids().size} members", BX + tw(title, 12f, true) + 12f, y + 8f, 28f, 12f, SOFT)
@@ -649,7 +652,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
     private fun row(l: Listing, checks: List<RuleEngine.Check>?, tags: List<Tag>, y: Float, main: Float, details: Float) {
         val mine = l.leader.uuid == Finder.me()
         val open = l.id in expanded
-        box(BX, y, BW, main + details, 8f, if (mine) TEAL_BG else ROW, if (mine) TEAL else if (open) LIST_BD else LINE)
+        box(BX, y, BW, main + details, 8f, if (mine) ACC_BG else ROW, if (mine) ACC else if (open) LIST_BD else LINE)
         hit(BX, y, BW, main) { if (it == 0 && !expanded.add(l.id)) expanded.remove(l.id) }
         val cy = y + 8f
         val ch = main - 16f
@@ -707,7 +710,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
                 off("Not eligible")
                 if (over(x, y, w, 34f)) tip = checks.filter { !it.ok }.map { "${if (it.state == State.FAIL) "✗" else "?"} ${it.detail}" }
             }
-            else -> button("Join", x, y, 34f, 12f, TEAL, TEAL, ON_TEAL, bold = true, r = 7f, minW = w, padX = 0f) { Finder.requestJoin(l) }
+            else -> button("Join", x, y, 34f, 12f, ACC, ACC, ON_ACC, bold = true, r = 7f, minW = w, padX = 0f) { Finder.requestJoin(l) }
         }
     }
 
@@ -759,11 +762,11 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
             val head = tw("LOOKING FOR ", 11f, true) + tw(hint, 11f)
             items.add(Item(maxOf(pills, head), labelH + 32f) { x, y ->
                 fieldLabel("LOOKING FOR", x, y)
-                txt(hint, x + tw("LOOKING FOR ", 11f, true), y, 11f, if (cNeedAuto && mineHere == null) TEAL_TXT else SUB)
+                txt(hint, x + tw("LOOKING FOR ", 11f, true), y, 11f, if (cNeedAuto && mineHere == null) ACC_TXT else SUB)
                 var px = x
                 for (r in act.roles) {
                     val on = r in cNeed
-                    px = button(r, px, y + labelH, 32f, 12f, if (on) TEAL_BG else BTN, if (on) TEAL else BTN_BD, TEXT, padX = 10f) {
+                    px = button(r, px, y + labelH, 32f, 12f, if (on) ACC_BG else BTN, if (on) ACC else BTN_BD, TEXT, padX = 10f) {
                         if (act.multiRole) { cNeedAuto = false; if (!cNeed.remove(r)) cNeed.add(r) } else { cNeed.clear(); cNeed.add(r) }
                     } + 4f
                 }
@@ -825,7 +828,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
 
         val status = recentStatus()
         if (mineHere != null) {
-            box(BX, footY, BW, footH, 8f, TEAL_BG, TEAL)
+            box(BX, footY, BW, footH, 8f, ACC_BG, ACC)
             val where = if (act.hypixel) "for ${act.npc}'s Party Finder" else "on the FishMod board"
             val by = footY + 8f
             val dw = tw("Delist", 12f) + 24f
@@ -837,7 +840,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
             if (status != null) legacy(status, lx, by, 34f, 12f, ux - lx - 10f)
             else txtMid(fit("Live: ${mineHere.mode} · ${mineHere.members}/${mineHere.max} $where. Update applies edits.", ux - lx - 10f, 12f), lx, by, 34f, 12f, TEXT)
             val canUpdate = !posting && (act.roles.isEmpty() || cNeed.isNotEmpty())
-            button("Update", ux, by, 34f, 12f, if (canUpdate) TEAL else DIS_BG, if (canUpdate) TEAL else DIS_BG, if (canUpdate) ON_TEAL else SUB, bold = true, r = 7f, enabled = canUpdate) { post() }
+            button("Update", ux, by, 34f, 12f, if (canUpdate) ACC else DIS_BG, if (canUpdate) ACC else DIS_BG, if (canUpdate) ON_ACC else SUB, bold = true, r = 7f, enabled = canUpdate) { post() }
             button("Delist", dx, by, 34f, 12f, BTN, BTN_BD, TEXT, r = 7f) { Finder.delist(null); resetCreate() }
             return
         }
@@ -849,7 +852,7 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val pw = tw(label, 13f, true) + 40f
         val pxr = BX + BW - pw
         val canPost = !posting && (act.roles.isEmpty() || cNeed.isNotEmpty())
-        button(label, pxr, by, 38f, 13f, if (canPost) TEAL else DIS_BG, if (canPost) TEAL else DIS_BG, if (canPost) ON_TEAL else SUB, bold = true, r = 8f, padX = 20f, enabled = canPost) { post() }
+        button(label, pxr, by, 38f, 13f, if (canPost) ACC else DIS_BG, if (canPost) ACC else DIS_BG, if (canPost) ON_ACC else SUB, bold = true, r = 8f, padX = 20f, enabled = canPost) { post() }
         val msg = status
             ?: if (act.roles.isNotEmpty() && cNeed.isEmpty()) "§cPick who you're looking for" else null
             ?: mine?.let { "Posting replaces your ${FinderRegistry.act(it.act)?.label ?: it.act} listing" }
@@ -924,21 +927,21 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val vis = minOf(n, OPT_VISIBLE)
         val listH = vis * OPT_H + 7f
         val listW = maxOf(d.w, d.options.maxOf { tw(it, 12f) } + 4f + 10f + 10f + 8f + 10f + 4f + 8f)
-        val canvasBottom = vh / s
+        val canvasBottom = (vh - oy) / s
         val down = !d.up && d.y + d.h + 4f + listH <= canvasBottom - 4f
-        val top = if (down) d.y + d.h + 4f else maxOf(4f, d.y - 4f - listH)
+        val top = if (down) d.y + d.h + 4f else maxOf(4f - oy / s, d.y - 4f - listH)
         d.scroll = d.scroll.coerceIn(0, (n - vis).coerceAtLeast(0))
         d.ry = top; d.rw = listW; d.rh = listH
         UiRecorder.dropShadow(d.x, top + 10f, listW, listH, 8f, 28f, 0x8C000000.toInt())
-        box(d.x, top, listW, listH, 8f, PANEL, LIST_BD)
+        box(d.x, top, listW, listH, 8f, POP, LIST_BD)
         for (i in 0 until vis) {
             val idx = d.scroll + i
             val oy = top + 4f + i * OPT_H
             val on = idx == d.selected
             val hov = inside(mx, my, d.x + 4f, oy, listW - 8f, OPT_H - 1f)
-            val bg = if (on) TEAL_BG else if (hov) BTN_OPEN else 0
+            val bg = if (on) ACC_BG else if (hov) BTN_OPEN else 0
             if (bg != 0) UiRecorder.fillRoundedRect(d.x + 4f, oy, listW - 8f, OPT_H - 1f, 5f, bg)
-            if (on) txtMid("✓", d.x + 14f, oy, OPT_H - 1f, 12f, TEAL)
+            if (on) txtMid("✓", d.x + 14f, oy, OPT_H - 1f, 12f, ACC)
             txtMid(d.options[idx], d.x + 32f, oy, OPT_H - 1f, 12f, if (on) TEXT else SOFT)
         }
         if (n > vis) {
@@ -955,8 +958,8 @@ class FinderScreen(startAct: String, private val parent: Screen? = null) : Scree
         val lh = fs(11f) + 2f
         val h = lines.size * lh + 10f
         val x = (mx + 12f).coerceAtMost((vw - ox) / s - w - 4f)
-        val y = (my + 12f).coerceAtMost(vh / s - h - 4f)
-        box(x, y, w, h, 6f, PANEL, LIST_BD)
+        val y = (my + 12f).coerceAtMost((vh - oy) / s - h - 4f)
+        box(x, y, w, h, 6f, POP, LIST_BD)
         lines.forEachIndexed { i, s -> txt(s, x + 8f, y + 5f + i * lh, 11f, TEXT) }
     }
 
