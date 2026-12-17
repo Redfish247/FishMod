@@ -27,6 +27,11 @@ object FishChat {
             if ((stickyFc || fishmod.features.chat.ChatTabs.fishModTabSend()) && msg.isNotBlank()) { send(msg); false } else true
         }
         net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.ALLOW_COMMAND.register { cmd ->
+            val fixed = clientCommandCase(cmd)
+            if (fixed != null) {
+                Minecraft.getInstance().connection?.sendCommand(fixed)
+                return@register false
+            }
             val parts = cmd.trim().lowercase().split(Regex("\\s+"))
             if (parts[0] != "chat" || parts.size < 2) return@register true
             if (parts[1] in STICKY_ALIASES) {
@@ -78,6 +83,20 @@ object FishChat {
                 )
             }
         }
+    }
+
+    private fun clientCommandCase(cmd: String): String? {
+        var node: com.mojang.brigadier.tree.CommandNode<*> = ClientCommands.getActiveDispatcher()?.root ?: return null
+        val words = cmd.split(' ').toMutableList()
+        var changed = false
+        for (i in words.indices) {
+            val w = words[i]
+            val child = node.getChild(w) ?: node.children.firstOrNull { it is com.mojang.brigadier.tree.LiteralCommandNode<*> && it.name.equals(w, true) } ?: break
+            if (child !is com.mojang.brigadier.tree.LiteralCommandNode<*>) break
+            if (child.name != w) { words[i] = child.name; changed = true }
+            node = child.redirect ?: child
+        }
+        return if (changed) words.joinToString(" ") else null
     }
 
     private fun note(s: String) = FishUtil.addChatMessage(Component.literal("§7[FishChat] $s"))
