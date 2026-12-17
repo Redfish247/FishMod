@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack
 object AuctionPriceAutofill {
 
     private val GUI_NAMES = setOf("Create BIN Auction", "Create Auction")
+    private val FORMAT = Regex("§.")
 
     @JvmField @Volatile var suppressSignSend = false
 
@@ -52,7 +53,12 @@ object AuctionPriceAutofill {
         val item = pendingItem ?: return
         val sign = FishDiag.notNull((screen as AbstractSignEditScreenAccessor).`fishmod$getSign`(), "AuctionPriceAutofill.2") { "sign edit screen has no sign entity" } ?: return
         val lines = Array(4) { i -> sign.frontLine(i) }
-        if (lines[1] != "^^^^^^^^^^^^^^^" || lines[2] != "Your auction" || lines[3] != "starting bid") return
+        val plain = lines.map { it.replace(FORMAT, "").trim().lowercase() }
+        if (!plain[1].startsWith("^^^") || plain.none { it.contains("auction") || it.contains("bid") }) return
+        if (!plain[2].contains("auction") || !(plain[3].contains("bid") || plain[3].contains("price"))) {
+            FishDiag.fail("AuctionPriceAutofill.4", "auction sign text not recognised: ${lines.joinToString(" | ")}")
+            return
+        }
 
         val avg = CroesusPrices.threeDayAvg(ItemValue.priceId(item))
         val value = if (avg > 0.0) avg + ModifierValue.calc(item) else ItemValue.estimate(item)
