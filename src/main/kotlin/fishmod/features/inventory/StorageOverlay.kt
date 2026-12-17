@@ -195,7 +195,7 @@ object StorageOverlay {
     private var innerW = 0; private var innerH = 0
     private var playerX0 = 0; private var playerY0 = 0
 
-    private fun recomputeGeometry() {
+    private fun recomputeGeometry(pageCount: Int) {
         vw = (mc.window.guiScaledWidth / scale).toInt()
         vh = (mc.window.guiScaledHeight / scale).toInt()
         pageWidthCount = FishSettings.storageViewerColumns.coerceIn(1, 10)
@@ -208,7 +208,7 @@ object StorageOverlay {
         mx0 = if (FishSettings.storageValueSide == "Right") left.coerceAtLeast(2) else (left + sideSpan).coerceAtLeast(sideSpan + 2)
         val avail = vh - PLAYER_HEIGHT - 12
         overviewH = minOf(avail, FishSettings.storageMaxHeight.coerceIn(80, 900)).coerceAtLeast(80)
-        jumpRows = if (FishSettings.storageJumpBar) (allData().size + jumpPerRow() - 1) / jumpPerRow() else 0
+        jumpRows = if (FishSettings.storageJumpBar) (pageCount + jumpPerRow() - 1) / jumpPerRow() else 0
         innerH = overviewH - PADDING * 2 - headerH
         my0 = (vh / 2 - (overviewH + PLAYER_HEIGHT) / 2).coerceAtLeast(6)
         playerX0 = mx0 + overviewW / 2 - PLAYER_WIDTH / 2
@@ -316,14 +316,19 @@ object StorageOverlay {
     private fun renderInner(ctx: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, screen: AbstractContainerScreen<*>) {
         if (!on(screen)) return
         if (closedAt != 0L) { if (System.currentTimeMillis() - closedAt > 1500) search = ""; closedAt = 0L }
-        if (focusedScreen !== screen) { focusedScreen = screen; if (FishSettings.storageAutoFocusSearch) searchFocused = true }
+        if (focusedScreen !== screen) {
+            focusedScreen = screen
+            dragStartSlot = null; dragSlots.clear(); tweakButton = -1
+            if (FishSettings.storageAutoFocusSearch) searchFocused = true
+        }
         if (navHeldKey >= 0 && !GLFW.keyDown(mc.window, navHeldKey)) navHeldKey = -1
         UiRecorder.clear()
         pendingPaint = false
         carriedLayer = null
         tooltipLayer = null
         chatLayer = null
-        recomputeGeometry()
+        val all = allData()
+        recomputeGeometry(all.size)
         dragPreview = computeDragPreview()
         tooltipStack = null
         tooltipLines = null
@@ -344,7 +349,6 @@ object StorageOverlay {
         val chestEnd = rowCountOf(menu) * 9
         val chestSlots = if (chestEnd > 9) menu.slots.subList(9, chestEnd) else emptyList()
         val active = activePage(screen)
-        val all = allData()
         val data = visibleData(active, chestSlots, all)
         updateLayoutHeight(data)
         jumpTarget?.let { target ->
@@ -783,8 +787,7 @@ object StorageOverlay {
         var hit = -1
         layoutedForEach(data) { x, y, _, _, page, inv ->
             if (page != activePage) return@layoutedForEach
-            val v = inv ?: return@layoutedForEach
-            val rows = v.rows
+            val rows = inv?.rows ?: (chestSlots.size / 9).coerceIn(1, 5)
             val gx = x + 3
             val gy = y + 5 + font.lineHeight + 1
             if (!inRect(mouseX, mouseY, gx, gy, 9 * SLOT_SIZE, rows * SLOT_SIZE)) return@layoutedForEach
@@ -792,7 +795,9 @@ object StorageOverlay {
             val row = ((mouseY - gy) / SLOT_SIZE).toInt().coerceIn(0, rows - 1)
             hit = row * 9 + col
         }
-        return chestSlots.getOrNull(hit)
+        val found = chestSlots.getOrNull(hit)
+        if (found == null && hit >= 0) FishDiag.check(false, "StorageOverlay.12") { "active page grid hit $hit but menu has ${chestSlots.size} chest slots (${activePage.name})" }
+        return found
     }
 
     private fun playerSlotAt(mouseX: Int, mouseY: Int): Slot? {
@@ -813,6 +818,7 @@ object StorageOverlay {
         val shift = modifiers and GLFW.GLFW_MOD_SHIFT != 0
         val type = input ?: if (shift) ContainerInput.QUICK_MOVE else ContainerInput.PICKUP
         if (!FishDiag.check(slot.index in 0 until menu.slots.size, "StorageOverlay.7") { "slot ${slot.index} outside menu of ${menu.slots.size}" }) return false
+        if (!FishDiag.check(menu.slots[slot.index] === slot, "StorageOverlay.13") { "stale slot ${slot.index} from a previous menu, click dropped (container ${menu.containerId})" }) return false
         gm.handleContainerInput(menu.containerId, slot.index, button, type, player)
         return true
     }
