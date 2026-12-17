@@ -631,6 +631,19 @@ class FishModInit : ClientModInitializer {
                         }
                         FishConstants.SUCCESS
                     })
+                    .then(ClientCommands.literal("rename")
+                        .then(ClientCommands.argument("text", StringArgumentType.greedyString()).executes { ctx ->
+                            val text = StringArgumentType.getString(ctx, "text")
+                            val uuid = Minecraft.getInstance().player?.mainHandItem?.let { fishmod.utils.data.ItemTools.getUuid(it) }
+                            val store = fishmod.features.hud.ItemCustomizationStore
+                            val reply = when {
+                                uuid == null -> "Hold a SkyBlock item with a UUID to rename it."
+                                text.equals("reset", true) -> { store.removeItemName(uuid); "Item name reset." }
+                                else -> { store.setItemName(uuid, text); "Item renamed." }
+                            }
+                            FishUtil.addChatMessage(Component.literal(reply))
+                            FishConstants.SUCCESS
+                        }))
                     .then(ClientCommands.literal("aliases").executes {
                         Minecraft.getInstance().schedule {
                             Minecraft.getInstance().showScreen(fishmod.features.hud.ChatCommandsScreen(fishmod.features.hud.ChatCommandsScreen.Tab.ALIASES))
