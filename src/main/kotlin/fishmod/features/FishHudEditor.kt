@@ -365,6 +365,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private val GUIDE = 0xFFFF4FB0.toInt()
         private val GRID_LINE = 0x14FFFFFF
         private val HOVER_OUTLINE = 0xB3FFFFFF.toInt()
+        private val IDLE_OUTLINE = 0x66FFFFFF
         private val PILL_BG = 0xFF111111.toInt()
         private val PILL_BORDER = 0xFF323232.toInt()
         private val PILL_TEXT = 0xFFFFFFFF.toInt()
@@ -649,12 +650,7 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
             when {
                 e === sel -> {
                     outline(ctx, x - 1, y - 1, w + 2, h + 2, 0xFFFFFFFF.toInt())
-                    val tag = e.name() + " " + Math.round(e.scale() * 100) + "%"
-                    val ts = 6.5f
-                    val ty = if (y - 2 - 10f * k >= 1f) (y - 2) / k - 10f else (y + h + 2) / k
-                    val tx = (x - 1) / k
-                    UiRecorder.fillRoundedRect(tx, ty, UiRecorder.textWidthBold(tag, ts) + 7f, 10f, 3f, 0xE6191919.toInt())
-                    UiRecorder.textBold(tag, tx + 3.5f, ty + (10f - ts) / 2f, ts, 0xFFFFFFFF.toInt())
+                    drawTag(e.name() + " " + Math.round(e.scale() * 100) + "%", x, y, h)
                     if (e.setScale() != null && !e.locked()) {
                         UiRecorder.roundedRectRing(
                             (x + w - GRIP) / k, (y + h - GRIP) / k, GRIP * 2f / k, GRIP * 2f / k,
@@ -663,7 +659,8 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
                     }
                 }
                 e.locked() -> outline(ctx, x - 1, y - 1, w + 2, h + 2, 0x55888888)
-                e === hover -> outline(ctx, x - 1, y - 1, w + 2, h + 2, HOVER_OUTLINE)
+                e === hover -> { outline(ctx, x - 1, y - 1, w + 2, h + 2, HOVER_OUTLINE); drawTag(e.name(), x, y, h) }
+                !frozen(e) -> outline(ctx, x - 1, y - 1, w + 2, h + 2, IDLE_OUTLINE)
             }
         }
 
@@ -680,6 +677,14 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         drawButtons(cmx, cmy)
 
         super.extractRenderState(ctx, mouseX, mouseY, delta)
+    }
+
+    private fun drawTag(tag: String, x: Int, y: Int, h: Int) {
+        val ts = 6.5f
+        val ty = if (y - 2 - 10f * k >= 1f) (y - 2) / k - 10f else (y + h + 2) / k
+        val tx = (x - 1) / k
+        UiRecorder.fillRoundedRect(tx, ty, UiRecorder.textWidthBold(tag, ts) + 7f, 10f, 3f, 0xE6191919.toInt())
+        UiRecorder.textBold(tag, tx + 3.5f, ty + (10f - ts) / 2f, ts, 0xFFFFFFFF.toInt())
     }
 
     private fun drawReadout(sel: HudEntry?) {
