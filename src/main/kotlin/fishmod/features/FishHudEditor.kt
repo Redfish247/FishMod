@@ -74,7 +74,8 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
         private val CONTEXT = HashMap<String, () -> Boolean>()
         private val OWNER = HashMap<String, String>()
 
-        @Volatile private var liveNames: Set<String>? = null
+        private val liveSeen = java.util.concurrent.ConcurrentHashMap<String, Long>()
+        private const val LIVE_KEEP_MS = 20000L
         private var liveTick = 0
 
         private fun drawnInWorld(e: HudEntry): Boolean {
@@ -87,12 +88,13 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
 
         init {
             net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register { mc ->
-                if (mc.player == null) { liveNames = null; return@register }
+                if (mc.player == null) { liveSeen.clear(); return@register }
                 if (mc.curScreen != null) { fishmod.utils.rendering.FishHudLayer.wantRects = false; return@register }
                 if (++liveTick % 10 == 8) fishmod.utils.rendering.FishHudLayer.wantRects = true
                 if (liveTick % 10 != 0) return@register
                 fishmod.utils.rendering.FishHudLayer.wantRects = false
-                liveNames =ENTRIES.filter { !it.locked() && (try { drawnInWorld(it) } catch (_: Throwable) { false }) }.mapTo(HashSet()) { it.name() }
+                val now = System.currentTimeMillis()
+                for (e in ENTRIES) if (!e.locked() && (try { drawnInWorld(e) } catch (_: Throwable) { false })) liveSeen[e.name()] = now
             }
         }
 
@@ -415,8 +417,8 @@ class FishHudEditor(private val parent: Screen?, private val focus: String? = nu
     init {
         picked.clear()
         if (focus == null) {
-            val live = liveNames
-            for (e in ENTRIES) if (!e.locked() && (try { if (live != null) e.name() in live else e.isEnabledInList() } catch (_: Throwable) { false })) picked += e.name()
+            val now = System.currentTimeMillis()
+            for (e in ENTRIES) if (!e.locked() && (try { if (liveSeen.isEmpty()) e.isEnabledInList() else now - (liveSeen[e.name()] ?: 0L) < LIVE_KEEP_MS && e.isOn() } catch (_: Throwable) { false })) picked += e.name()
         } else {
             ENTRIES.firstOrNull { it.name() == focus }?.let { f ->
                 selected = f
