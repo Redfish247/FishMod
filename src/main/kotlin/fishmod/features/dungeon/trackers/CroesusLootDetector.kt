@@ -18,6 +18,8 @@ object CroesusLootDetector {
     private val RUN_GUI_PATTERN: Pattern = Pattern.compile("^(?:Master )?Catacombs - .+$")
 
     private val pendingChests = HashMap<String, CroesusRewardParser.ChestInfo>()
+    private val announced = HashMap<String, Long>()
+    private const val ANNOUNCE_REPEAT_MS = 30 * 60_000L
 
     private var runGuiOpenPrev = false
     private var loggedThisVisit = false
@@ -66,14 +68,19 @@ object CroesusLootDetector {
         }
     }
 
-    private fun announce(items: List<CroesusRewardParser.RewardItem>) {
+    private fun announce(chestName: String, items: List<CroesusRewardParser.RewardItem>) {
         if (!FishSettings.lootAnnounce) return
+        val now = System.currentTimeMillis()
+        announced.values.removeIf { now - it > ANNOUNCE_REPEAT_MS }
+        val key = chestName + "|" + items.map { "${it.id}:${it.qty}" }.sorted().joinToString(",")
+        if (announced.containsKey(key)) return
         val min = FishSettings.lootAnnounceMinM * 1_000_000.0
         val big = items.mapNotNull { ri ->
             val v = CroesusPrices.price(ri.id) * ri.qty.coerceAtLeast(1)
             if (v >= min) "${ri.displayName ?: ri.id} (+${CroesusProfit.fmt(v)})" else null
         }
         if (big.isEmpty()) return
+        announced[key] = now
         val ch = if (FishSettings.lootAnnounceChannel == "Guild") "gc" else "pc"
         fishmod.utils.ChatQueue.enqueue("$ch ${big.joinToString(", ")}".take(250))
     }
@@ -82,7 +89,7 @@ object CroesusLootDetector {
         val info = pendingChests.remove(chestName) ?: return
 
         LootTrackerStore.addAll(info.items.map { Triple(it.displayName, it.id, it.qty) }, currentFloor)
-        announce(info.items)
+        announce(chestName, info.items)
         if (!loggedThisVisit) {
             loggedThisVisit = true
             LootTrackerStore.addRun(currentFloor)

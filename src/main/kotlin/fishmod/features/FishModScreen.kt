@@ -1090,7 +1090,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 FishSettings.PriceMode.values(),
                 { FishSettings.trackerPriceModeEnum },
                 { v -> FishSettings.trackerPriceModeEnum = v; fishmod.features.dungeon.trackers.CroesusPrices.applyPriceMode() }))
-            f.sub.add(ToggleSetting("Announce Drops", "When you open a Croesus chest, sends each item worth at least Min Value to party or guild chat, e.g. Necron's Handle (+350m)",
+            f.sub.add(ToggleSetting("Announce Drops", "When you open a Croesus chest (opening, not buying; once per chest per 30 min), sends each item worth at least Min Value to party or guild chat, e.g. Necron's Handle (+350m)",
                 { FishSettings.lootAnnounce }, { v -> FishSettings.lootAnnounce = v }))
             f.sub.add(SliderIntSetting("Min Value", "Smallest item value to announce, in millions of coins",
                 { FishSettings.lootAnnounceMinM }, { v -> FishSettings.lootAnnounceMinM = v }, 5, 1000, 5, { "${it}m" }).gatedBy { FishSettings.lootAnnounce })
