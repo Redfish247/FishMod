@@ -380,6 +380,9 @@ object BossPhase {
     fun runOver(): Boolean = runOver
 
     @JvmStatic
+    fun getRunTime(): Double = currentSplits?.lastOrNull()?.getRealTime() ?: 0.0
+
+    @JvmStatic
     fun getPhaseTime(index: Int): Double {
         val splits = currentSplits ?: return 0.0
         if (index < 0 || index >= splits.size) return 0.0

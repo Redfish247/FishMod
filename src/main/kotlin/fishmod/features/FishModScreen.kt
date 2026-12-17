@@ -1967,6 +1967,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             f.sub.add(SubcategoryHeader("Hides Hypixel titles and subtitles during P3 (terminal/device/gate spam). Death and revive titles still show."))
             floor7.features.add(f)
         }
+        floor7.features.add(Feature("Terminal Timestamps", Floor7Settings::class.java, "termSplitTimestamps"))
+        floor7.features.add(Feature("In Core Time", Floor7Settings::class.java, "coreTimeMessage"))
         run {
             val f = Feature("Terminal Tracker", TerminalTracker::class.java, "terminalTrackerEnabled")
             f.sub.add(SubcategoryHeader("Per-section list of who finished each terminal/device/lever and what is missing."))
@@ -5340,6 +5342,8 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
                 "Stopwatch" -> "Timer with your own start, stop and split rules"
                 "Visual Effects" -> "Full bright and remove blindness or nausea"
                 "Hide Terminal Titles" -> "Hides title spam during F7 P3"
+                "Terminal Timestamps" -> "Section and P3 time on each terminal, device and gate line"
+                "In Core Time" -> "Chat line with your run and P3 time when the core opens"
                 "Terminal Tracker" -> "Who finished each terminal, device and lever"
                 "Gate Display" -> "Shows when the F7 P3 gate is blown"
                 "Blood Solver" -> "Blood room timing alerts"

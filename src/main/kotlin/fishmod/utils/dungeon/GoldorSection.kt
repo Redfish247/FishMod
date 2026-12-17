@@ -37,6 +37,8 @@ object GoldorSection {
     private var completed = 0
     private var total = 7
     private var gateBlownUp = false
+    private var coreTimeShown = false
+    private const val CORE_LINE = "The Core entrance is opening!"
 
     @ConfigValue @JvmField var goldorSplitsEnabled: Boolean = false
 
@@ -84,6 +86,7 @@ object GoldorSection {
         currentSection = -1
         completed = 0
         gateBlownUp = false
+        coreTimeShown = false
         splits.forEach(RunSplit::reset)
     }
 
@@ -174,21 +177,29 @@ object GoldorSection {
 
     @JvmStatic
     fun parseMessage(message: Component): Boolean {
+        val string = message.string
+        if (string == CORE_LINE && BossPhase.inP3()) onCoreTime()
         if (!BossPhase.inTerminals()) return false
         var shouldCancelMessage = false
-        val string = message.string
         val progress = PROGRESS_LINE.find(string)
         if (progress != null) {
             shouldCancelMessage = onProgress(message, progress)
         } else if (!gateBlownUp) {
             if (string == "The gate has been destroyed!") shouldCancelMessage = onGate()
-        } else if (string == "The Core entrance is opening!") {
+        } else if (string == CORE_LINE) {
             currentSection = 5
             endAllSections()
             FishDebug.sendDebugMessage(Component.literal("§7[P3] §fcore reached"))
         }
 
         return shouldCancelMessage
+    }
+
+    private fun onCoreTime() {
+        if (coreTimeShown || !Floor7Settings.coreTimeMessage || PracticeMode.active) return
+        coreTimeShown = true
+        FishUtil.addChatMessage(Component.literal("§aIn Core: §f" + PbMessages.fmt(BossPhase.getRunTime()) +
+            " §8[§7P3 " + PbMessages.fmt(BossPhase.getPhaseTime(P3_PHASE)) + "§8]"))
     }
 
     @JvmStatic

@@ -138,6 +138,10 @@ object Floor7Settings {
 
     @ConfigValue
     @JvmField
+    var coreTimeMessage: Boolean = false
+
+    @ConfigValue
+    @JvmField
     var crystalPlaceAlert: Boolean = false
 
     @ConfigValue
