@@ -34,8 +34,8 @@ object DianaWarp {
     }
 
     private fun tick() {
-        while (guessKey.consumeClick()) if (DianaSettings.dianaWarp) warp(false)
-        while (rareMobKey.consumeClick()) if (DianaSettings.dianaWarp) warp(true)
+        while (guessKey.consumeClick()) warp(false)
+        while (rareMobKey.consumeClick()) warp(true)
         if (!DianaSettings.dianaWarp) { if (lastTitle != null) { DianaWaypoints.list.forEach { it.warpHint = null }; lastTitle = null }; return }
         if (!Diana.active()) return
         val me = Diana.player()?.position() ?: return

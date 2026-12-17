@@ -41,6 +41,7 @@ object DianaMenu {
         guess.sub.add(ToggleSetting("Mute Burrow Sounds", "Mute the digging noise and burrow pings", S::class.java, "dianaMuteBurrowSounds"))
         guess.sub.add(ToggleSetting("Mute Spade Sounds", "Mute the note-block harp echo when you use your spade", S::class.java, "dianaMuteSpadeSounds"))
         guess.sub.add(ToggleSetting("Mute Gaia Sounds", "Mute the anvil clang Gaia Constructs make when hit", S::class.java, "dianaMuteGaiaSounds"))
+        guess.sub.add(KeybindSetting("Guess Warp Key", "Warp to the hub warp closest to your guess. Works even with Diana Warp off", { DianaWarp.guessKey }))
         guess.sub.add(ButtonSetting("Clear Waypoints", "Also /fm diana clear", "Clear") { DianaWaypoints.clearAll() })
         col.features.add(guess)
 
