@@ -200,7 +200,7 @@ object GardenMenu {
         "Visitor Stats" -> "Accepted visitors, copper, garden XP, rare rewards"
         "Pest Spawn Title" -> "Title when a pest spawns"
         "Pest Finder" -> "Waypoints on infested plots"
-        "Pest Timer HUD" -> "Pest count, cooldown, plots, spray, bonus"
+        "Pest Timer HUD" -> "Pest count, cooldown, plots, spray, bonus. Cooldown is Hypixel's own tab value, so mayor, armor and other buffs are already counted; needs the Pests tab widget"
         "Farming Profit Tracker" -> "Pests, crops, visitors and rare crops: session/total profit per hour"
         "Crop Fever Time" -> "Adds total time spent farming during Crop Fever to the Farming Profit tracker"
         "Fortune Bonus Message" -> "Chat message when your bonus Farming Fortune changes"
