@@ -115,6 +115,8 @@ object MiningProfitTracker {
         val name = m.groupValues[1].trim()
         if (name.isEmpty() || name in SKIP || name.endsWith("!") || name.endsWith(":")) return
         val n = m.groupValues[2].replace(",", "").toLongOrNull() ?: 1L
+        if (cat == Cat.CORPSES && (s.contains('%') || s.contains("Omelette") || name.contains("Powder"))) fishmod.utils.debug.FishDebug.LOGGER.info("[MiningProfit] corpse loot line: '{}'", s)
+        if (name.endsWith("Powder") && m.groupValues[2].isNotEmpty()) { chatPowder[name] = longArrayOf((chatPowder[name]?.get(0) ?: 0L) + n, now); return }
         if (!trackable(name) || name.endsWith("Powder")) return
         add(cat, name, n)
         val early = consume(sackMined, norm(name), n, now)
@@ -193,6 +195,7 @@ object MiningProfitTracker {
             if (item.endsWith("Powder")) continue
             net[item] = (net[item] ?: 0L) + if (m.groupValues[1] == "-") -n else n
         }
+        inferGemCompaction(net)
         if (net.values.any { it < 0 }) fishmod.utils.debug.FishDebug.LOGGER.info("[MiningProfit] sack net with removals: {} (hovers={})", net, hovers.size)
         for ((item, delta) in net) {
             if (!ProfitTrackerKit.inSacks(idOf(item), *MINING_SACKS) && !(delta < 0 && data.session.items.containsKey(Cat.MINING.name + "|" + item))) {
@@ -207,6 +210,26 @@ object MiningProfitTracker {
                 add(Cat.MINING, item, rest)
                 queuePending(sackMined, norm(item), longArrayOf(rest, now), now)
             }
+        }
+    }
+
+    private val GEM_TIERS = listOf("Rough", "Flawed", "Fine", "Flawless", "Perfect")
+    private val GEM_RATIO = longArrayOf(80, 80, 80, 5)
+
+    private fun inferGemCompaction(net: LinkedHashMap<String, Long>) {
+        for ((item, delta) in net.entries.toList()) {
+            if (delta <= 0) continue
+            val g = GEM.find(item) ?: continue
+            val tier = GEM_TIERS.indexOf(g.groupValues[1])
+            if (tier <= 0) continue
+            val lower = item.replace("${g.groupValues[1]} ${g.groupValues[2]}", "${GEM_TIERS[tier - 1]} ${g.groupValues[2]}")
+            val inMsg = net[lower] ?: 0L
+            if (inMsg < 0) continue
+            val pool = (data.session.items[Cat.MINING.name + "|" + lower] ?: 0L) + inMsg
+            val take = minOf(delta * GEM_RATIO[tier - 1], pool)
+            if (take <= 0) continue
+            net[lower] = inMsg - take
+            fishmod.utils.debug.FishDebug.LOGGER.info("[MiningProfit] inferred gem compaction: +{} {} used {} {}", delta, item, take, lower)
         }
     }
 
@@ -226,6 +249,7 @@ object MiningProfitTracker {
     private val POWDER = Regex("""^(Mithril|Gemstone|Glacite): ([\d,]+)$""")
     private val POWDER_COLOR = mapOf("Glacite Powder" to "§b", "Mithril Powder" to "§2", "Gemstone Powder" to "§d")
     private val powderSeen = HashMap<String, Long>()
+    private val chatPowder = HashMap<String, LongArray>()
     private var tickN = 0
 
     private fun readPowder(now: Long) {
@@ -236,7 +260,13 @@ object MiningProfitTracker {
             val prev = powderSeen.put(key, v) ?: continue
             if (v <= prev) continue
             val cat = lootCat ?: lastCat?.takeIf { now - lastLootMs < 10_000 } ?: Cat.MINING
-            add(cat, key, v - prev)
+            var d = v - prev
+            val said = chatPowder.remove(key)?.takeIf { now - it[1] < 15_000 }?.get(0)
+            if (said != null && cat != Cat.MINING && d > said * 3) {
+                fishmod.utils.debug.FishDebug.LOGGER.info("[MiningProfit] {} tab delta {} vs chat {} for {}, using chat", key, d, said, cat)
+                d = said
+            }
+            add(cat, key, d)
         }
     }
 
