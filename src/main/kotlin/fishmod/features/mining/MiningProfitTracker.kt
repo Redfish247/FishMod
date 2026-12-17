@@ -195,7 +195,7 @@ object MiningProfitTracker {
             if (item.endsWith("Powder")) continue
             net[item] = (net[item] ?: 0L) + if (m.groupValues[1] == "-") -n else n
         }
-        inferGemCompaction(net)
+        inferGemCompaction(net, now)
         if (net.values.any { it < 0 }) fishmod.utils.debug.FishDebug.LOGGER.info("[MiningProfit] sack net with removals: {} (hovers={})", net, hovers.size)
         for ((item, delta) in net) {
             if (!ProfitTrackerKit.inSacks(idOf(item), *MINING_SACKS) && !(delta < 0 && data.session.items.containsKey(Cat.MINING.name + "|" + item))) {
@@ -203,7 +203,11 @@ object MiningProfitTracker {
                 continue
             }
             if (ProfitTrackerKit.isFishingLeak(idOf(item), now, lastBreakMs)) continue
-            if (delta < 0) { add(Cat.MINING, item, delta); continue }
+            if (delta < 0) {
+                val left = delta + consume(inferredGone, norm(item), -delta, now)
+                if (left < 0) { add(Cat.MINING, item, left); queuePending(shownGone, norm(item), longArrayOf(-left, now), now) }
+                continue
+            }
             val n = delta
             val rest = consumePending(item, n, now)
             if (rest > 0) {
@@ -216,19 +220,26 @@ object MiningProfitTracker {
     private val GEM_TIERS = listOf("Rough", "Flawed", "Fine", "Flawless", "Perfect")
     private val GEM_RATIO = longArrayOf(80, 80, 80, 5)
 
-    private fun inferGemCompaction(net: LinkedHashMap<String, Long>) {
-        for ((item, delta) in net.entries.toList()) {
+    private val inferredGone = HashMap<String, MutableList<LongArray>>()
+    private val shownGone = HashMap<String, MutableList<LongArray>>()
+
+    private fun inferGemCompaction(net: LinkedHashMap<String, Long>, now: Long) {
+        for ((item, added) in net) {
+            val looted = lootPending[norm(item)]?.filter { now - it[1] <= PENDING_MS }?.sumOf { it[0] } ?: 0L
+            val delta = added - looted
             if (delta <= 0) continue
             val g = GEM.find(item) ?: continue
             val tier = GEM_TIERS.indexOf(g.groupValues[1])
-            if (tier <= 0) continue
+            if (tier <= 1) continue
             val lower = item.replace("${g.groupValues[1]} ${g.groupValues[2]}", "${GEM_TIERS[tier - 1]} ${g.groupValues[2]}")
             val inMsg = net[lower] ?: 0L
             if (inMsg < 0) continue
+            val want = delta * GEM_RATIO[tier - 1]
             val pool = (data.session.items[Cat.MINING.name + "|" + lower] ?: 0L) + inMsg
-            val take = minOf(delta * GEM_RATIO[tier - 1], pool)
+            val take = minOf(want - consume(shownGone, norm(lower), want, now), pool)
             if (take <= 0) continue
-            net[lower] = inMsg - take
+            add(Cat.MINING, lower, -take)
+            queuePending(inferredGone, norm(lower), longArrayOf(take, now), now)
             fishmod.utils.debug.FishDebug.LOGGER.info("[MiningProfit] inferred gem compaction: +{} {} used {} {}", delta, item, take, lower)
         }
     }
