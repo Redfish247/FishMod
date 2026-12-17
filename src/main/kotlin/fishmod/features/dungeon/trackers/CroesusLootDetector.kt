@@ -59,14 +59,30 @@ object CroesusLootDetector {
             if (pendingChests.containsKey(name)) continue
 
             val info = CroesusRewardParser.parseRewards(getTooltip(stack), arrayOf<String?>(null))
-            if (info != null) pendingChests[name] = info
+            if (info != null) {
+                pendingChests[name] = info
+                if (FishSettings.lootAnnounce) info.items.forEach { CroesusPrices.price(it.id) }
+            }
         }
+    }
+
+    private fun announce(items: List<CroesusRewardParser.RewardItem>) {
+        if (!FishSettings.lootAnnounce) return
+        val min = FishSettings.lootAnnounceMinM * 1_000_000.0
+        val big = items.mapNotNull { ri ->
+            val v = CroesusPrices.price(ri.id) * ri.qty.coerceAtLeast(1)
+            if (v >= min) "${ri.displayName ?: ri.id} (+${CroesusProfit.fmt(v)})" else null
+        }
+        if (big.isEmpty()) return
+        val ch = if (FishSettings.lootAnnounceChannel == "Guild") "gc" else "pc"
+        fishmod.utils.ChatQueue.enqueue("$ch ${big.joinToString(", ")}".take(250))
     }
 
     private fun logPending(chestName: String) {
         val info = pendingChests.remove(chestName) ?: return
 
         LootTrackerStore.addAll(info.items.map { Triple(it.displayName, it.id, it.qty) }, currentFloor)
+        announce(info.items)
         if (!loggedThisVisit) {
             loggedThisVisit = true
             LootTrackerStore.addRun(currentFloor)

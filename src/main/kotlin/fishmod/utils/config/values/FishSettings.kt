@@ -441,6 +441,9 @@ object FishSettings {
     @ConfigValue @JvmField var pcKickList: String = ""
 
     @ConfigValue @JvmField var lootTrackerEnabled: Boolean = false
+    @ConfigValue @JvmField var lootAnnounce: Boolean = false
+    @ConfigValue @JvmField var lootAnnounceMinM: Int = 50
+    @ConfigValue @JvmField var lootAnnounceChannel: String = "Party"
 
     @ConfigValue @JvmField var simonSaysEnabled: Boolean = false
     @ConfigValue @JvmField var simonSaysHudEnabled: Boolean = false

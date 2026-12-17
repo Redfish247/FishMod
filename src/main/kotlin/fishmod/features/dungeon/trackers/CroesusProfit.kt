@@ -150,7 +150,7 @@ object CroesusProfit {
         return out
     }
 
-    private fun fmt(v: Double): String {
+    internal fun fmt(v: Double): String {
         val a = Math.abs(v)
         val s = when {
             a >= 999_995_000.0 -> "%.2fb".format(v / 1e9)
