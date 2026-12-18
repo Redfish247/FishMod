@@ -106,7 +106,7 @@ processResources {
 		expand inputs.properties
 	}
 	def mixinsOff = mc == '26.3' ? ['ClassicItemModelMixin', 'ClassicHeadMixin', 'ClassicTooltipMixin', 'ClassicPackRepoMixin', 'ClassicPackPushMixin', 'ClassicColorMixin', 'PlayerModelRenderMixin', 'MobModelScaleMixin', 'BorderlessFullscreenMixin'] : ['FirstPersonItemsMixin']
-	if (!project.hasProperty('dev')) mixinsOff = mixinsOff + ['DevReloadEventMixin', 'DevReloadKeyMixin']
+	if (!project.hasProperty('dev')) mixinsOff = mixinsOff + ['DevReloadEventMixin', 'DevReloadKeyMixin', 'DevRecordMixin']
 	inputs.property "mixinsOff", mixinsOff
 	def overrides = rootProject.file("src/overrides/${mc}")
 	if (overrides.isDirectory()) {
@@ -296,7 +296,7 @@ publishing {
 }
 
 if (!project.hasProperty('dev')) {
-    tasks.named('jar') { exclude 'fishmod/mixin/DevReloadEventMixin*', 'fishmod/mixin/DevReloadKeyMixin*' }
+    tasks.named('jar') { exclude 'fishmod/mixin/DevReloadEventMixin*', 'fishmod/mixin/DevReloadKeyMixin*', 'fishmod/mixin/DevRecordMixin*' }
 }
 
 if (project.hasProperty('dev') && rootProject.file('src/dev/kotlin').isDirectory()) {

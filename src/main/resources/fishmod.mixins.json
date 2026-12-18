@@ -12,6 +12,7 @@
   "client": [
     "DevReloadEventMixin",
     "DevReloadKeyMixin",
+    "DevRecordMixin",
     "FishConnectionMixin",
     "ClassicItemModelMixin",
     "ClassicHeadMixin",

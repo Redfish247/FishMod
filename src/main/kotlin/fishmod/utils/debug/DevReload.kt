@@ -1,7 +1,11 @@
 package fishmod.utils.debug
 
+import io.netty.buffer.ByteBuf
+import io.netty.channel.Channel
 import net.minecraft.client.KeyMapping
+import net.minecraft.network.ConnectionProtocol
 import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.PacketFlow
 
 object DevReload {
     interface Impl {
@@ -9,6 +13,7 @@ object DevReload {
         fun existingKey(name: String): KeyMapping?
         fun rememberKey(key: KeyMapping)
         fun packet(p: Packet<*>)
+        fun frame(protocol: ConnectionProtocol, flow: PacketFlow, buf: ByteBuf, channel: Channel)
         fun error(code: String, message: String, t: Throwable?)
         fun init()
     }
@@ -29,6 +34,9 @@ object DevReload {
 
     @JvmStatic
     fun packet(p: Packet<*>) { impl?.packet(p) }
+
+    @JvmStatic
+    fun frame(protocol: ConnectionProtocol, flow: PacketFlow, buf: ByteBuf, channel: Channel) { impl?.frame(protocol, flow, buf, channel) }
 
     @JvmStatic
     fun error(code: String, message: String, t: Throwable?) { impl?.error(code, message, t) }
