@@ -36,7 +36,7 @@ Type **`/fm`** in game to open the settings. Every feature is off until you turn
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft **26.1.2** or **26.2** (Java 25).
+1. Install [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft **26.2** or **26.3** (Java 25).
 2. Put the FishMod jar in your `mods` folder.
 3. Recommended: [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast).
 4. Join Hypixel and type `/fm`.
@@ -46,10 +46,11 @@ Type **`/fm`** in game to open the settings. Every feature is off until you turn
 Requires JDK 25.
 
 ```bash
-./gradlew :26.1.2:build :26.2:build
+./gradlew :26.2:build
+./gradlew -Pwith263 :26.3:build
 ```
 
-Jars land in `versions/<version>/build/libs/`. Add `-Pwith263 :26.3:build` for 26.3.
+Jars land in `versions/<version>/build/libs/`.
 
 | Module | Purpose |
 | --- | --- |
