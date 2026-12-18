@@ -186,7 +186,7 @@ object FishSettings {
     @ConfigValue @JvmField var pfAutoKickTankCata:    Int = 0
     @ConfigValue @JvmField var pfAutoKickTankSb:      Int = 0
     @ConfigValue @JvmField var pfAutoKickTankMp:      Int = 0
-    @ConfigValue @JvmField var finderEnabled: Boolean = true
+    @ConfigValue @JvmField var finderEnabled: Boolean = false
     @ConfigValue @JvmField var finderAutoAcceptDefault: Boolean = false
     @ConfigValue @JvmField var finderDelistWhenFull: Boolean = true
     @ConfigValue @JvmField var finderNotifyJoinReq: Boolean = true
@@ -217,7 +217,7 @@ object FishSettings {
 
     @ConfigValue @JvmField var borderlessFullscreen: Boolean = false
 
-    @ConfigValue @JvmField var screenshotsEnabled: Boolean = true
+    @ConfigValue @JvmField var screenshotsEnabled: Boolean = false
     @ConfigValue @JvmField var screenshotToast: Boolean = true
     @ConfigValue @JvmField var zoomEnabled: Boolean = false
     @ConfigValue @JvmField var zoomFactor: Double = 4.0
@@ -377,7 +377,7 @@ object FishSettings {
     @ConfigValue @JvmField var crosshairHideInF3: Boolean = true
 
     @ConfigValue @JvmField var customCapeEnabled: Boolean = false
-    @ConfigValue @JvmField var showOthersCapes: Boolean = true
+    @ConfigValue @JvmField var showOthersCapes: Boolean = false
     @ConfigValue @JvmField var capeImage: String = "Drawn"
     @ConfigValue @JvmField var capePresetRecolor: Boolean = false
     @ConfigValue @JvmField var capePresetColor: Int = 0xFF2CFF5A.toInt()
@@ -665,7 +665,7 @@ object FishSettings {
     @ConfigValue @JvmField var npcWarpHighlightColor: Int = 0xFF55FFFF.toInt()
     @ConfigValue @JvmField var npcWarpHighlightBeam: Boolean = true
     @ConfigValue @JvmField var itemTooltipNpcSell: Boolean = false
-    @ConfigValue @JvmField var itemTooltipMuseum: Boolean = true
+    @ConfigValue @JvmField var itemTooltipMuseum: Boolean = false
     @ConfigValue @JvmField var itemTooltipRawCraft: Boolean = true
     @ConfigValue @JvmField var itemTooltipId: Boolean = false
     @ConfigValue @JvmField var focusMode: Boolean = false
@@ -746,7 +746,7 @@ object FishSettings {
 
     @ConfigValue @JvmField var itemQualityTooltip: Boolean = false
     @ConfigValue @JvmField var exoticTooltip: Boolean = true
-    @ConfigValue @JvmField var seymourTooltip: Boolean = true
+    @ConfigValue @JvmField var seymourTooltip: Boolean = false
     @ConfigValue @JvmField var originalNameTooltip: Boolean = true
     @ConfigValue @JvmField var originalNameLabel: String = "Original: "
     @ConfigValue @JvmField var stonksAuctionPricePer: Boolean = false
@@ -858,7 +858,7 @@ object FishSettings {
     @ConfigValue @JvmField var tacTimerScale: Double = 1.0
 
     @ConfigValue @JvmField var dungeonAbilitiesEnabled: Boolean = false
-    @ConfigValue @JvmField var ultReminder: Boolean = true
+    @ConfigValue @JvmField var ultReminder: Boolean = false
 
     @ConfigValue @JvmField var slotBindsEnabled: Boolean = false
     @ConfigValue @JvmField var slotBindsShow: Boolean = true

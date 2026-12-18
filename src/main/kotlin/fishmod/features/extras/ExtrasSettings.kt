@@ -49,7 +49,7 @@ object ExtrasSettings {
     @ConfigValue @JvmField var overlayBookLevel: Boolean = true
     @ConfigValue @JvmField var overlayPetLevel: Boolean = true
     @ConfigValue @JvmField var overlayPetHideMax: Boolean = false
-    @ConfigValue @JvmField var overlayPetCandy: Boolean = true
+    @ConfigValue @JvmField var overlayPetCandy: Boolean = false
     @ConfigValue @JvmField var overlayMinionTier: Boolean = true
     @ConfigValue @JvmField var overlayItemStars: Boolean = true
     @ConfigValue @JvmField var overlayCakeYear: Boolean = true
@@ -96,7 +96,7 @@ object ExtrasSettings {
     @ConfigValue @JvmField var todoHudScale: Double = 1.0
     @ConfigValue @JvmField var todoHudTitleColor: Int = 0xFFFFAA00.toInt()
     @ConfigValue @JvmField var todoHudColor: Int = 0xFFFFFFFF.toInt()
-    @ConfigValue @JvmField var resourceHud: Boolean = true
+    @ConfigValue @JvmField var resourceHud: Boolean = false
     @ConfigValue @JvmField var resourceItems: String = ""
     @ConfigValue @JvmField var resourceExpanded: String = ""
     @ConfigValue @JvmField var resourceSacks: String = ""

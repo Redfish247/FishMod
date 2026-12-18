@@ -56,7 +56,7 @@ object DianaSettings {
     @ConfigValue @JvmField var dianaRareMobLine: Boolean = true
     @ConfigValue @JvmField var dianaCocoonTitle: Boolean = true
     @ConfigValue @JvmField var dianaCocoonParty: Boolean = true
-    @ConfigValue @JvmField var dianaKillTime: Boolean = true
+    @ConfigValue @JvmField var dianaKillTime: Boolean = false
     @ConfigValue @JvmField var dianaMythosHp: Boolean = true
     @ConfigValue @JvmField var dianaMythosHitbox: Boolean = false
     @ConfigValue @JvmField var dianaColorHitbox: Int = 0xFF55FFFF.toInt()
