@@ -204,8 +204,9 @@ tasks.register('announceDiscord') {
 	doLast {
 		def ver = (project.findProperty('modrinth_version') ?: project.mod_version).toString()
 		def mcVer = project.minecraft_version.toString()
-		def changelogText = (System.getenv('CHANGELOG') ?: "Release ${project.mod_version}").toString()
 		def pageUrl = "https://modrinth.com/mod/fishmod/version/${ver}".toString()
+		def fullLog = (System.getenv('CHANGELOG') ?: "Release ${project.mod_version}").toString()
+		def changelogText = fullLog.length() <= 1000 ? fullLog : fullLog.take(900).replaceAll(/\n[^\n]*$/, '') + "\n…\n[Full changelog](${pageUrl})".toString()
 		def payload = [
 			username        : 'FishMod Releases',
 			content         : "@everyone 📦 **FishMod ${ver}** is now live on Modrinth — update now!".toString(),
