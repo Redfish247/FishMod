@@ -1211,6 +1211,10 @@ object FishSettings {
     @ConfigValue @JvmField var slayerPhaseHealthSplit: Boolean = true
     @ConfigValue @JvmField var slayerPhaseHitBosses: Boolean = false
     @ConfigValue @JvmField var slayerPhaseHideNametag: Boolean = false
+    @ConfigValue @JvmField var devRecord: Boolean = true
+    @ConfigValue @JvmField var devEchoSound: Boolean = false
+    @ConfigValue @JvmField var devEchoParticle: Boolean = false
+    @ConfigValue @JvmField var devEchoChat: Boolean = false
 
     @JvmStatic
     fun trophyRarityHidden(r: fishmod.features.fishing.FishingAlertText.TrophyRarity): Boolean = when (r) {

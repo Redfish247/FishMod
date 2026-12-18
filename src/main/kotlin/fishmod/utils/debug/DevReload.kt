@@ -14,6 +14,7 @@ object DevReload {
         fun rememberKey(key: KeyMapping)
         fun packet(p: Packet<*>)
         fun frame(protocol: ConnectionProtocol, flow: PacketFlow, buf: ByteBuf, channel: Channel)
+        fun action(name: String)
         fun error(code: String, message: String, t: Throwable?)
         fun init()
     }
@@ -37,6 +38,9 @@ object DevReload {
 
     @JvmStatic
     fun frame(protocol: ConnectionProtocol, flow: PacketFlow, buf: ByteBuf, channel: Channel) { impl?.frame(protocol, flow, buf, channel) }
+
+    @JvmStatic
+    fun action(name: String) { impl?.action(name) }
 
     @JvmStatic
     fun error(code: String, message: String, t: Throwable?) { impl?.error(code, message, t) }

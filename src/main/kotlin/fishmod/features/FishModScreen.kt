@@ -112,6 +112,30 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         }
     }
 
+    private fun devColumn(): Column {
+        val dev = Column("Dev Settings")
+        fun act(label: String, name: String) = Runnable { fishmod.utils.debug.DevReload.action(name) }.let { ButtonSetting(label, "", label, it) }
+        Feature("Gameplay Recorder", "devRecord").also { f ->
+            f.sub.add(ButtonSetting("Status", "Shows the file being recorded and its size in chat. Mark a bug with /fm dev rec <note>", "Show", Runnable { fishmod.utils.debug.DevReload.action("rec") }))
+            f.sub.add(act("Open Recordings Folder", "recFolder"))
+            dev.features.add(f)
+        }
+        Feature("Dev Log", null, null).also { f ->
+            f.sub.add(ToggleSetting("Echo Sounds", "Print every sound to chat (always logged to fishdev/events.log)", "devEchoSound"))
+            f.sub.add(ToggleSetting("Echo Particles", "Print every particle to chat", "devEchoParticle"))
+            f.sub.add(ToggleSetting("Echo Chat", "Print every chat line raw", "devEchoChat"))
+            f.sub.add(ButtonSetting("Snapshot", "Writes scoreboard, tab, nearby entities, held item and open menu to fishdev/snapshot.txt", "Snap", Runnable { fishmod.utils.debug.DevReload.action("snap") }))
+            f.sub.add(ButtonSetting("Packet Counts", "Top packet types since launch, to fishdev/packets.txt", "Show", Runnable { fishmod.utils.debug.DevReload.action("packets") }))
+            f.sub.add(act("Open fishdev Folder", "devFolder"))
+            dev.features.add(f)
+        }
+        Feature("Hotswap", null, null).also { f ->
+            f.sub.add(ButtonSetting("Reload Features", "Re-runs feature init, same as /fm reload", "Reload", Runnable { fishmod.utils.debug.DevReload.action("reload") }))
+            dev.features.add(f)
+        }
+        return dev
+    }
+
     private fun buildCategories() {
         val general = Column("General")
         val invStorage = Column("Inventory & Storage")
@@ -2584,6 +2608,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
         columns.add(fishmod.features.achievements.AchMenu.column())
         columns.add(visuals)
         if (cheats.features.isNotEmpty()) columns.add(cheats)
+        if (fishmod.utils.debug.DevReload.enabled) columns.add(devColumn())
         fun order(c: Column, vararg names: String) {
             val rank = names.withIndex().associate { it.value to it.index }
             val sorted = c.features.withIndex().sortedWith(compareBy({ rank[it.value.name] ?: Int.MAX_VALUE }, { it.index })).map { it.value }
@@ -5060,6 +5085,7 @@ class FishModScreen : Screen(Component.literal("FishMod")), HasUiOverlay {
             "Fishing" to "Sea creatures, drops and fishing helpers",
             "Slayer" to "Slayer boss helpers",
             "Cheats" to "Risky automation",
+            "Dev Settings" to "Dev client only",
             "Mining" to "Mining & powder tools",
             "Kuudra" to "Crimson Isle boss run tools",
             "Rift" to "Rift dimension helpers",
